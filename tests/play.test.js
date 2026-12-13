@@ -104,6 +104,8 @@ test('Patrulha até o espaço instável e dano após engajar',()=>{
  g=move(g,'La Bella Luna')
  const health=g.players[0].stats.Vida
  g=play(play(g,'next'),'monsters')
+ assert.match(g.question.title,/ativar/)
+ while(g.question)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options?.[0][0]})
  assert.ok(monsters(g).some(c=>c.engaged===0&&c.spot==='La Bella Luna'))
  assert.ok(g.players[0].stats.Vida<health)
 })
@@ -132,10 +134,18 @@ test('Derrota descarta a mão, soma perdição, preserva o Mito e exige novo inv
  const old=g.players[0].hero
  g.players[0].stats.Vida=1
  g=play(g,'stat',{key:'Vida',delta:-1})
+ if(g.question){assert.equal(g.question.type,'harm');g=play(g,'answer',{nonce:g.question.nonce,rows:[]})}
  assert.equal(g.track.Perdição,1);assert.ok(g.players[0].defeated)
  assert.ok(!g.table.some(c=>c.owner===0))
  for(let j=0;j<3;j++)g=play(g,'next')
- g=play(play(g,'myth'),'myth')
+ for(let j=0;j<2;j++){
+  g=play(g,'myth')
+  while(g.question){
+   assert.equal(g.question.type,'pick')
+   g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]})
+  }
+ }
+ assert.equal(g.players[0].myth,2)
  assert.throws(()=>play(g,'myth'))
  assert.throws(()=>play(g,'next'))
  assert.throws(()=>play(g,'replace',{hero:old}))
@@ -169,6 +179,10 @@ test('Acerto de contas, monstros na rua e reabastecimento do Mito',()=>{
  g.phase=3;g.bag=[5];g.drawn=[6]
  const count=g.tokens.length
  g=play(g,'myth')
+ assert.match(g.question.title,/Perdição adjacente/)
+ const chosen=g.question.options.at(-1)[0]
+ g=play(g,'answer',{nonce:g.question.nonce,value:chosen})
+ assert.ok(g.tokens.some(t=>t.spot===chosen&&t.type==='Perdição'))
  assert.ok(g.tokens.length>=count+2)
  assert.ok(!g.tokens.some(t=>t.type==='Perdição'&&t.spot==='Rua Arborizada 1'))
  g=play(g,'myth');assert.equal(g.bag.length,1)

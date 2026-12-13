@@ -1,8 +1,10 @@
 import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-import {mkdirSync} from 'node:fs'
+import {mkdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {store} from '../server/store.js'
+import {apply} from '../server/engine.js'
 mkdirSync('artifacts',{recursive:true})
 const db='artifacts/browser.sqlite',errors=[]
 async function start(port=0){
@@ -13,6 +15,98 @@ const shot=(p,name)=>p.screenshot({path:`artifacts/${name}.png`,fullPage:true})
 const button=(page,cmd,value)=>page.locator(`[data-cmd="${cmd}"]${value===undefined?'':`[data-v="${value}"]`}`).last()
 const click=(page,cmd,value)=>button(page,cmd,value).click()
 const close=p=>click(p,'close')
+// Sala descartável. Nenhum comando de depuração é exposto no cliente.
+async function exerciseResources(){
+ const temp=store(db)
+ const {room,token,seat}=temp.enter({a:'create',name:'Teste de recursos'})
+ let g=apply(room.game,0,{a:'start'})
+ const assets=JSON.parse(readFileSync('private/game.json','utf8'))
+ for(const [deck,name] of [['itens','Cigarreira da Sorte'],['aliados','Grace Bechman'],['feiticos','Processo Alquímico']]){
+  const key=assets.decks[deck].find(k=>assets.cards[k].name===name)
+  const shop=g.table.find(c=>c.key===key)
+  if(shop)g=apply(g,0,{a:'card',id:shop.id,op:'hand'})
+  else{
+   const list=g.piles[deck]
+   list.unshift(...list.splice(list.indexOf(key),1))
+   g=apply(g,0,{a:'draw',deck,hand:true})
+  }
+ }
+ g=apply(g,0,{a:'roll',skill:'Observação',mod:0})
+ g.roll.dice=[1,4,6];g.roll.hits=1
+ temp.save(room,g);temp.close()
+ const p=await page()
+ await p.goto(url)
+ await p.evaluate(s=>localStorage.rooms=JSON.stringify({[s.code]:s}),{code:g.code,token,seat})
+ await p.goto(url+'/?e2e#'+g.code)
+ await p.waitForSelector('canvas[data-tiles="12"]')
+ await p.keyboard.press('r')
+ const lucky=p.locator('.resource').filter({hasText:'Cigarreira da Sorte'})
+ await lucky.locator('input[value="1"]').check()
+ await shot(p,'cigarreira')
+ await lucky.locator('[data-cmd=activate]').click()
+ await p.waitForSelector('#last button:has-text("1 5 6")')
+ await close(p)
+ await p.keyboard.press('v')
+ await p.fill('#horror','2')
+ await click(p,'injury')
+ await p.waitForSelector('.allocation')
+ await p.reload()
+ await p.waitForSelector('.allocation')
+ await p.fill('[data-field=damage]','1')
+ await p.fill('[data-field=horror]','1')
+ assert.match(await p.locator('#remaining').textContent(),/0 dano \/ 1 horror/)
+ await shot(p,'allocation')
+ await click(p,'allocate','')
+ await p.waitForSelector('.allocation',{state:'detached'})
+ await p.keyboard.press('e')
+ await p.waitForSelector('.resource:has-text("Dano 1/2 · Horror 1/3")')
+ await p.waitForSelector('.resource:has-text("Usado nesta rodada")')
+ await shot(p,'resources')
+ await p.locator('.resource').filter({hasText:'Processo Alquímico'}).locator('[data-cmd=activate]').click()
+ await p.waitForSelector('.allocation')
+ await click(p,'allocate','')
+ await p.waitForSelector('#modal #cost')
+ await click(p,'resolve','')
+ await p.waitForSelector('#modal h2:has-text("1/2")')
+ await close(p)
+ await p.keyboard.press('t')
+ await p.selectOption('#place','Armazém')
+ for(let n=0;n<3;n++){
+  await click(p,'token')
+  await p.waitForFunction(n=>document.querySelectorAll('#modal [data-cmd=piece]').length>0&&[...document.querySelectorAll('#modal [data-cmd=piece]')].filter(b=>b.textContent==='Perdição · Armazém').length>=n,n+1)
+ }
+ await p.waitForSelector('#modal [data-cmd=piece]:has-text("Anomalia · Ribeira")')
+ await p.waitForSelector('#modal canvas.effectPreview')
+ await shot(p,'anomaly')
+ await close(p)
+ await p.keyboard.press('x')
+ await click(p,'event','burst')
+ await p.waitForSelector('#unstable:has-text("Estação Ferroviária") .emptyStack')
+ await p.waitForTimeout(270)
+ await shot(p,'burst')
+ await p.keyboard.press('x')
+ await click(p,'event','doom')
+ await p.waitForSelector('#unstable img[src^="data:image"]')
+ await p.close()
+ console.log('Atalhos, Cigarreira, alocação, retomada, feitiço e explosão OK')
+}
+async function decide(pages,owner,expected){
+ for(let n=0;n<36;n++){
+  if(await owner.locator(expected).count()&&!await owner.locator('.guide button[data-v="decision"]').count())return
+  let found=false
+  for(const p of pages){
+   const button=p.locator('#modal [data-cmd=pick],#modal [data-cmd=shield][data-v=no],#modal [data-cmd=allocate][data-v=""]').first()
+   if(!await button.count())continue
+   const nonce=await p.locator('#modal').getAttribute('data-nonce')
+   await button.click()
+   await p.waitForFunction(nonce=>document.getElementById('modal').dataset.nonce!==nonce||!document.getElementById('modal').open,nonce)
+   found=true
+   break
+  }
+  if(!found)await owner.waitForTimeout(150)
+ }
+ throw new Error('Não terminou a sequência de decisões · '+expected)
+}
 async function page(width=1440,height=900){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width===1280});p.setDefaultTimeout(12000)
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -65,6 +159,17 @@ try{
  await click(b,'view','iso')
  await shot(a,'game')
  await shot(b,'compact')
+ await a.waitForSelector('#unstable img[src^="data:image"]')
+ await a.keyboard.press('h')
+ await a.waitForSelector('.hotkeys')
+ await close(a)
+ await a.keyboard.press('i')
+ await a.waitForSelector('#modal .reader img[src^="data:image"]')
+ await close(a)
+ const px=await a.evaluate(()=>window.__arkhamTest.piece('p0').x)
+ await a.keyboard.down('d')
+ await a.waitForFunction(x=>window.__arkhamTest.piece('p0').x<x-3,px)
+ await a.keyboard.up('d')
  await click(a,'view','top')
  await shot(a,'top')
  await click(a,'tab','Códice')
@@ -140,6 +245,7 @@ try{
  await a.waitForSelector('.round:has-text("Monstros")')
  await click(a,'open','monsters')
  await click(a,'monsters')
+ await decide([a,b],a,'#modal button:has-text("Prosseguir")')
  await a.waitForSelector('#modal button:has-text("Prosseguir")')
  await shot(a,'monsters')
  await click(a,'next')
@@ -188,15 +294,18 @@ try{
  await a.waitForSelector('#side small:has-text("Lanchonete da Velma")')
  await click(a,'open','myth')
  await click(a,'myth')
+ await decide([a,b],a,'#modal p:has-text("13 restantes")')
  await a.waitForSelector('#modal p:has-text("13 restantes")')
  await shot(a,'myth')
  await click(a,'myth')
+ await decide([a,b],a,'#modal p:has-text("12 restantes")')
  await a.waitForSelector('#modal p:has-text("12 restantes")')
  await close(a)
  await click(a,'next')
  await b.waitForSelector('.guide h3:has-text("Fase do Mito")')
  await click(b,'open','myth')
  for(const n of [11,10]){await click(b,'myth')
+ await decide([a,b],b,'#modal p:has-text("'+n+' restantes")')
  await b.waitForSelector('#modal p:has-text("'+n+' restantes")')}
  await close(b)
  await click(b,'next')
@@ -240,6 +349,8 @@ try{
  await b.waitForSelector('#feed p:has-text("Revelou")')
  await click(a,'open','admin');a.once('dialog',d=>d.accept())
  await click(a,'finish','Vitória')
- await b.waitForSelector('.round:has-text("Vitória")');assert.deepEqual(errors,[]);console.log('Partida, persistência, reconexão, Mito e encerramento OK')
+ await b.waitForSelector('.round:has-text("Vitória")')
+ await exerciseResources()
+ assert.deepEqual(errors,[]);console.log('Partida, persistência, reconexão, Mito e encerramento OK')
 }finally{if(browser){for(const p of browser.contexts().flatMap(c=>c.pages()))if(!p.isClosed())await shot(p,'last-'+p.viewportSize().width).catch(()=>{})
  await browser.close()}server.kill()}

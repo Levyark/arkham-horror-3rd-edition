@@ -17,8 +17,8 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 ## Primeira rodada
 
 1. Use **Escolher ação** no rodapé. O painel mostra os caminhos a partir da Estação Ferroviária. Mover até dois espaços é gratuito. O terceiro e o quarto custam $1 cada. Uma opção inicial é ir à Gazeta de Arkham e usar **Defender** para remover perdição. O arrasto livre continua disponível para posicionar peças sem registrar ação.
-2. Em testes guiados, inclua os modificadores dos bens antes de rolar. Se quiser rerrolar, escolha o custo antes de clicar no dado. Clique em **Aplicar resultado**. Para uma exceção prevista em uma carta, escolha **Resolver manualmente** e ajuste a mesa.
-3. Encerre os turnos. Em **Monstros**, escolha **Resolver fase dos monstros** para aplicar os ataques à ficha de cada investigador. Se precisar alocar dano a aliados ou escolher a ordem e os destinos, faça a fase à mão e clique em **Já resolvi manualmente**.
+2. Abra **Recursos** para consultar as cartas disponíveis. Os testes guiados já incluem os bônus compatíveis. Em **Equipamento**, desmarque do teste o que não pretende usar. Preencha o modificador somente com efeitos adicionais. Para a Cigarreira da Sorte, selecione um dado e clique em **+1 ao dado**. Confira os sucessos antes de **Aplicar resultado**.
+3. Em **Monstros**, escolha **Resolver fase dos monstros**. O líder ou anfitrião confirma a ordem e os empates. Cada jogador distribui as perdas entre os próprios recursos e a ficha. O que ficar sem alocação vai para o investigador. O jogo aguarda as respostas antes de resolver o próximo ataque.
 4. Em **Encontros**, use **Resolver encontro** e leia o trecho do seu local. O leitor permite rolar os dados sem fechar a carta. Encerre pelo botão da própria carta. Ao obter uma pista de evento, selecione **Recebi a pista**. Um investigador engajado normalmente perde o encontro.
 5. No **Mito**, cada jogador retira duas fichas, uma por vez. Resolva o texto adicional da carta antes da retirada seguinte. Se houver um investigador derrotado, abra sua ficha pelo avatar e selecione o sucessor durante esta fase.
 6. Na próxima fase de ação, use **Analisar** para passar pistas à ficha do cenário. Acompanhe o objetivo no rodapé e abra **Códice** para confirmar as transições. Os textos e desfechos continuam acessíveis nas cartas ampliadas.
@@ -30,12 +30,15 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 - **Ações** oferece movimento, concentração, defesa, análise, combate e troca de recursos. **Dados** usa CSPRNG e a regra comum de sucesso em 5 ou 6. Os rerrolamentos são controles assistidos; verifique custos de concentração, bênçãos/maldições e texto da carta.
 - **Encontro** compra em segredo. O leitor inspeciona a carta localmente. Depois use **Revelar**, **Recebi a pista**, **Sem pista · reinserir** ou entregue ou descarte conforme o texto. O conteúdo da mão só é enviado ao proprietário.
 - **Mito** retira fichas pelo servidor. O anfitrião pode alternar entre automação parcial e manual, avançar fases, corrigir fichas, turno e vitória/derrota. Consulte **Códice** e o Compêndio, que contém texto indexado e acesso às páginas dos manuais.
-- `D`: dados; `B`: baralhos; `M`: Mito; `C`: Compêndio; `Esc`: fechar painel.
+- **WASD** desloca a câmera na direção da vista. **1** e **2** alternam entre superior e isométrica. **Espaço** centraliza o seu investigador. **H** ou **?** abre a aba **Atalhos**. Use **R** para dados, **F** para ações, **E** para recursos, **V** para dano e horror e **I** para o descarte de eventos. O teclado respeita campos de texto e janelas abertas.
+- A carta pública ao lado do códice é a última do descarte de eventos. Clique nela ou no painel **Espaço instável** para ler e centralizar o espaço assinalado no mapa. Sem descarte, o local é a Estação Ferroviária.
+- Use **Dano e horror** para perdas simultâneas. Nos feitiços, escolha se quer pagar parte do custo com espólios. Os aliados e itens que atingem o limite de dano ou horror são descartados. A janela de decisão pode ser reaberta pelo aviso na mesa.
+- **Sala → Configurações** controla sons e animações neste navegador. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
 
 ## Validação de 13/12/2026
 
-- `npm.cmd test` executa 18 testes locais. Inclui o mapeamento das imagens do códice, regras das ações, privacidade e os três desfechos do cenário.
-- `npm.cmd run browser` usa dois perfis temporários do Chrome. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Ambos passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
+- `npm.cmd test` executa 34 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
+- `npm.cmd run browser` usa duas sessões para a partida e outra sala isolada para as cartas. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Chrome e Edge passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
 - Os testes usam banco separado e guardam capturas em `artifacts/`. Os PDFs são acessíveis pelo Compêndio em `/art/` a quem tiver acesso ao servidor. As imagens de cartas da mão são servidas pelo WebSocket após verificação do jogador.
 
 ## Documentos

@@ -6,7 +6,7 @@ import {check,apply,view,image} from './engine.js'
 import {store} from './store.js'
 const db=store(process.env.ARKHAM_DB||'private/rooms.sqlite')
 const files=new Map([['/','client/index.html'],['/catalog.json','private/catalog.json'],['/rules.json','private/rules.json']])
-for(const name of ['app.js','board.js','turn.js','styles.css'])files.set('/'+name,'client/'+name)
+for(const name of ['app.js','board.js','turn.js','effects.js','styles.css'])files.set('/'+name,'client/'+name)
 for(const name of readdirSync('private/art'))if(/\.(pdf|webp|obj)$/.test(name))files.set('/art/'+name,'private/art/'+name)
 for(const name of ['build/three.module.js','build/three.core.js','examples/jsm/controls/OrbitControls.js','examples/jsm/loaders/OBJLoader.js'])files.set('/'+name.split('/').pop(),'node_modules/three/'+name)
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webp':'image/webp','.pdf':'application/pdf','.obj':'text/plain'}
@@ -39,7 +39,7 @@ ws.on('connection',socket=>{
    }else if(msg.a==='image'){
     const file=image(room.game,seat,msg);let data=''
     try{data=readFileSync('private/cards/'+file).toString('base64')}catch{}
-    return send(socket,{picture:msg.id,data,side:room.game.table.find(t=>t.id===msg.id).side})
+    return send(socket,{picture:msg.id,data,side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else db.save(room,apply(room.game,seat,msg))
    broadcast(room)
   }catch(e){send(socket,{error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message})}

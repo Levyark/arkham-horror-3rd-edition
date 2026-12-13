@@ -1,0 +1,164 @@
+import {randomUUID} from 'node:crypto'
+
+// A fila é privada. A vista pública só informa quem deve decidir e as escolhas
+// do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
+export function decisions({creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+ const waiting=Symbol('aguardar')
+ const assignable=r=>r.hp>r.damage||r.san>r.horror
+ const prevent=r=>!r.spent&&r.when==='harm'
+ function harm(g,i,damage,horror,source,extra={}){
+  creatures.queue(g,{type:'harm',i,damage,horror,source,...extra})
+ }
+ function allocate(g,t,answer){
+  const i=t.i,p=g.players[i],items=kit.list(g,i)
+  const rows=answer.rows??[],used=new Set()
+  check(Array.isArray(rows)&&rows.length<=items.length,'Alocação inválida.')
+  let damage=t.damage,horror=t.horror,blackCat=0,dogHit=false
+  if(answer.cancelAttack){
+   const pat=items.find(r=>r.name==='Patavinas')
+   check(t.attack&&pat,'Esta carta não pode evitar o ataque.')
+   kit.discard(g,i,pat)
+   for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
+   creatures.report(g,p.name+' evitou os ataques')
+   return
+  }
+  if(answer.avoid){
+   const amulet=items.find(r=>r.name==='Amuleto da Mamãe'&&!r.spent)
+   check(amulet&&!t.direct,'Prevenção indisponível.')
+   if(answer.avoid==='damage'&&damage)damage--
+   else if(answer.avoid==='horror'&&horror)horror--
+   else check(false,'Não há perda desse tipo.')
+   kit.state(g,i,amulet).roundUsed=g.round
+  }
+  const applied=[]
+  for(const row of rows){
+   const r=items.find(x=>x.id===row.id),d=row.damage,h=row.horror
+   check(r&&!used.has(r.id)&&assignable(r)&&!t.direct,'Recurso indisponível.')
+   used.add(r.id)
+   check(Number.isInteger(d)&&d>=0&&d<=damage&&Number.isInteger(h)&&h>=0&&h<=horror,'Revise a quantidade distribuída.')
+   const state=kit.state(g,i,r)
+   const coat=d>=2&&r.name==='Colete à Prova de Balas'&&!r.spent
+   const elder=h>=2&&r.name==='Amuleto do Símbolo Ancestral'&&!r.spent
+   const actualD=d-Number(coat),actualH=h-Number(elder)
+   check(d+r.damage<=r.hp&&h+r.horror<=r.san,'O recurso não suporta essa quantidade.')
+   if(!d&&!h)continue
+   if(coat||elder)state.roundUsed=g.round
+   damage-=d;horror-=h
+   state.damage=r.damage+actualD;state.horror=r.horror+actualH
+   if(actualH&&r.name==='Gato Preto'&&t.spell)blackCat++
+   if(actualD&&r.name==='Cão de Rua')dogHit=true
+   applied.push({r,state,actualH})
+  }
+  p.stats.Vida=Math.max(0,p.stats.Vida-damage)
+  p.stats.Sanidade=Math.max(0,p.stats.Sanidade-horror)
+  for(const {r,state,actualH} of applied){
+   if(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san)kit.discard(g,i,r)
+   if(actualH&&r.name==='Amuleto de Fé'&&p.stats.Sanidade)p.stats.Sanidade=Math.min(people[p.hero].sanity,p.stats.Sanidade+1)
+  }
+  if(horror)trigger(g,i,'horror')
+  if(t.attack){
+   creatures.report(g,p.name+' · '+damage+' dano / '+horror+' horror · '+applied.length+' recurso(s)')
+   const enemy=creatures.monsters(g).find(x=>x.id===t.id)
+   if(enemy&&damage&&creatures.info(g,enemy).cultist)trigger(g,i,'human',t.id)
+   if(enemy&&(damage||dogHit)&&items.some(r=>r.name==='Cão de Rua'))damageMonster(g,i,enemy,1)
+  }
+  if(blackCat&&g.steps[0]?.type==='cast')g.steps[0].extra=(g.steps[0].extra||0)+blackCat
+  if(!p.stats.Vida||!p.stats.Sanidade){
+   const text=defeat(g,i)
+   if(text)g.log.push({i,text})
+  }
+ }
+ function ask(g,t,d){
+  g.steps.unshift(t)
+  g.question={nonce:randomUUID(),...d}
+ }
+ function advance(g){
+  while(g.status==='game'&&!g.question&&g.steps?.length){
+   const t=g.steps.shift()
+   if(t.type==='cast'){
+    if(!g.players[t.i].defeated)continueCast(g,t)
+    continue
+   }
+   if(t.type==='harm'){
+    if(g.players[t.i].defeated||!(t.damage||t.horror))continue
+    const items=kit.list(g,t.i)
+    const guard=g.players.findIndex((p,j)=>!p.defeated&&t.damage&&!t.noShield&&!t.declined?.includes(j)&&kit.list(g,j).some(r=>r.op==='shield'&&!r.spent))
+    if(!g.suspended&&!t.direct&&guard>=0){
+     ask(g,t,{type:'shield',seat:guard,target:t.i,damage:t.damage,title:'Proteção de Pele · '+t.source})
+     break
+    }
+    const possible=items.some(r=>r.hp>r.damage&&t.damage||r.san>r.horror&&t.horror||
+      prevent(r)&&(r.name==='Amuleto da Mamãe'||t.attack&&r.name==='Patavinas'))
+    if(!t.direct&&possible){
+     ask(g,t,{type:'harm',seat:t.i,title:t.source,damage:t.damage,horror:t.horror,attack:!!t.attack})
+     break
+    }
+    allocate(g,t,{})
+    continue
+   }
+   if(t.type==='heal'){
+    const key=t.mind?'horror':'damage',who=people[g.players[t.i].hero].name
+    const options=[['',who],...kit.list(g,t.i).filter(r=>r.type==='Aliado'&&r[key]).map(r=>[r.id,r.name+' · '+r[key]+(t.mind?' horror':' dano')])]
+    ask(g,t,{type:'pick',title:'Recuperar '+t.amount+' de '+(t.mind?'sanidade':'vida'),options,seat:t.i,personal:true})
+    break
+   }
+   if(t.type==='reckonFocus'){
+    const p=g.players[t.i]
+    if(p.defeated||!kit.has(g,t.i,'Olhar de Innsmouth'))continue
+    if(!p.focus.length){g.steps.unshift({type:'harm',i:t.i,damage:0,horror:1,source:'Olhar de Innsmouth'});continue}
+    ask(g,t,{type:'pick',title:'Acerto de Contas · Olhar de Innsmouth',seat:t.i,personal:true,
+     options:[...new Set(p.focus)].map(s=>[s,'Gastar concentração · '+s]).concat([['','Sofrer 1 horror']])})
+    break
+   }
+   if(t.type==='pickMove'){
+    if(g.players[t.i].defeated)continue
+    ask(g,t,{type:'pick',title:t.title,seat:t.i,options:t.spaces.map(s=>[s,s]),personal:true})
+    break
+   }
+   try{
+    creatures.step(g,t,(title,values)=>{
+     if(values.length===0)return
+     const options=values.map(x=>Array.isArray(x)?x:[x,x])
+     if(options.length===1)return options[0][0]
+     if(t.answer!==undefined){
+      check(options.some(([v])=>v===t.answer),'Opção inválida.')
+      return t.answer
+     }
+     ask(g,t,{type:'pick',title,options,seat:g.leader})
+     throw waiting
+    })
+   }catch(e){if(e!==waiting)throw e}
+  }
+ }
+ function answer(g,i,m){
+  const q=g.question,t=g.steps?.[0]
+  check(q&&t&&q.nonce===m.nonce,'Decisão já encerrada.')
+  check(i===q.seat||i===0&&q.type==='pick'&&!q.personal,'Aguarde a decisão do jogador.')
+  g.question=null
+  if(q.type==='pick'){
+   const option=q.options.find(([v])=>v===m.value)
+   check(option,'Selecione uma opção disponível.')
+   if(t.type==='heal'){
+    g.steps.shift()
+    heal(g,i,{op:t.mind?'mind':'life'},{ally:option[0]},t.amount)
+    return 'Recuperação aplicada'
+   }else if(t.type==='reckonFocus'){
+    g.steps.shift()
+    const focus=g.players[i].focus
+    if(option[0])focus.splice(focus.indexOf(option[0]),1)
+    else g.steps.unshift({type:'harm',i,damage:0,horror:1,source:'Olhar de Innsmouth'})
+   }else if(q.personal){g.steps.shift();creatures.relocate(g,i,option[0])}
+   else t.answer=m.value
+   return q.title+' · '+option[1]
+  }
+  if(q.type==='shield'){
+   t.declined=[...(t.declined||[]),i]
+   if(m.accept)cast(g,i,{...m,id:kit.list(g,i).find(r=>r.op==='shield'&&!r.spent)?.id},true)
+   return m.accept?'Teste de proteção':'Proteção dispensada'
+  }
+  g.steps.shift()
+  allocate(g,t,m)
+  return 'Alocação concluída · '+t.source
+ }
+ return {advance,answer,harm}
+}

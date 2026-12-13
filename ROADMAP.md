@@ -30,17 +30,20 @@
 - [x] Movimento por rotas, custos, defesa, análise, concentração, trocas de fichas e testes guiados.
 - [x] Ativação dos monstros, patrulha, engajamento, combate, evasão, derrota e substituição do investigador.
 - [x] Leitor de encontro com dados e descarte, desfechos #5 e #9, entrada e encontro no Futuro, acerto de contas dos cultistas.
-- [ ] Efeitos condicionais de encontros, alocação de dano e horror em recursos, exceções de monstros e escolhas de empate.
+- [x] Decisões de ordem, presa, rota, aparição e perdição. Distribuição de perdas, descarte por limite e cura de aliados.
+- [x] Registro dos 110 recursos de Azathoth, avisos de ativação, testes de feitiços, efeitos de equipamentos, condições de uso e descontos na vitrine.
+- [ ] Automatizar textos condicionais de encontros, exceções de monstros, talentos de investigador e combinações restantes de cartas.
 - [ ] Variantes, modos de dificuldade e expansão gradual dos outros cenários.
 
 ## Marco 5 — UX e recursos · base entregue
 - [x] Compêndio pesquisável; textos locais; referências de página para Aprenda a Jogar, Guia e FAQ.
 - [x] Tema inspirado no caso fornecido, arquivo, área de jogador, vitrine, chat e histórico.
 - [x] Carga sob demanda dos PDFs, cartas e faces; qualidade baixa e tela cheia.
-- [ ] Undo seguro, notificações sonoras autorizadas, controles configuráveis e escolha entre trajetos equivalentes.
+- [x] Descarte de eventos visível, indicação de espaço instável, WASD, atalhos, animações de cartas, perdição, pistas, anomalias, explosão de portais e sons opcionais.
+- [ ] Desfazer seguro, remapeamento de teclas e escolha de trajetos equivalentes do investigador.
 
 ## Marco 6 — Verificação · base entregue
-- [x] 18 testes do motor com preparação, visibilidade, lugares, persistência, fases, ações, monstros e desfechos.
+- [x] 34 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
 - [x] Playwright com dois perfis em Chrome e Edge, três resoluções, salvamento, reconexão, privacidade e cartas 4, 6 e 7.
 - [x] Capturas para auditoria de layout, OCR do códice e registro visual local.
 - [ ] Aparelho móvel físico, rede LAN com firewall, queda brusca/crash do processo e carga com seis navegadores.
@@ -48,8 +51,8 @@
 
 ## Próximos passos prioritários
 
-1. Dar à mesa escolha explícita de empates de aparição, presa e rota, além de alocação de dano em aliados antes de aplicar ataques.
-2. Completar efeitos especiais de cartas de investigador e monstros. Ampliar os encontros de evento com escolhas por local.
+1. Implementar os textos de eventos de Azathoth por espaço, com custos e escolhas conectados à fila de decisões.
+2. Completar as exceções de monstros, poderes dos investigadores, efeitos de pactos e condições.
 3. Cobrir decisões e desfechos de ponta a ponta em navegador, testar aparelho real e seis lugares simultâneos.
 4. Prover exportação e restauração privadas com snapshot consistente e migração versionada.
 5. Avaliar LAN em rede controlada antes de considerar hospedagem.

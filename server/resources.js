@@ -1,0 +1,165 @@
+// Recorte do save 1.1 v8. As chaves são os nomes locais. As imagens e os
+// textos integrais continuam no acervo privado.
+const rules=new Map()
+function rule(names,hint,props={}){
+ for(const name of names.split('|'))rules.set(name,{...rules.get(name),hint,...props})
+}
+const prices=[1,5,4,2,3,2,1,3,5,2,6,4,5,4,2,6,4,1,3,6,4,2,5,3,1,4,4,3]
+const curiosity=[0,1,3,4,7,9,10,11,12,13,14,15,16,18,20,22,23,24,27]
+const capacity={
+ 'Colete à Prova de Balas':[4,0],'Analgésicos':[2,0],'Casaco de Couro':[3,0],
+ 'Amuleto do Símbolo Ancestral':[2,4],'Coragem Líquida':[0,2],'Amuleto de Fé':[0,3],
+ 'Grace Bechman':[2,3],'Lewis Hayes':[1,4],'Gabriel Carillo':[2,1],'Delphinia Bell':[1,4],
+ 'Sachico Higa':[4,1],'Jenica Capra':[2,3],'Henry Wan':[2,3],'Zora Larson':[2,2],
+ 'Leland Williams':[3,2],'Alice Luxley':[3,2],'Arthur Johnson':[3,3],'Tetsuo Mori':[4,1],
+ 'Daniel Chesterfield':[3,1],'Lita Chantler':[3,3],'Uísque Contrabandeado':[0,3],
+ 'Cão de Rua':[3,1],'Ezra Graves':[3,2],'Gato de Rua':[1,2],'Cão de Caça':[2,2],
+ 'Gato Preto':[1,3],'Homúnculo de Madeira':[3,0],'Dayana Esperence':[2,3]
+}
+const allies=['Daniel Chesterfield','Lita Chantler','Cão de Rua','Ezra Graves','Gato de Rua','Cão de Caça','Gato Preto','Dayana Esperence']
+const talents=['Benção Sombria','Coveiro','Artista','Policial de Arkham','Membro do Clube Clover','Olhar de Innsmouth','Atendente na Lanchonete','Estivador','Acesso aos Livros Raros','Bico como Repórter']
+const dice=(names,op,hint,extra={})=>rule(names,hint,{op,when:'dice',once:true,...extra})
+dice('Cigarreira da Sorte','plus','Some 1 a um dado à escolha.')
+dice('Pé de Coelho|Arthur Johnson','one','Rerrole um dado.')
+dice('A Torre','all','Rerrole um dado ou todos.')
+dice('Manual de Astronomia','localDoom','Rerrole até um dado por perdição aqui.',{hands:1})
+dice('Chave Prateada','many','Rerrole dados de Conhecimento ou Observação.')
+dice('Cão de Caça','district','Rerrole até um dado por pista na vizinhança.')
+dice('Homúnculo de Madeira','all','No ataque, rerrole um dado ou todos.',{during:'Atacar'})
+dice('Dayana Esperence','all','Ao lançar um feitiço, rerrole um dado ou todos.',{during:'Feitiço'})
+dice('Daniel Chesterfield','pact','Rerrole dados e receba um pacto se necessário.')
+dice('Busca por Isabelle','isabelle','Sofra um dano e um horror para rerrolar dados.')
+dice('Gêmeas .45 da Jenny|Derringer .41','plus','No ataque, some 1 a um dado.',{during:'Atacar',once:false})
+dice('Gato de Rua','cat','Descarte para obter dois sucessos na evasão.',{during:'Evadir',once:false})
+rule('Alice Luxley','Antes de rolar, acrescente um dado por pista sua ou na vizinhança.',{when:'before',once:true})
+rule('Relógio de Bolso|Gabriel Carillo','Uma ação extra por turno.',{extra:1})
+rule('Colete à Prova de Balas','Ao receber dois danos ou mais nesta carta, evite um.',{once:true,when:'harm'})
+rule('Amuleto do Símbolo Ancestral','Ao receber dois horrores ou mais nesta carta, evite um.',{once:true,when:'harm'})
+rule('Amuleto da Mamãe','Evite um dano ou um horror.',{once:true,when:'harm'})
+rule('Patavinas','Descarte antes do ataque para esgotar os monstros engajados.',{when:'harm'})
+rule('Amuleto de Fé','Ao receber horror nesta carta, recupere uma sanidade.')
+rule('Analgésicos|Coragem Líquida','Distribua as perdas até o limite impresso.')
+rule('Cão de Rua','Revida um dano se o monstro ferir você ou este aliado.')
+rule('Lita Chantler','Um dano extra quando um investigador ferir um monstro neste espaço.')
+rule('Manto Esfarrapado','Monstros não épicos ignoram você até serem atacados ou feridos.')
+rule('Roupas Chiques|Henry Wan','Pague metade do preço de um item, arredondando para cima.',{once:true,when:'shop'})
+rule('Leland Williams','Ao receber do baralho, ganhe uma curiosidade.')
+rule('Gato Preto','Um sucesso extra se este aliado receber horror ao lançar um feitiço.')
+rule('Dinamite','Descarte durante o ataque para causar cinco danos aos engajados.',{when:'dice',during:'Atacar',op:'blast'})
+rule('Benção Sombria','Sucessos em 4–6. Confira o pacto no acerto de contas.')
+rule('Ás de Paus|Senso de Moda Impecável','Uma concentração permite rerrolar vários dados.')
+rule('Olhar de Innsmouth','Rerrolagem por horror sofrido. No acerto, gaste concentração ou sofra horror.')
+rule('Policial de Arkham','Mais uma concentração e +1 Observação nos encontros.',{focus:1})
+rule('A Lua|Sinergia','Aumente o limite de concentração em um.',{focus:1})
+rule('Acesso aos Livros Raros','Após um encontro na Universidade do Miskatonic. Fora deste mapa.')
+rule('Tudo Faz Sentido','Some um a cada dado ao analisar.')
+rule('Superar Todas as Adversidades','Permite duas concentrações por proficiência.')
+rule('Mente Analítica','No limite de concentração, +1 dado de Conhecimento ou Observação.')
+rule('Gabriel|Motocicleta','Movimento de três espaços ou quatro pagando $1.',{transport:true})
+rule('Souvenir Precioso','Ao receber uma pista, remova dois horrores desta carta.')
+rule('Ás de Espadas','Ao gastar concentração para rerrolar, recupere uma sanidade.',{when:'focusSpent',op:'restore'})
+rule('Bico como Repórter','+1 ao analisar e $2 por receber uma pista.')
+rule('Busca pela Verdade|Foto Misteriosa','Ao ganhar uma pista, escolha uma proficiência.',{when:'clue',op:'focus'})
+rule('Herança de Hiperbórea','Concentre-se após lançar um feitiço.',{when:'cast',op:'focus'})
+rule('Sangue de Bruxa','Repita uma ação. Após gastar espólios, recupere um por rodada.',{when:'action',op:'repeat'})
+rule('O Rei de Amarelo','Após sofrer horror, analise uma pista.',{when:'horror',op:'analyse',once:true})
+rule('Estátua Grotesca','Após analisar, sofra um horror para analisar outra pista.',{when:'analysed',op:'statue'})
+rule('Jenica Capra','Após derrotar um monstro no ataque, remova uma perdição aqui.',{when:'kill',op:'ward'})
+rule('Tetsuo Mori','Após derrotar um monstro no ataque, analise uma pista.',{when:'kill',op:'analyse'})
+rule('Algemas','Derrote um humano após dano ou desengajamento.',{when:'human',op:'cuffs',once:true})
+rule('Caldeira Velha','Após mover, cause dois danos a esta carta e a um monstro engajado.',{when:'moved',op:'car'})
+for(const [names,during,bonus,hands] of [
+ ['Lupa|Bico como Repórter','Analisar',1,1],['Escritura do Oculto','Analisar',2,1],
+ ['Casaco de Couro','Evadir',1,0],['Página Secreta','Defender',2,1],['Códice de Outro Mundo','Defender',3,1],
+ ['Grace Bechman','Defender',2,0],['Astrolábio','Defender','clues',2],
+ ['Lewis Hayes','Feitiço',2,0],['Pergaminho Místico','Feitiço',2,0],['Tomo Místico','Feitiço',3,1],
+ ['Bengala de Mágico','Feitiço',2,1],['Faca da Grand-mère','Atacar|Feitiço',2,1],
+ ['Thompson .45|Espingarda','Atacar',5,2],['Datilógrafa de Chicago|Becky','Atacar',4,2],
+ ['Gêmeas .45 da Jenny','Atacar',3,2],['Revólver .38|Revólver de Trabalho','Atacar',2,1],
+ ['Pistola Automática .45','Atacar',3,1],['Faca|Chave Inglesa','Atacar',1,1],['Sachico Higa','Atacar',2,0],
+ ['Derringer .41','Atacar',0,1]
+]){
+ for(const n of names.split('|'))rule(n,rules.get(n)?.hint||during+' · '+(bonus==='clues'?'um dado por pista':'+'+bonus+' dados'),{bonus,during,hands:n==='Bico como Repórter'?0:hands})
+}
+for(const [n,op,hint] of [
+ ['Kit de Primeiros Socorros','life','Recupere uma vida de investigador ou aliado aqui.'],
+ ['Contos de Fadas dos Irmãos Grimm','mind','Recupere uma sanidade de um investigador aqui.'],
+ ['Zora Larson','mind','Recupere uma sanidade de investigador ou aliado aqui.'],
+ ['Delphinia Bell','delphinia','Gaste um espólio para se concentrar acima do limite.'],
+ ['Soro Misterioso','serum','Descarte, recupere toda a vida e sanidade e concentre-se mesmo acima do limite.'],
+ ['Ezra Graves','ezra','Pague dois espólios e um horror direto para receber um aliado.'],
+ ['Bagagem Abandonada','bag','Teste Observação −1 para recolher os dois itens guardados.']
+])rule(n,hint,{when:'action',op})
+for(const [n,nb,skill] of [
+ ['Coveiro','ribeira','Força'],['Artista','distrito_comercial','Influência'],['Estivador','distrito_comercial','Força'],
+ ['Atendente na Lanchonete','zona_leste','Influência'],['Membro da Gangue O’Bannion','','Força']
+])rule(n,'Após coletar, teste '+skill+' para ganhar $2.',{when:'collect',op:'job',nb,skill})
+rule('Uísque Contrabandeado','Coloque um horror nesta carta para ganhar $2.',{when:'collect',op:'whisky',nb:'centro|distrito_comercial'})
+rule('Membro do Clube Clover','No Centro, pague $2 e ganhe o resultado de um dado.',{when:'collect',op:'club',nb:'centro'})
+for(const [n,op,cost,hands,hint,when='action'] of [
+ ['Aprisionar','bind',1,0,'Teste Conhecimento com a evasão do alvo para esgotá-lo.'],
+ ['Secagem','wither',2,0,'Conhecimento −1 contra monstro aqui ou adjacente.'],
+ ['Intervenção','assist',2,2,'Some sucessos de Conhecimento −1 ao teste de outro investigador.','assist'],
+ ['Processo Alquímico','gold',1,0,'Ganhe $1 por sucesso de Conhecimento.'],
+ ['Perda de Vigor','boost',1,1,'Some sucessos de Conhecimento −1 ao ataque.','attack'],
+ ['Viagem Astral','travel',1,1,'Mova dois espaços mais um por sucesso.'],
+ ['Proteção de Pele|Proteção da Pele','shield',1,1,'Previna dano com um teste de Conhecimento.','harm'],
+ ['Encontrar Portal','portal',2,0,'Se passar, escolha um espaço com perdição.'],
+ ['Palavras de Cura','heal',1,2,'Conhecimento −1 para curar neste espaço.'],
+ ["Névoas de R'lyeh|Névoas de R’lyeh",'mist',1,0,'Use Conhecimento ao evadir.','evade'],
+ ['Tempestade de Espíritos','storm',1,0,'Use Conhecimento ao atacar.','attack']
+])rule(n,hint,{op,when,cost,hands,once:op==='assist'||op==='shield'})
+
+export function inventory(catalog,cards,decks){
+ const {people,assets,spots}=catalog
+ const entries=new Map()
+ for(const [name,a] of Object.entries(assets)){
+  const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
+  entries.set(name,{type:a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),...rules.get(name)})
+ }
+ for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
+  const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
+  const type=deck==='aliados'||allies.includes(name)?'Aliado':deck==='feiticos'?'Feitiço':talents.includes(name)?'Talento':'Item'
+  entries.set(key,{type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index)})
+ }
+ function list(g,i){
+  const p=g.players[i]
+  const result=[]
+  const add=(id,name,def,state)=>{
+   if(!def)return
+   result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,spent:state?.roundUsed===g.round})
+  }
+  for(const name of p.assets||[])add('base:'+name,name,entries.get(name),p.gear?.[name])
+  for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key].name,entries.get(c.key),c)
+  return result
+ }
+ function state(g,i,r){
+  if(!r.id.startsWith('base:'))return g.table.find(c=>c.id===r.id&&c.owner===i)
+  const p=g.players[i];p.gear??={};return p.gear[r.name]??={}
+ }
+ function discard(g,i,r){
+  const p=g.players[i]
+  if(r.id.startsWith('base:')){p.assets=p.assets.filter(n=>n!==r.name);delete p.gear?.[r.name];return}
+  const c=state(g,i,r)
+  if(!c)return
+  g.table.splice(g.table.indexOf(c),1)
+  g.piles[cards[c.key].deck].push(c.key)
+  if(c.stored)g.piles.itens.push(...c.stored)
+ }
+ const has=(g,i,name)=>list(g,i).some(r=>r.name===name)
+ function focusLimit(g,i){
+  const p=g.players[i],h=people[p.hero],items=list(g,i)
+  const base=p.hero==='dexter-drake'?items.filter(r=>r.type==='Feitiço').length:Number(h.focusLimit)
+  return Number.isFinite(base)?base+items.reduce((n,r)=>n+(r.focus||0),0):99
+ }
+ function skill(g,i,key){
+  const p=g.players[i]
+  let value=people[p.hero].skills[key]+p.focus.filter(k=>k===key).length
+  if(key==='Observação'&&g.phase===2&&has(g,i,'Policial de Arkham'))value++
+  g.players.forEach((q,j)=>{if(i!==j&&q.spot===p.spot&&q.focus.includes(key)&&has(g,j,'Sinergia'))value++})
+  return value
+ }
+ const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[g.players[i].spot][2]).length
+ const limit=(g,i)=>(g.players[i].limit??2)+list(g,i).filter(r=>r.extra).length
+ return {list,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+}

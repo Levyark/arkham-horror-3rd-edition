@@ -1,0 +1,142 @@
+const $=id=>document.getElementById(id)
+export const keys={r:'dice',b:'decks',m:'myth',c:'library',f:'actions',e:'resources',t:'tokens',n:'monsters',x:'codex',i:'unstable',h:'shortcuts','?':'shortcuts',v:'injury'}
+const labels={dice:'Rolar dados',decks:'Baralhos',myth:'Mito',library:'Compêndio',actions:'Ações',resources:'Recursos e efeitos',tokens:'Peças',monsters:'Monstros',codex:'Códice',unstable:'Espaço instável',shortcuts:'Atalhos',injury:'Dano e horror'}
+export function shortcuts(){
+ const entries=[['W A S D','Deslocar a câmera'],['1 / 2','Superior / Isométrica'],['Espaço','Meu local'],['Esc','Fechar janela'],...Object.entries(keys).filter(([k])=>k!=='?').map(([k,v])=>[k.toUpperCase(),labels[v]])]
+ return ['Atalhos da mesa','<div class="hotkeys">'+entries.map(([k,label])=>`<div><kbd>${k}</kbd> ${label}</div>`).join('')+'</div><p>Arraste para girar, use o botão direito para deslocar e a roda para ampliar. Clique com o botão direito em um espaço para colocar uma peça.</p>']
+}
+export function effects(C,{btn,esc,img,options,opts,cardImage}){
+ const fast=r=>r.available&&!['before','harm'].includes(r.when)
+ const alerts=g=>g.resources.filter(fast)
+ const select=(field,entries,label)=>`<label>${label}<select data-field="${field}">${options(entries)}</select></label>`
+ const opt=(key,text,value='1')=>`<label class="check"><input type="checkbox" data-field="${key}" value="${esc(value)}">${esc(text)}</label>`
+ const cover=(g,r)=>r.id.startsWith('base:')?btn('asset',img(C.assets[r.name].image),r.name,'cover'):btn('card',cardImage(g.table.find(c=>c.id===r.id)),r.id,'cover')
+ const stat=r=>[r.hp?'Dano '+r.damage+'/'+r.hp:'',r.san?'Horror '+r.horror+'/'+r.san:''].filter(Boolean).join(' · ')
+ function pay(p,r){
+  const n=Math.min(p.stats.Espólios,r.cost)
+  return `<div class="row"><strong>Custo · ${r.cost} horror</strong>${n?select('loot',Array.from({length:n+1},(_,j)=>[j,j+' espólio(s)']),'Substituir por'):''}${p.hero==='agnes-baker'?opt('blood','Magia de Sangue · sofrer dano'):''}</div>`
+ }
+ function patient(g,i,allies=true){
+  const p=g.players[i]
+  const entries=g.players.flatMap((q,j)=>!q.defeated&&q.spot===p.spot?[[j,q.name+' · '+q.stats.Vida+' vida / '+q.stats.Sanidade+' sanidade']]:[])
+  if(allies)for(const a of g.resources.filter(r=>r.type==='Aliado'&&(r.damage||r.horror)))entries.push(['a'+a.id,a.name+' · '+stat(a)])
+  entries.sort(([j])=>j===i?-1:0)
+  return select('patient',entries,'Recuperar')
+ }
+ function controls(g,i,r){
+  if(!fast(r))return ''
+  const p=g.players[i],op=r.op
+  let fields=r.cost?pay(p,r):''
+  if(r.targetIDs)fields+=select('monster',r.targetIDs.map(id=>{const c=g.table.find(x=>x.id===id);return [id,c.name.split(' - ')[0]+' · '+c.spot]}),'Monstro')
+  if(['focus','serum','delphinia'].includes(op)){
+   fields+=select('key',Object.keys(C.people[p.hero].skills).map(k=>[k,k]),'Concentrar')
+   if(op==='focus'&&p.focus.length>=g.focusLimit)fields+=select('drop',p.focus.map(k=>[k,k]),'Substituir')
+  }
+  if(op==='repeat')fields+=select('action',p.used.map(k=>[k,k]),'Repetir')
+  if(['life','mind'].includes(op))fields+=patient(g,i,r.name!=='Contos de Fadas dos Irmãos Grimm')
+  if(r.when==='dice'&&!['blast','cat'].includes(op)){
+   const single=['plus','one'].includes(op)
+   fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${v===6&&op==='plus'?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
+  }
+  return `<div class="activation" data-id="${esc(r.id)}">${fields}${btn('activate',op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
+ }
+ function entry(g,i,r){
+  const status=r.spent&&r.once?'Usado nesta rodada':fast(r)?'Disponível':r.when==='before'?'Antes do teste':r.when==='harm'?'Ao sofrer perdas':r.when==='shop'?'Na vitrine':r.once?'Uma vez por rodada':r.when?'Condicional':'Contínuo'
+  return `<article class="resource ${fast(r)?'lit':''}">${cover(g,r)}<div><small>${r.type} · ${status} ${stat(r)?' · '+stat(r):''}</small><h3>${esc(r.name)}</h3><div>${esc(r.hint)}</div>${controls(g,i,r)}</div></article>`
+ }
+ function panel(g,i){
+  const items=[...g.resources].sort((a,b)=>Number(fast(b))-Number(fast(a)))
+  return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${before(g)}${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
+ }
+ function before(g){
+  const alice=g.resources.find(r=>r.available&&r.when==='before')
+  const held=g.resources.filter(r=>r.hands&&r.bonus!==undefined)
+  return (alice?opt('alice','Alice Luxley · +'+alice.value+' dados nesta rolagem'):'')+(held.length?`<details><summary>Equipamento · duas mãos</summary><p>Os bônus compatíveis entram automaticamente. Marque para deixar de usar no próximo teste.</p>${held.map(r=>opt('skip',r.name+' · '+r.hands+' mão(s)',r.id)).join('')}</details>`:'')
+ }
+ function inline(g,i){
+  if(g.question)return btn('open','Decisão pendente','decision','primary')
+  const items=alerts(g),active=items.filter(r=>['dice','assist'].includes(r.when))
+  const other=items.filter(r=>!active.includes(r))
+  let html=active.map(r=>entry(g,i,r)).join('')
+  const t=g.test
+  if(t?.i===i&&t.ability?.op==='heal')html+=patient(g,i)
+  if(g.rolling&&g.roll.i===i&&g.players[i].focus.length&&g.resources.some(r=>['Senso de Moda Impecável','Ás de Paus','Olhar de Innsmouth'].includes(r.name))){
+   html+=`<details class="multiple"><summary>Rerrolar vários com concentração</summary>${select('focus',g.players[i].focus.map(k=>[k,k]),'Gastar')}<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="checkbox" value="${j}"><span>${v}</span></label>`).join('')}</div>${btn('multiple','Rerrolar seleção')}</details>`
+  }
+  const bonus=g.bonuses?.length?'<p class="rollBenefits">Bônus aplicados · '+esc(g.bonuses.join(' · '))+'</p>':''
+  return bonus+html+(other.length?btn('open','Disponível · '+other.map(r=>esc(r.name)).join(' · '),'resources','ready wide'):'')
+ }
+ function shop(g,c){
+  if(c.price&&g.auto){
+   const discounts=g.resources.filter(r=>r.when==='shop'&&!r.spent)
+   return '<div class="row">'+btn('buy','Pagar $'+c.price,'','primary')+discounts.map(r=>btn('buy',esc(r.name)+' · $'+Math.ceil(c.price/2),r.id)).join('')+'</div>'
+  }
+  const r=g.resources.find(x=>x.id===c.id)
+  return r?`<p>${esc(r.hint)} ${stat(r)}</p>${btn('open',fast(r)?'Ativar recurso':'Ver recursos','resources')}`:''
+ }
+ function injury(){
+  return ['Dano e horror',`<p>Informe as perdas simultâneas de uma carta. Você poderá distribuí-las entre os recursos compatíveis.</p><div class="row"><label>Dano<input type="number" id="damage" min="0" max="99" value="1"></label><label>Horror<input type="number" id="horror" min="0" max="99" value="0"></label></div>${opt('direct','Perda direta · aplicar só ao investigador')}${btn('injury','Aplicar perdas','','primary')}`]
+ }
+
+ function decision(g,i){
+  const q=g.question,p=g.players[i],rs=g.resources
+  if(!q)return ['Decisão concluída','']
+  if(q.type==='waiting')return ['Aguardando '+esc(g.players[q.seat].name),'O jogo continuará assim que a decisão for tomada.']
+  if(q.type==='pick')return [esc(q.title),`<div class="decision"><p>${q.personal?'Escolha uma opção.':'Decisão da mesa · líder '+esc(g.players[q.seat].name)}</p>${q.options.map(([,label],j)=>btn('pick',esc(label),j,'wide')).join('')}</div>`]
+  if(q.type==='shield')return [esc(q.title),`<p>${esc(g.players[q.target].name)} vai sofrer ${q.damage} dano(s).</p>${pay(p,rs.find(r=>r.op==='shield'&&!r.spent))}${btn('shield','Lançar proteção','yes','primary')} ${btn('shield','Passar','no')}`]
+  const rows=rs.filter(r=>q.damage&&r.hp>r.damage||q.horror&&r.san>r.horror)
+  const avoid=rs.some(r=>!r.spent&&r.name==='Amuleto da Mamãe')
+  const limit=(k,cap,max)=>`<label>${k==='damage'?'Dano':'Horror'}<input data-field="${k}" value="0" type="number" min="0" max="${Math.min(cap,max)}" ${cap&&max?'':'disabled'}></label>`
+  return ['Distribuir perdas',`<p>${esc(q.title)} · ${q.damage} dano / ${q.horror} horror</p>
+  ${q.attack&&rs.some(r=>r.name==='Patavinas')?btn('allocate','Descartar Patavinas e evitar o ataque','cancel'):''}
+  ${avoid?select('avoid',[['','Guardar para depois'],...(q.damage?[['damage','Evitar 1 dano']]:[]),...(q.horror?[['horror','Evitar 1 horror']]:[])],'Amuleto da Mamãe'):''}
+  ${rows.map(r=>`<div class="allocation" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${stat(r)}</small>${r.when==='harm'&&!r.spent?'<small>'+esc(r.hint)+'</small>':''}</div>${limit('damage',r.hp-r.damage,q.damage)}${limit('horror',r.san-r.horror,q.horror)}</div>`).join('')}
+  <p>Ao atingir o limite de dano ou horror, o recurso é descartado.</p><strong id="remaining" aria-live="polite"></strong>
+  ${btn('allocate','Confirmar distribuição','','primary wide')}`]
+ }
+ function collect(el=document){
+  const value=key=>el.querySelector('[data-field="'+key+'"]')?.value
+  const checked=k=>!!el.querySelector('[data-field="'+k+'"]:checked')
+  const patient=value('patient')
+  return {target:value('monster'),loot:+value('loot')||0,blood:checked('blood'),direct:checked('direct'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
+   player:patient&&!patient.startsWith('a')?+patient:undefined,ally:patient?.startsWith('a')?patient.slice(1):undefined,
+   alice:!!document.querySelector('[data-field="alice"]:checked'),skip:[...document.querySelectorAll('[data-field="skip"]:checked')].map(x=>x.value),
+   indices:[...el.querySelectorAll('.pickDice input:checked')].map(x=>+x.value)}
+ }
+ function allocation(g){
+  const q=g.question
+  if(!q||!$('remaining'))return
+  const avoid=document.querySelector('[data-field="avoid"]')?.value
+  let d=q.damage-Number(avoid==='damage'),h=q.horror-Number(avoid==='horror')
+  const rows=[...document.querySelectorAll('.allocation')].map(el=>{
+   const [damage,horror]=[...el.querySelectorAll('input')].map(x=>+x.value)
+   d-=damage;h-=horror
+   return {id:el.dataset.id,damage,horror}
+  })
+  const p=g.players[q.seat],invalid=d<0||h<0||rows.some(r=>r.damage<0||r.horror<0)||!!document.querySelector('.allocation input:invalid')
+  $('remaining').textContent=invalid?'Revise os limites e a quantidade distribuída.':C.people[p.hero].name+' · '+d+' dano / '+h+' horror'+(p.stats.Vida<=d||p.stats.Sanidade<=h?' · Risco de derrota':'')
+  document.querySelector('[data-cmd="allocate"][data-v=""]').disabled=invalid
+  return {rows,avoid}
+ }
+ return {alerts,entry,panel,before,inline,decision,injury,collect,shop,allocation}
+}
+
+let audio
+export const soundOn=()=>localStorage.arkhamSound!=='off'
+function initAudio(){
+ if(!soundOn()||!window.AudioContext)return
+ audio??=new AudioContext()
+ if(audio.state==='suspended')audio.resume().catch(()=>{})
+}
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,initAudio,{passive:true})
+export function sound(kind){
+ if(!audio||!soundOn()||audio.state!=='running')return
+ const notes={Perdição:[[142,45,.62]],Pista:[[659,662,.31],[988,990,.42]],Anomalia:[[105,302,.92],[159,301,1.2]],burst:[[64,228,.73],[257,46,1.2],[127,48,1.3]],card:[[380,94,.095],[540,160,.065]],dice:[[760,260,.05],[520,240,.07],[650,212,.08]]}
+ notes[kind]?.forEach(([from,to,duration],i)=>{
+  const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*(kind==='card'?.035:.085)
+  osc.type=kind==='Pista'?'sine':'triangle'
+  osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+duration)
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.066,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+duration+.02)
+ })
+}

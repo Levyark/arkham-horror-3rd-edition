@@ -1,12 +1,12 @@
-import {randomInt} from 'node:crypto'
-
-export function actions({people,check,creatures,remove,draw}){
- function spend(g,i,name){
+export function actions({people,check,creatures,remove,kit,powers}){
+ function spend(g,i,name,exception=false){
   const p=g.players[i]
   check(g.turn===i&&g.phase===0&&!p.defeated,'Aguarde sua vez na fase de ação.')
   check(!g.test,'Resolva primeiro o teste em andamento.')
-  check(p.used.length<(p.limit??2)&&!p.used.includes(name),'Ação repetida ou limite de ações atingido.')
-  check(!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
+  check(p.used.length<kit.limit(g,i)&&!p.used.includes(name),'Ação repetida ou limite de ações atingido.')
+  check(exception||!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
+  if(g.triggers)delete g.triggers[i]
+  g.liveRoll=null
   p.used.push(name)
  }
  function begin(g,i,m){
@@ -17,16 +17,11 @@ export function actions({people,check,creatures,remove,draw}){
    const move=creatures.moves(g,i).find(x=>x.spot===m.spot)
    check(move,'Destino fora do alcance, bloqueado ou sem dinheiro suficiente.')
    p.stats.Dinheiro-=move.cost
-   creatures.relocate(g,i,move.spot)
+   creatures.relocate(g,i,move.spot);powers.trigger(g,i,'moved')
    return 'Moveu · '+move.path.join(' → ')+(move.cost?' · −$'+move.cost:'')
   }
   if(name==='Concentrar'){
-   check(Object.hasOwn(h.skills,m.key)&&!p.focus.includes(m.key),'Escolha uma proficiência ainda sem concentração.')
-   if(p.focus.length>=Number(h.focusLimit)){
-    check(p.focus.includes(m.drop),'Escolha uma concentração para substituir.')
-    p.focus.splice(p.focus.indexOf(m.drop),1)
-   }
-   p.focus.push(m.key);return 'Concentração · '+m.key
+   powers.focus(g,i,m);return 'Concentração · '+m.key
   }
   let skill='Observação',mod=m.mod??0,id=null
   check(Number.isInteger(mod)&&Math.abs(mod)<=30,'Modificador inválido.')
@@ -48,23 +43,24 @@ export function actions({people,check,creatures,remove,draw}){
    mod+=Math.min(...enemies.map(c=>creatures.info(g,c).evade))
   }
   if(name==='Carta 9'){skill='Conhecimento';mod-=2}
-  const n=Math.max(1,Math.min(35,h.skills[skill]+Number(p.focus.includes(skill))+mod))
   g.test={i,name,spot:p.spot,id}
-  g.roll={i,skill,dice:Array.from({length:n},()=>randomInt(1,7)),mod}
-  g.roll.hits=g.roll.dice.filter(x=>x>=5).length
+  powers.roll(g,i,skill,mod,name,m)
   return name+' · '+skill+' · '+g.roll.dice.join(' ')+' · '+g.roll.hits+' sucesso(s)'
  }
  function resolve(g,i,m){
   const t=g.test,p=g.players[i],hits=g.roll?.hits
   check(t&&t.i===i&&g.roll.i===i,'Não há teste seu para resolver.')
-  g.test=null
+  if(g.suspended)return powers.resumeTest(g,i,m.manual?0:hits,!!m.manual)
+  g.test=null;g.liveRoll=null
   if(m.manual)return t.name+' · efeitos assumidos pela mesa'
   check(p.spot===t.spot,'Local alterado. Corrija a posição ou resolva manualmente.')
+  if(t.ability)return powers.resolveAbility(g,i,t,hits,m)
   const count=m.count??hits
   check(Number.isInteger(count)&&count>=0&&count<=hits)
   if(t.name==='Analisar'){
    const n=Math.min(count,p.stats.Pistas)
    p.stats.Pistas-=n;g.track.Pistas+=n
+   powers.trigger(g,i,'analysed')
    return 'Analisar · '+n+' pista(s) para o cenário'
   }
   if(t.name==='Defender'){
@@ -76,15 +72,10 @@ export function actions({people,check,creatures,remove,draw}){
   if(t.name==='Atacar'){
    const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted))
    check(c,'Alvo alterado. Resolva manualmente.')
-   c.damage+=hits
    const monster=creatures.info(g,c)
-   if(c.damage<monster.hp)return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
-   p.stats.Espólios+=monster.loot
-   g.table.splice(g.table.indexOf(c),1);g.piles.monstros.unshift(c.key)
+   if(!powers.damageMonster(g,i,c,hits,true))return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
    let reward=monster.loot?' · +1 espólio':''
-   if(monster.cultist&&monster.hp===2&&g.piles.feiticos.length){
-    draw(g,'feiticos',i,'Mão');reward+=' · recebeu um feitiço'
-   }
+   if(monster.cultist&&monster.hp===2)reward+=' · verifique os feitiços da mão'
    if(monster.speed===3)reward+=' · veja a recompensa de movimento do Byakhee'
    return 'Monstro derrotado'+reward
   }
@@ -95,6 +86,7 @@ export function actions({people,check,creatures,remove,draw}){
    for(const id of ids){
     const c=enemies.find(c=>c.id===id);check(c,'Monstro não engajado.')
     creatures.setState(c,null,true)
+    if(creatures.info(g,c).cultist)powers.trigger(g,i,'human',id)
    }
    if(n&&n===enemies.length)p.limit=(p.limit??2)+1
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')

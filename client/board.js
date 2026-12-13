@@ -13,7 +13,26 @@ export function board(root,C,select,move,loadCard,warn){
  const terrain=new T.Group(),pieces=new T.Group(),spread=new T.Group();scene.add(terrain,pieces,spread)
  let queued=false,drag,selected='',signature='',preset='iso'
  controls.addEventListener('start',()=>preset='')
- function render(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;renderer.render(scene,camera)})}
+ let previewTarget
+ function render(){
+  if(queued)return
+  queued=true
+  requestAnimationFrame(()=>{
+   queued=false;renderer.render(scene,camera)
+   if(!previewTarget)return
+   const {canvas,spot,until}=previewTarget
+   if(!canvas.isConnected||performance.now()>until){previewTarget=null;return}
+   // Mostre o trecho da mesa no próprio painel de Mito, sem mover a câmera.
+   const point=projectSpot(spot),box=el.getBoundingClientRect(),w=canvas.width,h=canvas.height
+   if(!point||!box.width)return
+   const ratio=el.width/box.width
+   const zoom=Math.min(el.width,el.height*w/h,box.height*ratio*38/controls.getDistance())
+   const sx=T.MathUtils.clamp((point.x-box.left)*ratio-zoom/2,0,el.width-zoom)
+   const sy=T.MathUtils.clamp((point.y-box.top)*ratio-zoom*h/w/2,0,el.height-zoom*h/w)
+   canvas.getContext('2d').drawImage(el,sx,sy,zoom,zoom*h/w,0,0,w,h)
+  })
+ }
+ function preview(canvas,spot){previewTarget={canvas,spot,until:performance.now()+2300};render()}
  controls.addEventListener('change',render)
  function quality(){const low=localStorage.quality==='low';renderer.shadowMap.enabled=!low;renderer.setPixelRatio(low?1:Math.min(1.65,devicePixelRatio));resize()}
  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
@@ -58,6 +77,71 @@ export function board(root,C,select,move,loadCard,warn){
  const ring=halo.clone();scene.add(ring)
  function highlight(key){selected=key;const obj=pieces.children.find(o=>o.userData.key===key);halo.visible=!!obj;if(obj)halo.position.set(obj.position.x,.28,obj.position.z);render()}
  // Apenas as cartas públicas já autorizadas para o jogador chegam ao tampo.
+
+ const moving=new Set(),animations=new Set(),up=new T.Vector3(0,1,0)
+ let last=0,frame=0,previous,burst=0
+ function tick(time){
+  frame=0
+  const dt=Math.min(.06,(time-last)/1000);last=time
+  if(moving.size){
+   const forward=controls.target.clone().sub(camera.position).setY(0).normalize()
+   const right=forward.clone().cross(up)
+   const delta=forward.multiplyScalar(Number(moving.has('w'))-Number(moving.has('s'))).addScaledVector(right,Number(moving.has('d'))-Number(moving.has('a'))).normalize()
+   delta.multiplyScalar(camera.position.distanceTo(controls.target)*dt*.56)
+   controls.target.add(delta);camera.position.add(delta);controls.update()
+  }
+  for(const item of animations){
+   const t=T.MathUtils.clamp((time-item.start)/item.ms,0,1)
+   item.run(t)
+   if(t===1)animations.delete(item)
+  }
+  render()
+  if(moving.size||animations.size)frame=requestAnimationFrame(tick)
+ }
+ function wake(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
+ function pan(key,down){
+  if(!key){moving.clear();return}
+  if(down){preset='';moving.add(key);wake()}else moving.delete(key)
+ }
+ function animate(ms,run){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.motion==='off')return run(1)
+  animations.add({ms,run,start:performance.now()});wake()
+ }
+ const unstable=new T.Group();scene.add(unstable)
+ const light=new T.MeshBasicMaterial({color:0xffcb70,transparent:true,opacity:.87,side:T.DoubleSide,depthWrite:false})
+ for(const [a,b] of [[1.44,1.49],[1.58,1.61]]){
+  const ring=new T.Mesh(shape('RingGeometry',a,b,64),light);ring.rotation.x=-Math.PI/2;unstable.add(ring)
+ }
+ for(let i=0;i<4;i++){
+  const mark=new T.Mesh(shape('OctahedronGeometry',.14),light)
+  mark.position.set(Math.sin(i*Math.PI/2)*1.61,0,Math.cos(i*Math.PI/2)*1.61);unstable.add(mark)
+ }
+ function pulse(spot,type){
+  const color={Perdição:0xff5546,Pista:0x4effbd,Anomalia:0xc18aff,burst:0xffb058}[type]
+  if(!color||!C.spots[spot])return
+  const portal=type==='burst'||type==='Anomalia'
+  const group=new T.Group(),[x,z]=C.spots[spot]
+  group.position.set(x,.5,z);scene.add(group)
+  const mat=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
+  const border=new T.Mesh(shape('RingGeometry',.93,1,64),mat);border.rotation.x=-Math.PI/2;group.add(border)
+  const sparks=Array.from({length:portal?32:14},(_,i)=>{
+   const spark=new T.Mesh(shape('OctahedronGeometry',.09),mat)
+   group.add(spark);return spark
+  })
+  const radius=type==='burst'?6.2:portal?3.2:2.1
+  animate(portal?1800:1100,t=>{
+   const phase=1-(1-t)**3
+   mat.opacity=Math.min(1,(1-t)*1.6)
+   border.scale.setScalar(.5+radius*phase)
+   group.rotation.y=t*(portal?4:1)
+   sparks.forEach((o,j)=>{
+    const a=j*2.4,r=(.25+phase*radius)*(.45+j%8/12)
+    o.position.set(r*Math.sin(a),Math.sin(t*Math.PI)*(1+j%4*.5),r*Math.cos(a))
+    o.scale.y=portal?3:1.8
+   })
+   if(t===1){scene.remove(group);mat.dispose()}
+  })
+ }
  function layOut(cards){
   spread.clear()
   let shop=0,archive=0
@@ -67,6 +151,8 @@ export function board(root,C,select,move,loadCard,warn){
    let w,h
    if(c.zone==='Cenário'){
     group.position.set(-18.45,.08,1.7);w=8.15;h=5.72
+   }else if(c.zone==='Descarte'){
+    group.position.set(21.5,.08,.15);w=2.61;h=4.1
    }else if(c.zone==='Vitrine'){
     group.position.set(-22.1+shop*1.82,.07+shop*.024,6.9);w=2.35;h=3.68;shop++
    }else{
@@ -75,6 +161,10 @@ export function board(root,C,select,move,loadCard,warn){
     w=2.61;h=4.1;archive++
    }
    spread.add(group)
+   if(previous&&previous.get(c.id)!==c.side){
+    const y=group.position.y
+    animate(550,t=>{group.position.y=y+Math.sin(t*Math.PI)*1.5;group.rotation.z=Math.PI*(1-t)})
+   }
    mesh(group,shape('BoxGeometry',w,.036,h),material(0x634a2c))
    const face=mesh(group,shape('PlaneGeometry',w,h),material(0x90754f),.021)
    face.rotation.x=-Math.PI/2
@@ -84,13 +174,22 @@ export function board(root,C,select,move,loadCard,warn){
  function update(g){
   const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
   const cards=g.table.filter(c=>c.owner==null&&['Cenário','Vitrine','Códice'].includes(c.zone))
-  const sig=JSON.stringify([entries,cards]);if(sig===signature)return;signature=sig;pieces.clear()
+  if(g.eventTop)cards.push(g.eventTop)
+  const sig=JSON.stringify([entries,cards,g.burst]);if(sig===signature)return;signature=sig;pieces.clear()
   layOut(cards)
+  const [x,z]=C.spots[g.unstable[0]]
+  unstable.position.set(x,.33,z)
+  if(previous&&g.burst&&g.burst.revision!==burst)pulse(g.burst.nb,'burst')
+  burst=g.burst?.revision
   const groups=Map.groupBy(entries,x=>x.spot)
   for(const [spot,list] of groups)list.forEach((entry,j)=>{
    const [x,z]=C.spots[spot],n=list.length,angle=j*Math.PI*2/n,r=n<2?0:Math.min(1.95,.56+n*.16)
    const obj=new T.Group();obj.position.set(x+r*Math.cos(angle),.21,z+r*Math.sin(angle));obj.userData=entry;pieces.add(obj);obj.rotation.y=entry.angle*Math.PI/180
    if(entry.type){
+    if(previous&&!previous.has(entry.id)){
+     pulse(spot,entry.type)
+     animate(680,t=>{obj.position.y=.21+3.2*(1-t)**2;obj.rotation.y=entry.angle*Math.PI/180+Math.PI*(1-t)})
+    }
     const palette={Oculto:0x9e874d,Perdição:0x9a3542,Pista:0x59c99b,Anomalia:0x795195,Terror:0xa96135,Vermelho:0xd22a37,Azul:0x5386ca,Verde:0x56ad65,Branco:0xfdfbf1}
     mesh(obj,shape('CylinderGeometry',.61,.65,.18,32),material(palette[entry.type]),.11)
     if(C.icons[entry.type])mesh(obj,shape('CircleGeometry',.6,40),material(0xffffff,'/art/'+C.icons[entry.type]),.21).rotation.x=-Math.PI/2
@@ -103,6 +202,7 @@ export function board(root,C,select,move,loadCard,warn){
     if(!hero)loadCard(entry).then(url=>{if(url&&obj.parent){front.material=material(0xffffff,url);render()}})
    }
   })
+  previous=new Map([...g.tokens,...cards].map(x=>[x.id,x.side]))
   el.dataset.standees=entries.filter(x=>!x.type).length;highlight(selected)
  }
  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.22),cursor=new T.Vector3()
@@ -136,5 +236,5 @@ export function board(root,C,select,move,loadCard,warn){
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
  el.addEventListener('contextmenu',e=>{e.preventDefault();const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
- return {view,center,projectSpot,projectPiece,update,highlight,quality}
+ return {view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
 }

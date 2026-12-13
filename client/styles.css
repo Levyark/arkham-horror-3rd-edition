@@ -58,3 +58,65 @@ button[disabled]{opacity:.65;cursor:default}
  .dialoghead{position:sticky;top:-18px;z-index:2;background:#122124;padding-top:10px}
  .reader .read{max-height:50svh}
 }
+
+/* Estado público do descarte e respostas às cartas */
+#unstable{position:absolute;right:10px;top:10px;z-index:1}
+#unstable button{display:flex;align-items:center;gap:12px;text-align:left;min-width:205px;max-width:258px;padding:7px 12px 7px 7px;background:linear-gradient(115deg,#132829f5,#071519eb);box-shadow:0 5px 15px #0005;border-color:#b4945d99;font-size:13px;color:#d4c9ab}
+#unstable img,.emptyStack{width:54px;height:83px;object-fit:contain;filter:drop-shadow(2px 2px 1px #896d48)}
+.emptyStack{display:grid;place-content:center;border:1px dashed #af9062;font-size:29px}
+#unstable strong{display:block;font-family:Georgia,serif;color:#fce6bc;font-size:17px;line-height:1.12;margin:6px 0}
+#unstable small,.resource small{letter-spacing:.09em;font-size:11px}
+#last{max-width:85%;display:flex;gap:8px;flex-wrap:wrap}
+.ready,.lit{background:#143633;border-color:#61b7a5;color:#b9f4dc}
+.resource{display:grid;grid-template-columns:82px 1fr;gap:16px;align-items:center;padding:12px;margin:12px 0;border:1px solid #9f855769;border-radius:5px}
+.resource.lit{border-color:#499789}
+.resource.lit small{color:#95deca}
+.resource h3{margin:4px 0}
+.resource .cover{border:0;background:none;padding:0;transition:transform .2s}
+.cover img{max-width:100%;display:block;max-height:112px;object-fit:contain;margin:auto}
+.cover:hover{transform:translateY(-3px)}
+.activation,.pickDice{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px;margin-top:10px}
+.activation .row{margin:0}
+.pickDice label{margin:0;cursor:pointer;position:relative}
+.pickDice input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;margin:0}
+.pickDice span{width:38px;height:38px;display:grid;place-content:center;border:1px solid #899d8c;background:#0c1e1f;border-radius:6px;font-size:18px}
+.pickDice input:checked+span{background:#ecc786;color:#081e20;border-color:white}
+.pickDice input:focus-visible+span{outline:2px solid white}
+.pickDice input:disabled+span{opacity:.3}
+.check{display:block;margin:10px 0}
+.check input{display:inline;width:auto;margin-right:8px;accent-color:#87ddc9}
+.allocation{display:grid;grid-template-columns:1fr 85px 85px;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.allocation small{display:block;margin-top:5px}
+.allocation label{margin:0}
+.allocation input:disabled{opacity:.4}
+.allocation input:invalid{border-color:#ff7970}
+#remaining{color:#f3cd86}
+.effectPreview{display:block;width:min(100%,580px);margin:14px auto;border:1px solid var(--line);border-radius:4px}
+.rollBenefits{color:#9fddcc}
+button:disabled{opacity:.45;cursor:default}
+.hotkeys{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 24px}
+.hotkeys div{display:flex;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+kbd{min-width:72px;color:#fbd586;background:#172e30;border:1px solid #8c744f;border-radius:5px;box-shadow:0 2px #725437;text-align:center;padding:5px}
+.tabs{overflow-x:auto;flex-shrink:0}
+.tabs button{white-space:nowrap}
+@media(min-width:801px){.tabs [data-v="resources"]{margin-left:auto}}
+@media(max-width:800px){
+ #unstable{top:46px;right:5px}
+ #unstable button{min-width:0;max-width:152px;gap:6px;font-size:10px;padding:4px}
+ #unstable small{font-size:8px}
+ #unstable strong{font-size:12px;margin:2px 0}
+ #unstable img,.emptyStack{width:32px;height:48px}
+ .hotkeys{grid-template-columns:1fr}
+ .resource{grid-template-columns:48px minmax(0,1fr);padding:8px;gap:9px}
+ .allocation{grid-template-columns:1fr 64px 64px;gap:6px}
+ .resource label{max-width:100%}
+ #last{max-width:95%;gap:3px}
+}
+.handFlag{position:relative}
+.handFlag>span{position:absolute;z-index:1;background:#141e1ef5;color:#ffdc9e;box-shadow:0 2px 5px #0008;top:3px;right:3px;font-size:11px;border:1px solid #a38c5b;border-radius:3px;padding:2px 5px}
+.handFlag>span.lit{background:#14463e;color:#c1ffde;border-color:#80c5aa}
+.handFlag>span.spent{color:#c2bdad;border-color:#716c5c}
+@media(prefers-reduced-motion:no-preference){
+ .handFlag:hover img{transform:translateY(-2px)}
+ .handFlag img{transition:transform .16s}
+}

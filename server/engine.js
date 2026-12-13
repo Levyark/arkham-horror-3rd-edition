@@ -1,7 +1,10 @@
+import {inventory} from './resources.js'
+import {abilities} from './abilities.js'
+import {decisions} from './decisions.js'
 import {creatures as createCreatures} from './monsters.js'
 import {actions} from './actions.js'
 import {chapter,ending} from './scenario.js'
-import {randomInt,randomBytes} from 'node:crypto'
+import {randomInt,randomBytes,createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(`private/${name}.json`,'utf8'))
 export const catalog=read('catalog')
@@ -9,8 +12,11 @@ const {people,spots,locs,labels,myth,adjacent}=catalog
 const {cards,decks}=read('game')
 if(!adjacent)throw new Error('Atualize o catálogo local com python tools/importar.py')
 const initial='Estação Ferroviária'
-const creatures=createCreatures(catalog,cards,doom,initial)
-const {spend,begin,resolve}=actions({people,check,creatures,remove,draw})
+const kit=inventory(catalog,cards,decks)
+const creatures=createCreatures(catalog,cards,doom,initial,kit)
+const powers=abilities({kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
+const {spend,begin,resolve}=actions({people,check,creatures,remove,kit,powers})
+const flow=decisions({creatures,kit,check,defeat,people,...powers})
 // Antes da correção do importador, o banco guardava a chave física da
 // outra carta para #2 e #3. Preservamos a posição, o id e o lado em jogo.
 export function migrate(g){
@@ -43,14 +49,14 @@ function put(g,key,zone='Mesa',owner=null,spot=null){
 }
 function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k]));check(i>=0,'Carta indisponível');return list.splice(i,1)[0]}
 function equip(p){
- const h=people[p.hero];p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.assets.slice(0,-2),h.assets.at(p.choice-2)]
+ const h=people[p.hero];p.gear={};p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.assets.slice(0,-2),h.assets.at(p.choice-2)]
 }
 function marker(g,type,spot){check(Object.hasOwn(spots,spot)&&['Anomalia','Perdição','Terror','Pista','Vermelho','Azul','Verde','Branco'].includes(type));g.tokens.push({id:id(),type,spot,angle:0})}
 function anomaly(g,nb){return g.tokens.find(t=>t.type==='Anomalia'&&t.spot===nb)}
 function count(g,nb,spot){return g.tokens.filter(t=>t.type==='Perdição'&&spots[t.spot][2]===nb&&(!spot||t.spot===spot)).length}
 function doom(g,spot){
  check(Object.hasOwn(spots,spot),'Local inválido.')
- if(g.auto&&spots[spot][2]==='ruas')spot=adjacent[spot][0]
+ if(g.auto&&spots[spot][2]==='ruas')return creatures.queue(g,{type:'doom',spot})
  const nb=spots[spot][2]
  if(g.auto&&(nb==='futuro'||anomaly(g,nb))){g.track.Perdição++;return}
  marker(g,'Perdição',spot)
@@ -67,7 +73,7 @@ function event(g,kind){
  if(!d.length){g.track.Perdição++;d.push(...shuffle(g.discards.eventos.splice(0)));return 'Eventos esgotados. +1 perdição no cenário.'}
  const k=kind==='doom'?d.pop():d.shift(),c=cards[k],nb=c.nb
  if(kind==='clue'){marker(g,'Pista',nb);mix(g,k);return `Pista em ${labels[nb]}`}
- if(kind==='burst'){locs[nb].forEach(s=>doom(g,s));d.push(...shuffle([k,...g.discards.eventos.splice(0)]));return `Explosão de portais em ${labels[nb]}`}
+ if(kind==='burst'){g.burst={nb,revision:g.revision+1};locs[nb].forEach(s=>doom(g,s));d.push(...shuffle([k,...g.discards.eventos.splice(0)]));return `Explosão de portais em ${labels[nb]}`}
  g.discards.eventos.push(k);c.doom.forEach(s=>doom(g,s));return `Perdição em ${c.doom.join(', ')}`
 }
 function setup(g){
@@ -83,6 +89,7 @@ function setup(g){
 }
 const phases=['Ação','Monstros','Encontros','Mito']
 function advance(g){
+ g.liveRoll=null;g.triggers={}
  g.phase=(g.phase+1)%4;g.done=[];g.turn=g.leader
  if(!g.phase){
   check(!g.auto||!g.players.some(p=>p.defeated),'Escolha o próximo investigador na ficha do jogador derrotado.')
@@ -100,7 +107,8 @@ function draw(g,d,p,zone,bottom=false){
  check(pile.length,'Baralho vazio');const k=bottom?pile.pop():pile.shift()
  const monster=d==='monstros'&&zone!=='Mão'
  const c=put(g,k,monster?'Mapa':zone,zone==='Mão'?p:null,monster?g.players[p].spot:null)
- if(monster&&g.auto){creatures.spawn(g,c);return cards[k].name+' · '+c.spot}
+ if(monster&&g.auto){creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
+ if(zone==='Mão')powers.received(g,c)
  return zone==='Mão'?`Compra privada · ${labels[d]}`:`${labels[d]} · ${cards[k].name}${monster?' · Ajuste o local de aparecimento':''}`
 }
 function mythos(g,p){
@@ -110,7 +118,7 @@ function mythos(g,p){
  let detail=''
  if(g.auto){
   if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
-  if(i===1&&g.piles.monstros.length)detail=draw(g,'monstros',p,'Mapa',true)
+  if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);g.steps.at(-1).myth=true}
   if(i===3)detail=draw(g,'manchetes',p,'Mesa')
   if(i===5)detail=creatures.reckon(g)
  }
@@ -119,19 +127,22 @@ function mythos(g,p){
 }
 function useCard(g,i,m){
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
- const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const op=m.op
+ const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const price=m.op==='buy'?powers.buy(g,i,c,m):0,op=price?'hand':m.op
  if(op==='flip'){c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'}
  check(d!=='cenario')
  if(op==='hand'||op==='public'||op==='give'){
   const owner=op==='public'?null:op==='give'?m.player:i;check(owner===null||Number.isInteger(owner)&&g.players[owner]);
   if(c.zone==='Vitrine'&&g.auto&&g.piles.itens.length)put(g,g.piles.itens.shift(),'Vitrine')
-  c.owner=owner;c.zone=owner==null?'Mesa':'Mão';c.spot=null;c.engaged=null;c.exhausted=false;return owner==null?`Revelou ${name}`:`Carta para ${g.players[owner].name}`
+  c.owner=owner;c.zone=owner==null?'Mesa':'Mão';c.spot=null;c.engaged=null;c.exhausted=false
+  if(owner!=null)powers.received(g,c)
+  if(price)return 'Comprou '+name+' · −$'+price
+  return owner==null?`Revelou ${name}`:`Carta para ${g.players[owner].name}`
  }
  if(op==='damage'){check(d==='monstros');c.damage=adjust(c.damage,m.delta);return `${name} · dano ${c.damage}`}
  if(op==='map'){check(d==='monstros');c.zone='Mapa';c.spot=g.players[i].spot;c.owner=null;if(g.auto)creatures.engage(g,c);return `No mapa · ${name}`}
  if(op==='retry'){check(d==='eventos');mix(g,c.key)}
  else if(op==='gain'){
-  check(d==='eventos');check(spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.');const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb);check(t,'Ajuste a pista manualmente');remove(g,t);g.players[i].stats.Pistas++;g.discards[d].push(c.key)
+  check(d==='eventos');check(spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.');const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb);check(t,'Ajuste a pista manualmente');remove(g,t);g.players[i].stats.Pistas++;if(g.auto)powers.clue(g,i);g.discards[d].push(c.key)
  }else if(op==='top')pile.unshift(c.key)
  else if(op==='bottom')pile.push(c.key)
  else if(op==='discard'){
@@ -141,6 +152,8 @@ function useCard(g,i,m){
   else g.discards[d].push(c.key)
  }
  else check(false)
+ if(c.stored)g.piles.itens.push(...c.stored)
+ if(c.encounter&&g.roll?.i===i&&!g.test)g.liveRoll=null
  g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
 }
 function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+n))}
@@ -150,6 +163,8 @@ function act(g,i,m){
  const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(host||g.turn===i||!g.auto,'Aguarde a sua vez')
  if(a==='save')return 'Salvou a partida'
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
+ if(a==='answer')return flow.answer(g,i,m)
+ if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
  if(a==='mode'){admin();g.auto=!g.auto;return g.auto?'Automação parcial':'Resolução manual'}
  if(a==='leader'){admin();control();check(!g.test,'Conclua o teste antes de mudar o líder.');g.leader=target;g.turn=target;return `Líder · ${q.name}`}
  if(a==='replace'){
@@ -165,8 +180,21 @@ function act(g,i,m){
  if(a==='start'){admin();check(g.status==='lobby');return setup(g)}
  if(a==='finish'){admin();check(g.status!=='lobby');g.ending=null;g.status=m.result==='Vitória'?'Vitória':m.result==='Derrota'?'Derrota':'game';return g.status==='game'?'Retomou a partida':g.status}
  check(g.status==='game','A partida não está ativa')
+ if(g.suspended)check(['resolve','reroll','activate','notes'].includes(a),'Finalize o teste do feitiço em andamento.')
  if(g.test&&['next','phase','turn','leader','roll','action','guided','clear'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
+ if(a==='next'||a==='turn'){g.liveRoll=null;g.triggers={}}
  switch(a){
+ case 'activate':return powers.activate(g,i,m)
+ case 'injury':{
+  control()
+  check([m.damage,m.horror].every(n=>Number.isInteger(n)&&n>=0&&n<=99)&&m.damage+m.horror&&!q.defeated,'Confira as perdas.')
+  if(g.auto)flow.harm(g,target,m.damage,m.horror,'Efeito de carta',{direct:!!m.direct})
+  else{
+   q.stats.Vida=Math.max(0,q.stats.Vida-m.damage)
+   q.stats.Sanidade=Math.max(0,q.stats.Sanidade-m.horror)
+  }
+  return q.name+' · '+m.damage+' dano / '+m.horror+' horror'
+ }
  case 'trade':{
   check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&q.spot===p.spot,'Escolha outro investigador no seu espaço.')
   if(g.auto&&!p.used.includes('Trocar'))spend(g,i,'Trocar')
@@ -184,8 +212,7 @@ function act(g,i,m){
  case 'monsters':{
   turn();check(g.phase===1&&g.monsterRound!==g.round,'Fase dos monstros indisponível ou já resolvida.')
   g.monsterRound=g.round
-  g.monsterReport=creatures.phase(g)
-  return g.monsterReport
+  return creatures.phase(g)
  }
  case 'monsterState':{
   const c=creatures.monsters(g).find(x=>x.id===m.id);check(c)
@@ -202,24 +229,30 @@ function act(g,i,m){
   do{g.turn=(g.turn+1)%g.players.length}while(g.done.includes(g.turn));return `Vez de ${g.players[g.turn].name}`
  }
  case 'stat':{
-  control();const vals=m.board?g.track:q.stats;check(Object.hasOwn(vals,m.key));vals[m.key]=adjust(vals[m.key],m.delta);return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
+  control();const vals=m.board?g.track:q.stats;check(Object.hasOwn(vals,m.key))
+  if(g.auto&&!m.board){
+   if(m.delta===-1&&['Vida','Sanidade'].includes(m.key)){
+    flow.harm(g,target,Number(m.key==='Vida'),Number(m.key==='Sanidade'),'Ficha · '+m.key)
+    return q.name+' · −1 '+m.key
+   }
+   if(m.delta===1&&m.key==='Pistas')powers.clue(g,target)
+   if(m.delta===-1&&m.key==='Espólios'&&vals.Espólios){powers.spendLoot(g,target,1);return 'Gastou um espólio'}
+  }
+  vals[m.key]=adjust(vals[m.key],m.delta);return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
  }
  case 'action':
   turn();check(actionList.includes(m.name))
-  if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos')p.stats.Dinheiro++}
+  if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect')}}
   else p.used=[...p.used,m.name].slice(-10)
   return m.name
  case 'clear':control();q.used=[];return `Reiniciou ações de ${q.name}`
  case 'focus':control();check(Object.hasOwn(people[q.hero].skills,m.key));if(q.focus.includes(m.key))q.focus=q.focus.filter(x=>x!==m.key);else q.focus.push(m.key);return `Concentração · ${m.key}`
  case 'roll':case 'reroll':{
   if(a==='roll'){
-   check(Number.isInteger(m.mod)&&Math.abs(m.mod)<=30);const base=m.skill==='Livre'?0:h.skills[m.skill];check(Number.isInteger(base));const n=Math.max(1,Math.min(35,base+Number(p.focus.includes(m.skill))+m.mod));g.roll={i,skill:m.skill,dice:Array.from({length:n},()=>randomInt(1,7))}
-  }else{check(g.roll?.i===i&&Number.isInteger(m.index)&&g.roll.dice[m.index]);if(g.test){
-    if(m.cost==='Pistas'){check(p.stats.Pistas>0,'Sem pistas.');p.stats.Pistas--}
-    else if(m.cost!=='manual'){check(p.focus.includes(m.cost),'Escolha o custo da rerrolagem.');p.focus.splice(p.focus.indexOf(m.cost),1)}
-   }
-   g.roll.dice[m.index]=randomInt(1,7)}
-  g.roll.hits=g.roll.dice.filter(x=>x>=5).length;return `${g.roll.skill} · ${g.roll.dice.join(' ')} · ${g.roll.hits} sucesso(s)`
+   check(Number.isInteger(m.mod)&&Math.abs(m.mod)<=30&&(m.skill==='Livre'||Object.hasOwn(h.skills,m.skill)))
+   powers.roll(g,i,m.skill,m.mod,'Teste',m)
+  }else powers.reroll(g,i,m)
+  return `${g.roll.skill} · ${g.roll.dice.join(' ')} · ${g.roll.hits} sucesso(s)`
  }
  case 'chapter':{
   turn();if(['cultists','early'].includes(m.step))check(Object.hasOwn(spots,m.spot));return chapter(g,{...m,player:i},{check,shuffle,id,put,take,cards,creatures,adjacent,spend,begin})
@@ -248,7 +281,7 @@ function act(g,i,m){
   const nb=spots[p.spot][2];p.encounter=true
   if(nb==='futuro'){
    check(g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='9'),'Confira a carta 9.')
-   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-2);return 'O Futuro · sofreu dois horrores'
+   flow.harm(g,i,0,2,'O Futuro');return 'O Futuro · sofreu dois horrores'
   }
   const d=anomaly(g,nb)?'anomalias':nb
   const result=draw(g,d,i,m.hand?'Mão':'Mesa')
@@ -269,7 +302,9 @@ function defeat(g,i){
  const p=g.players[i]
  if(p.defeated||p.stats.Vida&&p.stats.Sanidade)return
  p.defeated=true;g.retired.push(p.hero);g.track.Perdição++
+ if(g.test?.i===i&&g.suspended)powers.resumeTest(g,i,0,true)
  if(g.test?.i===i)g.test=null
+ if(g.roll?.i===i)g.liveRoll=null
  for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
  for(const c of [...g.table])if(c.owner===i)useCard(g,i,{op:'discard',id:c.id})
  p.assets=[];p.focus=[];p.used=[]
@@ -281,6 +316,7 @@ function defeat(g,i){
 }
 export function apply(g,i,m){
  check(g.players[i]);const next=structuredClone(g);let text=act(next,i,m)
+ if(next.steps?.length&&!next.question)flow.advance(next)
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
   const details=next.players.map((_,idx)=>defeat(next,idx))
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
@@ -289,19 +325,37 @@ export function apply(g,i,m){
  if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;return next
 }
 // A vista nunca contém as pilhas, os resultados futuros, caminhos de arquivos ou as mãos de terceiros.
+function eventTop(g){
+ const key=g.discards.eventos.at(-1)
+ if(!key)return null
+ const {nb}=cards[key]
+ return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
+}
 export function view(g,i){
- const {piles,discards,bag,drawn,table,...visible}=g
+ const {piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
+ visible.players=g.players.map(({gear,...p})=>p)
+ visible.question=g.question??null
+ const q=g.question
+ if(q&&q.seat!==i&&!(q.type==='pick'&&!q.personal&&i===0))visible.question={seat:q.seat,type:'waiting'}
+ visible.resources=powers.view(g,i)
+ visible.rolling=!!liveRoll
+ visible.bonuses=g.roll?.i===i?liveRoll?.names||[]:[]
+ visible.actionLimit=kit.limit(g,i)
+ visible.focusLimit=kit.focusLimit(g,i)
+ visible.eventTop=eventTop(g)
  visible.remaining=bag.length;visible.counts={};visible.discard={}
  for(const [d,p] of Object.entries(piles)){visible.counts[d]=p.length;visible.discard[d]=discards[d].length}
  visible.special=piles.especiais.map(k=>cards[k].name).sort();visible.unstable=creatures.unstable(g)
+ visible.unstableArea=labels[visible.eventTop?.nb??spots[initial][2]]
  visible.moves=creatures.moves(g,i)
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,...c})=>({...c,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,monster:cards[key].deck==='monstros'?creatures.info(g,{key}):undefined}))
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price:undefined,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,monster:cards[key].deck==='monstros'?creatures.info(g,{key}):undefined}))
  return visible
 }
 export function image(g,i,msg){
+ if(g.discards&&msg.id&&msg.id===eventTop(g)?.id)return cards[g.discards.eventos.at(-1)].front
  const c=g.table?.find(t=>t.id===msg.id&&(t.owner===null||t.owner===i));check(c);const card=cards[c.key];return card[c.side]
 }

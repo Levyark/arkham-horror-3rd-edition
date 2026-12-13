@@ -13,7 +13,7 @@ const profiles = {
  953600: [3, 0,-2,0,1,1,2,'-Influência','instável'],
  954100: [4,-1,-2,1,2,1,2,'+Pistas','presa']
 }
-export function creatures({people,adjacent,spots,locs},cards,doom,initial){
+export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const streets=Object.keys(adjacent).filter(s=>spots[s][2]==='ruas')
  const places=Object.values(locs).flat()
  const monsters=g=>g.table.filter(c=>c.zone==='Mapa'&&cards[c.key].deck==='monstros')
@@ -35,21 +35,22 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial){
   }
   return paths
  }
- function moves(g,i){
+ function moves(g,i,range){
   const p=g.players[i]
   if(p.defeated||blocks(g,i)||!adjacent[p.spot])return []
+  const free=range??(kit.list(g,i).some(r=>r.transport)?3:2)
   const barrier=g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
-  const stop=s=>s===barrier||monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive)
-  return [...routes(p.spot,stop)].filter(([s,path])=>s!==barrier&&path.length&&path.length<=2+Math.min(2,p.stats.Dinheiro))
-   .map(([spot,path])=>({spot,path,cost:Math.max(0,path.length-2)}))
+  const stop=s=>s===barrier||!kit.has(g,i,'Manto Esfarrapado')&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive)
+  return [...routes(p.spot,stop)].filter(([s,path])=>s!==barrier&&path.length&&path.length<=(range??Math.min(4,free+p.stats.Dinheiro)))
+   .map(([spot,path])=>({spot,path,cost:Math.max(0,path.length-free)}))
  }
  const ready=c=>c.engaged==null&&!c.exhausted
  function targets(g,c,at){
   const {prey}=info(g,c)
-  const candidates=g.players.map((p,i)=>({p,i})).filter(({p})=>!p.defeated&&(!at||p.spot===at))
+  const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at))
   if(!prey)return candidates
   const key=prey.slice(1),sign=prey[0]==='+'?1:-1
-  const value=({p})=>sign*(p.stats[key]??(people[p.hero].skills[key]+Number(p.focus.includes(key))))
+  const value=({p,i})=>sign*(p.stats[key]??kit.skill(g,i,key))
   const best=Math.max(...candidates.map(value))
   return candidates.filter(x=>value(x)===best)
  }
@@ -58,8 +59,9 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial){
  }
  function engage(g,c){
   if(!ready(c)||info(g,c).elusive)return
-  const target=targets(g,c,c.spot)[0]
-  if(target)setState(c,target.i)
+  const available=targets(g,c,c.spot)
+  if(available.length===1)setState(c,available[0].i)
+  if(available.length>1)queue(g,{type:'engage',id:c.id})
  }
  function relocate(g,i,spot){
   g.players[i].spot=spot
@@ -75,71 +77,106 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial){
   const best=Math.min(...streets.map(dist))
   return streets.filter(s=>dist(s)===best)
  }
- function spawn(g,c){
-  const kind=info(g,c).spawn
-  if(kind==='perdição'){
-   const count=s=>g.tokens.filter(t=>t.spot===s&&t.type==='Perdição').length
-   const max=Math.max(...places.map(count))
-   c.spot=places.find(s=>count(s)===max)
-  }else if(kind==='instável')c.spot=unstable(g)[0]
-  else{
-   const p=kind==='líder'?g.players[g.leader]:targets(g,c)[0]?.p
-   c.spot=closestStreets(p?.spot||initial)[0]
-  }
-  engage(g,c)
- }
- function activate(g,c){
-  engage(g,c)
-  if(!ready(c))return
-  const {speed,patrol,elusive}=info(g,c)
-  if(!speed){
-   const s=elusive?adjacent[c.spot]?.find(s=>places.includes(s)):c.spot
-   if(s)doom(g,s)
-   return
-  }
-  const dest=patrol?unstable(g):targets(g,c).map(x=>x.p.spot)
-  const path=speed==='direto'?dest.slice(0,1):nearest(c.spot,dest)?.path.slice(0,speed)
-  for(const s of path||[]){
-   c.spot=s;engage(g,c)
-   if(!ready(c))break
-  }
- }
+ function queue(g,...tasks){(g.steps??=[]).push(...tasks)}
+ function spawn(g,c){c.spot=null;queue(g,{type:'spawn',id:c.id})}
  function phase(g){
-  const summary=[]
-  for(const c of monsters(g)){
-   if(!ready(c))continue
-   const before=c.spot
-   activate(g,c)
-   if(before!==c.spot)summary.push(cards[c.key].name.split(' - ')[0]+' → '+c.spot)
-   else if(!info(g,c).speed&&ready(c))summary.push('Perdição por '+cards[c.key].name.split(' - ')[0])
-  }
-  for(let n=0;n<g.players.length;n++){
-   const i=(g.leader+n)%g.players.length,p=g.players[i]
-   for(const c of engaged(g,i)){
-    const m=info(g,c)
-    p.stats.Vida=Math.max(0,p.stats.Vida-m.damage)
-    p.stats.Sanidade=Math.max(0,p.stats.Sanidade-m.horror)
-    summary.push(p.name+' · '+m.damage+' dano / '+m.horror+' horror')
-    if(!p.stats.Vida||!p.stats.Sanidade){
-     for(const other of engaged(g,i))setState(other,null,true)
-     break
-    }
-   }
-  }
-  for(const c of monsters(g))if(c.exhausted){
-   setState(c)
-   const target=targets(g,c,c.spot).find(({p})=>p.stats.Vida&&p.stats.Sanidade)
-   if(target&&!info(g,c).elusive)setState(c,target.i)
-  }
-  return summary.join(' · ')||'Monstros ativados sem causar dano ou horror'
+  g.monsterReport=''
+  queue(g,{type:'order',ids:monsters(g).filter(ready).map(c=>c.id)},{type:'attacks'},{type:'prepare'})
+  return 'Ativação dos monstros'
  }
  function reckon(g){
-  const destinations=[]
-  for(const c of monsters(g))if(info(g,c).cultist){
-   const s=streets.includes(c.spot)?adjacent[c.spot][0]:c.spot
-   doom(g,s);destinations.push(s)
-  }
-  return destinations.length?'Perdição dos cultistas em '+destinations.join(', '):'Nenhum cultista no mapa'
+  const cultists=monsters(g).filter(c=>info(g,c).cultist)
+  for(const c of cultists)queue(g,{type:'doom',spot:c.spot,id:c.id})
+  g.players.forEach((p,i)=>{if(!p.defeated&&kit.has(g,i,'Olhar de Innsmouth'))queue(g,{type:'reckonFocus',i})})
+  return cultists.length?'Perdição dos cultistas · '+cultists.length:'Nenhum cultista no mapa'
  }
- return {monsters,engaged,blocks,unstable,info,moves,relocate,engage,setState,spawn,phase,reckon,closestStreets}
+ function report(g,line){
+  g.monsterReport=[g.monsterReport,line].filter(Boolean).join(' · ')
+ }
+ // Cada passo contém IDs e valores simples para persistência no SQLite.
+ // Uma escolha pendente nunca refaz compras, rolagens ou passos anteriores.
+ function step(g,t,pick){
+  const all=monsters(g),c=all.find(x=>x.id===t.id)
+  const label=x=>cards[x.key].name.split(' - ')[0]
+  const choose=(title,options)=>pick((c?label(c)+' · ':'')+title,options)
+  const prepend=(...tasks)=>g.steps.unshift(...tasks)
+  const at=(c,spot)=>{c.spot=spot;prepend({type:'engage',id:c.id})}
+  if(t.type==='doom'){
+   const s=streets.includes(t.spot)?choose('Perdição adjacente',adjacent[t.spot]):t.spot
+   doom(g,s);return
+  }
+  if(t.type==='order'){
+   const left=t.ids.map(id=>all.find(x=>x.id===id)).filter(x=>x&&ready(x))
+   if(!left.length)return
+   const id=choose('Qual monstro ativar agora?',left.map(x=>[x.id,label(x)+' · '+x.spot]))
+   prepend({type:'activate',id},{type:'order',ids:t.ids.filter(k=>k!==id)})
+   return
+  }
+  if(t.type==='attacks'){
+   const attacks=[]
+   for(let n=0;n<g.players.length;n++){
+    const i=(g.leader+n)%g.players.length
+    for(const x of engaged(g,i))attacks.push({type:'attack',id:x.id,i})
+   }
+   prepend(...attacks);return
+  }
+  if(t.type==='prepare'){
+   for(const x of all)if(x.exhausted){setState(x);prepend({type:'engage',id:x.id})}
+   if(!g.monsterReport)report(g,'Ativação concluída sem ataques')
+   return
+  }
+  if(!c)return
+  const m=info(g,c)
+  if(t.type==='engage'){
+   if(!ready(c)||m.elusive)return
+   const available=targets(g,c,c.spot)
+   if(available.length){
+    const i=choose('Engajar em '+c.spot,available.map(({p,i})=>[i,p.name]))
+    setState(c,i)
+   }
+  }else if(t.type==='attack'){
+   if(c.engaged!==t.i||g.players[t.i].defeated)return
+   prepend({type:'harm',i:t.i,id:c.id,source:label(c),damage:m.damage,horror:m.horror,attack:true})
+  }else if(t.type==='spawn'){
+   let options
+   if(m.spawn==='perdição'){
+    const count=s=>g.tokens.filter(t=>t.spot===s&&t.type==='Perdição').length
+    const max=Math.max(...places.map(count))
+    options=places.filter(s=>count(s)===max)
+   }else if(m.spawn==='instável')options=unstable(g)
+   else{
+    const possible=m.spawn==='líder'?[g.players[g.leader]]:targets(g,c).map(x=>x.p)
+    options=[...new Set((possible.length?possible:[{spot:initial}]).flatMap(p=>closestStreets(p.spot)))]
+   }
+   const dest=choose('Aparecimento · '+m.spawn,options)
+   at(c,dest)
+   if(t.myth)g.mythDetail=label(c)+' · '+dest
+   g.log.push({i:g.turn,text:label(c)+' apareceu em '+dest})
+  }else if(t.type==='activate'){
+   if(!ready(c))return
+   if(!m.elusive&&targets(g,c,c.spot).length){prepend({type:'engage',id:c.id});return}
+   if(!m.speed){
+    const s=m.elusive?choose('Perdição em espaço adjacente',adjacent[c.spot]||[]):c.spot
+    if(s){prepend({type:'doom',spot:s,id:c.id});report(g,label(c)+' · perdição em '+s)}
+    return
+   }
+   const options=m.patrol?unstable(g):[...new Set(targets(g,c).map(x=>x.p.spot))]
+   const distances=routes(c.spot)
+   const distance=s=>distances.get(s)?.length??Infinity
+   const min=Math.min(...options.map(distance))
+   if(!options.length||(!Number.isFinite(min)&&m.speed!=='direto'))return
+   const dest=choose('Destino em empate',options.filter(s=>distance(s)===min))
+   if(m.speed==='direto'){at(c,dest);report(g,label(c)+' → '+dest)}
+   else prepend({type:'walk',id:c.id,dest,left:m.speed})
+  }else if(t.type==='walk'){
+   if(!ready(c)||!t.left||c.spot===t.dest)return
+   const paths=routes(t.dest),len=paths.get(c.spot)?.length
+   const options=adjacent[c.spot]?.filter(s=>paths.get(s)?.length===len-1)
+   if(!options?.length)return
+   const dest=choose('Caminho até '+t.dest,options)
+   prepend({...t,left:t.left-1})
+   at(c,dest);report(g,label(c)+' → '+dest)
+  }
+ }
+ return {monsters,engaged,blocks,unstable,info,moves,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

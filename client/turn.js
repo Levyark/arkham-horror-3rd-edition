@@ -1,5 +1,5 @@
 // Os botões usam somente a vista pública e as cartas autorizadas para este jogador.
-export function guide(C,{btn,esc,options,opts,img,cardButton}){
+export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
  const badge=key=>C.icons[key]?img(C.icons[key],'badge'):''
  const open=(panel,label)=>btn('open',label,panel,'primary')
  const byNumber=(g,n)=>g.table.find(c=>c.zone==='Códice'&&c.name===String(n))
@@ -24,6 +24,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
  function prompt(g,i){
   const p=g.players[i],turn=g.turn===i
   if(g.status!=='game')return [g.status,objective(g),open('codex','Ler desfecho')]
+  if(g.question)return ['Decisão · '+esc(g.players[g.question.seat].name),esc(g.question.title||'Aguarde a escolha do investigador.'),open('decision','Ver decisão')]
   if(g.test)return ['Teste de '+esc(g.players[g.test.i].name),g.test.name,open('actions','Ver teste')]
   if(g.phase===1)return ['Fase dos monstros',g.monsterRound===g.round?'Efeitos aplicados. Confira o histórico.':'Ative os monstros, resolva os ataques e prepare os exaustos.',open('monsters','Ver monstros')]
   if(g.phase===3&&g.players.some(q=>q.defeated)){
@@ -37,7 +38,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
    const done=p.encounter||g.blocked
    return ['Encontro · '+esc(p.spot),g.blocked?'Engajado · sem encontro.':p.encounter?'Conclua o texto e devolva a carta.':p.spot==='O Futuro'?'Sofra dois horrores.':'Leia o trecho correspondente ao seu local.',done?btn('next','Encerrar turno'):btn('encounter','Resolver encontro','','primary')]
   }
-  const limit=p.limit??2
+  const limit=g.actionLimit
   return ['Ações · '+p.used.length+'/'+limit,g.blocked?'Engajado · ataque, evada ou concentre-se.':objective(g),
    p.used.length>=limit?btn('next','Encerrar turno','','primary'):open('actions','Escolher ação')]
  }
@@ -47,7 +48,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
  }
  function test(g,i){
   const t=g.test,p=g.players[i],r=g.roll
-  const dice=r.dice.map((n,j)=>btn('reroll',n,j,n>=5?'active':'')).join('')
+  const dice=r.dice.map((n,j)=>btn('reroll',n,j,n+(r.adjust||0)>=(r.threshold??5)?'active':'')).join('')
   const engaged=enemies(g).filter(c=>c.engaged===i)
   const optionsForCost=[...p.focus.map(k=>[k,'Concentração · '+k]),...(p.stats.Pistas?[['Pistas','Uma pista']]:[]),['manual','Efeito de carta ou custo manual']]
   const mayChoose=t.name==='Defender'||t.name==='Analisar'
@@ -55,6 +56,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
   const choices=t.name==='Evadir'&&r.hits&&r.hits<engaged.length?'<p>Escolha '+r.hits+' monstro(s) para deixar exausto(s).</p>'+engaged.map(c=>'<label class="evade"><input type="checkbox" name="evade" value="'+c.id+'">'+enemyName(c)+'</label>').join(''):''
   return ['Teste · '+t.name,`<h3>${esc(g.players[t.i].name)} · ${r.skill} ${r.mod||''}</h3>
    <div class="row dice">${dice}</div><h3>${r.hits} sucesso(s)</h3>
+   ${fx.inline(g,i)}
    ${i===t.i?`<label>Para rerrolar, escolha o custo e clique no dado<select id="cost">${options(optionsForCost)}</select></label>
    ${mayChoose?`<label>${t.name==='Defender'?'Perdições a remover':'Pistas para o cenário'}<select id="amount">${opts(Array.from({length:max+1},(_,j)=>j),max)}</select></label>`:''}
    ${choices}${btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
@@ -62,14 +64,14 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
  }
  function actions(g,i){
   if(g.test)return test(g,i)
-  const p=g.players[i],h=C.people[p.hero],here=local(g,i),limit=p.limit??2
+  const p=g.players[i],h=C.people[p.hero],here=local(g,i),limit=g.actionLimit
   const record=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
   const act=(n,label=n)=>btn('guided',label,n)
   const active=g.auto&&g.turn===i&&g.phase===0&&!p.defeated&&p.used.length<limit
   const moves=g.moves.map(x=>[x.spot,x.spot+' · '+x.path.length+' espaço(s)'+(x.cost?' · $'+x.cost:'')])
   const move=active&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
-  const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+(v+Number(p.focus.includes(key)))])
-  const focus=skills.filter(([k])=>!p.focus.includes(k))
+  const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+(v+p.focus.filter(k=>k===key).length)])
+  const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
   const abilities=skills.map(([key,label])=>btn('focus',badge(key)+label,key,p.focus.includes(key)?'active':'')).join('')
   const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated&&q.spot===p.spot?[[j,q.name]]:[])
   const trade=others.length&&(!g.auto||g.turn===i&&g.phase===0&&!g.blocked&&(active||p.used.at(-1)==='Trocar'))?`
@@ -88,11 +90,12 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
    <p>${esc(p.spot)} · ${p.used.join(' · ')||'Nenhuma ação registrada'}</p>
+   ${fx.inline(g,i)}${fx.before(g)}
    ${active?`
    ${g.blocked?'<p>Você está engajado. Evada, ataque ou concentre-se.</p>':''}
    ${move}
    ${focus.length&&!p.used.includes('Concentrar')?`<div class="row"><select id="focusKey">${options(focus)}</select>
-    ${p.focus.length>=Number(h.focusLimit)?'<select id="drop">'+options(p.focus.map(k=>[k,'Substituir '+k]))+'</select>':''}${act('Concentrar')}</div>`:''}
+    ${p.focus.length>=g.focusLimit?'<select id="drop">'+options(p.focus.map(k=>[k,'Substituir '+k]))+'</select>':''}${act('Concentrar')}</div>`:''}
    <div class="row"><label>Modificador de cartas<input id="bonus" type="number" value="0" min="-30" max="30"></label>${actions.join('')}</div>
    ${here.length&&!p.used.includes('Atacar')?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
    `:g.auto?'<p>As ações guiadas ficam disponíveis na sua vez, na fase de ação.</p>':''}
@@ -101,7 +104,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
    <details ${g.auto?'':'open'}><summary>Ajustes manuais de ações e concentração</summary>
    <p>Registre a ação e resolva os efeitos na mesa. Coletar recursos soma $1 na automação parcial.</p>
    <div class="row">${record.map(n=>btn('action',n,n)).join('')}</div>
-   <small>Limite de concentração · ${esc(h.focusLimit)}</small><div class="row">${abilities}</div>${btn('clear','Limpar ações')}</details>`]
+   <small>Limite de concentração · ${esc(g.focusLimit)}</small><div class="row">${abilities}</div>${btn('clear','Limpar ações')}</details>`]
  }
  function monsters(g,i){
   const turn=i===0||i===g.turn
@@ -110,7 +113,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton}){
   return ['Monstros · '+enemies(g).length,`
    <div class="row">${control}${g.phase===1&&turn&&!done?btn('next','Já resolvi manualmente'):''}${btn('spawn','Comprar do fundo')}</div>
    <p>Espaço instável · ${esc(g.unstable.join(' e '))}</p>
-   ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>A resolução aplica dano e horror diretamente às fichas. Se usar aliados ou efeitos especiais, resolva à mão e encerre a fase pelo painel lateral. Ajuste os empates pela carta.</p>'):''}
+   ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
    <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}
     <p>Vida ${c.monster.hp-c.damage}/${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]
