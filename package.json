@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "playwright": "^1.66.0",
+    "three": "^0.187.0",
+    "ws": "^8.23.2"
+  },
+  "name": "arkham-experimental",
+  "type": "module",
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test tests/*.test.js",
+    "browser": "node tests/browser.js"
+  },
+  "private": true
+}

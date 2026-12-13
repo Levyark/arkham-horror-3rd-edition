@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+private/
+artifacts/
+*.sqlite*
+__pycache__/
+.env
+probe.py
+check.jpg
