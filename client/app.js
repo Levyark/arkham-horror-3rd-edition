@@ -1,0 +1,236 @@
+import {guide} from './turn.js'
+import {board,colors} from './board.js'
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal')
+const C=await fetch('/catalog.json').then(r=>r.json()),heroes=Object.keys(C.people),phases=['Ação','Monstros','Encontros','Mito']
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const btn=(cmd,label,v='',cl='')=>`<button class="${cl}" data-cmd="${cmd}" data-v="${esc(v)}">${label}</button>`
+const options=(entries,value)=>entries.map(([k,label])=>`<option value="${esc(k)}" ${k==value?'selected':''}>${esc(label)}</option>`).join('')
+const opts=(list,v)=>options(list.map(x=>[x,x]),v)
+const img=(file,cl='')=>`<img class="${cl}" loading="lazy" src="/art/${encodeURIComponent(file)}" alt="">`
+const vault=()=>JSON.parse(localStorage.rooms||'{}'),own=()=>g.players[me],host=()=>me===0,hero=()=>C.people[own().hero]
+const title='<div class="wordmark">ARKHAM <span>HORROR</span></div>'
+let ws,g={},me,session,scene,noticeTimer,roomTab='log',panel='',arg='',tab='Minha mão',deck='itens',spot,skill='Força',mod=0,rules,filter='Tudo',query='',editPlayer,tokenKind='Perdição'
+const ui=guide(C,{btn,esc,options,opts,img,cardButton})
+const pending=new Map(),pics=new Map()
+function warn(t){(modal.open?modal:document.body).append($('notice'));$('notice').textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',4600)}
+function send(a,data={}){if(ws?.readyState!==1)return warn('Sem conexão com a mesa');ws.send(JSON.stringify({a,...data}))}
+function connect(data){
+ if(ws){ws.onclose=null;ws.close()}
+ const sock=ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/mesa`)
+ sock.onopen=()=>send(data.a,data)
+ sock.onmessage=({data})=>{
+  const m=JSON.parse(data)
+  if(m.error){warn(m.error);if(!session)sock.close();return}
+  if(m.welcome){session=m.welcome;me=session.seat;g={};const saves=vault();saves[session.code]={...session,name:localStorage.player};localStorage.rooms=JSON.stringify(saves);history.replaceState(null,'','#'+session.code);close();return}
+  if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/webp;base64,'+m.data:'';if(url)pics.set(k,url);else warn('Imagem indisponível. A carta continua na mesa.');pending.get(k)?.(url);pending.delete(k);return}
+  const seen=g.table?.map(c=>c.id),oldTest=g.test,previous=g.status
+  Object.assign(g,m.patch);render()
+  const encounter=seen&&g.table?.find(c=>c.encounter&&c.owner===me&&!seen.includes(c.id))
+  if(encounter){skill='Observação';mod=0;open('card',encounter.id)}
+  if(g.test?.i===me&&!oldTest)open('actions')
+  if(oldTest&&oldTest.i===me&&!g.test&&g.status==='game')warn(g.log.at(-1).text)
+  if(previous==='game'&&g.status!=='game')open('codex')
+ }
+ sock.onclose=()=>{
+  for(const done of pending.values())done('');pending.clear()
+  if(session){warn('Reconectando à mesa…');setTimeout(()=>connect({a:'resume',...session}),1200)}else if(!sock.protocol)warn('Não foi possível acessar a sala. Confira o código e a conexão.')
+ }
+}
+function picture(c){
+ const k=c.id+c.side;if(pics.has(k))return Promise.resolve(pics.get(k))
+ if(!pending.has(k)){
+  let resolve;const promise=new Promise(r=>resolve=r);resolve.promise=promise;pending.set(k,resolve);send('image',{id:c.id});setTimeout(()=>{if(pending.get(k)===resolve){pending.delete(k);resolve('')}},8000)
+ }return pending.get(k).promise
+}
+function hydrate(){
+ for(const node of document.querySelectorAll('[data-card]')){const c=g.table?.find(t=>t.id===node.dataset.card);if(c)picture(c).then(url=>{if(url)node.src=url;else node.alt='Imagem indisponível'})}
+}
+const cardImage=(c,cl='')=>`<img class="${cl}" data-card="${c.id}" alt="${esc(c.name)}">`
+const resume=code=>connect({a:'resume',...vault()[code]})
+function home(){app.innerHTML=`<main class="home"><section class="welcome"><div class="eyebrow">✦ &nbsp; ARKHAM &nbsp; · &nbsp; MASSACHUSETTS &nbsp; ✦</div><h1>Arkham<span>Horror</span></h1><div class="rule">◆</div><div class="eyebrow">Terceira edição &nbsp; / &nbsp; Experimental</div><nav>${btn('open','Criar partida','create','primary')}${btn('open','Entrar em partida','join')}${btn('open','Continuar partida','resume')}</nav><div class="links">${[['Cenários','scenario'],['Investigadores','heroes'],['Compêndio','library'],['Configurações','config'],['Créditos','credits']].map(([l,k])=>btn('open',l,k)).join('')}</div></section><footer>PROJETO PRIVADO &nbsp; ◆ &nbsp; NÃO OFICIAL</footer></main>`}
+function avatars(){return g.players.map((p,i)=>`<button data-cmd="player" data-v="${i}" class="avatar ${i===g.turn?'current':''}" title="${esc(p.name)}" style="--player:${colors[i]}">${img(C.people[p.hero].portrait)}<span class="${g.online.includes(i)?'live':''}">${esc(p.name)}${g.leader===i?' ✦':''}</span></button>`).join('')}
+function heroGrid(lobby=false){return `<div class="heroes">${heroes.map(k=>{const h=C.people[k],taken=lobby&&g.players.some((p,i)=>p.hero===k&&i!==me);return btn(lobby&&!taken?'choose':'sheet',`${img(h.portrait)}<b>${esc(h.name)}</b><small>${taken?'Ocupado':h.occupation}</small>`,k,`${taken?'taken':''} ${lobby&&own().hero===k?'active':''}`)}).join('')}</div>`}
+function lobby(){
+ const h=hero(),p=own();app.innerHTML=`<main class="lobby"><header>${title}${btn('invite','Sala '+g.code+' · Copiar convite')} ${btn('leave','Sair')}</header><section><div class="eyebrow">Jogo base &nbsp; ◆ &nbsp; 1 a 6 jogadores</div><h2>Azathoth se Aproxima</h2><div class="row">${avatars()}</div><div class="party"><div><h3>Escolha seu investigador</h3>${heroGrid(true)}</div><aside><h2>${h.name}</h2>${btn('sheet',img(h.faces[0].image,'heroSheet'),p.hero,'flat')}<p>${h.assets.slice(0,-2).map(n=>btn('asset',esc(n),n)).join(' ')} &nbsp; $${h.money}</p><h3>Escolha um bem</h3>${h.assets.slice(-2).map((n,i)=>`<div class="row">${btn('choice',esc(n),i,p.choice===i?'active grow':'grow')}${btn('asset','Ler',n)}</div>`).join('')}<div class="row">${host()?btn('start','Iniciar partida','','primary grow'):'Aguardando o anfitrião…'}</div></aside></div>${btn('open','Consultar regras','library')} ${btn('open','Conversa','chat')}</section></main>`
+}
+const counters=(values,scope)=>`<div class="stats">${Object.entries(values).map(([k,v])=>`<div class="stat"><small>${ui.badge(k)}${k}</small><div>${btn('stat','−',`${scope}|${k}|-1`)}<b>${v}</b>${btn('stat','+',`${scope}|${k}|1`)}</div></div>`).join('')}</div>`
+function events(list){return list.slice().reverse().map(({i,text})=>`<p><b style="color:${colors[i]}">${esc(g.players[i].name)}</b> ${esc(text)}</p>`).join('')||'<p>Aguardando a primeira mensagem.</p>'}
+const chatForm='<form class="row" id="chatForm"><input maxlength="450" placeholder="Mensagem" id="message" autocomplete="off"><button>Enviar</button></form>'
+function render(){
+ if(g.status==='lobby')lobby()
+ else{
+  if(!$('world')){
+   app.innerHTML=`<main class="game"><header id="top"></header><section id="world"><div class="camera">${btn('view','Superior','top')}${btn('view','Isométrica','iso')}${btn('locate','◎ Meu local')}</div><div class="hint"></div><div id="last"></div></section><aside id="side"></aside><section id="tray"></section><section id="journal"><div class="row">${btn('feed','Histórico','log')}${btn('feed','Chat','chat')}${btn('open','Diário','notes')}</div><div id="feed"></div>${chatForm}</section></main>`
+   try{scene=board($('world'),C,(key,place)=>{if(place)spot=place;open(!key?'tokens':g.table.some(c=>c.id===key&&!c.spot)?'card':'piece',key)},move,picture,warn);if(new URLSearchParams(location.search).has('e2e'))window.__arkhamTest=Object.freeze({project:spot=>scene.projectSpot(spot),piece:key=>scene.projectPiece(key)})}catch(e){console.error(e);$('world').insertAdjacentHTML('afterbegin','<div class="center">3D indisponível. Abra Peças para mover pelo nome.</div>')}
+  }
+  const p=own(),h=hero();scene?.update(g)
+  $('top').innerHTML=`${btn('open','✦ &nbsp; Azathoth se Aproxima','scenario','brand')}<div class="round"><small>RODADA ${g.round}</small> ${g.status==='game'?phases[g.phase]:g.status}</div><div class="players">${avatars()}</div>${btn('open','Compêndio','library')}${btn('open','☰ &nbsp; Sala','admin')}`
+  $('side').innerHTML=`<div class="row">${btn('sheet',img(h.portrait,'portrait'),p.hero,'flat')}<div><h3>${h.name}</h3><small>${esc(p.defeated?'Derrotado':p.spot)}</small></div></div>${counters(p.stats,me)}<div class="row">${btn('open','Ações · '+p.used.length+'/'+(p.limit??2),'actions','grow')}${btn('open','Dados','dice','grow')}</div><div class="row">${btn('open','Peças','tokens','grow')}${btn('open','Monstros','monsters','grow')}</div><div class="divider"></div><small>FICHA DO CENÁRIO</small>${counters(g.track,'board')}<div class="row">${btn('open','Códice','codex','grow')}${btn('open','Mito · '+g.remaining,'myth','grow')}</div><div class="row">${btn('open','Baralhos','decks','grow')}${btn('encounter','Encontro','','grow')}</div><div class="divider"></div><small>${g.auto?'Automação parcial':'Manual'} · Vez de ${esc(g.players[g.turn].name)}</small>${g.status==='game'?btn('next',g.phase===1?'Encerrar fase dos monstros':'Encerrar turno','','primary wide'):btn('open',g.status,'admin','wide')}`
+  $('last').innerHTML=g.roll?btn('open',`${esc(g.roll.skill)} · ${g.roll.dice.join(' ')} &nbsp; ◆ ${g.roll.hits}`,'dice'):''
+  $('tray').innerHTML=`<div class="row tabs">${['Mesa','Minha mão','Vitrine','Códice'].map(t=>btn('tab',t,t,tab===t?'active':'')).join('')}</div><div class="cardsAndTurn">${ui.tray(g,me)}<div class="strip">${tab==='Minha mão'?p.assets.map(n=>btn('asset',img(C.assets[n].image)+`<small>${esc(n)}</small>`,n)).join(''):''}${g.table.filter(c=>c.zone===(tab==='Minha mão'?'Mão':tab)).reverse().map(c=>cardButton(c)).join('')|| (tab==='Mesa'?'<p>Compre uma carta em Baralhos ou faça um encontro.</p>':'')}</div></div>`
+  $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
+ }
+ if(modal.open&&['scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
+ hydrate()
+}
+function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
+const listCards=cards=>`<div class="cardgrid">${cards.map(cardButton).join('')}</div>`
+const locations=selected=>`<select id="place">${options(Object.keys(C.spots).filter(s=>!C.tiles.slice(5).some(t=>t.tag===s)).map(s=>[s,C.labels[s]||s]),selected)}</select>`
+function move(key,place){const player=key.startsWith('p');send('move',{id:player?'player':key,player:player?+key.slice(1):me,spot:place})}
+function piece(k){
+ const isPlayer=k.startsWith('p'),i=+k.slice(1),obj=isPlayer?g.players[i]:g.tokens.find(t=>t.id===k)||g.table.find(t=>t.id===k)
+ if(!obj)return ['Peça removida','']
+ const name=obj.hero?C.people[obj.hero].name:obj.name||obj.type
+ scene?.highlight(k)
+ return [esc(name),`<div class="row">${locations(obj.spot)}${btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
+}
+function encounterControls(){
+ const choices=Object.entries(hero().skills).map(([key,n])=>[key,key+' · '+(n+Number(own().focus.includes(key)))])
+ const last=g.roll?.i===me?g.roll:null
+ return `<section class="readingTest"><h3>Teste do encontro</h3>
+ <select id="skill">${options(choices,skill==='Livre'?'Observação':skill)}</select>
+ <div class="row"><input type="number" id="mod" min="-30" max="30" value="${mod}" aria-label="Modificador" title="Modificador">
+ ${btn('readingRoll','Rolar','','primary')}</div>
+ ${last?`<small>Último teste · ${esc(last.skill)} · ${last.hits} sucesso(s)</small>
+ <div class="row dice">${last.dice.map((v,i)=>btn('reroll',v,i,v>=5?'active':'')).join('')}</div><small>Desconte os custos das rerrolagens na ficha.</small>`:''}
+ </section>`
+}
+function cardBody(c){
+ const use=(op,label)=>btn('use',label,op),monster=c.deck==='monstros'
+ return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>Resolva o trecho do seu local antes de devolver a carta.</p>':''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small><div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
+}
+const players=()=>options(g.players.map((p,i)=>[i,p.name]),me)
+function decksPanel(){
+ return ['Baralhos',`<select id="deck">${options(Object.entries(C.labels).map(([k,l])=>[k,l+' · '+g.counts[k]]),deck)}</select><div class="row">${deck==='arquivo'?'<input id="find" type="number" min="1" max="165" placeholder="Número do arquivo">'+btn('fetch','Adicionar ao códice'):deck==='especiais'?`<select id="find">${opts(g.special)}</select>`+btn('fetch','Buscar'):btn('draw','Revelar','top','primary')+btn('draw','Comprar em segredo','hand')+btn('draw','Do fundo','bottom')+btn('shuffle','Embaralhar')+(deck==='itens'?btn('draw','À vitrine','shop'):'')}${g.discard[deck]?btn('recover',`Recuperar descarte (${g.discard[deck]})`):''}</div>${deck==='eventos'?eventsTools():''}<small>REVELADAS OU NA SUA MÃO</small>${listCards(g.table.filter(c=>(c.deck===deck||c.nb===deck)&&c.zone!=='Vitrine').reverse())}`]
+}
+const eventsTools=()=>`<div class="row">${btn('event','Espalhar perdição','doom')}${btn('event','Criar pista','clue')}${btn('event','Explosão','burst')}</div>`
+function book(){
+ const entries=[...Object.values(C.people).map(h=>[h.name,'Investigadores',h.faces.map(f=>f.text).join('\n'),'sheet',h.id]),...Object.values(C.assets).map(b=>[b.name,'Bens',b.text,'asset',b.name]),...C.myth.map(m=>[m.name,'Mito',m.text]),...Object.entries(C.locs).map(([k,l])=>[C.labels[k],'Locais',l.join(' · ')]),...(g.table||[]).map(c=>[c.name,'Em jogo',C.labels[c.deck],'card',c.id]),...(rules?.pages||[]).map(p=>[p.name,'Manuais',p.text,'pdf',p]),...(rules?.glossary||[]).map(t=>[t.term,'Glossário',t.definition])]
+ const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ return entries.filter(e=>(filter==='Tudo'||filter===e[1])&&norm(e.slice(0,3).join(' ')).includes(norm(query))).map(([name,kind,text,cmd,v])=>`<details><summary>${esc(name)} <small>${kind}</small></summary>${cmd==='pdf'?`<a href="/art/${v.pdf}.pdf#page=${v.page}" target="_blank">${esc(v.book)} · p. ${v.page}</a>`:cmd?btn(cmd,'Inspecionar',v):''}<p class="prose">${esc(text)}</p></details>`).join('')||'Nenhum resultado.'
+}
+function chapterPanel(){
+ return ui.codex(g,me)+`<details><summary>Colocar cultistas manualmente</summary><div class="row">${locations(own().spot)}${btn('chapter','Um cultista','one')}${btn('chapter','Dois cultistas','two')}</div></details>`
+}
+function replaceControls(p){
+ const available=heroes.filter(k=>!g.players.some(x=>x.hero===k)&&!g.retired.includes(k))
+ if(p.defeated&&g.phase!==3)return '<p>Escolha um substituto na fase do Mito, antes do início da próxima rodada.</p>'
+ if(!available.length)return ''
+ return `<div class="row"><select id="replace">${options(available.map(k=>[k,C.people[k].name]))}</select>
+ ${p.defeated?'<select id="newChoice">'+options(C.people[available[0]].assets.slice(-2).map((n,i)=>[i,n]))+'</select>':''}
+ ${btn(p.defeated?'successor':'replace','Substituir investigador',arg)}</div>`
+}
+function content(){
+ switch(panel){
+ case 'create':case 'join':return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(localStorage.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:'<label>Cenário<select><option>Azathoth se Aproxima</option></select></label>'}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
+ case 'resume':return ['Continuar partida',Object.entries(vault()).reverse().map(([code,x])=>btn('resume',`Sala ${code} · ${esc(x.name)}`,code,'wide')).join('')||'Ainda não há salas neste navegador.']
+ case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.</p><p>D · Dados &nbsp; B · Baralhos &nbsp; M · Mito &nbsp; C · Compêndio &nbsp; Esc · Fechar</p>`]
+ case 'credits':return ['Créditos',`<p>Projeto experimental privado e não oficial. Arkham Horror, arte, textos e componentes pertencem aos respectivos titulares. Fantasy Flight Games e Galápagos. Design da terceira edição de Nikki Valens.</p><p>Mod brasileiro de Levyark · versão 1.1 v8. Acervo do Projeto Arkham. Motor web com Three.js e ws.</p>`]
+ case 'heroes':return ['Investigadores',heroGrid()]
+ case 'sheet':{const h=C.people[arg];return [h.name,h.faces.map(f=>img(f.image,'wide')).join('')+h.assets.map(n=>btn('asset',esc(n),n)).join(' ')]}
+ case 'asset':{const b=C.assets[arg];return [esc(b.name),`<div class="reader">${img(b.image,'read')}<p class="prose">${esc(b.text)}</p></div>`]}
+ case 'scenario':case 'codex':{
+  const active=g.table?.filter(c=>['Códice','Cenário'].includes(c.zone));return ['Azathoth se Aproxima',active?`${listCards(active)}${chapterPanel()}<div class="row">${btn('archive','Buscar no arquivo')}${btn('open','Diário','notes')}</div><p>Espaço instável · ${g.unstable.join(' e ')||'confira o descarte'}</p><p>Consulte o texto das cartas antes de aplicar cada efeito.</p>${eventsTools()}`:`<h3>Jogo base · 1 a 6 jogadores</h3><p>${C.tiles.slice(0,5).map(t=>t.label).join(' · ')}</p><p>Início na Estação Ferroviária. Preparação automática no modo normal. Encontros, combate e desfecho assistidos pelas cartas.</p>${btn('open','Investigar as regras','library')}`]
+ }
+ case 'chat':return ['Conversa',chatForm+events(g.chat)]
+ case 'notes':return ['Diário da mesa',`<textarea id="notes" rows="12" maxlength="3000" placeholder="Efeitos ativos, correções e decisões da mesa">${esc(g.notes)}</textarea>${btn('notes','Registrar','','primary')}`]
+ case 'library':if(!rules)fetch('/rules.json').then(r=>r.json()).then(data=>{rules=data;if($('results'))$('results').innerHTML=book()});return ['Compêndio',`<div class="row"><input id="query" autofocus placeholder="Pesquisar regras, cartas e locais" value="${esc(query)}"><select id="filter">${opts(['Tudo','Investigadores','Bens','Locais','Em jogo','Mito','Manuais','Glossário'],filter)}</select></div><div id="results">${book()}</div>`]
+ case 'admin':return ['Sala '+g.code,`<div class="row">${btn('invite','Copiar convite')}${btn('save','Salvar agora')}${btn('open','Configurações','config')}${btn('leave','Sair para o menu')}</div><div class="row">${avatars()}</div><p>${g.auto?'Automação parcial. Mito, pistas, perdição e anomalias com regras básicas.':'Modo manual. Ajuste a mesa e resolva os efeitos do Mito pelas cartas.'} O anfitrião pode clicar em um jogador para corrigir o turno ou a ficha.</p>${host()?`<div class="row">${btn('mode',g.auto?'Usar modo manual':'Ativar automação parcial')}${btn('phase','Avançar fase')}${g.status==='game'?btn('finish','Vitória','Vitória')+btn('finish','Derrota','Derrota'):btn('finish','Retomar','game')}</div>`:''}`]
+ case 'player':{const p=g.players[arg];return [esc(p.name),`${btn('sheet',C.people[p.hero].name,p.hero)} ${g.table?btn('piece','Mover','p'+arg):''}<p>${g.online.includes(+arg)?'Conectado':'Desconectado'} · ${arg==g.leader?'Líder':'Investigador'}</p>${g.table?counters(p.stats,arg):''}${host()?`<div class="row">${btn('leader','Definir líder',arg)}${g.table?btn('turn','Passar a vez',arg):''}</div>`:''}${g.table&&(host()||p.defeated&&me==arg)?replaceControls(p):''}`]}
+ case 'piece':return piece(arg)
+ case 'tokens':return ['Peças e marcadores',`<div class="row">${locations(spot||own().spot)}<select id="type">${opts(['Perdição','Pista','Anomalia','Terror','Vermelho','Verde','Azul','Branco'],tokenKind)}</select>${btn('token','Adicionar','','primary')}</div><div class="row">${g.players.map((p,i)=>btn('piece',`${C.people[p.hero].name} · ${esc(p.spot)}`,'p'+i)).join('')}</div><div class="row">${g.tokens.map(t=>btn('piece',`${t.type} · ${esc(C.labels[t.spot]||t.spot)}`,t.id)).join('')}</div>`]
+ case 'monsters':return ui.monsters(g,me)
+ case 'card':{const c=g.table.find(t=>t.id===arg);return c?[(c.deck==='arquivo'?'Arquivo #':'')+esc(c.name),cardBody(c)]:['Carta movimentada',btn('open','Baralhos','decks')]}
+ case 'decks':return decksPanel()
+ case 'actions':return ui.actions(g,me)
+ case 'dice':if(g.test)return ui.actions(g,me);return ['Teste de proficiência',`<div class="row"><select id="skill">${options([...Object.entries(hero().skills).map(([n,v])=>[n,n+' · '+(v+Number(own().focus.includes(n)))]),['Livre','Dados livres']],skill)}</select><label>${skill==='Livre'?'Quantidade':'Modificador'}<input type="number" min="-30" max="30" id="mod" value="${mod}"></label>${btn('roll','Rolar','','primary')}</div>${g.roll?`<h3>${esc(g.players[g.roll.i].name)} · ${g.roll.skill}</h3><div class="row dice">${g.roll.dice.map((n,i)=>btn('reroll',n,i,n>=5?'active':'')).join('')}</div><b>${g.roll.hits} sucesso(s) padrão</b><p>Clique num dado seu para rerrolar. Pague os custos e aplique bênçãos ou maldições manualmente.</p>`:''}`]
+ case 'myth':{const last=C.myth[g.lastMyth];return ['Repositório do Mito',`<p>${g.remaining} restantes · ${own().myth||0} retiradas neste turno</p>${btn('myth','Retirar ficha','','primary')}${last?`<div class="row">${last.image?img(last.image,'mythToken'):''}<h3>${last.name}</h3></div><p>${esc(last.text)}</p><p>${esc(g.mythDetail)}</p>`:''}<p>${g.auto?'Confira os empates de destino, o texto das manchetes e os demais efeitos de acerto de contas.':'Resolva manualmente a ficha retirada.'}</p>${listCards(g.table.filter(c=>c.deck==='manchetes'&&c.zone==='Mesa'))}${eventsTools()}${host()?`<details><summary>Adicionar ficha ao repositório</summary><select id=extra>${options(C.myth.map((x,i)=>[i,x.name]))}</select>${btn('addMyth','Adicionar')}</details>`:''}${btn('open','Monstros','monsters')}${btn('open','Códice','codex')}`]}
+ }
+}
+function refresh(){
+ if(modal.contains($('notice')))document.body.append($('notice'))
+ const keep=modal.querySelector('details[open]')?.querySelector('summary')?.textContent,scroll=modal.scrollTop,focus=document.activeElement,old=modal.contains(focus)&&focus.id?{id:focus.id,value:focus.value}:null
+ const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
+ if(old&&$(old.id)&&old.id!==modal.id){$(old.id).value=old.value;$(old.id).focus({preventScroll:true})}hydrate()
+}
+function open(key,value=''){panel=key;arg=value;refresh();if(!modal.open)modal.showModal();modal.scrollTop=0}
+function close(){document.body.append($('notice'));modal.close();panel='';modal.innerHTML=''}
+modal.addEventListener('cancel',()=>{document.body.append($('notice'));panel='';modal.innerHTML=''})
+modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}})
+document.addEventListener('submit',e=>{
+ e.preventDefault();if(e.target.id==='connect'){
+  const name=$('name').value.trim(),code=$('code')?.value.trim().toUpperCase().split('#').at(-1);localStorage.player=name
+  if(code&&vault()[code])resume(code);else connect({a:panel,name,code})
+ }else if(e.target.id==='chatForm'){send('chat',{text:$('message').value});$('message').value=''}
+})
+document.addEventListener('input',e=>{if(e.target.id==='query'){query=e.target.value;$('results').innerHTML=book()}if(e.target.id==='mod')mod=+e.target.value})
+document.addEventListener('change',e=>{
+ const {id,value}=e.target
+ if(id==='route')$('path').textContent=g.moves.find(x=>x.spot===value).path.join(' → ')
+ if(id==='replace'&&$('newChoice'))$('newChoice').innerHTML=options(C.people[value].assets.slice(-2).map((n,i)=>[i,n]))
+ if(id==='deck'){deck=value;refresh()}if(id==='filter'){filter=value;$('results').innerHTML=book()}if(id==='skill'){skill=value;mod=skill==='Livre'?1:0;if(panel==='card')$('mod').value=0;else refresh()}if(id==='place')spot=value;if(id==='type')tokenKind=value
+})
+document.addEventListener('keydown',e=>{if(modal.open||!g.table||e.target.matches('input,textarea')||e.ctrlKey||e.metaKey)return;const name=({d:'dice',b:'decks',m:'myth',c:'library'})[e.key.toLowerCase()];if(name)open(name)})
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-cmd]');if(!b)return;e.preventDefault();const {cmd:a,v}=b.dataset
+ switch(a){
+ case 'open':return open(v)
+ case 'close':return close()
+ case 'leave':return location.replace(location.pathname+'?menu')
+ case 'resume':return resume(v)
+ case 'sheet':case 'asset':case 'player':case 'piece':case 'card':return open(a,v)
+ case 'invite':{const link=location.origin+'/#'+g.code;try{await navigator.clipboard.writeText(link);warn('Convite copiado')}catch{prompt('Convite',link)}return}
+ case 'quality':localStorage.quality=v;scene?.quality();return warn('Qualidade atualizada')
+ case 'full':return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>warn('Tela cheia indisponível'))
+ case 'choose':return send('hero',{hero:v})
+ case 'choice':return send('hero',{hero:own().hero,choice:+v})
+ case 'successor':return send('replace',{hero:$('replace').value,choice:+$('newChoice').value,player:+v})
+ case 'replace':if(confirm('Reiniciar ficha e bens com este investigador?')){send('hero',{hero:$('replace').value,player:+v});close()}return
+ case 'leader':case 'turn':send(a,{player:+v});return close()
+ case 'save':send(a);return warn('Salvamento solicitado')
+ case 'finish':if(v==='game'||confirm('Registrar '+v+' conforme o códice?')){send(a,{result:v});close()}return
+ case 'view':return scene?.view(v)
+ case 'locate':return scene?.center(own().spot)
+ case 'center':close();return scene?.center(v)
+ case 'feed':roomTab=v;return render()
+ case 'tab':tab=v;return render()
+ case 'notes':send(a,{text:$('notes').value});return close()
+ case 'stat':{const [scope,key,delta]=v.split('|')
+  if(g.auto&&scope!=='board'&&['Vida','Sanidade'].includes(key)&&+delta===-1&&g.players[+scope].stats[key]===1&&!confirm('Confirmar derrota? O investigador deixa a partida, descarta as cartas e acrescenta uma perdição ao cenário.'))return
+  return send(a,{key,delta:+delta,board:scope==='board',player:scope==='board'?me:+scope})}
+ case 'readingRoll':return send('roll',{skill:$('skill').value,mod:+$('mod').value})
+ case 'roll':return send(a,{skill,mod:+$('mod').value})
+ case 'reroll':return send(a,{index:+v,cost:$('cost')?.value})
+ case 'guided':return send(a,{name:v,spot:$('route')?.value,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
+ case 'resolve':return send(a,{manual:v==='manual',count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
+ case 'monsterState':return send(a,{id:arg,state:v,player:+$('give').value})
+ case 'monsters':return send(a)
+ case 'next':
+  if(g.auto&&g.phase===1&&g.monsterRound!==g.round&&g.status==='game'&&panel!=='monsters')return open('monsters')
+  if(g.auto&&g.phase===2&&!own().encounter&&!own().defeated&&!g.blocked&&g.turn===me&&!confirm('Encerrar sem comprar um encontro?'))return
+  if(g.auto&&g.phase===3&&(g.players[g.turn].myth||0)<2&&!confirm('Encerrar sem retirar as duas fichas do Mito?'))return
+  send(a);return close()
+ case 'action':return send(a,{name:v})
+ case 'trade':return send(a,{player:+$('recipient').value,key:$('currency').value,amount:+$('quantity').value})
+ case 'focus':return send(a,{key:v})
+ case 'rotate':return send(a,{id:v.startsWith('p')?'player':v,player:v.startsWith('p')?+v.slice(1):me})
+ case 'move':move(v,$('place').value);return close()
+ case 'token':spot=$('place').value;return send(a,{spot,type:$('type').value})
+ case 'remove':send(a,{id:v});return close()
+ case 'use':send('card',{id:arg,op:['more','less'].includes(v)?'damage':v,delta:v==='more'?1:-1,player:+$('give')?.value});if(!['more','less','flip'].includes(v))close();return
+ case 'zoom':return modal.querySelector('.reader').classList.toggle('zoomed')
+ case 'archive':deck='arquivo';return open('decks')
+ case 'spawn':return send('draw',{deck:'monstros',bottom:true})
+ case 'draw':tab=v==='hand'?'Minha mão':v==='shop'?'Vitrine':'Mesa';return send(a,{deck,hand:v==='hand',shop:v==='shop',bottom:v==='bottom'})
+ case 'fetch':return send(a,{deck,name:$('find').value})
+ case 'shuffle':case 'recover':return send(a,{deck})
+ case 'chapter':return send(a,['one','two'].includes(v)?{step:'cultists',spot:$('place').value,number:v==='two'?2:1}:{step:v,spot:$('street')?.value,mod:Number($('bonus')?.value||0)})
+ case 'reveal':return send('chapter',{step:'reveal',id:v,retreat:$('retreat')?.value})
+ case 'addMyth':return send(a,{index:+$('extra').value})
+ case 'event':return send(a,{kind:v})
+ case 'encounter':tab='Minha mão';return send(a,{hand:true})
+ default:send(a)
+ }
+})
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.alt='Imagem indisponível';e.target.classList.add('missing')}},true)
+home();if(location.hash.length>1){const code=location.hash.slice(1);if(vault()[code])resume(code);else open('join')}

@@ -1,4 +1,4 @@
-﻿"""Importador local. Não avalia Lua nem abre URLs do save."""
+"""Importador local. Não avalia Lua nem abre URLs do save."""
 from pathlib import Path
 from collections import Counter
 from functools import lru_cache
@@ -49,7 +49,7 @@ def copy(src,name):
  path=(root/src).resolve();assert root.resolve() in path.parents
  shutil.copyfile(path,art/name);return name
 
-tiles=[];spots={};locs={}
+tiles=[];spots={};locs={};adjacent={}
 setup=lua.split('function setup_map(scen_to_build)')[1].split('elseif scen_to_build')[0]
 guid=dict(re.findall(r'local (\w+) = getObjectFromGUID\("(\w+)"\)',setup))
 for tag,x,z,angle in re.findall(r'(\w+)\.setPosition\(\{([\d.-]+), [\d.]+, ([\d.-]+)\}\)\s+\w+.setRotation\(\{0,(\d+),0\}\)',setup):
@@ -60,13 +60,38 @@ for tag,x,z,angle in re.findall(r'(\w+)\.setPosition\(\{([\d.-]+), [\d.]+, ([\d.
   kind,label,places=re.search(r'guid = "'+k+r'", kind = "(.)", display = "(.+?)",\s+spaces = \{(.+?)\}',lua).groups()
   locs[tag]=re.findall('"([^"]+)"',places)
   for i,name in enumerate(locs[tag]):
-   a=math.radians((30 if kind=='A' else -30)+120*i);spots[name]=[round(x+3.35*math.sin(a),2),round(z-3.35*math.cos(a),2),tag]
+   a=math.radians((30 if kind=='A' else -30)+120*i)
+   spots[name]=[round(x+3.65*math.sin(a),2),round(z-3.65*math.cos(a),2),tag]
+   adjacent[name]=[other for other in locs[tag] if other!=name]
  else:
   label={'bridge':'Rua com Ponte','scenic':'Rua Arborizada','residential':'Rua Residencial'}[tag.split('_')[0]]+' '+tag[-1];spots[label]=[x,z,'ruas']
  spots[tag]=[x,z,tag];tiles.append(dict(tag=tag,guid=k,label=label,model=model,x=x,z=z,angle=180-int(angle)+(180 if road else 0)))
 assert len(tiles)==12
-for typ,k in [('Perdição','f807c7'),('Pista','c896e0'),('Anomalia','b27518'),('Terror','51b302')]:
- im=Image.open(local(by[k]['ContainedObjects'][0]['CustomImage']['ImageURL']));im.thumbnail((256,256));im.save(art/(typ+'.webp'))
+# Cada saída de uma peça hexagonal toca um setor ou a divisa entre dois.
+# Os setores têm 120 graus. A tolerância cobre o encaixe manual no save.
+for road in tiles[5:]:
+ label=road['label'];adjacent[label]=[]
+ for tile in sorted(tiles[:5],key=lambda t:math.hypot(t['x']-road['x'],t['z']-road['z']))[:2]:
+  x,z=tile['x'],tile['z'];dx,dz=road['x']-x,road['z']-z
+  assert 7<math.hypot(dx,dz)<8
+  for name in locs[tile['tag']]:
+   px,pz,_=spots[name]
+   if ((px-x)*dx+(pz-z)*dz)/(3.65*math.hypot(dx,dz))>=math.cos(math.radians(63)):
+    adjacent[label].append(name);adjacent[name].append(label)
+ assert 2<=len(adjacent[label])<=4
+spots['O Futuro']=[18,5,'futuro']
+def icon(k,name,side='ImageURL'):
+ path=local(by[k]['ContainedObjects'][0]['CustomImage'][side])
+ if not path:return None
+ with Image.open(path) as im:
+  im.thumbnail((256,256));im.save(art/(name+'.webp'),quality=93)
+ return name+'.webp'
+icons={typ:icon(k,typ) for typ,k in [('Perdição','f807c7'),('Pista','c896e0'),('Anomalia','b27518'),('Terror','51b302'),
+ ('Oculto','9b32b8'),('Vida','7d4924'),('Sanidade','047b47'),('Dinheiro','62b807'),('Espólios','752ff0'),
+ ('Conhecimento','8357f5'),('Influência','81f4dc'),('Observação','93e102'),('Força','7d11b4'),('Determinação','139c8e')]}
+for typ,k in [('Vermelho','9b32b8'),('Verde','e3f5cf'),('Azul','835a57'),('Branco','e87c1d')]:
+ icons[typ]=icon(k,typ,'ImageSecondaryURL')
+icons['Pistas']=icons['Pista']
 copy('arte/arkham-panorama.webp','city.webp')
 people={};items=read(root/'acervo/bens/index.json');assets={}
 for p in read(root/'acervo/investigadores/index.json'):
@@ -84,6 +109,8 @@ for p in read(root/'acervo/investigadores/index.json'):
 piles={'eventos':'8044ca','monstros':'cf8cd4','zona_norte':'cf7aaf','centro':'179aa7','zona_leste':'ecbbfd','ribeira':'89409e','distrito_comercial':'98b84c','ruas':'6c7e2b','anomalias':'99a9aa','itens':'fffcc1','aliados':'4ab5cd','feiticos':'d6760d','especiais':'fc0404','condicoes':'385315','pactos':'9c5c41','manchetes':'ab8ce0','arquivo':'74d3de'}
 cards={};decks={};labels={}
 def register(o,key,deck,name):
+ # Índices 1 e 2 da folha 5909: #2 Anomalias e #3 Déjà Vu, respectivamente.
+ if deck=='arquivo' and o['CardID'] in (590901,590902):name=str(o['CardID']%100+1)
  card=dict(guid=o['GUID'],name=name,deck=deck,front=cardimg(o,'Face'),back=cardimg(o,'Back'),tts=o['CardID']);cards[key]=card
  if deck=='eventos':
   ref=re.search(r'viz_ui=(viz_c_\d+)',o['GMNotes'])[1];nb,e=re.search(ref+r' = \{ nb = "(\w+)", total = \d+, e = \{(.+?)\} \}',lua).groups()
@@ -96,13 +123,13 @@ for deck,k in piles.items():
 register(by['77fd39'],'cenario','cenario','Azathoth se Aproxima')
 myth=[]
 for k,n in zip(['3fd0e5','51a2f3','781da9','c3e4d9','9af032','e44673','6784ab'],[3,2,2,2,1,1,3]):
- c=by[k]['ContainedObjects'][0];myth.append(dict(name=c['Nickname'],text=c['Description'],count=n))
+ c=by[k]['ContainedObjects'][0];myth.append(dict(name=c['Nickname'],text=c['Description'],count=n,image=icon(k,'mito-'+str(len(myth)))))
 rules=read(root/'acervo/regras/index.json');refs=[]
 for doc in rules['documents'][:]:
  if doc['id'] not in ['aprenda-a-jogar','guia-de-referencia','faq']:continue
  copy(doc['pdf'],doc['id']+'.pdf');refs.extend(dict(name=page['title'],text=page['text'],book=doc['title'],page=page['number'],pdf=doc['id']) for page in doc['pages'])
 write(out/'rules.json',dict(pages=refs,glossary=rules['glossary']))
-write(out/'catalog.json',dict(tiles=tiles,spots=spots,locs=locs,people=people,assets=assets,labels=labels,myth=myth))
+write(out/'catalog.json',dict(tiles=tiles,spots=spots,locs=locs,adjacent=adjacent,icons=icons,people=people,assets=assets,labels=labels,myth=myth))
 write(out/'game.json',dict(cards=cards,decks=decks))
 urls=Counter(re.findall(r'https://steamusercontent[^" ]+/([0-9A-F]{40})/',json.dumps(s)));guids=Counter(o.get('GUID') for o in objs)
 report=dict(sha256=hashlib.sha256(source.read_bytes()).hexdigest(),objects=len(objs),types=Counter(o['Name'] for o in objs),repeatedGUIDs=sum(v>1 for v in guids.values()),ugc=len(urls),usedMissing=sorted(missing),decks={k:len(v) for k,v in decks.items()},cards=len(cards),people=len(people),assets=len(assets),pages=len(refs),tiles=len(tiles))

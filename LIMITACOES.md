@@ -1,0 +1,11 @@
+# Limites da mesa experimental
+
+- Só o cenário Azathoth se Aproxima está configurado. O recorte do acervo tem 11 investigadores. O esgotamento do elenco considera esse recorte.
+- Os caminhos assistidos usam os contatos geométricos dos setores do save. Em empates de caminho, presa, aparição ou perdição na rua, a automação pode escolher uma alternativa determinística. A ordem de ativação é a da mesa. Reposicione pelo painel ou faça a fase manualmente quando a escolha afetar a partida.
+- O botão de resolução dos monstros aplica o dano e o horror à ficha. Se um aliado, habilidade ou item absorveria o efeito, resolva a fase manualmente. A derrota automática remove os bens e as cartas do investigador e exige a seleção de um sucessor na fase do Mito.
+- O leitor identifica o local e permite testar proficiências. Interprete os encontros, manchetes, anomalias, itens e habilidades com o texto das cartas. Ajuste as recompensas e os custos extras. A transferência entre mãos e o registro de troca ajudam a mesa, mas não validam todos os tipos de bem.
+- O sucesso padrão é 5 ou 6. Ajuste modificadores, efeitos de condições, limites variáveis de concentração e usos de cartas manualmente. Os testes guiados permitem pagar rerrolagens. Nos dados livres e no leitor, a mesa desconta o custo.
+- Alguns efeitos específicos como a recompensa de movimento do Byakhee e o deslocamento por falha contra o Serviçal exigem intervenção. O Mito resolve as regras básicas do cenário. Confirme efeitos de acerto de contas de outros componentes.
+- O grupo confirma as transições pelo códice. Virar ou devolver cartas, arrastar peças e corrigir contadores diretamente pode mudar a sequência prevista. Use **Ações** para validar caminhos e custos. O modo manual e os comandos do anfitrião permitem exceções.
+- A persistência é automática por comando. Não há desfazer geral. Pare o servidor antes de copiar o banco. Os dados privados das mãos e do saco são necessários para restaurar a partida.
+- O servidor usa loopback por padrão. Use perfis de navegador distintos para simular jogadores no mesmo computador. LAN, TLS, autenticação pública, aparelhos móveis reais e seis navegadores simultâneos permanecem sem validação. Não publique o acervo ou as capturas.

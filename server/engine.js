@@ -1,0 +1,307 @@
+import {creatures as createCreatures} from './monsters.js'
+import {actions} from './actions.js'
+import {chapter,ending} from './scenario.js'
+import {randomInt,randomBytes} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+const read=name=>JSON.parse(readFileSync(`private/${name}.json`,'utf8'))
+export const catalog=read('catalog')
+const {people,spots,locs,labels,myth,adjacent}=catalog
+const {cards,decks}=read('game')
+if(!adjacent)throw new Error('Atualize o catálogo local com python tools/importar.py')
+const initial='Estação Ferroviária'
+const creatures=createCreatures(catalog,cards,doom,initial)
+const {spend,begin,resolve}=actions({people,check,creatures,remove,draw})
+// Antes da correção do importador, o banco guardava a chave física da
+// outra carta para #2 e #3. Preservamos a posição, o id e o lado em jogo.
+export function migrate(g){
+ if(g.schema>=2)return g
+ if(g.table){
+  const [two,three]=['2','3'].map(n=>decks.arquivo.find(k=>cards[k].name===n))
+  const swap=k=>k===two?three:k===three?two:k
+  for(const c of g.table)c.key=swap(c.key)
+  for(const pile of [g.piles.arquivo,g.discards.arquivo])for(let j=0;j<pile.length;j++)pile[j]=swap(pile[j])
+  g.epicenter??=g.tokens.find(t=>t.chapter===4&&t.type==='Vermelho')?.spot??null
+  g.retired=[];g.test=null;g.ending=null
+ }
+ g.schema=2
+ return g
+}
+export function check(ok,message='Operação indisponível'){if(!ok)throw new Error(message)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const id=()=>randomBytes(10).toString('hex')
+const stats=['Vida','Sanidade','Dinheiro','Espólios','Pistas','Atraso']
+export function lobby(code){return {schema:2,code,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}}
+export function join(g,name){
+ check(g.status==='lobby'&&g.players.length<6,'Partida iniciada ou sala cheia')
+ check(typeof name==='string'&&name.trim()&&name.length<=30,'Digite seu nome')
+ const hero=Object.keys(people).find(h=>!g.players.some(p=>p.hero===h))
+ g.players.push({name:name.trim(),hero,choice:0});return g.players.length-1
+}
+function put(g,key,zone='Mesa',owner=null,spot=null){
+ const c={id:id(),key,zone,owner,spot,angle:0,damage:0,side:cards[key].deck==='monstros'?'back':'front'}
+ g.table.push(c);return c
+}
+function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k]));check(i>=0,'Carta indisponível');return list.splice(i,1)[0]}
+function equip(p){
+ const h=people[p.hero];p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.assets.slice(0,-2),h.assets.at(p.choice-2)]
+}
+function marker(g,type,spot){check(Object.hasOwn(spots,spot)&&['Anomalia','Perdição','Terror','Pista','Vermelho','Azul','Verde','Branco'].includes(type));g.tokens.push({id:id(),type,spot,angle:0})}
+function anomaly(g,nb){return g.tokens.find(t=>t.type==='Anomalia'&&t.spot===nb)}
+function count(g,nb,spot){return g.tokens.filter(t=>t.type==='Perdição'&&spots[t.spot][2]===nb&&(!spot||t.spot===spot)).length}
+function doom(g,spot){
+ check(Object.hasOwn(spots,spot),'Local inválido.')
+ if(g.auto&&spots[spot][2]==='ruas')spot=adjacent[spot][0]
+ const nb=spots[spot][2]
+ if(g.auto&&(nb==='futuro'||anomaly(g,nb))){g.track.Perdição++;return}
+ marker(g,'Perdição',spot)
+ if(g.auto&&locs[nb]&&(count(g,nb,spot)>=3||count(g,nb)>=5))marker(g,'Anomalia',nb)
+}
+function remove(g,t){
+ g.tokens.splice(g.tokens.indexOf(t),1)
+ const nb=spots[t.spot][2],a=anomaly(g,nb)
+ if(g.auto&&t.type==='Perdição'&&a&&!count(g,nb))remove(g,a)
+}
+function mix(g,k){const d=g.piles[cards[k].nb];d.unshift(...shuffle([k,...d.splice(0,2)]))}
+function event(g,kind){
+ const d=g.piles.eventos
+ if(!d.length){g.track.Perdição++;d.push(...shuffle(g.discards.eventos.splice(0)));return 'Eventos esgotados. +1 perdição no cenário.'}
+ const k=kind==='doom'?d.pop():d.shift(),c=cards[k],nb=c.nb
+ if(kind==='clue'){marker(g,'Pista',nb);mix(g,k);return `Pista em ${labels[nb]}`}
+ if(kind==='burst'){locs[nb].forEach(s=>doom(g,s));d.push(...shuffle([k,...g.discards.eventos.splice(0)]));return `Explosão de portais em ${labels[nb]}`}
+ g.discards.eventos.push(k);c.doom.forEach(s=>doom(g,s));return `Perdição em ${c.doom.join(', ')}`
+}
+function setup(g){
+ Object.assign(g,{status:'game',turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0})
+ for(const [d,a] of Object.entries(g.piles)){g.discards[d]=[];if(!['arquivo','especiais','condicoes'].includes(d))shuffle(a)}
+ g.piles.manchetes.length=13;g.players.forEach(equip)
+ for(const [guid,spot] of [['4c30d7','Praça da Independência'],['ac826e','Caverna Negra']])put(g,take(g,'monstros',c=>c.guid===guid),'Mapa',null,spot)
+ for(let i=0;i<5;i++)put(g,g.piles.itens.shift(),'Vitrine')
+ for(let i=0;i<3;i++)event(g,'clue')
+ for(const name of ['Gazeta de Arkham','Praça da Independência','Lanchonete da Velma','Ilha Não Visitada','Caverna Negra'])doom(g,name)
+ const msg=event(g,'doom');put(g,'cenario','Cenário');for(const n of ['2','3'])put(g,take(g,'arquivo',c=>c.name===n),'Códice')
+ g.bag=shuffle(myth.flatMap((m,i)=>Array(m.count).fill(i)));return `Preparação concluída. ${msg}`
+}
+const phases=['Ação','Monstros','Encontros','Mito']
+function advance(g){
+ g.phase=(g.phase+1)%4;g.done=[];g.turn=g.leader
+ if(!g.phase){
+  check(!g.auto||!g.players.some(p=>p.defeated),'Escolha o próximo investigador na ficha do jogador derrotado.')
+  g.round++
+  for(const p of g.players){
+   p.used=[];p.limit=p.stats.Atraso?1:2;p.stats.Atraso=0;p.encounter=false
+  }
+ }
+ for(const p of g.players)p.myth=0
+ return `Rodada ${g.round} · ${phases[g.phase]}`
+}
+function draw(g,d,p,zone,bottom=false){
+ check(Object.hasOwn(decks,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
+ if(!pile.length&&d==='manchetes'){g.track.Perdição++;return 'Manchetes esgotadas. +1 perdição no cenário.'}
+ check(pile.length,'Baralho vazio');const k=bottom?pile.pop():pile.shift()
+ const monster=d==='monstros'&&zone!=='Mão'
+ const c=put(g,k,monster?'Mapa':zone,zone==='Mão'?p:null,monster?g.players[p].spot:null)
+ if(monster&&g.auto){creatures.spawn(g,c);return cards[k].name+' · '+c.spot}
+ return zone==='Mão'?`Compra privada · ${labels[d]}`:`${labels[d]} · ${cards[k].name}${monster?' · Ajuste o local de aparecimento':''}`
+}
+function mythos(g,p){
+ if(g.auto)check(g.phase===3&&(g.players[p].myth||0)<2,'Retire duas fichas por investigador na fase do Mito.')
+ if(!g.bag.length)g.bag=shuffle(g.drawn.splice(0))
+ const i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.players[p].myth=(g.players[p].myth||0)+1
+ let detail=''
+ if(g.auto){
+  if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
+  if(i===1&&g.piles.monstros.length)detail=draw(g,'monstros',p,'Mapa',true)
+  if(i===3)detail=draw(g,'manchetes',p,'Mesa')
+  if(i===5)detail=creatures.reckon(g)
+ }
+ g.mythDetail=detail
+ return [myth[i].name,detail].filter(Boolean).join(' · ')
+}
+function useCard(g,i,m){
+ const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
+ const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const op=m.op
+ if(op==='flip'){c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'}
+ check(d!=='cenario')
+ if(op==='hand'||op==='public'||op==='give'){
+  const owner=op==='public'?null:op==='give'?m.player:i;check(owner===null||Number.isInteger(owner)&&g.players[owner]);
+  if(c.zone==='Vitrine'&&g.auto&&g.piles.itens.length)put(g,g.piles.itens.shift(),'Vitrine')
+  c.owner=owner;c.zone=owner==null?'Mesa':'Mão';c.spot=null;c.engaged=null;c.exhausted=false;return owner==null?`Revelou ${name}`:`Carta para ${g.players[owner].name}`
+ }
+ if(op==='damage'){check(d==='monstros');c.damage=adjust(c.damage,m.delta);return `${name} · dano ${c.damage}`}
+ if(op==='map'){check(d==='monstros');c.zone='Mapa';c.spot=g.players[i].spot;c.owner=null;if(g.auto)creatures.engage(g,c);return `No mapa · ${name}`}
+ if(op==='retry'){check(d==='eventos');mix(g,c.key)}
+ else if(op==='gain'){
+  check(d==='eventos');check(spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.');const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb);check(t,'Ajuste a pista manualmente');remove(g,t);g.players[i].stats.Pistas++;g.discards[d].push(c.key)
+ }else if(op==='top')pile.unshift(c.key)
+ else if(op==='bottom')pile.push(c.key)
+ else if(op==='discard'){
+  if(g.auto&&d==='monstros')pile.unshift(c.key)
+  else if(g.auto&&(locs[d]||['ruas','anomalias','itens','feiticos','aliados','condicoes','especiais','pactos'].includes(d)))pile.push(c.key)
+  else if(g.auto&&d==='eventos'&&c.encounter)mix(g,c.key)
+  else g.discards[d].push(c.key)
+ }
+ else check(false)
+ g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
+}
+function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+n))}
+const actionList=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
+function act(g,i,m){
+ const p=g.players[i],host=i===0,h=people[p.hero],a=m.a,target=m.player??i,q=g.players[target]
+ const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(host||g.turn===i||!g.auto,'Aguarde a sua vez')
+ if(a==='save')return 'Salvou a partida'
+ if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
+ if(a==='mode'){admin();g.auto=!g.auto;return g.auto?'Automação parcial':'Resolução manual'}
+ if(a==='leader'){admin();control();check(!g.test,'Conclua o teste antes de mudar o líder.');g.leader=target;g.turn=target;return `Líder · ${q.name}`}
+ if(a==='replace'){
+  control();check(q.defeated&&g.phase===3&&g.status==='game','Substitua um investigador derrotado no fim da rodada.')
+  check(Object.hasOwn(people,m.hero)&&!g.retired.includes(m.hero)&&!g.players.some(x=>x.hero===m.hero),'Investigador indisponível.')
+  q.hero=m.hero;q.choice=m.choice===1?1:0;equip(q);creatures.relocate(g,target,initial)
+  return 'Novo investigador · '+people[q.hero].name
+ }
+ if(a==='hero'){
+  control();if(g.status!=='lobby'){admin();check(!g.auto||(!q.defeated&&!g.retired.includes(m.hero)),'Use a substituição no fim da rodada.')}check(Object.hasOwn(people,m.hero)&&!g.players.some(x=>x!==q&&x.hero===m.hero),'Investigador já escolhido');q.hero=m.hero;q.choice=m.choice===1?1:0
+  if(g.status!=='lobby'){equip(q);creatures.relocate(g,target,initial)}return `Escolheu ${people[q.hero].name}`
+ }
+ if(a==='start'){admin();check(g.status==='lobby');return setup(g)}
+ if(a==='finish'){admin();check(g.status!=='lobby');g.ending=null;g.status=m.result==='Vitória'?'Vitória':m.result==='Derrota'?'Derrota':'game';return g.status==='game'?'Retomou a partida':g.status}
+ check(g.status==='game','A partida não está ativa')
+ if(g.test&&['next','phase','turn','leader','roll','action','guided','clear'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
+ switch(a){
+ case 'trade':{
+  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&q.spot===p.spot,'Escolha outro investigador no seu espaço.')
+  if(g.auto&&!p.used.includes('Trocar'))spend(g,i,'Trocar')
+  if(g.auto)check(g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
+  check(['Pistas','Dinheiro','Espólios'].includes(m.key)&&Number.isInteger(m.amount)&&m.amount>0&&p.stats[m.key]>=m.amount,'Quantidade inválida ou insuficiente.')
+  p.stats[m.key]-=m.amount;q.stats[m.key]+=m.amount
+  return 'Entregou '+m.amount+' de '+m.key+' a '+q.name
+ }
+ case 'guided':
+  check(g.auto&&m.name!=='Carta 9')
+  return begin(g,i,m)
+ case 'resolve':
+  check(i===g.test?.i||host&&m.manual,'Aguarde o jogador que iniciou o teste.')
+  return resolve(g,g.test.i,m)
+ case 'monsters':{
+  turn();check(g.phase===1&&g.monsterRound!==g.round,'Fase dos monstros indisponível ou já resolvida.')
+  g.monsterRound=g.round
+  g.monsterReport=creatures.phase(g)
+  return g.monsterReport
+ }
+ case 'monsterState':{
+  const c=creatures.monsters(g).find(x=>x.id===m.id);check(c)
+  if(m.state==='engaged'){check(Number.isInteger(target)&&q&&!q.defeated&&q.spot===c.spot,'Escolha um investigador no mesmo espaço.');creatures.setState(c,target)}
+  else{check(['ready','exhausted'].includes(m.state));creatures.setState(c,null,m.state==='exhausted')}
+  return cards[c.key].name+' · '+(c.exhausted?'exausto':c.engaged==null?'preparado':'engajado a '+q.name)
+ }
+ case 'turn':admin();control();g.turn=target;return `Vez de ${q.name}`
+ case 'phase':admin();return advance(g)
+ case 'next':{
+  turn();if(g.phase===1)return advance(g)
+  if(!g.done.includes(g.turn))g.done.push(g.turn)
+  if(g.done.length===g.players.length)return advance(g)
+  do{g.turn=(g.turn+1)%g.players.length}while(g.done.includes(g.turn));return `Vez de ${g.players[g.turn].name}`
+ }
+ case 'stat':{
+  control();const vals=m.board?g.track:q.stats;check(Object.hasOwn(vals,m.key));vals[m.key]=adjust(vals[m.key],m.delta);return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
+ }
+ case 'action':
+  turn();check(actionList.includes(m.name))
+  if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos')p.stats.Dinheiro++}
+  else p.used=[...p.used,m.name].slice(-10)
+  return m.name
+ case 'clear':control();q.used=[];return `Reiniciou ações de ${q.name}`
+ case 'focus':control();check(Object.hasOwn(people[q.hero].skills,m.key));if(q.focus.includes(m.key))q.focus=q.focus.filter(x=>x!==m.key);else q.focus.push(m.key);return `Concentração · ${m.key}`
+ case 'roll':case 'reroll':{
+  if(a==='roll'){
+   check(Number.isInteger(m.mod)&&Math.abs(m.mod)<=30);const base=m.skill==='Livre'?0:h.skills[m.skill];check(Number.isInteger(base));const n=Math.max(1,Math.min(35,base+Number(p.focus.includes(m.skill))+m.mod));g.roll={i,skill:m.skill,dice:Array.from({length:n},()=>randomInt(1,7))}
+  }else{check(g.roll?.i===i&&Number.isInteger(m.index)&&g.roll.dice[m.index]);if(g.test){
+    if(m.cost==='Pistas'){check(p.stats.Pistas>0,'Sem pistas.');p.stats.Pistas--}
+    else if(m.cost!=='manual'){check(p.focus.includes(m.cost),'Escolha o custo da rerrolagem.');p.focus.splice(p.focus.indexOf(m.cost),1)}
+   }
+   g.roll.dice[m.index]=randomInt(1,7)}
+  g.roll.hits=g.roll.dice.filter(x=>x>=5).length;return `${g.roll.skill} · ${g.roll.dice.join(' ')} · ${g.roll.hits} sucesso(s)`
+ }
+ case 'chapter':{
+  turn();if(['cultists','early'].includes(m.step))check(Object.hasOwn(spots,m.spot));return chapter(g,{...m,player:i},{check,shuffle,id,put,take,cards,creatures,adjacent,spend,begin})
+ }
+ case 'addMyth':admin();check(Number.isInteger(m.index)&&myth[m.index]);g.bag.push(m.index);shuffle(g.bag);return `Adicionou ao Mito · ${myth[m.index].name}`
+ case 'token':if(m.type==='Perdição')doom(g,m.spot);else marker(g,m.type,m.spot);return `${m.type} · ${m.spot}`
+ case 'remove':{const t=g.tokens.find(t=>t.id===m.id);check(t);remove(g,t);return `Retirou ${t.type} · ${t.spot}`}
+ case 'move':case 'rotate':{
+  let t=g.tokens.find(t=>t.id===m.id)||g.table.find(t=>t.id===m.id&&t.spot&&t.owner===null)
+  if(m.id==='player'){control();t=q}
+  check(t);if(a==='rotate'){t.angle=(t.angle+45)%360;return 'Girou uma peça'}
+  check(Object.hasOwn(spots,m.spot));const old=t.spot
+  if(t===q)creatures.relocate(g,target,m.spot)
+  else{
+   t.spot=m.spot
+   if(t.key){creatures.setState(t,null,!!t.exhausted);if(g.auto)creatures.engage(g,t)}
+   if(t.chapter===4&&t.type==='Vermelho')g.epicenter=t.spot
+   if(t.chapter===4&&t.type==='Azul')g.ritualSpot=t.spot
+  }
+  return `${t.name||t.type||cards[t.key].name} · ${old} → ${t.spot}`
+ }
+ case 'draw':{turn();return draw(g,m.deck,i,m.hand?'Mão':m.shop&&m.deck==='itens'?'Vitrine':'Mesa',!!m.bottom)}
+ case 'encounter':{
+  turn()
+  if(g.auto)check(g.phase===2&&g.turn===i&&!p.encounter&&!creatures.blocks(g,i)&&!p.defeated,'Encontro indisponível. Confira a fase, o turno e o engajamento.')
+  const nb=spots[p.spot][2];p.encounter=true
+  if(nb==='futuro'){
+   check(g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='9'),'Confira a carta 9.')
+   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-2);return 'O Futuro · sofreu dois horrores'
+  }
+  const d=anomaly(g,nb)?'anomalias':nb
+  const result=draw(g,d,i,m.hand?'Mão':'Mesa')
+  g.table.at(-1).encounter=p.spot
+  return result
+ }
+ case 'fetch':{turn();const d=m.deck;check(['arquivo','especiais'].includes(d));const key=take(g,d,c=>c.name===m.name);put(g,key,d==='arquivo'?'Códice':'Mesa');return `${labels[d]} · ${m.name}`}
+ case 'shuffle':{turn();check(Object.hasOwn(decks,m.deck));shuffle(g.piles[m.deck]);return `Embaralhou ${labels[m.deck]}`}
+ case 'recover':{turn();check(Object.hasOwn(decks,m.deck));const k=g.discards[m.deck].pop();check(k);put(g,k);return `Recuperou ${cards[k].name}`}
+ case 'card':return useCard(g,i,m)
+ case 'myth':turn();check(!g.auto||g.turn===i,'Aguarde seu turno do Mito.');return mythos(g,i)
+ case 'event':turn();check(['clue','burst','doom'].includes(m.kind));return event(g,m.kind)
+ case 'notes':check(typeof m.text==='string');g.notes=m.text.slice(0,3000);return 'Atualizou o diário'
+ default:check(false)
+ }
+}
+function defeat(g,i){
+ const p=g.players[i]
+ if(p.defeated||p.stats.Vida&&p.stats.Sanidade)return
+ p.defeated=true;g.retired.push(p.hero);g.track.Perdição++
+ if(g.test?.i===i)g.test=null
+ for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
+ for(const c of [...g.table])if(c.owner===i)useCard(g,i,{op:'discard',id:c.id})
+ p.assets=[];p.focus=[];p.used=[]
+ for(const key of stats)p.stats[key]=0
+ if(Object.keys(people).length-g.retired.length<g.players.length){
+  g.status='Derrota';g.ending='Sem investigadores disponíveis'
+ }
+ return people[p.hero].name+' derrotado · +1 perdição no cenário'
+}
+export function apply(g,i,m){
+ check(g.players[i]);const next=structuredClone(g);let text=act(next,i,m)
+ if(next.status==='game'&&next.auto&&m.a!=='finish'){
+  const details=next.players.map((_,idx)=>defeat(next,idx))
+  const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
+  text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
+ }
+ if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;return next
+}
+// A vista nunca contém as pilhas, os resultados futuros, caminhos de arquivos ou as mãos de terceiros.
+export function view(g,i){
+ const {piles,discards,bag,drawn,table,...visible}=g
+ if(!piles)return visible
+ visible.remaining=bag.length;visible.counts={};visible.discard={}
+ for(const [d,p] of Object.entries(piles)){visible.counts[d]=p.length;visible.discard[d]=discards[d].length}
+ visible.special=piles.especiais.map(k=>cards[k].name).sort();visible.unstable=creatures.unstable(g)
+ visible.moves=creatures.moves(g,i)
+ visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
+ visible.blocked=creatures.blocks(g,i)
+ visible.tokens=g.tokens.map(({secret,...t})=>t)
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,...c})=>({...c,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,monster:cards[key].deck==='monstros'?creatures.info(g,{key}):undefined}))
+ return visible
+}
+export function image(g,i,msg){
+ const c=g.table?.find(t=>t.id===msg.id&&(t.owner===null||t.owner===i));check(c);const card=cards[c.key];return card[c.side]
+}
