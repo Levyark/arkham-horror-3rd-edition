@@ -1,0 +1,174 @@
+// As instâncias persistidas contêm apenas dados. Predicados e operações ficam no servidor.
+const definitions=[]
+export function effect(source,trigger,result,options={}){
+ const {target='self',condition='active',cost=null,duration='source',frequency='always',
+  priority=50,restriction=null,stack='add',optional=false}=options
+ return {source,target,trigger,condition,cost,duration,frequency,priority,restriction,stack,
+  optional,expires:duration==='source'?'removed':duration,result}
+}
+const add=(source,trigger,result,o)=>definitions.push(effect(source,trigger,result,o))
+export function stamp(g,period){
+ if(period==='round')return g.round
+ if(period==='phase')return g.round+'/'+g.phase
+ return g.round+'/'+g.phase+'/'+(g.turnId||0)
+}
+export function expire(g){
+ for(const p of g.players)p.effects=(p.effects||[]).filter(e=>e.until===stamp(g,e.duration))
+}
+export function grant(g,i,source,trigger,value,duration='turn',stack='add'){
+ const p=g.players[i]
+ ;(p.effects??=[]).push({...effect(source,trigger,value,{duration,stack}),until:stamp(g,duration)})
+}
+export const ready=(g,i,key,period='round')=>g.players[i].usage?.[key]!==stamp(g,period)
+export function mark(g,i,key,period='round'){(g.players[i].usage??={})[key]=stamp(g,period)}
+add('minh-thi-phan-re','focusValue',2,{stack:'replace'})
+add('dexter-drake','focusLimit','Feitiço',{stack:'count'})
+add('charlie-kane','focusLimit','Aliado',{stack:'count'})
+add('Coragem de Veterano','Força',1)
+add('Coragem de Veterano','Determinação',1)
+add('Espírito Aventureiro','skill',1,{condition:'encounter'})
+add('Policial de Arkham','Observação',1,{condition:'encounter'})
+add('Gabriel','move',3,{stack:'max'})
+add('Motocicleta','move',3,{stack:'max'})
+add('mark-harrigan','repeatAttack',1,{})
+add('Melodia Cativante','wardEngaged',1)
+add('rex-murphy','immuneCondition',1)
+export function modifier(g,i,key,base,items){
+ const p=g.players[i],names=new Set([p.hero,...items.map(r=>r.name)])
+ const effects=definitions.filter(e=>names.has(e.source))
+ for(const r of items){
+  if(r.extra)effects.push(effect(r.name,'actions',r.extra))
+  if(r.focus)effects.push(effect(r.name,'focusLimit',r.focus))
+ }
+ for(const e of p.effects||[])if(e.until===stamp(g,e.duration))effects.push(e)
+ for(const e of effects.filter(e=>e.trigger===key).sort((a,b)=>a.priority-b.priority)){
+  if(e.condition==='encounter'&&g.phase!==2)continue
+  if(e.stack==='count')base=items.filter(r=>r.type===e.result).length
+  else if(e.stack==='max')base=Math.max(base,e.result)
+  else if(e.stack==='replace')base=e.result
+  else base+=e.result
+ }
+ return base
+}
+
+// Eventos pessoais. Um grupo simultâneo conserva os efeitos ainda não resolvidos.
+const responses=[]
+function on(source,event,title,result,optional=true,extra={}){
+ responses.push({...effect(source,event,result,{optional,...extra}),title})
+}
+on('daniela-reyes','collect','Amor pelo Trabalho','focus')
+on('agatha-crane','horror','Um Novo Campo de Pesquisa','research')
+on('padre-mateo','damage','Sangue dos Mártires','loot',false)
+on('kate-winthrop','analysed','Veja o Panorama Completo','manyFocus')
+on('Descobertas Replicáveis','analysed','Descobertas Replicáveis','clueBoard',true,{condition:'two'})
+on('Madrugar','analysed','Madrugar','early')
+on('michael-mcglen','kill','Em Busca de Vingança','mindFocus',false)
+on('mark-harrigan','start','Obstinado','mindFocus',true,{condition:'delayed'})
+on('zoey-samaras','defeat','Graça de São Jorge','grace')
+on('zoey-samaras','elite','Atender ao Chamado','bless',false)
+on('preston-fairmont','start','Acostumado com o Conforto','comfort',true,{cost:'$1'})
+on('Maldição Imortal','start','Maldição Imortal','action',true,{condition:'curse'})
+on('norman-withers','ward','Nas Estrelas','analyse',true,{condition:'two',cost:'1 horror'})
+on('rex-murphy','failed','Não Desista Nunca','focus',false)
+on('rex-murphy-re','districtClue','Cavar Fundo','dig')
+on('skids-otoole','one','Não Voltarei','over',true,{frequency:'round'})
+on('stella-clark','distance','Rota de Entregas','focus',false)
+on('stella-clark','first','A Trabalho','anywhere')
+on('Antecipação','concentrated','Antecipação','clueFocus')
+on('Vida de Privilégios','concentrated','Vida de Privilégios','double',true,{cost:'$1'})
+on('peter-chamine','collect','Pechincha','shop')
+on('patrice-hathaway','scenarioDoom','Pelos Olhos do Observador','over')
+on('wendy-adams-re','observed','Esperteza das Ruas','move')
+on('wendy-adams','evaded','Atalho · antes da ação extra','shortcut')
+export function emit(g,i,event,value=1){
+ if(!g.auto||g.players[i].defeated)return
+ const p=g.players[i]
+ const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source))&&
+   (e.frequency==='always'||ready(g,i,e.title,e.frequency))&&
+   (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.wasDelayed)&&
+   (e.condition!=='curse'||p.condition==='Amaldiçoado'))
+ if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value})
+}
+export function eventQueue({kit,people,creatures,remove,draw,focus,restore,check,cards,spots}){
+ function choices(g,t,e){
+  const {i}=t,p=g.players[i],h=people[p.hero],s=p.stats,op=e.result
+  if(e.cost==='$1'&&!s.Dinheiro)return []
+  const options=[]
+  if(['focus','research','over','mindFocus','early','manyFocus','clueFocus','twice'].includes(op)){
+   if(op==='manyFocus'&&!t.value||op==='clueFocus'&&!kit.clues(g,i))return []
+   for(const key in h.skills){
+    if(p.focus.includes(key)&&!(kit.has(g,i,'Superar Todas as Adversidades')&&p.focus.filter(k=>k===key).length===1))continue
+    if(op==='over'||op==='twice'||p.focus.length<kit.focusLimit(g,i))options.push([key,'Concentrar · '+key+(op==='research'?' e +1 espólio':'')])
+    else for(const old of new Set(p.focus))options.push([key+'|'+old,old+' → '+key])
+   }
+  }
+  if(op==='mindFocus'||op==='comfort')options.push(['mind','Recuperar 1 sanidade'])
+  if(op==='grace'||op==='comfort')options.push(['life','Recuperar 1 vida'])
+  if(op==='grace'&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))options.push(['remove','Retirar 1 perdição'])
+  if(op==='action')options.push(['action','Realizar uma ação extra'])
+  if(op==='dig'&&p.condition!=='Amaldiçoado')options.push(['dig','Amaldiçoar-se e ganhar mais uma pista'])
+  if(op==='double')options.push(['double','Concentrar novamente · '+t.value])
+  if(op==='clueBoard')options.push(['clueBoard','+1 pista para o cenário'])
+  if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
+  if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price<=2)options.push([c.id,cards[c.key].name])
+  if(op==='anywhere')for(const x of Object.keys(spots))if(spots[x][2]!=='futuro'&&creatures.isSpace(x))options.push([x,x])
+  if(['move','shortcut'].includes(op))for(const m of creatures.moves(g,i,op==='move'?1:2))options.push([m.spot,m.spot])
+  return options
+ }
+ function step(g,t,ask){
+  const {i,batch}=t,p=g.players[i]
+  if(!batch.length&&!t.chosen||p.defeated)return
+  const prompt=(title,options)=>ask(g,t,{type:'pick',seat:i,personal:true,title,options})
+  if(batch.length>1&&!t.chosen){
+   if(t.answer===undefined)return prompt('Escolha o próximo efeito',batch.map((e,j)=>[String(j),e.title]))
+   t.chosen=batch.splice(+t.answer,1)[0];delete t.answer
+  }
+  const e=t.chosen||batch.shift(),op=e.result
+  t.chosen=e
+  if(op==='loot')p.stats.Espólios++
+  else if(op==='bless')condition(p,'Abençoado')
+  else{
+   const options=choices(g,t,e)
+   if(options.length&&t.answer===undefined){
+    if(e.optional)options.push(['','Passar'])
+    return prompt(e.title+(e.cost?' · '+e.cost:''),options)
+   }
+   const key=t.answer
+   if(key){
+    check(options.some(([v])=>v===key))
+    if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
+    if(e.cost==='$1')p.stats.Dinheiro--
+    if(key==='mind'||key==='life')restore(g,i,key==='mind'?'Sanidade':'Vida')
+    else if(key==='action')grant(g,i,e.source,'actions',1)
+    else if(key==='remove')remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot))
+    else if(key==='double')p.focus.push(t.value)
+    else if(key==='dig'){condition(p,'Amaldiçoado');p.stats.Pistas++}
+    else if(key==='clueBoard')g.track.Pistas++
+    else if(key==='analyse'){
+     if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
+     p.stats.Pistas--;g.track.Pistas++
+    }else if(op==='shop'){
+     const c=g.table.find(x=>x.id===key);c.owner=i;c.zone='Mão'
+     if(g.piles.itens.length)draw(g,'itens',i,'Vitrine')
+    }else if(['anywhere','move','shortcut'].includes(op))creatures.relocate(g,i,key)
+    else{
+     const [k,drop]=key.split('|')
+     focus(g,i,{key:k,drop},['over','twice'].includes(op))
+     if(op==='twice')p.focus.push(k)
+     if(op==='research')p.stats.Espólios++
+     if(['manyFocus','clueFocus'].includes(op)){
+      t.left??=op==='manyFocus'?t.value:kit.clues(g,i)
+      if(--t.left>0)batch.unshift(e)
+     }
+    }
+   }
+  }
+  delete t.chosen;delete t.answer
+  if(batch.length)g.steps.unshift(t)
+ }
+ return step
+}
+export function condition(p,name){
+ if(p.hero==='rex-murphy')return
+ p.condition=p.condition&&p.condition!==name?null:name
+}

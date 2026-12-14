@@ -32,3 +32,7 @@ A ordem dos nomes já era 2 e 3, mas a captura da mesa mostrava a imagem 3 sob a
 ## Retomada
 
 Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md). Priorize eventos e encontros por local em Azathoth. Rode os testes de motor e de navegador após mudanças. Preserve `private/`, os bancos, os arquivos originais e as capturas fora do Git. Para instalar em outro ambiente, consulte [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) e as variáveis `AH_SAVE`, `AH_TTS` e `AH_ACERVO`.
+
+## 14/12/2026 · Fundação, preparação e testes
+
+Reimporte com `python -X utf8 tools/importar.py` antes de executar esta revisão. O catálogo local passou para 32 fichas, 99 bens e 65 páginas. A prévia no WebSocket simula o comando em cópia privada e a confirmação valida a revisão. Consulte server/effects.js, server/abilities.js e tests/expansion.test.js. As fichas adicionais têm automação parcial. O fluxo antigo de cartas manuais continua disponível. O teste de navegador passou com Chrome e banco isolado.

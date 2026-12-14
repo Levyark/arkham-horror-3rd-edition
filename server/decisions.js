@@ -1,8 +1,9 @@
+import {emit} from './effects.js'
 import {randomUUID} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
  const prevent=r=>!r.spent&&r.when==='harm'
@@ -52,10 +53,11 @@ export function decisions({creatures,kit,check,defeat,trigger,cast,continueCast,
   p.stats.Vida=Math.max(0,p.stats.Vida-damage)
   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-horror)
   for(const {r,state,actualH} of applied){
-   if(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san)kit.discard(g,i,r)
+   if(r.name!=='Até o Fim dos Tempos'&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san))kit.discard(g,i,r)
    if(actualH&&r.name==='Amuleto de Fé'&&p.stats.Sanidade)p.stats.Sanidade=Math.min(people[p.hero].sanity,p.stats.Sanidade+1)
   }
-  if(horror)trigger(g,i,'horror')
+  if(horror){trigger(g,i,'horror');emit(g,i,'horror')}
+  if(damage)emit(g,i,'damage')
   if(t.attack){
    creatures.report(g,p.name+' · '+damage+' dano / '+horror+' horror · '+applied.length+' recurso(s)')
    const enemy=creatures.monsters(g).find(x=>x.id===t.id)
@@ -75,12 +77,18 @@ export function decisions({creatures,kit,check,defeat,trigger,cast,continueCast,
  function advance(g){
   while(g.status==='game'&&!g.question&&g.steps?.length){
    const t=g.steps.shift()
+   if(t.type==='effects'){handleEffects(g,t,ask);continue}
    if(t.type==='cast'){
     if(!g.players[t.i].defeated)continueCast(g,t)
     continue
    }
    if(t.type==='harm'){
     if(g.players[t.i].defeated||!(t.damage||t.horror))continue
+    if(t.horror&&g.players[t.i].hero==='diana-stanley'&&!t.replaced){
+     ask(g,t,{type:'pick',seat:t.i,personal:true,title:'Práticas Proibidas · '+t.source,
+      options:Array.from({length:Math.min(2,t.horror)+1},(_,n)=>[String(n),n?'Colocar '+n+' perdição e evitar '+n+' horror':'Sofrer o horror'])})
+     break
+    }
     const items=kit.list(g,t.i)
     const guard=g.players.findIndex((p,j)=>!p.defeated&&t.damage&&!t.noShield&&!t.declined?.includes(j)&&kit.list(g,j).some(r=>r.op==='shield'&&!r.spent))
     if(!g.suspended&&!t.direct&&guard>=0){
@@ -138,7 +146,11 @@ export function decisions({creatures,kit,check,defeat,trigger,cast,continueCast,
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)
    check(option,'Selecione uma opção disponível.')
-   if(t.type==='heal'){
+   if(t.type==='effects')t.answer=m.value
+   else if(t.type==='harm'){
+    t.replaced=true;t.horror-=Number(m.value)
+    for(let n=0;n<Number(m.value);n++)doom(g,g.players[i].spot)
+   }else if(t.type==='heal'){
     g.steps.shift()
     heal(g,i,{op:t.mind?'mind':'life'},{ally:option[0]},t.amount)
     return 'Recuperação aplicada'

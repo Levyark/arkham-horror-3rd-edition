@@ -13,6 +13,10 @@ const profiles = {
  953600: [3, 0,-2,0,1,1,2,'-Influência','instável'],
  954100: [4,-1,-2,1,2,1,2,'+Pistas','presa']
 }
+export function vitality(base,elite,count,other=0,damage=0){
+ const hp=Math.max(1,base+elite*count+other)
+ return {base,elite,count,other,hp,remaining:Math.max(0,hp-damage)}
+}
 export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const streets=Object.keys(adjacent).filter(s=>spots[s][2]==='ruas')
  const places=Object.values(locs).flat()
@@ -23,7 +27,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  function info(g,c){
   const k=cards[c.key].tts
   const [hp,attack,evade,damage,horror,loot,speed,prey,spawn]=profiles[k]
-  return {hp:hp+(k===952300?g.players.length:0),attack,evade,damage,horror,loot,speed,prey,spawn,
+  return {...vitality(hp,cards[c.key].elite??(k===952300?1:0),g.initialCount??g.players.length,c.hpModifier||0,c.damage),attack,evade,damage,horror,loot,speed,prey,spawn,
    elusive:k===954500,observer:k===953600,patrol:k===955100,cultist:/cultista/i.test(cards[c.key].name)}
  }
  // A busca em largura também serve para projetar os destinos na ficha do jogador.
@@ -38,7 +42,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  function moves(g,i,range){
   const p=g.players[i]
   if(p.defeated||blocks(g,i)||!adjacent[p.spot])return []
-  const free=range??(kit.list(g,i).some(r=>r.transport)?3:2)
+  const free=range??kit.mod(g,i,'move',2)
   const barrier=g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
   const stop=s=>s===barrier||!kit.has(g,i,'Manto Esfarrapado')&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive)
   return [...routes(p.spot,stop)].filter(([s,path])=>s!==barrier&&path.length&&path.length<=(range??Math.min(4,free+p.stats.Dinheiro)))
@@ -47,7 +51,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const ready=c=>c.engaged==null&&!c.exhausted
  function targets(g,c,at){
   const {prey}=info(g,c)
-  const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at))
+  const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!kit.mod(g,i,'hidden')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at))
   if(!prey)return candidates
   const key=prey.slice(1),sign=prey[0]==='+'?1:-1
   const value=({p,i})=>sign*(p.stats[key]??kit.skill(g,i,key))
@@ -178,5 +182,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    at(c,dest);report(g,label(c)+' → '+dest)
   }
  }
- return {monsters,engaged,blocks,unstable,info,moves,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

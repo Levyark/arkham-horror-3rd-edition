@@ -1,5 +1,6 @@
 // Recorte do save 1.1 v8. As chaves são os nomes locais. As imagens e os
 // textos integrais continuam no acervo privado.
+import {modifier,stamp} from './effects.js'
 const rules=new Map()
 function rule(names,hint,props={}){
  for(const name of names.split('|'))rules.set(name,{...rules.get(name),hint,...props})
@@ -110,12 +111,38 @@ for(const [n,op,cost,hands,hint,when='action'] of [
  ['Tempestade de Espíritos','storm',1,0,'Use Conhecimento ao atacar.','attack']
 ])rule(n,hint,{op,when,cost,hands,once:op==='assist'||op==='shield'})
 
+rule('Amuleto Roubado','Uma vez por rodada, sofra 1 horror direto para realizar uma ação extra.',{when:'turn',once:true,op:'amulet'})
+rule('Punhal Espiritual|Faca de Chefe de Cozinha','+2 Força ao atacar.',{during:'Atacar',bonus:2})
+rule('.38 Especial','+2 Força ao atacar ou +3 se o alvo concede espólio.',{during:'Atacar',bonus:'loot'})
+rule('Duque','+1 Força ao atacar.',{during:'Atacar',bonus:1})
+dice('Conhecimento Obscuro','doomPlus','Some 1 a um dado por perdição aqui.')
+dice('O Dinheiro Fala Mais Alto','pay','Pague $1 por dado rerrolado.',{once:false})
+dice('A Voz do Mensageiro','voice','Sofra um horror para rerrolar dados.',{once:false})
+dice('Retrato de Sophie','portrait','Sofra um dano para rerrolar um dado ou todos.')
+dice('Mais Fortes Juntos','team','Rerrole um dado por investigador ou aliado aqui.')
+dice('Faça Chuva ou Faça Sol','rain','Se falhar, descarte Determinação para somar um sucesso.',{once:false,period:'turn'})
+dice('Camisa de Flanela','shirt','Cause um dano à camisa para somar dois sucessos aqui.',{once:false,period:'turn'})
+dice('Determinação Imprudente','reckless','Atrase-se para lançar um dado extra por falha.',{once:false})
+rule('Em Fuga','Sofra 1 horror e esgote os monstros engajados. Não engaje até o fim da rodada.',{when:'turn',op:'flee'})
+rule('Chame a Tempestade','Conhecimento −1. Fira os monstros de um espaço e coloque uma perdição lá.',{when:'action',cost:1,op:'tempest'})
+rule('Invocar os Mortos','Conhecimento −1. Se passar, descarte a carta de encontro do topo.',{when:'action',cost:2,op:'summon'})
+const abilities={
+ 'jenny-barnes':['Fundo Fiduciário','fund','Se tiver menos de $3, receba $3.','action'],
+ 'charlie-kane':['Força-Tarefa','recruit','Receba um aliado por $2 mais $1 por aliado.','action'],
+ 'dexter-drake':['Dom da Magia','all','Rerrole um dado ou todos em Conhecimento.'],
+ 'dexter-drake-re':['Cortina de Fumaça','smoke','Em Conhecimento, rerrole um dado.'],
+ 'padre-mateo':['Memento Mori','mateo','Gaste um espólio para rerrolar um dado ou todos.'],
+ 'roland-banks':['Lute pela Verdade','districtPlus','Ataque · +1 a um dado por pista na vizinhança.'],
+ 'minh-thi-phan':['Tudo ao Seu Redor','nearby','Rerrole dados até o número de pistas na vizinhança.'],
+ 'carson-sinclair':['Discretamente Indispensável','carson','Gaste concentração para rerrolar um dado e recuperar sanidade.'],
+ 'winifred-habbamock':['Talentosa Demais','extraDie','Em falha, gaste concentração para rolar mais um dado.']
+}
 export function inventory(catalog,cards,decks){
  const {people,assets,spots}=catalog
  const entries=new Map()
  for(const [name,a] of Object.entries(assets)){
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
-  entries.set(name,{type:a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),...rules.get(name)})
+  entries.set(name,{type:a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
@@ -127,18 +154,26 @@ export function inventory(catalog,cards,decks){
   const result=[]
   const add=(id,name,def,state)=>{
    if(!def)return
-   result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,spent:state?.roundUsed===g.round})
+   result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,spent:def.period?state?.periodUsed===stamp(g,def.period):state?.roundUsed===g.round})
   }
   for(const name of p.assets||[])add('base:'+name,name,entries.get(name),p.gear?.[name])
   for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key].name,entries.get(c.key),c)
   return result
  }
+ function talent(g,i){
+  const p=g.players[i],a=abilities[p.hero]
+  if(!a||p.defeated)return []
+  const [name,op,hint,when='dice']=a
+  return [{id:'hero:'+p.hero,name,op,hint,when,hands:0,hp:0,san:0,type:'Habilidade',once:when==='dice'&&op!=='districtPlus',spent:p.gear?.[name]?.roundUsed===g.round}]
+ }
  function state(g,i,r){
+  if(r.id.startsWith('hero:'))return (g.players[i].gear??={})[r.name]??={}
   if(!r.id.startsWith('base:'))return g.table.find(c=>c.id===r.id&&c.owner===i)
   const p=g.players[i];p.gear??={};return p.gear[r.name]??={}
  }
  function discard(g,i,r){
   const p=g.players[i]
+  if(r.type==='Aliado'&&p.hero==='charlie-kane'&&g.auto) (g.steps??=[]).push({type:'harm',i,damage:0,horror:1,direct:true,source:'Liderança'})
   if(r.id.startsWith('base:')){p.assets=p.assets.filter(n=>n!==r.name);delete p.gear?.[r.name];return}
   const c=state(g,i,r)
   if(!c)return
@@ -149,17 +184,17 @@ export function inventory(catalog,cards,decks){
  const has=(g,i,name)=>list(g,i).some(r=>r.name===name)
  function focusLimit(g,i){
   const p=g.players[i],h=people[p.hero],items=list(g,i)
-  const base=p.hero==='dexter-drake'?items.filter(r=>r.type==='Feitiço').length:Number(h.focusLimit)
-  return Number.isFinite(base)?base+items.reduce((n,r)=>n+(r.focus||0),0):99
+  return Math.max(0,modifier(g,i,'focusLimit',Number.isFinite(+h.focusLimit)?+h.focusLimit:99,items))
  }
  function skill(g,i,key){
   const p=g.players[i]
-  let value=people[p.hero].skills[key]+p.focus.filter(k=>k===key).length
-  if(key==='Observação'&&g.phase===2&&has(g,i,'Policial de Arkham'))value++
+  let value=people[p.hero].skills[key]+p.focus.filter(k=>k===key).length*mod(g,i,'focusValue',1)
+  value=mod(g,i,key,value)+mod(g,i,'skill')
   g.players.forEach((q,j)=>{if(i!==j&&q.spot===p.spot&&q.focus.includes(key)&&has(g,j,'Sinergia'))value++})
   return value
  }
  const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[g.players[i].spot][2]).length
- const limit=(g,i)=>(g.players[i].limit??2)+list(g,i).filter(r=>r.extra).length
- return {list,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
+ const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
+ return {list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

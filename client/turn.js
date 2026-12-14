@@ -69,8 +69,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const act=(n,label=n)=>btn('guided',label,n)
   const active=g.auto&&g.turn===i&&g.phase===0&&!p.defeated&&p.used.length<limit
   const moves=g.moves.map(x=>[x.spot,x.spot+' · '+x.path.length+' espaço(s)'+(x.cost?' · $'+x.cost:'')])
-  const move=active&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
-  const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+(v+p.focus.filter(k=>k===key).length)])
+  const move=active&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento · ${g.moveLimit} espaços grátis</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
+  const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+g.skills[key]])
   const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
   const abilities=skills.map(([key,label])=>btn('focus',badge(key)+label,key,p.focus.includes(key)?'active':'')).join('')
   const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated&&q.spot===p.spot?[[j,q.name]]:[])
@@ -81,6 +81,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
     <input id="quantity" type="number" min="1" value="1">${btn('trade','Entregar')}</div>
    </details>`:''
   const actions=[]
+  if(g.blocked&&g.wardEngaged&&!p.used.includes('Defender')&&g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))actions.push(act('Defender','Defender · Melodia'))
   if(!g.blocked){
    if(!p.used.includes('Coletar recursos'))actions.push(btn('action','Coletar $1','Coletar recursos'))
    if(!p.used.includes('Defender')&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))actions.push(act('Defender','Defender · Conhecimento'))
@@ -97,7 +98,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${focus.length&&!p.used.includes('Concentrar')?`<div class="row"><select id="focusKey">${options(focus)}</select>
     ${p.focus.length>=g.focusLimit?'<select id="drop">'+options(p.focus.map(k=>[k,'Substituir '+k]))+'</select>':''}${act('Concentrar')}</div>`:''}
    <div class="row"><label>Modificador de cartas<input id="bonus" type="number" value="0" min="-30" max="30"></label>${actions.join('')}</div>
-   ${here.length&&!p.used.includes('Atacar')?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
+   ${here.length&&(!p.used.includes('Atacar')||g.repeatAttack)?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
    `:g.auto?'<p>As ações guiadas ficam disponíveis na sua vez, na fase de ação.</p>':''}
    ${trade}
    <div class="row">${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('piece','Meu marcador','p'+i)}${btn('action','Componente','Componente')}</div>
@@ -115,7 +116,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <p>Espaço instável · ${esc(g.unstable.join(' e '))}</p>
    ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
    <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}
-    <p>Vida ${c.monster.hp-c.damage}/${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
+    <p>Vida ${c.monster.remaining}/${c.monster.hp} · Base ${c.monster.base}${c.monster.elite?' + Elite '+c.monster.elite+' × '+c.monster.count:''}${c.monster.other?' + '+c.monster.other:''} · Sofreu ${c.damage}</p><p>Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]
  }
  function codex(g,i){

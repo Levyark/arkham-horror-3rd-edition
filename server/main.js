@@ -1,8 +1,8 @@
-﻿import {createServer} from 'node:http'
+import {createServer} from 'node:http'
 import {readFile,readFileSync,readdirSync} from 'node:fs'
 import {extname} from 'node:path'
 import {WebSocketServer} from 'ws'
-import {check,apply,view,image} from './engine.js'
+import {check,preview,apply,view,image} from './engine.js'
 import {store} from './store.js'
 const db=store(process.env.ARKHAM_DB||'private/rooms.sqlite')
 const files=new Map([['/','client/index.html'],['/catalog.json','private/catalog.json'],['/rules.json','private/rules.json']])
@@ -36,6 +36,8 @@ ws.on('connection',socket=>{
    const msg=JSON.parse(raw);check(msg&&typeof msg.a==='string');
    if(!room){
     const session=db.enter(msg);room=session.room;socket.seat=seat=session.seat;room.clients.add(socket);send(socket,{welcome:{code:room.game.code,seat,token:session.token}})
+   }else if(msg.a==='preview'){
+    return send(socket,{plan:preview(room.game,seat,msg.command),revision:room.game.revision,request:msg.request})
    }else if(msg.a==='image'){
     const file=image(room.game,seat,msg);let data=''
     try{data=readFileSync('private/cards/'+file).toString('base64')}catch{}

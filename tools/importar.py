@@ -94,12 +94,20 @@ for typ,k in [('Vermelho','9b32b8'),('Verde','e3f5cf'),('Azul','835a57'),('Branc
 icons['Pistas']=icons['Pista']
 copy('arte/arkham-panorama.webp','city.webp')
 people={};items=read(root/'acervo/bens/index.json');assets={}
-for p in read(root/'acervo/investigadores/index.json'):
- if p['expansion']!='Jogo base' or p['variant'] or p['id']=='calvin-wright':continue
- key=p['id'];p['guid']=next(o['GUID'] for o in objs if o['Name']=='CardCustom' and o['Nickname']==p['name']);people[key]=p
+def extra(p):
+ return p['expansion']!='Jogo base' or bool(p['variant']) or p['id']=='calvin-wright'
+for p in sorted(read(root/'acervo/investigadores/index.json'),key=extra):
+ key=p['id'];p['guid']=next((o['GUID'] for o in objs if o['Name']=='CardCustom' and o['Nickname']==p['name']),None);people[key]=p
+ p['identity']=key.removesuffix('-re')
+ if key.endswith('-re'):p['name']+=' · RE'
+ p['ability']=p['faces'][0]['text'].split('“',1)[0].split('Limite de Concentração')[0].strip() if not p['name'].startswith('“') else p['faces'][0]['text'].split('“Um dia')[0]
  p['portrait']=copy(p['portrait'],key+'.webp');p['money']=int(re.search(r'\$(\d+)',p['faces'][1]['text'])[1]);
  for face in p['faces']:face['image']=copy(face['image'],key+'-'+face['side']+'.webp')
  p['assets']=[n.replace('Fotografia Misteriosa','Foto Misteriosa') for n in p['assets']]
+ a=[n for n in p['assets'] if n not in ('Método Científico','Sonhos Sombrios','O Observador')]
+ p['fixed']=a[:-2];p['choices']=[[n] for n in a[-2:]]
+ if key in ('calvin-wright','patrice-hathaway'):p['fixed']=a[:2];p['choices']=[[],[a[2]]]
+ if key=='winifred-habbamock':p['fixed']=[];p['choices']=[a[:2],a[1:],a[::2]]
  for n in p['assets']:
   obj=next((j for j in items if j['name']==n),None)
   if not obj:print('Bem ausente',n);continue
@@ -126,7 +134,6 @@ for k,n in zip(['3fd0e5','51a2f3','781da9','c3e4d9','9af032','e44673','6784ab'],
  c=by[k]['ContainedObjects'][0];myth.append(dict(name=c['Nickname'],text=c['Description'],count=n,image=icon(k,'mito-'+str(len(myth)))))
 rules=read(root/'acervo/regras/index.json');refs=[]
 for doc in rules['documents'][:]:
- if doc['id'] not in ['aprenda-a-jogar','guia-de-referencia','faq']:continue
  copy(doc['pdf'],doc['id']+'.pdf');refs.extend(dict(name=page['title'],text=page['text'],book=doc['title'],page=page['number'],pdf=doc['id']) for page in doc['pages'])
 write(out/'rules.json',dict(pages=refs,glossary=rules['glossary']))
 write(out/'catalog.json',dict(tiles=tiles,spots=spots,locs=locs,adjacent=adjacent,icons=icons,people=people,assets=assets,labels=labels,myth=myth))

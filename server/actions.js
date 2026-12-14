@@ -1,10 +1,11 @@
+import {emit} from './effects.js'
 export function actions({people,check,creatures,remove,kit,powers}){
  function spend(g,i,name,exception=false){
   const p=g.players[i]
   check(g.turn===i&&g.phase===0&&!p.defeated,'Aguarde sua vez na fase de ação.')
   check(!g.test,'Resolva primeiro o teste em andamento.')
-  check(p.used.length<kit.limit(g,i)&&!p.used.includes(name),'Ação repetida ou limite de ações atingido.')
-  check(exception||!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
+  check(p.used.length<kit.limit(g,i)&&(!p.used.includes(name)||name==='Atacar'&&kit.mod(g,i,'repeatAttack')),'Ação repetida ou limite de ações atingido.')
+  check(exception||name==='Defender'&&kit.mod(g,i,'wardEngaged')||!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
   if(g.triggers)delete g.triggers[i]
   g.liveRoll=null
   p.used.push(name)
@@ -18,10 +19,12 @@ export function actions({people,check,creatures,remove,kit,powers}){
    check(move,'Destino fora do alcance, bloqueado ou sem dinheiro suficiente.')
    p.stats.Dinheiro-=move.cost
    creatures.relocate(g,i,move.spot);powers.trigger(g,i,'moved')
+   const before=p.distance||0;p.distance=before+move.path.length
+   if(before<3&&p.distance>=3)emit(g,i,'distance')
    return 'Moveu · '+move.path.join(' → ')+(move.cost?' · −$'+move.cost:'')
   }
   if(name==='Concentrar'){
-   powers.focus(g,i,m);return 'Concentração · '+m.key
+   powers.focus(g,i,m);emit(g,i,'concentrated',m.key);return 'Concentração · '+m.key
   }
   let skill='Observação',mod=m.mod??0,id=null
   check(Number.isInteger(mod)&&Math.abs(mod)<=30,'Modificador inválido.')
@@ -50,6 +53,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
  function resolve(g,i,m){
   const t=g.test,p=g.players[i],hits=g.roll?.hits
   check(t&&t.i===i&&g.roll.i===i,'Não há teste seu para resolver.')
+  if(!m.manual)powers.finishRoll(g,i)
   if(g.suspended)return powers.resumeTest(g,i,m.manual?0:hits,!!m.manual)
   g.test=null;g.liveRoll=null
   if(m.manual)return t.name+' · efeitos assumidos pela mesa'
@@ -60,13 +64,13 @@ export function actions({people,check,creatures,remove,kit,powers}){
   if(t.name==='Analisar'){
    const n=Math.min(count,p.stats.Pistas)
    p.stats.Pistas-=n;g.track.Pistas+=n
-   powers.trigger(g,i,'analysed')
+   powers.trigger(g,i,'analysed');emit(g,i,'analysed',n)
    return 'Analisar · '+n+' pista(s) para o cenário'
   }
   if(t.name==='Defender'){
    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot).slice(0,count)
    for(const token of tokens)remove(g,token)
-   if(tokens.length>=2)p.stats.Espólios++
+   if(tokens.length>=2){p.stats.Espólios++;emit(g,i,'ward',tokens.length)}
    return 'Defender · removeu '+tokens.length+' perdição(ões)'+(tokens.length>=2?' · +1 espólio':'')
   }
   if(t.name==='Atacar'){
@@ -88,7 +92,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
     creatures.setState(c,null,true)
     if(creatures.info(g,c).cultist)powers.trigger(g,i,'human',id)
    }
-   if(n&&n===enemies.length)p.limit=(p.limit??2)+1
+   if(n&&n===enemies.length){p.limit=(p.limit??2)+1;emit(g,i,'evaded')}
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')
   }
   if(t.name==='Carta 9'){
