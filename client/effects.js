@@ -27,6 +27,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(!fast(r))return ''
   const p=g.players[i],op=r.op
   let fields=r.cost?pay(p,r):''
+  if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
   if(op==='tempest')fields+=select('place',Object.keys(C.adjacent).map(s=>[s,s]),'Destino')
   if(['extraDie','carson'].includes(op))fields+=select('focus',p.focus.map(s=>[s,s]),'Gastar')
   if(r.targetIDs)fields+=select('monster',r.targetIDs.map(id=>{const c=g.table.find(x=>x.id===id);return [id,c.name.split(' - ')[0]+' · '+c.spot]}),'Monstro')
@@ -37,8 +38,8 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(op==='repeat')fields+=select('action',p.used.map(k=>[k,k]),'Repetir')
   if(['life','mind'].includes(op))fields+=patient(g,i,r.name!=='Contos de Fadas dos Irmãos Grimm')
   if(r.when==='dice'&&!['blast','cat','extraDie','reckless','rain','shirt'].includes(op)){
-   const single=['plus','one'].includes(op)
-   fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
+   const single=['plus','one','watcher','dream','carson'].includes(op)
+   fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
   }
   return `<div class="activation" data-id="${esc(r.id)}">${fields}${btn('activate',op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
  }
@@ -48,7 +49,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  }
  function panel(g,i){
   const items=[...g.resources,...g.talents].sort((a,b)=>Number(fast(b))-Number(fast(a)))
-  return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${before(g)}${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
+  return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${before(g)}<details><summary>Condição · ${esc(g.players[i].condition||'nenhuma')}</summary><p>Use quando a carta indicar. Receber a condição oposta remove a atual.</p><div class="row">${btn('condition','Abençoado','Abençoado')}${btn('condition','Amaldiçoado','Amaldiçoado')}${btn('condition','Remover')}</div></details>${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
  }
  function before(){return ''}
  function inline(g,i){

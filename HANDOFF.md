@@ -42,3 +42,6 @@ Os quatro rumores da folha de 32 manchetes estão vinculados aos IDs físicos em
 
 ### Experiência, GLB e continuidade
 GLB privado de Agnes validado no Chrome, instruções em MINIATURAS.md. Respiração local, clipes do Avatar pendentes. Novo botão de rodada abre relógio e reversão de até 12 operações. Histórico privado, revisão crescente, retomada e alerta para conhecimento revelado. `npm.cmd run browser` espera confirmação real de salvamento. `npm.cmd run e2e` abre perfis descartáveis e salva imagens em artifacts. Mantido o banco principal intacto.
+
+### Cooperação e cartas das expansões
+A segunda importação incluiu os versos dos bens de Agatha e Patrice e registrou O Observador como componente separado do baralho inicial. A fila de server/partners.js resolve transferências, ações adicionais e intervenções de presa e engajamento. Verifique as lacunas na matriz RULES_IMPLEMENTATION.md. O conjunto de motor passou com 55 casos em 14/12.

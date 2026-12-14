@@ -183,3 +183,147 @@ test('Relógio não soma o período fechado e a retomada preserva decisão e his
   assert.equal(choose(restored,'0').players[0].stats.Sanidade,catalog.people['diana-stanley'].sanity-1)
  }finally{db.close()}
 })
+
+test('Calvin transfere fichas em direções opostas sem criar uma perda',()=>{
+ let g=game('calvin-wright',0,2)
+ g.players[1].stats.Vida-=2;g.players[0].stats.Sanidade--
+ const before=g.players[1].stats.Vida
+ g=play(g,'exchange',{player:1,damage:2,horror:-1})
+ assert.equal(g.players[0].stats.Vida,4)
+ assert.equal(g.players[1].stats.Vida,before+2)
+ assert.equal(g.players[0].stats.Sanidade,6)
+ assert.equal(g.players[0].used.length,1)
+})
+test('Marie dá uma ação fora do turno que não pode se repetir',()=>{
+ let g=game('marie-lambeau',0,2)
+ g=play(g,'action',{name:'Coletar recursos'})
+ g=choose(g,'1')
+ assert.throws(()=>play(g,'guided',{name:'Concentrar',key:'Força'},1))
+ g=play(g,'action',{name:'Coletar recursos'},1)
+ assert.equal(g.turn,0);assert.equal(g.bonusAction,null)
+ g=play(g,'next')
+ assert.equal(view(g,1).actionLimit-g.players[1].used.length,2)
+ assert.throws(()=>play(g,'action',{name:'Coletar recursos'},1))
+})
+test('Tommy pode interceptar e Silas pode redirecionar uma caça',()=>{
+ let g=game('tommy-muldoon',0,2)
+ const c=g.table.find(c=>c.zone==='Mapa')
+ c.key=decks.monstros.find(k=>cards[k].tts===952500)
+ c.spot=g.players[0].spot
+ g.players[0].focus=['Determinação','Determinação','Determinação']
+ g=play(g,'move',{id:'player',player:1,spot:c.spot})
+ if(g.question.title.includes('Engajar'))g=choose(g,1)
+ assert.match(g.question.title,/Escudo do Mal/)
+ g=choose(g,'yes')
+ assert.equal(g.table.find(x=>x.id===c.id).engaged,0)
+ g=game('silas-marsh',0,2)
+ const m=g.table.find(c=>c.zone==='Mapa')
+ g.table=[m];m.key=decks.monstros.find(k=>cards[k].tts===952500)
+ g.players[1].spot='Armazém';g.phase=1
+ g=play(g,'monsters')
+ assert.match(g.question.title,/Sangue Maculado/)
+ g=choose(g,'1')
+ assert.equal(g.table[0].spot,'Armazém')
+})
+
+test('Patrice embaralha O Observador, que exige rerrolagem e permite pagar uma pista',()=>{
+ let g=game('patrice-hathaway',1)
+ assert.ok(g.piles.monstros.includes('observador'))
+ g.piles.monstros=['observador'];g.phase=3;g.bag=[1]
+ g=play(g,'myth')
+ assert.ok(g.players[0].assets.includes('O Observador'))
+ g=play(g,'roll',{skill:'Conhecimento',mod:0})
+ g.roll.dice=[1,6];g.roll.hits=1
+ assert.throws(()=>play(g,'endRoll'),/Observador/)
+ assert.throws(()=>play(g,'activate',{id:'base:O Observador',indices:[0]}),/sucesso/)
+ g=play(g,'activate',{id:'base:O Observador',indices:[1]})
+ g.roll.hits=1;g.players[0].stats.Pistas=1
+ g=choose(play(g,'endRoll'),'watcher')
+ assert.ok(!g.players[0].assets.includes('O Observador'));assert.equal(g.players[0].stats.Pistas,0)
+})
+test('Agatha vira o talento ao receber pista e pode analisar após defesa',()=>{
+ let g=game('agatha-crane')
+ const token=g.tokens.find(t=>t.type==='Pista'),district=token.spot
+ const key=decks.eventos.find(k=>cards[k].nb===district)
+ g.players[0].spot=catalog.locs[district][0]
+ g.table.push({id:'pista',key,owner:0,zone:'Mão'})
+ g=choose(play(g,'card',{op:'gain',id:'pista'}),'esoteric')
+ assert.ok(g.players[0].assets.includes('Método Científico'))
+ g=play(g,'guided',{name:'Defender'});g.roll.hits=2
+ g=choose(play(g,'resolve'),'scientific')
+ assert.equal(g.bonusAction.name,'Analisar')
+ g=play(g,'guided',{name:'Analisar'})
+ assert.equal(g.players[0].limit,3)
+ assert.ok(g.players[0].assets.includes('Princípio Esotérico'))
+})
+
+test('Substituir proficiência preserva modificadores, paga horror e respeita uso',()=>{
+ let g=game('dexter-drake-re',1)
+ const cmd={a:'roll',skill:'Força',mod:-1,replaceSkill:'hero:dexter-drake-re'}
+ const plan=preview(g,0,cmd)
+ assert.equal(plan.skill,'Conhecimento')
+ assert.equal(plan.count,catalog.people['dexter-drake-re'].skills.Conhecimento-1)
+ g=apply(g,0,cmd)
+ if(g.question)g=play(g,'answer',{nonce:g.question.nonce,rows:[]})
+ assert.equal(g.players[0].stats.Sanidade,catalog.people['dexter-drake-re'].sanity-1)
+ assert.throws(()=>apply(g,0,cmd),/substituição/)
+ g=game('charlie-kane',0)
+ g.players[0].focus=['Força']
+ g=apply(g,0,{...cmd,replaceSkill:'base:Voz da Autoridade'})
+ assert.equal(g.roll.skill,'Influência')
+})
+test('Prevenção de Carson e Rede de Pesca mantêm decisões e exaustão',()=>{
+ let g=game('carson-sinclair',1,2)
+ g.players[0].focus.push('Conhecimento')
+ const hp=g.players[1].stats.Vida
+ g=play(g,'injury',{player:1,damage:2,horror:1})
+ assert.equal(g.question.seat,0);g=choose(g,'Conhecimento')
+ assert.equal(g.players[1].stats.Vida,hp);assert.equal(g.players[0].focus.length,0)
+ g=game('silas-marsh')
+ const c=g.table.find(c=>c.zone==='Mapa');g.table=[c];c.spot=g.players[0].spot
+ g=play(g,'activate',{id:'base:Rede de Pesca',target:c.id})
+ g.phase=1;g=play(g,'monsters')
+ assert.equal(g.table[0].exhausted,true)
+ assert.equal(g.table[0].net,0)
+})
+test('Câmera substitui a retirada e Stella pode rejeitar uma explosão',()=>{
+ let g=game('agatha-crane',1)
+ g.phase=3;g.players[0].stats.Espólios=2
+ const k=g.piles.eventos[0],n=g.bag.length
+ g=play(g,'activate',{id:'base:Câmera Espiritual'})
+ assert.equal(g.piles[cards[k].nb][0],k)
+ assert.equal(g.players[0].myth,1);assert.equal(g.bag.length,n)
+ assert.equal(g.players[0].stats.Espólios,0)
+ g=choose(game('stella-clark',1),'')
+ g.phase=3;g.bag=[4]
+ g=choose(play(g,'myth'),'replace')
+ assert.ok(!g.burst);assert.equal(g.players[0].stats.Sanidade,catalog.people['stella-clark'].sanity-1)
+})
+test('Anotações substituem uma rerrolagem paga e Siga as Pistas troca o espólio',()=>{
+ let g=game('kate-winthrop')
+ g.players[0].stats.Pistas=2
+ g=play(g,'guided',{name:'Analisar'})
+ g.roll.dice=[4];g.roll.hits=0
+ g=play(g,'reroll',{index:0,cost:'Pistas',research:true})
+ assert.equal(g.roll.hits,1);assert.equal(g.players[0].stats.Pistas,1)
+ assert.throws(()=>play(g,'reroll',{index:0,cost:'Pistas',research:true}))
+ g=game('roland-banks')
+ const c=g.table.find(c=>c.zone==='Mapa')
+ c.key=decks.monstros.find(k=>cards[k].tts===952500);c.spot=g.players[0].spot
+ g=play(g,'guided',{name:'Atacar',id:c.id});g.roll.hits=5
+ const n=g.piles.eventos.length
+ g=choose(play(g,'resolve'),'spawnClue')
+ assert.equal(g.piles.eventos.length,n-1);assert.equal(g.players[0].stats.Espólios,0)
+})
+
+test('Faces de condição, descarte por resultado, imunidade e contador de carta',()=>{
+ let g=play(game(),'condition',{name:'Amaldiçoado'})
+ g=play(g,'roll',{skill:'Força',mod:0});assert.equal(g.roll.threshold,6)
+ g.roll.hits=1;g=play(g,'endRoll');assert.equal(g.players[0].condition,null)
+ g=play(g,'condition',{name:'Abençoado'})
+ g=play(g,'roll',{skill:'Força',mod:0});assert.equal(g.roll.threshold,4)
+ g.roll.hits=0;g=play(g,'endRoll');assert.equal(g.players[0].condition,null)
+ g=play(g,'counter',{key:'Herança de Hiperbórea',delta:1})
+ assert.equal(g.players[0].counters['Herança de Hiperbórea'],1)
+ assert.equal(play(game('rex-murphy'),'condition',{name:'Abençoado'}).players[0].condition,null)
+})

@@ -2,12 +2,14 @@ import {emit} from './effects.js'
 export function actions({people,check,creatures,remove,kit,powers}){
  function spend(g,i,name,exception=false){
   const p=g.players[i]
-  check(g.turn===i&&g.phase===0&&!p.defeated,'Aguarde sua vez na fase de ação.')
+  const bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name
+  check((bonus||g.turn===i)&&g.phase===0&&!p.defeated,'Aguarde sua vez na fase de ação.')
   check(!g.test,'Resolva primeiro o teste em andamento.')
-  check(p.used.length<kit.limit(g,i)&&(!p.used.includes(name)||name==='Atacar'&&kit.mod(g,i,'repeatAttack')),'Ação repetida ou limite de ações atingido.')
+  check((bonus||p.used.length<kit.limit(g,i))&&(!p.used.includes(name)||name==='Atacar'&&kit.mod(g,i,'repeatAttack')),'Ação repetida ou limite de ações atingido.')
   check(exception||name==='Defender'&&kit.mod(g,i,'wardEngaged')||!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
   if(g.triggers)delete g.triggers[i]
   g.liveRoll=null
+  if(bonus){p.limit=(p.limit??2)+1;g.bonusAction=null}
   p.used.push(name)
  }
  function begin(g,i,m){
@@ -70,7 +72,8 @@ export function actions({people,check,creatures,remove,kit,powers}){
   if(t.name==='Defender'){
    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot).slice(0,count)
    for(const token of tokens)remove(g,token)
-   if(tokens.length>=2){p.stats.Espólios++;emit(g,i,'ward',tokens.length)}
+   if(hits>=2)emit(g,i,'wardTest',hits)
+   if(tokens.length>=2){p.stats.Espólios++;emit(g,i,'loot');emit(g,i,'ward',tokens.length)}
    return 'Defender · removeu '+tokens.length+' perdição(ões)'+(tokens.length>=2?' · +1 espólio':'')
   }
   if(t.name==='Atacar'){

@@ -111,10 +111,18 @@ for(const [n,op,cost,hands,hint,when='action'] of [
  ['Tempestade de Espíritos','storm',1,0,'Use Conhecimento ao atacar.','attack']
 ])rule(n,hint,{op,when,cost,hands,once:op==='assist'||op==='shield'})
 
+rule('Rede de Pesca','Associe a um monstro aqui. Ele fica exausto até ser derrotado.',{when:'turn',op:'net'})
+rule('Câmera Espiritual','Em vez de uma retirada, gaste dois espólios para fazer aparecer uma pista no topo.',{when:'myth',op:'camera',once:true})
+rule('Preparado para Qualquer Coisa','Gaste uma concentração para evitar dano e horror de um investigador.',{when:'harm',op:'prepared',once:true})
+rule('Anotações de Pesquisa','Ao pagar uma rerrolagem, use +1 em seu lugar.',{when:'replacement',op:'research',once:true})
+dice('Sonhos Agourentos','dream','Rerrole um sucesso para fazer aparecer ou analisar uma pista.')
+rule('Voz da Autoridade','Uma vez por rodada, substitua a proficiência concentrada por Influência.',{once:true})
 rule('Amuleto Roubado','Uma vez por rodada, sofra 1 horror direto para realizar uma ação extra.',{when:'turn',once:true,op:'amulet'})
-rule('Punhal Espiritual|Faca de Chefe de Cozinha','+2 Força ao atacar.',{during:'Atacar',bonus:2})
+rule('Punhal Espiritual','+2 no ataque ou na defesa.',{during:'Atacar|Defender',bonus:2})
+rule('Faca de Chefe de Cozinha','+2 Força ao atacar.',{during:'Atacar',bonus:2})
 rule('.38 Especial','+2 Força ao atacar ou +3 se o alvo concede espólio.',{during:'Atacar',bonus:'loot'})
 rule('Duque','+1 Força ao atacar.',{during:'Atacar',bonus:1})
+dice('O Observador','watcher','Obrigatório · rerrole um sucesso antes de concluir.',{once:false})
 dice('Conhecimento Obscuro','doomPlus','Some 1 a um dado por perdição aqui.')
 dice('O Dinheiro Fala Mais Alto','pay','Pague $1 por dado rerrolado.',{once:false})
 dice('A Voz do Mensageiro','voice','Sofra um horror para rerrolar dados.',{once:false})
@@ -141,8 +149,9 @@ export function inventory(catalog,cards,decks){
  const {people,assets,spots}=catalog
  const entries=new Map()
  for(const [name,a] of Object.entries(assets)){
+  if(a.reverse&&name==='Princípio Esotérico')entries.set(a.reverse.name,{type:'Talento',hp:0,san:0,hands:0,hint:a.reverse.text})
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
-  entries.set(name,{type:a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
+  entries.set(name,{type:name==='O Observador'?'Condição':a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
@@ -173,6 +182,10 @@ export function inventory(catalog,cards,decks){
  }
  function discard(g,i,r){
   const p=g.players[i]
+  if(r.name==='Sonhos Agourentos'){
+   p.assets=p.assets.filter(n=>n!=='O Observador')
+   g.piles.monstros=g.piles.monstros.filter(k=>k!=='observador')
+  }
   if(r.type==='Aliado'&&p.hero==='charlie-kane'&&g.auto) (g.steps??=[]).push({type:'harm',i,damage:0,horror:1,direct:true,source:'Liderança'})
   if(r.id.startsWith('base:')){p.assets=p.assets.filter(n=>n!==r.name);delete p.gear?.[r.name];return}
   const c=state(g,i,r)

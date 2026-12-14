@@ -56,6 +56,11 @@ const responses=[]
 function on(source,event,title,result,optional=true,extra={}){
  responses.push({...effect(source,event,result,{optional,...extra}),title})
 }
+on('Siga as Pistas','loot','Siga as Pistas','spawnClue')
+on('Implacável','loot','Implacável','recover')
+on('O Observador','passed','O Observador','watcher',true,{cost:'1 pista'})
+on('Princípio Esotérico','districtClue','Princípio Esotérico','esoteric')
+on('Método Científico','wardTest','Método Científico','scientific')
 on('daniela-reyes','collect','Amor pelo Trabalho','focus')
 on('agatha-crane','horror','Um Novo Campo de Pesquisa','research')
 on('padre-mateo','damage','Sangue dos Mártires','loot',false)
@@ -89,7 +94,7 @@ export function emit(g,i,event,value=1){
    (e.condition!=='curse'||p.condition==='Amaldiçoado'))
  if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value})
 }
-export function eventQueue({kit,people,creatures,remove,draw,focus,restore,check,cards,spots}){
+export function eventQueue({event,doom,kit,people,creatures,remove,draw,focus,restore,check,cards,spots}){
  function choices(g,t,e){
   const {i}=t,p=g.players[i],h=people[p.hero],s=p.stats,op=e.result
   if(e.cost==='$1'&&!s.Dinheiro)return []
@@ -105,6 +110,11 @@ export function eventQueue({kit,people,creatures,remove,draw,focus,restore,check
   if(op==='mindFocus'||op==='comfort')options.push(['mind','Recuperar 1 sanidade'])
   if(op==='grace'||op==='comfort')options.push(['life','Recuperar 1 vida'])
   if(op==='grace'&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))options.push(['remove','Retirar 1 perdição'])
+  if(op==='esoteric')options.push(['esoteric','Colocar uma perdição aqui, receber uma pista e virar o talento'])
+  if(op==='scientific'&&s.Pistas&&!p.used.includes('Analisar')&&!creatures.blocks(g,i))options.push(['scientific','Virar o talento e analisar como ação extra'])
+  if(op==='spawnClue'&&s.Espólios)options.push(['spawnClue','Substituir o espólio por uma pista no mapa'])
+  if(op==='recover'&&s.Espólios)options.push(['recover','Substituir o espólio por 1 vida e 1 sanidade'])
+  if(op==='watcher'&&s.Pistas)options.push(['watcher','Gastar uma pista e descartar a condição'])
   if(op==='action')options.push(['action','Realizar uma ação extra'])
   if(op==='dig'&&p.condition!=='Amaldiçoado')options.push(['dig','Amaldiçoar-se e ganhar mais uma pista'])
   if(op==='double')options.push(['double','Concentrar novamente · '+t.value])
@@ -139,6 +149,14 @@ export function eventQueue({kit,people,creatures,remove,draw,focus,restore,check
     if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
     if(e.cost==='$1')p.stats.Dinheiro--
     if(key==='mind'||key==='life')restore(g,i,key==='mind'?'Sanidade':'Vida')
+    else if(key==='spawnClue'){p.stats.Espólios--;event(g,'clue')}
+    else if(key==='recover'){p.stats.Espólios--;restore(g,i,'Vida');restore(g,i,'Sanidade')}
+    else if(key==='watcher'){p.stats.Pistas--;p.assets=p.assets.filter(n=>n!=='O Observador')}
+    else if(key==='esoteric'){doom(g,p.spot);p.stats.Pistas++;p.assets[p.assets.indexOf('Princípio Esotérico')]='Método Científico'}
+    else if(key==='scientific'){
+     p.assets[p.assets.indexOf('Método Científico')]='Princípio Esotérico'
+     g.bonusAction={seat:i,name:'Analisar',source:e.title}
+    }
     else if(key==='action')grant(g,i,e.source,'actions',1)
     else if(key==='remove')remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot))
     else if(key==='double')p.focus.push(t.value)

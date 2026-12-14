@@ -4,6 +4,8 @@ import {guide} from './turn.js'
 import {board,colors} from './board.js'
 const $=id=>document.getElementById(id),app=$('app'),modal=$('modal')
 const C=await fetch('/catalog.json').then(r=>r.json()),heroes=Object.keys(C.people),phases=['Ação','Monstros','Encontros','Mito']
+C.assets['Método Científico']=C.assets['Princípio Esotérico'].reverse
+C.assets['O Observador']={...C.assets['O Observador'].reverse,reverse:C.assets['O Observador']}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const btn=(cmd,label,v='',cl='')=>`<button class="${cl}" data-cmd="${cmd}" data-v="${esc(v)}">${label}</button>`
 const options=(entries,value)=>entries.map(([k,label])=>`<option value="${esc(k)}" ${k==value?'selected':''}>${esc(label)}</option>`).join('')
@@ -55,6 +57,7 @@ function planPanel(){
  return ['Preparar · '+l.context,`<div class="pool">${ui.badge(l.skill)}<div><h3>${l.skill} · ${l.base} de base</h3>
  <small>Ficha ${l.effective} &nbsp; • &nbsp; Modificador ${l.mod} &nbsp; • &nbsp; Bônus +${l.bonus}</small></div><strong>${l.count} dados</strong></div>
  <p>${l.spell?esc(l.spell)+' · '+l.spellHands+' mão(s) reservada(s) · ':''}Mãos utilizadas <b>${l.hands}/${l.capacity}</b> · Sucesso em ${l.threshold}+${l.adjust?' · +1 por dado':''}</p>
+ ${l.replacements.map(r=>btn('replaceSkill',esc(r.name)+' · '+esc(r.skill)+' · '+esc(r.cost),r.id,draft.command.replaceSkill===r.id?'active':'')).join('')}
  <div class="benefits">${items}</div>
  <p>${esc(l.names.join(' · '))||'Sem bônus adicionais.'}</p>
  <div class="row">${btn('cancelPlan','Voltar')}${btn(stale?'replan':'throw',stale?'Atualizar prévia':'Lançar '+l.count+' dado(s)','','primary grow')}</div>`]
@@ -72,10 +75,10 @@ function connect(data){
  sock.onmessage=({data})=>{
   const m=JSON.parse(data)
   if(m.plan){
-   if(m.request===request&&draft){Object.assign(draft,{plan:m.plan,revision:m.revision});if(panel==='plan')refresh();else open('plan')}
+   if(m.request===request&&draft){Object.assign(draft,{requestPending:false,plan:m.plan,revision:m.revision});if(panel==='plan')refresh();else open('plan')}
    return
   }
-  if(m.error){warn(m.error);if(!session)sock.close();return}
+  if(m.error){if(draft)draft.requestPending=false;warn(m.error);if(!session)sock.close();return}
   if(m.welcome){session=m.welcome;me=session.seat;g={};const saves=vault();saves[session.code]={...session,name:localStorage.player};localStorage.rooms=JSON.stringify(saves);history.replaceState(null,'','#'+session.code);close();return}
   if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/webp;base64,'+m.data:'';if(url)pics.set(k,url);else warn('Imagem indisponível. A carta continua na mesa.');pending.get(k)?.(url);pending.delete(k);return}
   if(m.reset){g={};close();back=null;draft=null;request++;pics.clear()}
@@ -118,6 +121,7 @@ function connect(data){
   }
   const encounter=seen&&g.table?.find(c=>c.encounter&&c.owner===me&&!seen.includes(c.id))
   if(encounter){skill='Observação';mod=0;open('card',encounter.id)}
+  if(g.bonusAction?.seat===me&&!g.question&&!prev.bonusAction)open('actions')
   if(g.test?.i===me&&(!oldTest||oldTest.i!==me)&&!g.question)open('actions')
   if(oldTest?.i===me&&!g.test&&!g.question&&g.phase===1&&panel==='actions')open('monsters')
   if(oldTest&&oldTest.i===me&&!g.test&&g.status==='game')warn(g.log.at(-1).text)
@@ -147,7 +151,7 @@ function home(){app.innerHTML=`<main class="home"><section class="welcome"><div 
 function avatars(){return g.players.map((p,i)=>`<button data-cmd="player" data-v="${i}" class="avatar ${i===g.turn?'current':''}" title="${esc(p.name)}" style="--player:${colors[i]}">${img(C.people[p.hero].portrait)}<span class="${g.online.includes(i)?'live':''}">${esc(p.name)}${g.leader===i?' ✦':''}</span></button>`).join('')}
 function heroGrid(lobby=false){return `<div class="heroes">${heroes.map(k=>{const h=C.people[k],taken=lobby&&g.players.some((p,i)=>C.people[p.hero].identity===h.identity&&i!==me);return btn(lobby&&!taken?'choose':'sheet',`${img(h.portrait)}<b>${esc(h.name)}</b><small>${taken?'Ocupado':h.occupation}</small>`,k,`${taken?'taken':''} ${lobby&&own().hero===k?'active':''}`)}).join('')}</div>`}
 function lobby(){
- const h=hero(),p=own();app.innerHTML=`<main class="lobby"><header>${title}${btn('invite','Sala '+g.code+' · Copiar convite')} ${btn('leave','Sair')}</header><section><div class="eyebrow">Base e expansões &nbsp; ◆ &nbsp; 1 a 6 jogadores</div><h2>Azathoth se Aproxima</h2><div class="row">${avatars()}</div><div class="party"><div><h3>Escolha seu investigador</h3>${heroGrid(true)}</div><aside><h2>${h.name}</h2>${btn('sheet',img(h.faces[0].image,'heroSheet'),p.hero,'flat')}<p>${h.fixed.map(n=>btn('asset',esc(n),n)).join(' ')} &nbsp; $${h.money}</p><h3>Preparação · escolha uma opção</h3>${h.choices.map((names,i)=>`<div class="row">${btn('choice',esc(names.join(' + ')||'Sem o bem opcional'),i,p.choice===i?'active grow':'grow')}${names.map(n=>btn('asset','Ler',n)).join('')}</div>`).join('')}<small>${p.hero==='calvin-wright'?'A Voz inclui um pacto obscuro.':p.hero==='patrice-hathaway'?'O Observador exige resolução manual.':p.hero==='minh-thi-phan-re'?'Inclui um aliado aleatório.':p.hero==='padre-mateo'?'+1 espólio':''}</small><div class="row">${host()?btn('start','Iniciar partida','','primary grow'):'Aguardando o anfitrião…'}</div></aside></div>${btn('open','Consultar regras','library')} ${btn('open','Conversa','chat')}</section></main>`
+ const h=hero(),p=own();app.innerHTML=`<main class="lobby"><header>${title}${btn('invite','Sala '+g.code+' · Copiar convite')} ${btn('leave','Sair')}</header><section><div class="eyebrow">Base e expansões &nbsp; ◆ &nbsp; 1 a 6 jogadores</div><h2>Azathoth se Aproxima</h2><div class="row">${avatars()}</div><div class="party"><div><h3>Escolha seu investigador</h3>${heroGrid(true)}</div><aside><h2>${h.name}</h2>${btn('sheet',img(h.faces[0].image,'heroSheet'),p.hero,'flat')}<p>${h.fixed.map(n=>btn('asset',esc(n),n)).join(' ')} &nbsp; $${h.money}</p><h3>Preparação · escolha uma opção</h3>${h.choices.map((names,i)=>`<div class="row">${btn('choice',esc(names.join(' + ')||'Sem o bem opcional'),i,p.choice===i?'active grow':'grow')}${names.map(n=>btn('asset','Ler',n)).join('')}</div>`).join('')}<small>${p.hero==='calvin-wright'?'A Voz inclui um pacto obscuro.':p.hero==='patrice-hathaway'?'O Observador entra no baralho de monstros.':p.hero==='minh-thi-phan-re'?'Inclui um aliado aleatório.':p.hero==='padre-mateo'?'+1 espólio':''}</small><div class="row">${host()?btn('start','Iniciar partida','','primary grow'):'Aguardando o anfitrião…'}</div></aside></div>${btn('open','Consultar regras','library')} ${btn('open','Conversa','chat')}</section></main>`
 }
 const counters=(values,scope)=>`<div class="stats">${Object.entries(values).map(([k,v])=>`<div class="stat"><small>${ui.badge(k)}${k}</small><div>${btn('stat','−',`${scope}|${k}|-1`)}<b>${v}</b>${btn('stat','+',`${scope}|${k}|1`)}</div></div>`).join('')}</div>`
 function events(list){return list.slice().reverse().map(({i,text})=>`<p><b style="color:${colors[i]}">${esc(g.players[i].name)}</b> ${esc(text)}</p>`).join('')||'<p>Aguardando a primeira mensagem.</p>'}
@@ -188,7 +192,7 @@ function render(){
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
- if(modal.open&&['timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
+ if(modal.open&&['asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
  hydrate()
 }
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
@@ -257,7 +261,7 @@ function content(){
  case 'credits':return ['Créditos',`<p>Projeto experimental privado e não oficial. Arkham Horror, arte, textos e componentes pertencem aos respectivos titulares. Fantasy Flight Games e Galápagos. Design da terceira edição de Nikki Valens.</p><p>Mod brasileiro de Levyark · versão 1.1 v8. Acervo do Projeto Arkham. Motor web com Three.js e ws.</p>`]
  case 'heroes':return ['Investigadores',heroGrid()]
  case 'sheet':{const h=C.people[arg];return [h.name,h.faces.map(f=>img(f.image,'wide')).join('')+h.assets.filter(n=>C.assets[n]).map(n=>btn('asset',esc(n),n)).join(' ')]}
- case 'asset':{const b=C.assets[arg],r=g.resources?.find(r=>r.id==='base:'+arg);return [esc(b.name),`<div class="reader">${img(b.image,'read')}<div><p class="prose">${esc(b.text)}</p>${r?btn('open',r.available?'Usar recurso':'Ver recursos','resources'):''}</div></div>`]}
+ case 'asset':{const b=C.assets[arg],r=g.resources?.find(r=>r.id==='base:'+arg);return [esc(b.name),`<div class="reader">${img(b.image,'read')}<div><p class="prose">${esc(b.text)}</p>${b.reverse?'<details><summary>Outra face</summary>'+img(b.reverse.image,'wide')+'</details>':''}${r?btn('open',r.available?'Usar recurso':'Ver recursos','resources')+'<div class="row">'+btn('counter','−','-1')+'Contador · '+(own().counters?.[arg]||0)+btn('counter','+','1')+'</div>':''}</div></div>`]}
  case 'scenario':case 'codex':{
   const active=g.table?.filter(c=>['Códice','Cenário'].includes(c.zone));return ['Azathoth se Aproxima',active?`${rumorPanel()}${listCards(active)}${chapterPanel()}<div class="row">${btn('archive','Buscar no arquivo')}${btn('open','Diário','notes')}</div><p>Espaço instável · ${g.unstable.join(' e ')||'confira o descarte'}</p><p>Consulte o texto das cartas antes de aplicar cada efeito.</p>${eventsTools()}`:`<h3>Jogo base · 1 a 6 jogadores</h3><p>${C.tiles.slice(0,5).map(t=>t.label).join(' · ')}</p><p>Início na Estação Ferroviária. Preparação automática no modo normal. Encontros, combate e desfecho assistidos pelas cartas.</p>${btn('open','Investigar as regras','library')}`]
  }
@@ -273,7 +277,7 @@ function content(){
  case 'decks':return decksPanel()
  case 'actions':return ui.actions(g,me)
  case 'dice':if(g.test)return ui.actions(g,me);return ['Teste de proficiência',`${fx.before(g)}<div class="row"><select id="skill">${options([...Object.entries(hero().skills).map(([n,v])=>[n,n+' · '+g.skills[n]]),['Livre','Dados livres']],skill)}</select><label>${skill==='Livre'?'Quantidade':'Modificador'}<input type="number" min="-30" max="30" id="mod" value="${mod}"></label>${btn('roll','Rolar','','primary')}</div>${g.roll?`<h3>${esc(g.players[g.roll.i].name)} · ${g.roll.skill}</h3><div class="row dice">${dice(g.roll,g.rolling&&g.roll.i===me)}</div><b>${g.roll.hits} sucesso(s)</b><p>Clique num dado seu para rerrolar. Confira os custos na ficha.</p>`:''}${fx.inline(g,me)}${g.rolling&&g.roll.i===me?btn('endRoll','Concluir teste'):''}`]
- case 'myth':{const last=C.myth[g.lastMyth];return ['Repositório do Mito',`${rumorPanel()}<p>${g.remaining} restantes · ${own().myth||0} retiradas neste turno</p>${btn('myth','Retirar ficha','','primary')}${last?`<div class="row">${last.image?img(last.image,'mythToken'):''}<h3>${last.name}</h3></div><p>${esc(last.text)}</p><p>${esc(g.mythDetail)}</p>`:''}<p>${g.auto?'Resolva os empates indicados e confira o texto das manchetes e dos pactos.':'Resolva manualmente a ficha retirada.'}</p>${listCards(g.table.filter(c=>c.deck==='manchetes'&&c.zone==='Mesa'))}${eventsTools()}${host()?`<details><summary>Adicionar ficha ao repositório</summary><select id=extra>${options(C.myth.map((x,i)=>[i,x.name]))}</select>${btn('addMyth','Adicionar')}</details>`:''}${btn('open','Monstros','monsters')}${btn('open','Códice','codex')}`]}
+ case 'myth':{const last=C.myth[g.lastMyth];return ['Repositório do Mito',`${rumorPanel()}<p>${g.remaining} restantes · ${own().myth||0} retiradas neste turno</p>${btn('myth','Retirar ficha','','primary')}${g.resources.some(r=>r.op==='camera'&&r.available)?btn('open','Câmera Espiritual','resources'):''}${last?`<div class="row">${last.image?img(last.image,'mythToken'):''}<h3>${last.name}</h3></div><p>${esc(last.text)}</p><p>${esc(g.mythDetail)}</p>`:''}<p>${g.auto?'Resolva os empates indicados e confira o texto das manchetes e dos pactos.':'Resolva manualmente a ficha retirada.'}</p>${listCards(g.table.filter(c=>c.deck==='manchetes'&&c.zone==='Mesa'))}${eventsTools()}${host()?`<details><summary>Adicionar ficha ao repositório</summary><select id=extra>${options(C.myth.map((x,i)=>[i,x.name]))}</select>${btn('addMyth','Adicionar')}</details>`:''}${btn('open','Monstros','monsters')}${btn('open','Códice','codex')}`]}
  }
 }
 function refresh(){
@@ -328,15 +332,25 @@ document.addEventListener('click',async e=>{
   const l=draft.plan,r=l.options.find(r=>r.id===v)
   if(r.reason||!r.optional)return warn(r.reason||'Bônus automático')
   if(!r.chosen&&l.hands+r.hands>l.capacity)return warn('Limite de duas mãos. Desmarque outro bem.')
+  draft.requestPending=true
   draft.command.selected=l.options.filter(r=>r.optional&&(r.id===v?!r.chosen:r.chosen)).map(x=>x.id)
   send('preview',{command:draft.command,request:++request});return
  }
+ case 'replaceSkill':
+  draft.command.replaceSkill=draft.command.replaceSkill===v?null:v
+  delete draft.command.selected
+  return send('preview',{command:draft.command,request:++request})
  case 'replan':delete draft.command.selected;return send('preview',{command:draft.command,request:++request})
  case 'throw':{
+  if(draft.requestPending)return
   const {command,revision,from}=draft
   open(...from);send(command.a,{...command,expected:revision});return
  }
  case 'strike':return prepare(a,{})
+ case 'condition':return send(a,{name:v})
+ case 'counter':return send(a,{key:arg,delta:+v})
+ case 'exchange':return send(a,{player:+$('partner').value.replace(/^a/,''),ally:$('partner').value.startsWith('a'),damage:+$('transferD').value,horror:+$('transferH').value})
+ case 'passBonus':return send(a)
  case 'endRoll':return send(a)
  case 'sound':localStorage.arkhamSound=soundOn()?'off':'on';refresh();return
  case 'motion':localStorage.motion=localStorage.motion==='off'?'on':'off';refresh();return
@@ -374,7 +388,7 @@ document.addEventListener('click',async e=>{
   return send(a,{key,delta:+delta,board:scope==='board',player:scope==='board'?me:+scope})}
  case 'readingRoll':return prepare('roll',{...fx.collect(),skill:$('skill').value,mod:+$('mod').value})
  case 'roll':return prepare(a,{...fx.collect(),skill,mod:+$('mod').value})
- case 'reroll':return send(a,{index:+v,cost:$('cost')?.value})
+ case 'reroll':return send(a,{index:+v,research:!!$('research')?.checked,cost:$('cost')?.value})
  case 'guided':return (['Mover','Concentrar'].includes(v)?send:prepare)(a,{...fx.collect(),name:v,spot:$('route')?.value,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
  case 'resolve':return send(a,{...fx.collect(),manual:v==='manual',count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
  case 'monsterState':return send(a,{id:arg,state:v,player:+$('give').value})

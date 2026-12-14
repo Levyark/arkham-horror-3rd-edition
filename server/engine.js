@@ -1,6 +1,7 @@
+import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
-import {emit,expire,eventQueue} from './effects.js'
+import {condition,emit,expire,eventQueue} from './effects.js'
 import {inventory} from './resources.js'
 import {abilities} from './abilities.js'
 import {decisions} from './decisions.js'
@@ -17,11 +18,12 @@ if(!adjacent)throw new Error('Atualize o catálogo local com python tools/import
 const initial='Estação Ferroviária'
 const kit=inventory(catalog,cards,decks)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
-const powers=abilities({doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
+const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
 const {spend,begin,resolve}=actions({people,check,creatures,remove,kit,powers})
-const handleEffects=eventQueue({kit,people,creatures,remove,draw,check,cards,spots,...powers})
+const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
-const flow=decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const partner=partners({kit,people,creatures,check,spend})
+const flow=decisions({resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -63,7 +65,9 @@ function equip(g,i){
  if(p.hero==='minh-thi-phan-re')draw(g,'aliados',i,'Mão')
  if(p.assets.includes('A Voz do Mensageiro'))draw(g,'pactos',i,'Mão')
  if(p.assets.includes('Herança de Família'))p.counters.Herança=0
- if(p.assets.includes('Sonhos Agourentos'))p.counters.Observador=1
+ if(p.assets.includes('Sonhos Agourentos')){
+  g.piles.monstros.push('observador');shuffle(g.piles.monstros)
+ }
 }
 function marker(g,type,spot){check(Object.hasOwn(spots,spot)&&['Anomalia','Perdição','Terror','Pista','Vermelho','Azul','Verde','Branco'].includes(type));g.tokens.push({id:id(),type,spot,angle:0})}
 function anomaly(g,nb){return g.tokens.find(t=>t.type==='Anomalia'&&t.spot===nb)}
@@ -86,6 +90,7 @@ function event(g,kind){
  const d=g.piles.eventos
  if(!d.length){g.track.Perdição++;d.push(...shuffle(g.discards.eventos.splice(0)));return 'Eventos esgotados. +1 perdição no cenário.'}
  const k=kind==='doom'?d.pop():d.shift(),c=cards[k],nb=c.nb
+ if(kind==='camera'){marker(g,'Pista',nb);g.piles[nb].unshift(k);return 'Pista no topo · '+labels[nb]}
  if(kind==='clue'){marker(g,'Pista',nb);mix(g,k);return `Pista em ${labels[nb]}`}
  if(kind==='burst'){g.burst={nb,revision:g.revision+1};locs[nb].forEach(s=>doom(g,s));d.push(...shuffle([k,...g.discards.eventos.splice(0)]));return `Explosão de portais em ${labels[nb]}`}
  g.discards.eventos.push(k);c.doom.forEach(s=>doom(g,s));return `Perdição em ${c.doom.join(', ')}`
@@ -138,6 +143,12 @@ function draw(g,d,p,zone,bottom=false){
   const message=rumor.reveal(g,c)
   if(message)return message
  }
+ if(monster&&g.auto&&k==='observador'){
+  const target=g.players.find(x=>!x.defeated&&x.hero==='patrice-hathaway')
+  g.table.pop()
+  if(target&&!target.assets.includes('O Observador'))target.assets.push('O Observador')
+  return 'O Observador · condição de Patrice'
+ }
  if(monster&&g.auto){creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
  if(zone==='Mão')powers.received(g,c)
  return zone==='Mão'?`Compra privada · ${labels[d]}`:`${labels[d]} · ${cards[k].name}${monster?' · Ajuste o local de aparecimento':''}`
@@ -145,11 +156,18 @@ function draw(g,d,p,zone,bottom=false){
 function mythos(g,p){
  if(g.auto)check(g.phase===3&&(g.players[p].myth||0)<2,'Retire duas fichas por investigador na fase do Mito.')
  if(!g.bag.length)g.bag=shuffle(g.drawn.splice(0))
- const i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.players[p].myth=(g.players[p].myth||0)+1
+ const i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.lastMythName=myth[i].name;g.players[p].myth=(g.players[p].myth||0)+1
+ if(g.auto&&g.players[p].assets.includes('Atraída pelas Brumas')){
+  creatures.queue(g,{type:'mist',i:p,token:i})
+  return myth[i].name+' · Atraída pelas Brumas'
+ }
+ return resolveMyth(g,p,i)
+}
+function resolveMyth(g,p,i){
  let detail=''
  if(g.auto){
   if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
-  if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);g.steps.at(-1).myth=true}
+  if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);if(g.steps?.at(-1)?.type==='spawn')g.steps.at(-1).myth=true}
   if(i===3)detail=draw(g,'manchetes',p,'Mesa')
   if(i===5){
    detail=creatures.reckon(g)
@@ -196,7 +214,7 @@ function useCard(g,i,m){
  }
  else check(false)
  if(c.stored)g.piles.itens.push(...c.stored)
- if(c.encounter&&g.roll?.i===i&&!g.test)g.liveRoll=null
+ if(c.encounter&&g.roll?.i===i&&!g.test&&g.liveRoll){powers.finishRoll(g,i);g.liveRoll=null}
  g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
 }
 function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+n))}
@@ -208,8 +226,13 @@ function act(g,i,m){
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
+ if(g.bonusAction&&!g.test&&a!=='notes'){
+  const b=g.bonusAction
+  if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
+  check(b.seat===i&&(a==='guided'&&m.name===b.name||a==='action'&&m.name==='Coletar recursos'&&b.name===m.name),'Aguardando a ação adicional.')
+ }
  if(a==='mode'){admin();g.auto=!g.auto;return g.auto?'Automação parcial':'Resolução manual'}
- if(a==='leader'){admin();control();check(!g.test,'Conclua o teste antes de mudar o líder.');g.leader=target;g.turn=target;return `Líder · ${q.name}`}
+ if(a==='leader'){admin();control();check(!g.test,'Conclua o teste antes de mudar o líder.');g.leader=target;if(g.turn!==target){g.turn=target;if(g.table)startTurn(g)}return `Líder · ${q.name}`}
  if(a==='replace'){
   control();check(q.defeated&&g.phase===3&&g.status==='game','Substitua um investigador derrotado no fim da rodada.')
   check(Object.hasOwn(people,m.hero)&&!g.retired.some(x=>same(x,m.hero))&&!g.players.some(x=>same(x.hero,m.hero)),'Investigador indisponível.')
@@ -238,8 +261,20 @@ function act(g,i,m){
   }
   return q.name+' · '+m.damage+' dano / '+m.horror+' horror'
  }
+ case 'condition':{
+  control();check(!g.test&&['Abençoado','Amaldiçoado',''].includes(m.name),'Conclua o teste antes de ajustar a condição.')
+  if(m.name)condition(q,m.name);else q.condition=null
+  return q.name+' · '+(q.condition||'Sem bênção ou maldição')
+ }
+ case 'counter':{
+  control()
+  check(q.assets.includes(m.key),'Escolha um bem inicial.')
+  q.counters??={};q.counters[m.key]=adjust(q.counters[m.key]||0,m.delta)
+  return m.key+' · '+q.counters[m.key]
+ }
+ case 'exchange':return partner.exchange(g,i,m)
  case 'trade':{
-  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&q.spot===p.spot,'Escolha outro investigador no seu espaço.')
+  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(q.spot===p.spot||kit.has(g,i,'Duque')&&spots[p.spot][2]!=='ruas'&&spots[p.spot][2]===spots[q.spot][2]),'Escolha outro investigador no seu espaço.')
   if(g.auto&&!p.used.includes('Trocar'))spend(g,i,'Trocar')
   if(g.auto)check(g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
   check(['Pistas','Dinheiro','Espólios'].includes(m.key)&&Number.isInteger(m.amount)&&m.amount>0&&p.stats[m.key]>=m.amount,'Quantidade inválida ou insuficiente.')
@@ -262,11 +297,13 @@ function act(g,i,m){
  }
  case 'monsterState':{
   const c=creatures.monsters(g).find(x=>x.id===m.id);check(c)
+  if(g.auto&&c.net!=null)check(m.state==='exhausted','Monstro preso na Rede de Pesca.')
   if(m.state==='engaged'){check(Number.isInteger(target)&&q&&!q.defeated&&q.spot===c.spot,'Escolha um investigador no mesmo espaço.');creatures.setState(c,target)}
   else{check(['ready','exhausted'].includes(m.state));creatures.setState(c,null,m.state==='exhausted')}
   return cards[c.key].name+' · '+(c.exhausted?'exausto':c.engaged==null?'preparado':'engajado a '+q.name)
  }
- case 'turn':admin();control();g.turn=target;startTurn(g);return `Vez de ${q.name}`
+ case 'turn':admin();control();if(g.auto&&g.phase===0)check(!g.done.includes(target),'O investigador já concluiu o turno.')
+  if(target!==g.turn){g.turn=target;startTurn(g)}return `Vez de ${q.name}`
  case 'phase':admin();return advance(g)
  case 'next':{
   turn();if(g.phase===1)return advance(g)
@@ -287,7 +324,7 @@ function act(g,i,m){
   vals[m.key]=adjust(vals[m.key],m.delta);return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
  }
  case 'action':
-  turn();check(actionList.includes(m.name))
+  if(!g.bonusAction)turn();check(actionList.includes(m.name))
   if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect');if(p.counters?.Herança!=null)p.counters.Herança+=2;emit(g,i,'collect')}}
   else p.used=[...p.used,m.name].slice(-10)
   return m.name
@@ -353,9 +390,10 @@ function defeat(g,i){
  if(g.roll?.i===i)g.liveRoll=null
  for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
  for(const c of [...g.table])if(c.owner===i)useCard(g,i,{op:'discard',id:c.id})
+ if(p.assets.includes('Sonhos Agourentos'))g.piles.monstros=g.piles.monstros.filter(k=>k!=='observador')
  p.assets=[];p.focus=[];p.used=[]
  for(const key of stats)p.stats[key]=0
- if(Object.keys(people).length-g.retired.length<g.players.length){
+ if(new Set(Object.values(people).map(x=>x.identity)).size-new Set(g.retired.map(k=>people[k].identity)).size<g.players.length){
   g.status='Derrota';g.ending='Sem investigadores disponíveis'
  }
  return people[p.hero].name+' derrotado · +1 perdição no cenário'
@@ -365,17 +403,23 @@ export function preview(g,i,command){
  check(['guided','roll','activate','chapter','strike'].includes(command?.a))
  if(command.a==='chapter')check(command.step==='transfer')
  if(command.a==='activate')check(kit.list(g,i).some(r=>r.id===command.id&&(r.cost||['job','bag'].includes(r.op))))
+ check(!Object.hasOwn(command,'internalCarry'))
  const next=structuredClone(g);next.preview=true
  try{act(next,i,command)}catch(e){if(e.plan)return e.plan;throw e}
  check(false,'Esta ação não requer um teste.')
 }
 export function apply(g,i,m){
  if(m.expected!=null)check(g.revision===m.expected,'A mesa mudou. Confira a prévia novamente.')
- check(g.players[i])
+ check(g.players[i]&&!Object.hasOwn(m,'internalCarry'))
  if(m.a==='undo')return undo(g,i,m,check)
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
  next.history=g.history||[]
  let text=act(next,i,m)
+ if(!next.test&&g.table&&next.auto){
+  if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
+  if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus)partner.offer(next,i,g.test.name)
+ }
+ if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
  if(g.track&&next.track.Perdição>g.track.Perdição)for(let n=g.track.Perdição;n<next.track.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
  if(next.steps?.length&&!next.question&&!next.test?.rumor)flow.advance(next)
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
@@ -395,6 +439,7 @@ function eventTop(g){
 export function view(g,i){
  const {history,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
+ visible.bonusAction=g.bonusAction||null
  visible.undo=historyView(g,i);visible.pending=steps?.length||0
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))
  visible.question=g.question??null

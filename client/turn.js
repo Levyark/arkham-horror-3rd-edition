@@ -27,6 +27,10 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   if(g.status!=='game')return [g.status,objective(g),open('codex','Ler desfecho')]
   if(g.question)return ['Decisão · '+esc(g.players[g.question.seat].name),esc(g.question.title||'Aguarde a escolha do investigador.'),open('decision','Ver decisão')]
   if(g.test)return ['Teste de '+esc(g.players[g.test.i].name),g.test.name,open('actions','Ver teste')]
+  if(g.bonusAction){
+   const b=g.bonusAction
+   return [b.source,esc(g.players[b.seat].name)+' · '+b.name,b.seat===i?open('actions','Realizar ação extra'):i===0?btn('passBonus','Dispensar'):'Aguardando']
+  }
   if(g.phase===1)return ['Fase dos monstros',g.monsterRound===g.round?'Efeitos aplicados. Confira o histórico.':'Ative os monstros, resolva os ataques e prepare os exaustos.',open('monsters','Ver monstros')]
   if(g.phase===3&&g.players.some(q=>q.defeated)){
    const n=g.players.findIndex(q=>q.defeated)
@@ -59,6 +63,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <div class="row dice">${dice}</div><h3>${r.hits} sucesso(s)</h3>
    ${fx.inline(g,i)}
    ${i===t.i?`<label>Para rerrolar, escolha o custo e clique no dado<select id="cost">${options(optionsForCost)}</select></label>
+   ${g.resources.some(r=>r.op==='research'&&!r.spent)?'<label><input id="research" type="checkbox"> Anotações de Pesquisa · +1 em vez de rerrolar</label>':''}
    ${mayChoose?`<label>${t.name==='Defender'?'Perdições a remover':'Pistas para o cenário'}<select id="amount">${opts(Array.from({length:max+1},(_,j)=>j),max)}</select></label>`:''}
    ${choices}${btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
    ${i===0||i===t.i?btn('resolve','Resolver manualmente','manual'):''}`]
@@ -68,14 +73,15 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const p=g.players[i],h=C.people[p.hero],here=local(g,i),limit=g.actionLimit
   const record=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
   const act=(n,label=n)=>btn('guided',label,n)
-  const active=g.auto&&g.turn===i&&g.phase===0&&!p.defeated&&p.used.length<limit
+  const b=g.bonusAction,allowed=n=>!b||b.seat===i&&b.name===n
+  const active=g.auto&&g.phase===0&&!p.defeated&&(b?b.seat===i:g.turn===i&&p.used.length<limit)
   const moves=g.moves.map(x=>[x.spot,x.spot+' · '+x.path.length+' espaço(s)'+(x.cost?' · $'+x.cost:'')])
-  const move=active&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento · ${g.moveLimit} espaços grátis</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
+  const move=active&&allowed('Mover')&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento · ${g.moveLimit} espaços grátis</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
   const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+g.skills[key]])
   const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
   const abilities=skills.map(([key,label])=>btn('focus',badge(key)+label,key,p.focus.includes(key)?'active':'')).join('')
-  const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated&&q.spot===p.spot?[[j,q.name]]:[])
-  const trade=others.length&&(!g.auto||g.turn===i&&g.phase===0&&!g.blocked&&(active||p.used.at(-1)==='Trocar'))?`
+  const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated&&(q.spot===p.spot||g.resources.some(r=>r.name==='Duque')&&C.spots[p.spot][2]!=='ruas'&&C.spots[p.spot][2]===C.spots[q.spot][2])?[[j,q.name]]:[])
+  const trade=!b&&others.length&&(!g.auto||g.turn===i&&g.phase===0&&!g.blocked&&(active||p.used.at(-1)==='Trocar'))?`
    <details><summary>Trocar recursos neste espaço</summary>
     <p>O primeiro envio registra Trocar. Envie os outros recursos antes da próxima ação. Entregue cartas pelo leitor.</p>
     <div class="row"><select id="recipient">${options(others)}</select><select id="currency">${opts(['Dinheiro','Pistas','Espólios'])}</select>
@@ -84,22 +90,27 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const actions=[]
   if(g.blocked&&g.wardEngaged&&!p.used.includes('Defender')&&g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))actions.push(act('Defender','Defender · Melodia'))
   if(!g.blocked){
-   if(!p.used.includes('Coletar recursos'))actions.push(btn('action','Coletar $1','Coletar recursos'))
-   if(!p.used.includes('Defender')&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))actions.push(act('Defender','Defender · Conhecimento'))
-   if(!p.used.includes('Analisar')&&p.stats.Pistas)actions.push(act('Analisar','Analisar · Observação'))
+   if(allowed('Coletar recursos')&&!p.used.includes('Coletar recursos'))actions.push(btn('action','Coletar $1','Coletar recursos'))
+   if(allowed('Defender')&&!p.used.includes('Defender')&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))actions.push(act('Defender','Defender · Conhecimento'))
+   if(allowed('Analisar')&&!p.used.includes('Analisar')&&p.stats.Pistas)actions.push(act('Analisar','Analisar · Observação'))
   }
-  if(here.some(c=>c.engaged===i)&&!p.used.includes('Evadir'))actions.push(act('Evadir','Evadir · Observação'))
+  if(allowed('Evadir')&&here.some(c=>c.engaged===i)&&!p.used.includes('Evadir'))actions.push(act('Evadir','Evadir · Observação'))
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
    <p>${esc(p.spot)} · ${p.used.join(' · ')||'Nenhuma ação registrada'}</p>
    ${fx.inline(g,i)}${fx.before(g)}
    ${active?`
    ${g.blocked?'<p>Você está engajado. Evada, ataque ou concentre-se.</p>':''}
+   ${b?`<div class="rumor">${b.source} · ${b.name} ${btn('passBonus','Passar')}</div>`:''}
+   ${p.hero==='calvin-wright'&&!b&&!g.blocked&&!p.used.includes('Amigo de Verdade')?`<details><summary>Amigo de Verdade · trocar fichas</summary>
+    <p>Valor positivo transfere para Calvin. Valor negativo transfere para o alvo. O dono seleciona o aliado.</p>
+    <select id="partner">${options(g.players.flatMap((q,j)=>q.defeated?[]:[...(j===i?[]:[[String(j),q.name]]),['a'+j,'Aliado de '+q.name]]))}</select>
+    <div class="row"><label>Dano<input type="number" value="0" id="transferD"></label><label>Horror<input type="number" value="0" id="transferH"></label>${btn('exchange','Trocar')}</div></details>`:''}
    ${move}
-   ${focus.length&&!p.used.includes('Concentrar')?`<div class="row"><select id="focusKey">${options(focus)}</select>
+   ${allowed('Concentrar')&&focus.length&&!p.used.includes('Concentrar')?`<div class="row"><select id="focusKey">${options(focus)}</select>
     ${p.focus.length>=g.focusLimit?'<select id="drop">'+options(p.focus.map(k=>[k,'Substituir '+k]))+'</select>':''}${act('Concentrar')}</div>`:''}
    <div class="row"><label>Modificador de cartas<input id="bonus" type="number" value="0" min="-30" max="30"></label>${actions.join('')}</div>
-   ${here.length&&(!p.used.includes('Atacar')||g.repeatAttack)?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
+   ${allowed('Atacar')&&here.length&&(!p.used.includes('Atacar')||g.repeatAttack)?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
    `:g.auto?'<p>As ações guiadas ficam disponíveis na sua vez, na fase de ação.</p>':''}
    ${trade}
    <div class="row">${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('piece','Meu marcador','p'+i)}${btn('action','Componente','Componente')}</div>

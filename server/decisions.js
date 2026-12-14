@@ -3,7 +3,8 @@ import {randomUUID} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+ const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
  const prevent=r=>!r.spent&&r.when==='harm'
@@ -76,7 +77,16 @@ export function decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,t
  }
  function advance(g){
   while(g.status==='game'&&!g.question&&g.steps?.length){
+   if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='mist'){
+    if(t.answer===undefined){ask(g,t,{seat:t.i,personal:true,type:'pick',title:'Atraída pelas Brumas · '+g.lastMythName,
+     options:[['replace','Sofrer 1 horror direto e colocar 1 perdição'],['normal','Resolver a ficha']]});break}
+    if(t.answer==='normal')g.log.push({i:t.i,text:resolveMyth(g,t.i,t.token)})
+    else{doom(g,g.players[t.i].spot);harm(g,t.i,0,1,'Atraída pelas Brumas',{direct:true});g.mythDetail='Efeito substituído'}
+    continue
+   }
+   if(social.includes(t.type)){partner.step(g,t,ask);continue}
    if(['rumor','payRumor'].includes(t.type)){rumor.step(g,t,ask);if(g.test?.rumor)break;continue}
    if(t.type==='effects'){handleEffects(g,t,ask);continue}
    if(t.type==='cast'){
@@ -91,6 +101,12 @@ export function decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,t
      break
     }
     const items=kit.list(g,t.i)
+    const carson=g.players.findIndex((p,j)=>!p.defeated&&!t.direct&&!t.passed&&p.focus.length&&kit.list(g,j).some(r=>r.op==='prepared'&&!r.spent))
+    if(carson>=0){
+     ask(g,t,{type:'pick',effect:'prepared',seat:carson,personal:true,title:'Preparado para Qualquer Coisa · '+g.players[t.i].name+' · '+t.damage+' dano / '+t.horror+' horror',
+      options:[...g.players[carson].focus.map(k=>[k,'Gastar '+k+' para evitar']),['','Passar']]})
+     break
+    }
     const guard=g.players.findIndex((p,j)=>!p.defeated&&t.damage&&!t.noShield&&!t.declined?.includes(j)&&kit.list(g,j).some(r=>r.op==='shield'&&!r.spent))
     if(!g.suspended&&!t.direct&&guard>=0){
      ask(g,t,{type:'shield',seat:guard,target:t.i,damage:t.damage,title:'Proteção de Pele · '+t.source})
@@ -147,8 +163,14 @@ export function decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,t
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)
    check(option,'Selecione uma opção disponível.')
-   if(['effects','rumor','payRumor'].includes(t.type))t.answer=m.value
-   else if(t.type==='harm'){
+   if([...social,'mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
+   else if(t.type==='harm'&&q.effect==='prepared'){
+    t.passed=true
+    if(m.value){
+     const p=g.players[i],r=kit.list(g,i).find(r=>r.op==='prepared')
+     p.focus.splice(p.focus.indexOf(m.value),1);kit.state(g,i,r).roundUsed=g.round;t.damage=t.horror=0
+    }
+   }else if(t.type==='harm'){
     t.replaced=true;t.horror-=Number(m.value)
     for(let n=0;n<Number(m.value);n++)doom(g,g.players[i].spot)
    }else if(t.type==='heal'){

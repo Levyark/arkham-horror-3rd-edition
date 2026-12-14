@@ -113,6 +113,9 @@ for p in sorted(read(root/'acervo/investigadores/index.json'),key=extra):
   obj=next((j for j in items if j['name']==n),None)
   if not obj:print('Bem ausente',n);continue
   assets[n]=dict(name=n,image=copy(obj['image'],'bem-'+obj['id']+'.webp'),text=obj['text'],type=obj['type'])
+  if obj.get('sides'):
+   back=obj['sides'][1]
+   assets[n]['reverse']=dict(name=back['name'],image=copy(back['image'],'bem-'+obj['id']+'-verso.webp'),text=back['text'],type=back['type'])
  im=ImageOps.fit(Image.open(art/p['portrait']).convert('RGBA'),(288,388),centering=(.5,.25));mask=Image.new('L',im.size);draw=ImageDraw.Draw(mask);draw.rounded_rectangle((0,0,287,387),radius=130,fill=255);draw.rectangle((0,190,287,387),fill=255);im.putalpha(mask);im.save(art/(key+'-stand.webp'),quality=91)
 
 piles={'eventos':'8044ca','monstros':'cf8cd4','zona_norte':'cf7aaf','centro':'179aa7','zona_leste':'ecbbfd','ribeira':'89409e','distrito_comercial':'98b84c','ruas':'6c7e2b','anomalias':'99a9aa','itens':'fffcc1','aliados':'4ab5cd','feiticos':'d6760d','especiais':'fc0404','condicoes':'385315','pactos':'9c5c41','manchetes':'ab8ce0','arquivo':'74d3de'}
@@ -121,6 +124,7 @@ def register(o,key,deck,name):
  # Índices 1 e 2 da folha 5909: #2 Anomalias e #3 Déjà Vu, respectivamente.
  if deck=='arquivo' and o['CardID'] in (590901,590902):name=str(o['CardID']%100+1)
  card=dict(guid=o['GUID'],name=name,deck=deck,front=cardimg(o,'Face'),back=cardimg(o,'Back'),tts=o['CardID']);cards[key]=card
+ if o['CardID']==952300:card['elite']=1
  if deck=='eventos':
   ref=re.search(r'viz_ui=(viz_c_\d+)',o['GMNotes'])[1];nb,e=re.search(ref+r' = \{ nb = "(\w+)", total = \d+, e = \{(.+?)\} \}',lua).groups()
   card.update(nb=nb,doom=[n for n,count in re.findall(r'"(.+?)", (\d+)',e) for _ in range(int(count))],ref=ref)
@@ -129,6 +133,7 @@ for deck,k in piles.items():
  o=by[k];label=o['Nickname'].replace('Vizinhança - ','').strip() or 'Arquivo';labels[deck]=dict(eventos='Eventos',monstros='Monstros',anomalias='Fissura Temporal').get(deck,label);decks[deck]=[]
  for i,c in enumerate(o['ContainedObjects']):
   key=f"{deck}-{i}-{c['GUID']}";decks[deck].append(key);register(c,key,deck,c['Nickname'].strip() or labels[deck])
+register(by['ab7eae'],'observador','monstros','O Observador')
 register(by['77fd39'],'cenario','cenario','Azathoth se Aproxima')
 myth=[]
 for k,n in zip(['3fd0e5','51a2f3','781da9','c3e4d9','9af032','e44673','6784ab'],[3,2,2,2,1,1,3]):
