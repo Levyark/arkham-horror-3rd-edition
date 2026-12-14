@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
  const prevent=r=>!r.spent&&r.when==='harm'
@@ -77,6 +77,7 @@ export function decisions({handleEffects,doom,creatures,kit,check,defeat,trigger
  function advance(g){
   while(g.status==='game'&&!g.question&&g.steps?.length){
    const t=g.steps.shift()
+   if(['rumor','payRumor'].includes(t.type)){rumor.step(g,t,ask);if(g.test?.rumor)break;continue}
    if(t.type==='effects'){handleEffects(g,t,ask);continue}
    if(t.type==='cast'){
     if(!g.players[t.i].defeated)continueCast(g,t)
@@ -146,7 +147,7 @@ export function decisions({handleEffects,doom,creatures,kit,check,defeat,trigger
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)
    check(option,'Selecione uma opção disponível.')
-   if(t.type==='effects')t.answer=m.value
+   if(['effects','rumor','payRumor'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'){
     t.replaced=true;t.horror-=Number(m.value)
     for(let n=0;n<Number(m.value);n++)doom(g,g.players[i].spot)

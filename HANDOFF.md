@@ -36,3 +36,6 @@ Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCION
 ## 14/12/2026 · Fundação, preparação e testes
 
 Reimporte com `python -X utf8 tools/importar.py` antes de executar esta revisão. O catálogo local passou para 32 fichas, 99 bens e 65 páginas. A prévia no WebSocket simula o comando em cópia privada e a confirmação valida a revisão. Consulte server/effects.js, server/abilities.js e tests/expansion.test.js. As fichas adicionais têm automação parcial. O fluxo antigo de cartas manuais continua disponível. O teste de navegador passou com Chrome e banco isolado.
+
+### Conteúdo de Azathoth
+Os quatro rumores da folha de 32 manchetes estão vinculados aos IDs físicos em server/rumors.js. Testes de falha, pagamento, vitrine, substituição e explosão em tests/expansion.test.js. Elite usa o total inicial da sala. 43 testes de motor passaram. Demais manchetes continuam com leitura da face e resolução pela mesa.

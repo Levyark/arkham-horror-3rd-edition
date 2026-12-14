@@ -95,3 +95,49 @@ test('Vida de elite por quantidade inicial, sem reduzir na derrota',()=>{
   assert.equal(vitality(3,2,n,1).hp,4+2*n)
  }
 })
+
+function headline(g,tts){
+ const k=decks.manchetes.find(x=>cards[x].tts===tts)
+ g.piles.manchetes=[k]
+ return play(g,'draw',{deck:'manchetes'})
+}
+function reckon(g){g.phase=3;g.bag=[5];g.players[0].myth=0;return play(g,'myth')}
+test('Rumores 29 e 32 · vitrine, troca, contador, explosão e pagamento',()=>{
+ let g=game()
+ const price=view(g,0).table.find(c=>c.zone==='Vitrine').price
+ g=headline(g,589907)
+ assert.equal(view(g,0).table.find(c=>c.zone==='Vitrine').price,price+2)
+ g=play(g,'strike');g.roll.hits=1;g=play(g,'resolve')
+ assert.equal(view(g,0).table.find(c=>c.zone==='Vitrine').price,price)
+ g=headline(g,589910)
+ assert.equal(g.discards.manchetes.length,1)
+ g=reckon(reckon(g));assert.equal(g.rumor.count,2)
+ g=reckon(g);assert.equal(g.rumor,null);assert.equal(g.discards.eventos.length,0)
+ g=headline(g,589910);g.players[0].stats.Pistas=1
+ g=choose(reckon(g),'pay');assert.equal(g.rumor,null);assert.equal(g.players[0].stats.Pistas,0)
+})
+test('Rumores 30 e 31 · falha, sucesso, pagamento após todos, privacidade',()=>{
+ for(const tts of [589906,589911]){
+  let g=headline(game('agnes-baker',0,2),tts)
+  g.players[1].stats.Pistas=1
+  g.table=g.table.filter(c=>c.zone!=='Mapa');g.tokens=[]
+  const sanity=g.players[0].stats.Sanidade,n=g.tokens.length
+  g=reckon(g)
+  assert.equal(view(g,1).question.type,'waiting')
+  g=choose(g,'roll');assert.equal(g.roll.skill,'Determinação')
+  g.roll.hits=0;g=play(g,'resolve')
+  if(tts===589906)assert.equal(g.players[0].stats.Sanidade,sanity-2)
+  else assert.equal(g.tokens.length,n+1)
+  g=choose(g,'roll');g.roll.hits=1;g=play(g,'resolve',{},1)
+  assert.equal(g.question.seat,1);g=choose(g,'pay');assert.equal(g.rumor,null)
+ }
+})
+test('Contador pessoal de Herança e limite de Charlie após compra',()=>{
+ let g=play(choose(game('preston-fairmont'),''),'action',{name:'Coletar recursos'})
+ assert.equal(g.players[0].counters.Herança,2)
+ const money=g.players[0].stats.Dinheiro
+ g=reckon(g);assert.equal(g.players[0].stats.Dinheiro,money+3)
+ g=game('charlie-kane',1)
+ assert.equal(view(g,0).focusLimit,0)
+ g=play(g,'activate',{id:'hero:charlie-kane'});assert.equal(view(g,0).focusLimit,1)
+})

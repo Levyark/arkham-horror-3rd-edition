@@ -67,7 +67,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  function shop(g,c){
   if(c.price&&g.auto){
    const discounts=g.resources.filter(r=>r.when==='shop'&&!r.spent)
-   return '<div class="row">'+btn('buy','Pagar $'+c.price,'','primary')+discounts.map(r=>btn('buy',esc(r.name)+' · $'+Math.ceil(c.price/2),r.id)).join('')+'</div>'
+   return '<div class="row">'+(g.rumor?.surcharge?btn('strike','Greve · testar Influência −1'):'')+btn('buy','Pagar $'+c.price,'','primary')+discounts.map(r=>btn('buy',esc(r.name)+' · $'+Math.ceil(c.price/2),r.id)).join('')+'</div>'
   }
   const r=g.resources.find(x=>x.id===c.id)
   return r?`<p>${esc(r.hint)} ${stat(r)}</p>${btn('open',fast(r)?'Ativar recurso':'Ver recursos','resources')}`:''

@@ -1,3 +1,4 @@
+import {surcharge} from './rumors.js'
 import {emit,grant,stamp,effect} from './effects.js'
 import {randomInt} from 'node:crypto'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
@@ -445,6 +446,7 @@ export function abilities({doom,kit,cards,people,spots,adjacent,check,creatures,
  function buy(g,i,c,m){
   let price=kit.definition(c.key)?.price
   check(c.zone==='Vitrine'&&price&&g.auto,'Escolha um item da vitrine.')
+  price+=surcharge(g,i)
   if(m.discount){
    const card=get(g,i,m.discount)
    check(card?.when==='shop'&&!card.spent)
