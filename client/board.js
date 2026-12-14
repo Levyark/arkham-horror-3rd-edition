@@ -1,4 +1,6 @@
+import {minimal,speed} from './presentation.js'
 import * as T from 'three'
+import {GLTFLoader} from '/GLTFLoader.js'
 import {OrbitControls} from '/OrbitControls.js'
 import {OBJLoader} from '/OBJLoader.js'
 
@@ -79,7 +81,7 @@ export function board(root,C,select,move,loadCard,warn){
  // Apenas as cartas públicas já autorizadas para o jogador chegam ao tampo.
 
  const moving=new Set(),animations=new Set(),up=new T.Vector3(0,1,0)
- let last=0,frame=0,previous,burst=0
+ let last=0,frame=0,previous,burst=0,places,tokens
  function tick(time){
   frame=0
   const dt=Math.min(.06,(time-last)/1000);last=time
@@ -105,7 +107,7 @@ export function board(root,C,select,move,loadCard,warn){
  }
  function animate(ms,run){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.motion==='off')return run(1)
-  animations.add({ms,run,start:performance.now()});wake()
+  animations.add({ms:ms/speed()*(minimal()?.52:1),run,start:performance.now()});wake()
  }
  const unstable=new T.Group();scene.add(unstable)
  const light=new T.MeshBasicMaterial({color:0xffcb70,transparent:true,opacity:.87,side:T.DoubleSide,depthWrite:false})
@@ -124,7 +126,7 @@ export function board(root,C,select,move,loadCard,warn){
   group.position.set(x,.5,z);scene.add(group)
   const mat=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
   const border=new T.Mesh(shape('RingGeometry',.93,1,64),mat);border.rotation.x=-Math.PI/2;group.add(border)
-  const sparks=Array.from({length:portal?32:14},(_,i)=>{
+  const sparks=Array.from({length:minimal()?3:portal?32:14},(_,i)=>{
    const spark=new T.Mesh(shape('OctahedronGeometry',.09),mat)
    group.add(spark);return spark
   })
@@ -175,12 +177,14 @@ export function board(root,C,select,move,loadCard,warn){
   const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
   const cards=g.table.filter(c=>c.owner==null&&['Cenário','Vitrine','Códice'].includes(c.zone))
   if(g.eventTop)cards.push(g.eventTop)
-  const sig=JSON.stringify([entries,cards,g.burst]);if(sig===signature)return;signature=sig;pieces.clear()
+  const sig=JSON.stringify([entries,cards,g.burst]);if(sig===signature)return;signature=sig;pieces.clear();figureVersion++;delete el.dataset.model
   layOut(cards)
   const [x,z]=C.spots[g.unstable[0]]
   unstable.position.set(x,.33,z)
   if(previous&&g.burst&&g.burst.revision!==burst)pulse(g.burst.nb,'burst')
   burst=g.burst?.revision
+  if(tokens)for(const old of tokens)if(old.type==='Perdição'&&!g.tokens.some(t=>t.id===old.id))pulse(old.spot,'Pista')
+  tokens=g.tokens
   const groups=Map.groupBy(entries,x=>x.spot)
   for(const [spot,list] of groups)list.forEach((entry,j)=>{
    const [x,z]=C.spots[spot],n=list.length,angle=j*Math.PI*2/n,r=n<2?0:Math.min(1.95,.56+n*.16)
@@ -194,21 +198,80 @@ export function board(root,C,select,move,loadCard,warn){
     mesh(obj,shape('CylinderGeometry',.61,.65,.18,32),material(palette[entry.type]),.11)
     if(C.icons[entry.type])mesh(obj,shape('CircleGeometry',.6,40),material(0xffffff,'/art/'+C.icons[entry.type]),.21).rotation.x=-Math.PI/2
    }else{
+    const before=places?.get(entry.key)
+    if(places&&!before){
+     animate(520,t=>{obj.scale.setScalar(.15+.85*t);obj.position.y=.21+2*(1-t)**2})
+    }else if(before&&before.spot!==spot){
+     const start=new T.Vector3(C.spots[before.spot][0],.21,C.spots[before.spot][1]),end=obj.position.clone()
+     animate(530,t=>{if(drag?.obj!==obj){obj.position.lerpVectors(start,end,t*t*(3-2*t));obj.position.y+=Math.sin(t*Math.PI)*1.25}})
+    }
     mesh(obj,shape('CylinderGeometry',.88,.96,.23,40),material(entry.color),.12)
     mesh(obj,shape('CylinderGeometry',.76,.8,.15,40),material(0x201f1b),.29)
     const hero=!!entry.hero,front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,`/art/${entry.hero}-stand.webp`):material(0xb34131),1.65)
     front.rotation.x=entry.exhausted?-Math.PI/2:-.42
     if(entry.exhausted)front.position.y=.42
+    if(hero)placeFigure(obj,front,entry.hero).then(idle)
     if(!hero)loadCard(entry).then(url=>{if(url&&obj.parent){front.material=material(0xffffff,url);render()}})
    }
   })
+  places=new Map(entries.map(e=>[e.key,e]))
   previous=new Map([...g.tokens,...cards].map(x=>[x.id,x.side]))
   el.dataset.standees=entries.filter(x=>!x.type).length;highlight(selected)
  }
+ // Uma única ficha por identidade na mesa. O mesmo grafo e esqueleto
+ // são religados à base quando a distribuição das peças muda.
+ const available=fetch('/figures.json').then(r=>r.json()).catch(()=>[])
+ const figures=new Map(),glb=new GLTFLoader()
+ function model(id){
+  if(!figures.has(id))figures.set(id,glb.loadAsync('/art/'+id+'.glb').then(({scene:figure,animations})=>{
+   figure.updateMatrixWorld(true)
+   const bounds=new T.Box3().setFromObject(figure,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
+   if(!size.y||!Number.isFinite(size.y))throw Error('escala')
+   const scale=3.05/size.y
+   figure.scale.multiplyScalar(scale)
+   figure.position.set(-center.x*scale,.35-bounds.min.y*scale,-center.z*scale)
+   figure.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false;m.frustumCulled=false}})
+   const mixer=new T.AnimationMixer(figure)
+   const idle=animations.find(a=>/respira|idle/i.test(a.name))
+   if(idle)mixer.clipAction(idle).play()
+   return {figure,mixer,idle}
+  }).catch(()=>{warn('Miniatura indisponível. Mantendo a peça de papel.');return null}))
+  return figures.get(id)
+ }
+ let idleTimer,figureVersion=0
+ async function placeFigure(obj,stand,id){
+  const version=figureVersion
+  if(localStorage.figures==='off'||!(await available).includes(id))return
+  const m=await model(id)
+  if(!m||version!==figureVersion||obj.parent!==pieces)return
+  obj.remove(stand);obj.add(m.figure);el.dataset.model=id
+  el.dataset.clip=m.idle?.name||'static'
+  render()
+ }
+ function inspect(key){
+  const obj=pieces.children.find(p=>p.userData.key===key)
+  if(!obj)return
+  preset=''
+  controls.target.copy(obj.position).y+=1.8
+  camera.position.copy(controls.target).add(new T.Vector3(1.6,1.35,5.7).applyAxisAngle(new T.Vector3(0,1,0),obj.rotation.y))
+  controls.update();render()
+ }
+ function idle(){
+  clearTimeout(idleTimer)
+  if(!el.isConnected||minimal()||document.hidden||camera.position.distanceTo(controls.target)>20||!el.dataset.model)return
+  for(const obj of pieces.children)if(obj.userData.hero&&figures.has(obj.userData.hero)){
+   figures.get(obj.userData.hero).then(m=>{if(m?.idle&&m.figure.parent===obj){m.mixer.setTime(performance.now()*.001*speed());render()}})
+  }
+  idleTimer=setTimeout(idle,55)
+ }
+ controls.addEventListener('change',idle)
+ document.addEventListener('visibilitychange',idle)
  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.22),cursor=new T.Vector3()
  function hit(event){
   const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((event.clientX-b.left)/b.width*2-1,1-(event.clientY-b.top)/b.height*2),camera);ray.ray.intersectPlane(plane,cursor)
-  return ray.intersectObjects([pieces,spread],true)[0]?.object.parent
+  let node=ray.intersectObjects([pieces,spread],true)[0]?.object
+  while(node&&node.parent!==pieces&&node.parent!==spread)node=node.parent
+  return node
  }
  function nearest(){let best=null,dist=5.8;for(const [name,[x,z]] of Object.entries(C.spots)){if(C.tiles.slice(5).some(t=>t.tag===name))continue;if(drag?.obj.userData.hero&&C.locs[name])continue;const d=Math.hypot(x-cursor.x,z-cursor.z);if(d<dist){best=name;dist=d}}return best}
  el.addEventListener('pointerdown',e=>{
@@ -236,5 +299,5 @@ export function board(root,C,select,move,loadCard,warn){
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
  el.addEventListener('contextmenu',e=>{e.preventDefault();const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
- return {view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
+ return {inspect,idle,rebuild:g=>{signature='';update(g)},view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
 }

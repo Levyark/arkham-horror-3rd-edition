@@ -1,4 +1,5 @@
-﻿import {DatabaseSync} from 'node:sqlite'
+import {tick} from './history.js'
+import {DatabaseSync} from 'node:sqlite'
 import {createHash,randomBytes} from 'node:crypto'
 import {join,lobby,check,migrate} from './engine.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -8,6 +9,7 @@ export function store(path){
  const find=db.prepare('SELECT data FROM rooms WHERE code=?'),write=db.prepare('INSERT OR REPLACE INTO rooms VALUES(?,?,?)')
  const active=new Map()
  function save(room,game=room.game){
+  tick(room,game,!!room.clients?.size)
   write.run(game.code,JSON.stringify({game,keys:room.keys}),Date.now());room.game=game
  }
  function enter({a,code,name,token}){
@@ -23,7 +25,9 @@ export function store(path){
   }else{
    check(['join','create'].includes(a));const copy=structuredClone(room.game);seat=join(copy,name);token=randomBytes(32).toString('hex');room.keys.push(digest(token));try{save(room,copy)}catch(e){room.keys.pop();throw e}
   }
-  active.set(code,room);room.clients??=new Set();return {room,seat,token}
+  active.set(code,room);room.clients??=new Set()
+  if(!room.clients.size)tick(room,room.game,true)
+  return {room,seat,token}
  }
- return {save,enter,drop(room){if(!room.clients.size)active.delete(room.game.code)},close(){db.close()}}
+ return {save,enter,drop(room){if(!room.clients.size){save(room);active.delete(room.game.code)}},close(){db.close()}}
 }

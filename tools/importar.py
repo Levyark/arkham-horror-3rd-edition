@@ -108,6 +108,7 @@ for p in sorted(read(root/'acervo/investigadores/index.json'),key=extra):
  p['fixed']=a[:-2];p['choices']=[[n] for n in a[-2:]]
  if key in ('calvin-wright','patrice-hathaway'):p['fixed']=a[:2];p['choices']=[[],[a[2]]]
  if key=='winifred-habbamock':p['fixed']=[];p['choices']=[a[:2],a[1:],a[::2]]
+ p['assets']=[n for n in p['assets'] if n!='Método Científico']
  for n in p['assets']:
   obj=next((j for j in items if j['name']==n),None)
   if not obj:print('Bem ausente',n);continue

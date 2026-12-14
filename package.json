@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server/main.js",
     "test": "node --test tests/*.test.js",
+    "e2e": "playwright test",
     "browser": "node tests/browser.js"
   },
   "private": true

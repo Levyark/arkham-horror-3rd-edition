@@ -1,4 +1,5 @@
 // Os botões usam somente a vista pública e as cartas autorizadas para este jogador.
+import {dice as renderDice} from './presentation.js'
 export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
  const badge=key=>C.icons[key]?img(C.icons[key],'badge'):''
  const open=(panel,label)=>btn('open',label,panel,'primary')
@@ -48,7 +49,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
  }
  function test(g,i){
   const t=g.test,p=g.players[i],r=g.roll
-  const dice=r.dice.map((n,j)=>btn('reroll',n,j,n+(r.adjust||0)>=(r.threshold??5)?'active':'')).join('')
+  const dice=renderDice(r,t.i===i)
   const engaged=enemies(g).filter(c=>c.engaged===i)
   const optionsForCost=[...p.focus.map(k=>[k,'Concentração · '+k]),...(p.stats.Pistas?[['Pistas','Uma pista']]:[]),['manual','Efeito de carta ou custo manual']]
   const mayChoose=t.name==='Defender'||t.name==='Analisar'

@@ -1,3 +1,4 @@
+import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
 import {emit,expire,eventQueue} from './effects.js'
 import {inventory} from './resources.js'
@@ -370,7 +371,11 @@ export function preview(g,i,command){
 }
 export function apply(g,i,m){
  if(m.expected!=null)check(g.revision===m.expected,'A mesa mudou. Confira a prévia novamente.')
- check(g.players[i]);const next=structuredClone(g);let text=act(next,i,m)
+ check(g.players[i])
+ if(m.a==='undo')return undo(g,i,m,check)
+ const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
+ next.history=g.history||[]
+ let text=act(next,i,m)
  if(g.track&&next.track.Perdição>g.track.Perdição)for(let n=g.track.Perdição;n<next.track.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
  if(next.steps?.length&&!next.question&&!next.test?.rumor)flow.advance(next)
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
@@ -378,7 +383,7 @@ export function apply(g,i,m){
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
   text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
  }
- if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;return next
+ if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;record(g,next,m,i,text);return next
 }
 // A vista nunca contém as pilhas, os resultados futuros, caminhos de arquivos ou as mãos de terceiros.
 function eventTop(g){
@@ -388,9 +393,10 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i){
- const {piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
+ const {history,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
- visible.players=g.players.map(({gear,...p})=>p)
+ visible.undo=historyView(g,i);visible.pending=steps?.length||0
+ visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))
  visible.question=g.question??null
  const q=g.question
  if(q&&q.seat!==i&&!(q.type==='pick'&&!q.personal&&i===0))visible.question={seat:q.seat,type:'waiting'}

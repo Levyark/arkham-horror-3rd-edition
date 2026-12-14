@@ -3,15 +3,21 @@ import {readFile,readFileSync,readdirSync} from 'node:fs'
 import {extname} from 'node:path'
 import {WebSocketServer} from 'ws'
 import {check,preview,apply,view,image} from './engine.js'
+import {elapsed} from './history.js'
 import {store} from './store.js'
 const db=store(process.env.ARKHAM_DB||'private/rooms.sqlite')
 const files=new Map([['/','client/index.html'],['/catalog.json','private/catalog.json'],['/rules.json','private/rules.json']])
-for(const name of ['app.js','board.js','turn.js','effects.js','styles.css'])files.set('/'+name,'client/'+name)
-for(const name of readdirSync('private/art'))if(/\.(pdf|webp|obj)$/.test(name))files.set('/art/'+name,'private/art/'+name)
+for(const name of ['app.js','board.js','turn.js','effects.js','presentation.js','styles.css'])files.set('/'+name,'client/'+name)
+const art=readdirSync('private/art')
+const figures=art.filter(n=>/^[a-z0-9-]+\.glb$/.test(n)).map(n=>n.slice(0,-4))
+for(const name of art)if(/\.(pdf|webp|obj|glb)$/.test(name))files.set('/art/'+name,'private/art/'+name)
 for(const name of ['build/three.module.js','build/three.core.js','examples/jsm/controls/OrbitControls.js','examples/jsm/loaders/OBJLoader.js'])files.set('/'+name.split('/').pop(),'node_modules/three/'+name)
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webp':'image/webp','.pdf':'application/pdf','.obj':'text/plain'}
+files.set('/GLTFLoader.js','node_modules/three/examples/jsm/loaders/GLTFLoader.js')
+for(const name of ['BufferGeometryUtils','SkeletonUtils'])files.set('/utils/'+name+'.js','node_modules/three/examples/jsm/utils/'+name+'.js')
+const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webp':'image/webp','.pdf':'application/pdf','.obj':'text/plain'}
 const server=createServer((req,res)=>{
  let path;try{path=files.get(decodeURIComponent(req.url.split('?')[0]))}catch{}
+ if(req.url==='/figures.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(figures))
  if(!path)return res.writeHead(404).end()
  readFile(path,(err,data)=>{
   if(err)return res.writeHead(404).end()
@@ -20,12 +26,13 @@ const server=createServer((req,res)=>{
 })
 const ws=new WebSocketServer({server,path:'/mesa',maxPayload:12000,verifyClient:({origin,req})=>origin===`http://${req.headers.host}`||origin===`https://${req.headers.host}`})
 function send(socket,msg){if(socket.readyState===1)socket.send(JSON.stringify(msg))}
-function broadcast(room){
+function broadcast(room,reset=false){
  const online=[...new Set([...room.clients].map(c=>c.seat))]
  for(const c of room.clients){
-  const state={...view(room.game,c.seat),online},patch={}
+  if(reset)c.prev=null
+  const state={...view(room.game,c.seat),online,elapsed:elapsed(room)},patch={}
   for(const [key,val] of Object.entries(state))if(!c.prev||JSON.stringify(c.prev[key])!==JSON.stringify(val))patch[key]=val
-  send(c,{patch});c.prev=state
+  send(c,{patch,reset});c.prev=state
  }
 }
 ws.on('connection',socket=>{
@@ -43,7 +50,7 @@ ws.on('connection',socket=>{
     try{data=readFileSync('private/cards/'+file).toString('base64')}catch{}
     return send(socket,{picture:msg.id,data,side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else db.save(room,apply(room.game,seat,msg))
-   broadcast(room)
+   broadcast(room,msg.a==='undo')
   }catch(e){send(socket,{error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message})}
  })
  socket.on('close',()=>{if(room){room.clients.delete(socket);broadcast(room);db.drop(room)}})

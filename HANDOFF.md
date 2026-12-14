@@ -39,3 +39,6 @@ Reimporte com `python -X utf8 tools/importar.py` antes de executar esta revisão
 
 ### Conteúdo de Azathoth
 Os quatro rumores da folha de 32 manchetes estão vinculados aos IDs físicos em server/rumors.js. Testes de falha, pagamento, vitrine, substituição e explosão em tests/expansion.test.js. Elite usa o total inicial da sala. 43 testes de motor passaram. Demais manchetes continuam com leitura da face e resolução pela mesa.
+
+### Experiência, GLB e continuidade
+GLB privado de Agnes validado no Chrome, instruções em MINIATURAS.md. Respiração local, clipes do Avatar pendentes. Novo botão de rodada abre relógio e reversão de até 12 operações. Histórico privado, revisão crescente, retomada e alerta para conhecimento revelado. `npm.cmd run browser` espera confirmação real de salvamento. `npm.cmd run e2e` abre perfis descartáveis e salva imagens em artifacts. Mantido o banco principal intacto.

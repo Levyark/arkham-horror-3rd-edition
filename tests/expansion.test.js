@@ -141,3 +141,45 @@ test('Contador pessoal de Herança e limite de Charlie após compra',()=>{
  assert.equal(view(g,0).focusLimit,0)
  g=play(g,'activate',{id:'hero:charlie-kane'});assert.equal(view(g,0).focusLimit,1)
 })
+
+test('Desfazer privado e limitado, custo manual, rolagem e confirmação excepcional',()=>{
+ let g=game('agnes-baker',0,2)
+ const n=g.players[0].stats.Dinheiro
+ g=play(g,'action',{name:'Coletar recursos'})
+ assert.equal(g.players[0].stats.Dinheiro,n+1)
+ const undo=(g,confirm=false,i=0)=>play(g,'undo',{expected:g.revision,step:g.history.at(-1).revision,confirm},i)
+ assert.throws(()=>undo(g,true,1))
+ g=undo(g)
+ assert.equal(g.players[0].stats.Dinheiro,n);assert.equal(g.players[0].used.length,0)
+ for(let j=0;j<14;j++)g=play(g,'stat',{key:'Dinheiro',delta:1})
+ assert.equal(g.history.length,12)
+ assert.ok(!g.history[0].before.history)
+ g=play(g,'roll',{skill:'Força',mod:0})
+ assert.throws(()=>undo(g))
+ assert.equal(view(g,1).history,undefined);assert.equal(view(g,1).undo,null)
+ assert.throws(()=>play(g,'undo',{confirm:true,expected:g.revision-1,step:g.revision}))
+ const after=undo(JSON.parse(JSON.stringify(g)),true)
+ assert.ok(!after.roll);assert.ok(after.revision>g.revision)
+})
+test('Relógio não soma o período fechado e a retomada preserva decisão e histórico',async()=>{
+ const {tick,elapsed}=await import('../server/history.js')
+ const {store}=await import('../server/store.js')
+ const room={game:game()}
+ tick(room,room.game,true,0)
+ tick(room,room.game,false,1500)
+ assert.equal(elapsed(room,9000),1500)
+ tick(room,room.game,true,9500)
+ assert.equal(elapsed(room,10000),2000)
+ const db=store(':memory:')
+ try{
+  const s=db.enter({a:'create',name:'Um'})
+  const {code}=s.room.game
+  const g=play(game('diana-stanley',1),'activate',{id:'base:Amuleto Roubado'})
+  g.code=code;g.elapsed=1500;s.room.game=g
+  db.drop(s.room)
+  const restored=db.enter({a:'resume',code,token:s.token}).room.game
+  assert.equal(restored.elapsed,1500);assert.equal(restored.question.nonce,g.question.nonce)
+  assert.equal(restored.history.length,g.history.length)
+  assert.equal(choose(restored,'0').players[0].stats.Sanidade,catalog.people['diana-stanley'].sanity-1)
+ }finally{db.close()}
+})

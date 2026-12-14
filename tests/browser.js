@@ -289,6 +289,7 @@ try{
  await a.waitForSelector('.players .avatar:nth-child(2) .live')
  await click(a,'open','admin')
  await click(a,'save')
+ await a.waitForSelector('#notice:has-text("Partida salva")')
  await close(a)
  server.kill()
  await once(server,'exit');[server]=await start(new URL(url).port)
