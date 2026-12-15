@@ -15,6 +15,15 @@ const shot=(p,name)=>p.screenshot({path:`artifacts/${name}.png`,fullPage:true})
 const button=(page,cmd,value)=>page.locator(`[data-cmd="${cmd}"]${value===undefined?'':`[data-v="${value}"]`}`).last()
 const click=(page,cmd,value)=>button(page,cmd,value).click()
 const close=p=>click(p,'close')
+async function dragPlayer(p,key,spot,adjust=false){
+ await click(p,'view','top')
+ await p.waitForFunction(()=>window.__arkhamTest.settled())
+ const [from,to]=await p.evaluate(([k,s])=>[window.__arkhamTest.piece(k),window.__arkhamTest.project(s)],[key,spot])
+ if(adjust)await p.keyboard.down('Alt')
+ await p.mouse.move(from.x,from.y);await p.mouse.down()
+ await p.mouse.move(to.x,to.y,{steps:8});await p.mouse.up()
+ if(adjust){await p.keyboard.up('Alt');await click(p,'acceptRule')}
+}
 // Sala descartável. Nenhum comando de depuração é exposto no cliente.
 async function exerciseResources(){
  const temp=store(db)
@@ -148,12 +157,11 @@ try{
  for(const [type,touchPoints] of [['touchStart',[origin]],['touchMove',[finish]],['touchEnd',[]]]){
   await touch.send('Input.dispatchTouchEvent',{type,touchPoints})
  }
+ await click(b,'acceptRule')
  await b.waitForSelector('#side small:has-text("Botica de Curiosidades")')
  await a.waitForSelector('#feed p:has-text("Botica de Curiosidades")')
- await click(b,'open','tokens')
- await click(b,'piece','p1')
- await b.selectOption('#place','Estação Ferroviária')
- await click(b,'move','p1')
+ await dragPlayer(b,'p1','Estação Ferroviária',true)
+ await click(b,'open','actions');await click(b,'clear');await close(b)
  await b.waitForSelector('#side small:has-text("Estação Ferroviária")')
  await b.evaluate(()=>window.scrollTo(0,0))
  await b.setViewportSize({width:1280,height:720})
@@ -181,10 +189,7 @@ try{
  await a.waitForSelector('#modal h2:has-text("Arquivo #2")')
  await close(a)
  console.log('Mapa carregado')
- await click(a,'open','tokens')
- await click(a,'piece','p0')
- await a.selectOption('#place','Cemitério')
- await click(a,'move','p0')
+ await dragPlayer(a,'p0','Cemitério',true)
  await b.waitForSelector('#feed p:has-text("Cemitério")')
  await a.waitForSelector('#side small:has-text("Cemitério")')
  await click(a,'view','top')
@@ -192,10 +197,10 @@ try{
  const from=await a.evaluate(()=>window.__arkhamTest.piece('p0')),to=await a.evaluate(()=>window.__arkhamTest.project('Bar do Hibb'));assert.ok(from&&to,'Origem e destino do arrasto precisam existir no mapa')
  await a.mouse.move(from.x,from.y)
  await a.waitForSelector('.hint:has-text("Jenny Barnes")')
- await a.mouse.down()
+ await a.keyboard.down('Alt');await a.mouse.down()
  await a.mouse.move((from.x+to.x)/2,(from.y+to.y)/2,{steps:6})
  await a.mouse.move(to.x,to.y,{steps:6})
- await a.mouse.up()
+ await a.mouse.up();await a.keyboard.up('Alt');await click(a,'acceptRule')
  await a.waitForSelector('#side small:has-text("Bar do Hibb")')
  await b.waitForSelector('#feed p:has-text("Bar do Hibb")')
  await click(a,'open','dice')
@@ -233,11 +238,9 @@ try{
  await close(a)
  // Passa pelas fases reais antes de testar o estado restaurado. O segundo perfil
  // vê o nome do bairro no histórico, sem receber a carta privada.
- await click(a,'open','actions')
- await a.selectOption('#route','Lanchonete da Velma')
- await click(a,'guided','Mover')
+ await dragPlayer(a,'p0','Lanchonete da Velma')
  await a.waitForSelector('#side small:has-text("Lanchonete da Velma")')
- await shot(a,'actions')
+ await click(a,'open','actions');await shot(a,'actions')
  await click(a,'guided','Defender')
  await click(a,'throw')
  await a.waitForSelector('#modal #cost')
@@ -336,15 +339,12 @@ try{
   if(await a.locator('#modal button:has-text("Arquivo #6")').count()&&await a.locator('#modal button:has-text("Arquivo #7")').count())break
   await close(a)
   await click(a,'open','actions')
-  await a.locator('#modal details').last().locator('summary').click()
   await click(a,'clear')
   await a.waitForSelector('#modal h2:has-text("0/2")')
   await close(a)
   await click(a,'open','tokens')
   const spot=(await a.locator('#modal [data-cmd=piece]:has-text("Oculto")').first().textContent()).split(' · ')[1]
-  await click(a,'piece','p0')
-  await a.selectOption('#place',spot)
-  await click(a,'move','p0')
+  await close(a);await dragPlayer(a,'p0',spot,true)
   await a.waitForFunction(s=>document.querySelector('#side small').textContent===s,spot)
  }
  await a.waitForSelector('#modal button:has-text("Arquivo #6")')

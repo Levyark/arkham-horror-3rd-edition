@@ -38,7 +38,7 @@ function dashboard(p,h){
  <p>${esc(h.ability)}</p>${btn('open','Habilidades e bens','resources')}</details>
  ${[p.condition,...Object.entries(p.counters||{}).map(([k,v])=>k+' · '+v),...(p.effects||[]).map(e=>e.source)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('')}`
 }
-let draft,request=0
+let draft,review,request=0
 function prepare(a,data){
  if(!g.auto||data.skill==='Livre')return send(a,data)
  const command={a,...data}
@@ -76,6 +76,7 @@ function connect(data){
  sock.onopen=()=>send(data.a,data)
  sock.onmessage=({data})=>{
   const m=JSON.parse(data)
+  if(m.review){review={...m.review,command:m.command,preview:m.preview,from:[panel,arg]};open('review');return}
   if(m.plan){
    if(m.request===request&&draft){Object.assign(draft,{requestPending:false,plan:m.plan,revision:m.revision});if(panel==='plan')refresh();else open('plan')}
    return
@@ -95,8 +96,7 @@ function connect(data){
   render();showTime()
   if(oldQuestion&&!g.question&&panel==='decision'){if(back?.[0])open(...back);else close();back=null}
   if(g.question?.nonce&&g.question.nonce!==oldQuestion?.nonce){
-   if(panel!=='decision')back=[panel,arg]
-   open('decision')
+   if(g.question.destinations){close();warn('Arraste para um destino iluminado ou abra Decisão pendente.')}else{if(panel!=='decision')back=[panel,arg];open('decision')}
   }
   if(seen){
    const burst=g.burst?.revision!==oldBurst?.revision
@@ -171,7 +171,7 @@ function render(){
    app.innerHTML=`<main class="game"><header id="top"></header><section id="world"><div class="camera">${btn('view','Superior','top')}${btn('view','Isométrica','iso')}${btn('locate','◎ Meu local')}${btn('inspect','Miniatura')}</div><div id="unstable"></div><div class="hint"></div><div id="last"></div></section><aside id="side"></aside><section id="tray"></section><section id="journal"><div class="row">${btn('feed','Histórico','log')}${btn('feed','Chat','chat')}${btn('open','Diário','notes')}</div><div id="feed"></div>${chatForm}</section></main>`
    try{scene=board($('world'),C,(key,place)=>{if(place)spot=place;open(key&&key===g.eventTop?.id?'unstable':!key?'tokens':g.table.some(c=>c.id===key&&!c.spot)?'card':'piece',key)},move,picture,warn);if(new URLSearchParams(location.search).has('e2e'))window.__arkhamTest=Object.freeze({settled:scene.settled,project:spot=>scene.projectSpot(spot),piece:key=>scene.projectPiece(key)})}catch(e){console.error(e);$('world').insertAdjacentHTML('afterbegin','<div class="center">3D indisponível. Abra Peças para mover pelo nome.</div>')}
   }
-  const p=own(),h=hero();scene?.update(g)
+  const p=own(),h=hero();scene?.update(g,me)
   $('top').innerHTML=`${btn('open','✦ &nbsp; Azathoth se Aproxima','scenario','brand')}<button class="round" data-cmd="open" data-v="timeline" title="Partida, cronômetro e histórico"><small>RODADA ${g.round}</small> ${g.status==='game'?phases[g.phase]:g.status} <span data-clock></span></button><div class="players">${avatars()}</div>${btn('fold','◨','side')}${btn('open','Compêndio','library')}${btn('open','☰ &nbsp; Sala','admin')}`
   $('side').innerHTML=`<div class="row">${btn('sheet',img(h.portrait,'portrait'),p.hero,'flat')}<div><h3>${h.name}</h3><small>${esc(p.defeated?'Derrotado':p.spot)}</small></div></div>${counters(p.stats,me)}${dashboard(p,h)}<div class="row">${btn('open','Ações · '+p.used.length+'/'+g.actionLimit,'actions','grow')}${btn('open','Dados','dice','grow')}</div><div class="row">${btn('open','Peças','tokens','grow')}${btn('open','Monstros','monsters','grow')}</div><div class="divider"></div><small>FICHA DO CENÁRIO</small>${counters(g.track,'board')}<div class="row">${btn('open',g.rumor?'Rumor ✦':'Códice','codex','grow')}${btn('open','Mito · '+g.remaining,'myth','grow')}</div><div class="row">${btn('open','Baralhos','decks','grow')}${btn('encounter','Encontro','','grow')}</div><div class="divider"></div><small>${g.auto?'Automação parcial':'Manual'} · Vez de ${esc(g.players[g.turn].name)}</small>${g.status==='game'?btn('next',g.phase===1?'Encerrar fase dos monstros':'Encerrar turno','','primary wide'):btn('open',g.status,'admin','wide')}`
   $('unstable').innerHTML=btn('open',`${g.eventTop?cardImage(g.eventTop):'<span class="emptyStack">✧</span>'}<span><small>ESPAÇO INSTÁVEL</small><strong>${esc(g.unstable.join(' · '))}</strong>${esc(g.unstableArea)} · ${g.eventTop?'Descarte ('+g.discard.eventos+')':'Início'}</span>`,'unstable')
@@ -206,13 +206,21 @@ function render(){
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
 const listCards=cards=>`<div class="cardgrid">${cards.map(cardButton).join('')}</div>`
 const locations=selected=>`<select id="place">${options(Object.keys(C.spots).filter(s=>!C.tiles.slice(5).some(t=>t.tag===s)).map(s=>[s,C.labels[s]||s]),selected)}</select>`
-function move(key,place){const player=key.startsWith('p');send('move',{id:player?'player':key,player:player?+key.slice(1):me,spot:place})}
+function move(key,place,adjust=false){
+ const player=/^p\d+$/.test(key)
+ if(player&&place===g.players[+key.slice(1)].spot)return
+ if(!adjust&&player&&g.auto&&key==='p'+me){
+  if(g.question?.destinations)return send('answer',{nonce:g.question.nonce,value:place})
+  return send('guided',{name:'Mover',spot:place,expected:g.revision})
+ }
+ send('move',{id:player?'player':key,player:player?+key.slice(1):me,spot:place,expected:g.revision})
+}
 function piece(k){
  const isPlayer=k.startsWith('p'),i=+k.slice(1),obj=isPlayer?g.players[i]:g.tokens.find(t=>t.id===k)||g.table.find(t=>t.id===k)
  if(!obj)return ['Peça removida','']
  const name=obj.hero?C.people[obj.hero].name:obj.name||obj.type
  scene?.highlight(k)
- return [esc(name),`<div class="row">${locations(obj.spot)}${btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
+ return [esc(name),`<div class="row">${isPlayer?'<small>Para mover, arraste a miniatura no mapa.</small>':locations(obj.spot)+btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
 }
 function encounterPanel(){
  const s=g.story
@@ -296,6 +304,15 @@ function replaceControls(p){
 }
 function content(){
  switch(panel){
+ case 'review':{
+  const r=review,bad=r.issues.length
+  return [bad?'Jogada fora das regras':'Confirmar deslocamento',`<section class="rulePanel ${bad?'caution':''}">
+  <h3>${esc(r.name)}${r.spot?' · '+esc(r.spot):''}</h3>
+  ${r.path?.length?'<p>'+esc(r.path.join(' → '))+'</p>':''}
+  ${bad?'<ul>'+r.issues.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul><p>A exceção ficará no histórico e valerá apenas para esta jogada.</p>':''}
+  ${r.cost?'<p>Você gastará <b>$'+r.cost+'</b> neste movimento.</p>':''}
+  </section><div class="row">${btn('rejectRule','Cancelar')}${btn('acceptRule',bad?'Executar mesmo assim':'Pagar $'+r.cost+' e mover','','primary')}</div>`]
+ }
  case 'timeline':return timeline()
  case 'story':return encounterPanel()
  case 'plan':return planPanel()
@@ -371,7 +388,7 @@ document.addEventListener('change',e=>{
   send('preview',{command:draft.command,request:++request})
  }
  if(['motion','speed','figures'].includes(id)){localStorage[id]=value;if(id==='figures')scene?.rebuild(g);scene?.idle()}
- if(id==='route')$('path').textContent=g.moves.find(x=>x.spot===value).path.join(' → ')
+ if(e.target.matches('.melody input'))$('amount').value=Math.min(+$('amount').value,Math.max(0,g.roll.hits-modal.querySelectorAll('.melody input:checked').length))
  if(id==='replace'&&$('newChoice'))$('newChoice').innerHTML=options(C.people[value].choices.map((n,i)=>[i,n.join(' + ')||'Sem o bem opcional']))
  if(id==='deck'){deck=value;refresh()}if(id==='filter'){filter=value;$('results').innerHTML=book()}if(id==='skill'){skill=value;mod=skill==='Livre'?1:0;if(panel==='card')$('mod').value=0;else refresh()}if(id==='place')spot=value;if(id==='type')tokenKind=value
 })
@@ -390,6 +407,15 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,sele
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-cmd]');if(!b)return;e.preventDefault();const {cmd:a,v}=b.dataset
  switch(a){
+ case 'rejectRule':case 'acceptRule':{
+  const r=review;review=null
+  if(r.from[0])open(...r.from);else close()
+  if(a==='rejectRule')return
+  if(g.revision!==r.revision)return warn('A mesa mudou. Repita a jogada para conferir os custos.')
+  const {a:cmd,...data}=r.command
+  return (r.preview?prepare:send)(cmd,{...data,expected:r.revision,confirmRule:true})
+ }
+ case 'showMoves':close();scene?.showMoves();return warn('Arraste sua miniatura · verde grátis, dourado pago.')
  case 'fold':localStorage['fold-'+v]=localStorage['fold-'+v]==='yes'?'no':'yes';render();showTime();return
  case 'undo':{
   const q=g.undo
@@ -474,8 +500,8 @@ document.addEventListener('click',async e=>{
  case 'readingRoll':return prepare('roll',{...fx.collect(),skill:$('skill').value,mod:+$('mod').value})
  case 'roll':return prepare(a,{...fx.collect(),skill,mod:+$('mod').value})
  case 'reroll':return send(a,{index:+v,research:!!$('research')?.checked,cost:$('cost')?.value})
- case 'guided':return (['Mover','Concentrar'].includes(v)?send:prepare)(a,{...fx.collect(),name:v,spot:$('route')?.value,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
- case 'resolve':return send(a,{...fx.collect(),manual:v==='manual',count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
+ case 'guided':return (['Mover','Concentrar'].includes(v)?send:prepare)(a,{...fx.collect(),name:v,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
+ case 'resolve':return send(a,{...fx.collect(),manual:v==='manual',exhaust:[...modal.querySelectorAll('.melody input:checked')].map(x=>x.value),count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
  case 'monsterState':return send(a,{id:arg,state:v,player:+$('give').value})
  case 'monsters':return send(a)
  case 'next':

@@ -12,7 +12,7 @@ function game(n=1){
 const play=(g,a,data={},i=0)=>apply(g,i,{a,...data})
 const chapter=(g,step,data={})=>play(g,'chapter',{step,...data})
 const guided=(g,name,data={})=>play(g,'guided',{name,...data})
-const move=(g,spot)=>play(g,'move',{id:'player',spot})
+const move=(g,spot)=>play(g,'move',{id:'player',confirmRule:true,expected:g.revision,spot})
 const monsters=g=>view(g,0).table.filter(c=>c.monster)
 const archive=(g,n)=>view(g,0).table.find(c=>c.deck==='arquivo'&&c.name===String(n))
 // Injeta somente o resultado da rolagem na cópia de teste do estado.
@@ -47,7 +47,7 @@ test('22 espaços conectados, sem centros ou Futuro, e custos do trajeto',()=>{
  assert.equal(route.cost,1)
  const cash=g.players[0].stats.Dinheiro
  assert.throws(()=>guided(g,'Mover',{spot:'O Futuro'}))
- g=guided(g,'Mover',{spot:route.spot})
+ g=guided(g,'Mover',{spot:route.spot,confirmRule:true,expected:g.revision})
  assert.equal(g.players[0].stats.Dinheiro,cash-1)
  assert.throws(()=>guided(g,'Mover',{spot:'Praça da Independência'}))
 })

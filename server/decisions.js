@@ -137,7 +137,7 @@ export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creature
    }
    if(t.type==='pickMove'){
     if(g.players[t.i].defeated)continue
-    ask(g,t,{type:'pick',title:t.title,seat:t.i,options:t.spaces.map(s=>[s,s]),personal:true})
+    ask(g,t,{type:'pick',title:t.title,seat:t.i,destinations:t.spaces,options:t.spaces.map(s=>[s,s]),personal:true})
     break
    }
    try{

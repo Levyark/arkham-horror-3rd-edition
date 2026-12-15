@@ -1,3 +1,4 @@
+import {funds} from './funds.js'
 import {encounters,section} from './encounters.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
@@ -20,7 +21,7 @@ const initial='Estação Ferroviária'
 const kit=inventory(catalog,cards,decks)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
-const {spend,begin,resolve}=actions({people,check,creatures,remove,kit,powers})
+const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
 const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people})
@@ -230,9 +231,57 @@ function useCard(g,i,m){
 }
 function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+n))}
 const actionList=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
+// As exceções são por comando e por revisão. Nunca dispensam controle do assento,
+// validação do alvo, propriedade de cartas ou decisões em curso.
+function review(g,i,m){
+ if(!g.auto||g.status!=='game'||g.question||g.test||g.story)return
+ let name,move,allowEngaged=false,issues=[]
+ const p=g.players[i]
+ if(['guided','action'].includes(m.a))name=m.name
+ if(m.a==='trade'&&p.used.at(-1)!=='Trocar')name='Trocar'
+ if(m.a==='exchange')name='Amigo de Verdade'
+ if(m.a==='activate'){
+  const r=[...kit.list(g,i),...kit.talent(g,i)].find(r=>r.id===m.id)
+  if(['action','attack','evade'].includes(r?.when)){name=powers.actionName(r);allowEngaged=r.op==='wither'}
+ }
+ if(name){
+  check(!p.defeated,'Substitua o investigador derrotado.')
+  issues=restrictions(g,i,name,allowEngaged)
+  if(name==='Mover'&&m.a==='guided'){
+   check((creatures.isSpace(m.spot)||m.spot==='O Futuro')&&m.spot!==p.spot,'Escolha outro espaço do mapa.')
+   move=creatures.journey(g,i,m.spot)
+   issues.push(...move.issues)
+  }
+ }
+ if(m.a==='trade'&&g.players[m.player]&&g.players[m.player].spot!==p.spot&&!(kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,m.player))){
+  name='Trocar';issues.push('O destinatário está fora do alcance da troca.')
+ }
+ if(m.a==='move'&&m.id==='player'){
+  check((m.player??i)===i||i===0,'Sem permissão')
+  check(creatures.isSpace(m.spot)||m.spot==='O Futuro','Destino inválido.')
+  name='Reposicionamento';issues.push('Ajuste manual de posição, sem gastar ação ou dinheiro.')
+ }
+ if(m.a==='encounter'){
+  name='Encontro'
+  if(g.phase!==2)issues.push('Aguarde a fase de encontros.')
+  if(g.turn!==i)issues.push('Ainda não é o seu turno.')
+  if(p.encounter)issues.push('Encontro já realizado neste turno.')
+  if(creatures.blocks(g,i))issues.push('Um monstro engajado impede o encontro.')
+ }
+ if(m.a==='action'&&issues.length&&['Atacar','Evadir','Trocar','Concentrar'].includes(name))issues.push('A ação será registrada. Resolva os efeitos sem alvo pela mesa.')
+ if(!issues.length&&!move?.cost)return
+ const cost=move?Math.min(move.cost,funds(p)):0
+ if(m.confirmRule!==true||m.expected!==g.revision){
+  const e=Error(issues.join(' ')||'Confirme o pagamento do movimento.')
+  e.review={issues,cost,name,spot:m.spot,path:move?.path,revision:g.revision}
+  throw e
+ }
+ if(issues.length)g.house=issues.join(' ')
+}
 function act(g,i,m){
+ review(g,i,m)
  const p=g.players[i],host=i===0,h=people[p.hero],a=m.a,target=m.player??i,q=g.players[target]
- const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(host||g.turn===i||!g.auto,'Aguarde a sua vez')
+ const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(g.house||host||g.turn===i||!g.auto,'Aguarde a sua vez')
  if(a==='save')return 'Salvou a partida'
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
@@ -259,6 +308,7 @@ function act(g,i,m){
  if(a==='finish'){admin();check(g.status!=='lobby');g.ending=null;g.status=m.result==='Vitória'?'Vitória':m.result==='Derrota'?'Derrota':'game';return g.status==='game'?'Retomou a partida':g.status}
  check(g.status==='game','A partida não está ativa')
  if(g.suspended)check(['resolve','reroll','activate','notes'].includes(a),'Finalize o teste do feitiço em andamento.')
+ if(g.test&&a==='move'&&m.id==='player')check(false,'Conclua o teste antes de mover.')
  if(g.test&&['next','phase','turn','leader','roll','action','guided','clear'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
  if(a==='next'||a==='turn'){g.liveRoll=null;g.triggers={}}
  switch(a){
@@ -286,9 +336,9 @@ function act(g,i,m){
  }
  case 'exchange':return partner.exchange(g,i,m)
  case 'trade':{
-  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(q.spot===p.spot||kit.has(g,i,'Duque')&&spots[p.spot][2]!=='ruas'&&spots[p.spot][2]===spots[q.spot][2]),'Escolha outro investigador no seu espaço.')
-  if(g.auto&&!p.used.includes('Trocar'))spend(g,i,'Trocar')
-  if(g.auto)check(g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
+  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(g.house||q.spot===p.spot||kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,target)),'Escolha outro investigador no seu espaço.')
+  if(g.auto&&p.used.at(-1)!=='Trocar')spend(g,i,'Trocar')
+  if(g.auto)check(g.house||g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
   check(['Pistas','Dinheiro','Espólios'].includes(m.key)&&Number.isInteger(m.amount)&&m.amount>0&&p.stats[m.key]>=m.amount,'Quantidade inválida ou insuficiente.')
   p.stats[m.key]-=m.amount;q.stats[m.key]+=m.amount
   return 'Entregou '+m.amount+' de '+m.key+' a '+q.name
@@ -381,7 +431,7 @@ function act(g,i,m){
  case 'draw':{turn();return draw(g,m.deck,i,m.hand?'Mão':m.shop&&m.deck==='itens'?'Vitrine':'Mesa',!!m.bottom)}
  case 'encounter':{
   turn()
-  if(g.auto)check(g.phase===2&&g.turn===i&&!p.encounter&&!creatures.blocks(g,i)&&!p.defeated,'Encontro indisponível. Confira a fase, o turno e o engajamento.')
+  if(g.auto)check(!p.defeated&&(g.house||g.phase===2&&g.turn===i&&!p.encounter&&!creatures.blocks(g,i)),'Encontro indisponível. Confira a fase, o turno e o engajamento.')
   const nb=spots[p.spot][2];p.encounter=true
   if(nb==='futuro'){
    check(g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='9'),'Confira a carta 9.')
@@ -437,6 +487,7 @@ export function apply(g,i,m){
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
  next.history=g.history||[]
  let text=act(next,i,m)
+ if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
  if(!next.test&&g.table&&next.auto){
   if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus)partner.offer(next,i,g.test.name)
@@ -494,6 +545,7 @@ export function view(g,i){
  visible.special=piles.especiais.map(k=>cards[k].name).sort();visible.unstable=creatures.unstable(g)
  visible.unstableArea=labels[visible.eventTop?.nb??spots[initial][2]]
  visible.moves=creatures.moves(g,i)
+ visible.restrictions=Object.fromEntries(actionList.map(n=>[n,g.auto?restrictions(g,i,n):[]]))
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)

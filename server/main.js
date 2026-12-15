@@ -38,9 +38,10 @@ function broadcast(room,reset=false){
 ws.on('connection',socket=>{
  let room,seat,window=0,num=0;socket.alive=true;socket.on('pong',()=>socket.alive=true);socket.on('error',()=>socket.terminate())
  socket.on('message',raw=>{
+  let msg
   try{
    if(Date.now()-window>1000){window=Date.now();num=0}check(++num<100,'Muitos pedidos')
-   const msg=JSON.parse(raw);check(msg&&typeof msg.a==='string');
+   msg=JSON.parse(raw);check(msg&&typeof msg.a==='string');
    if(!room){
     const session=db.enter(msg);room=session.room;socket.seat=seat=session.seat;room.clients.add(socket);send(socket,{welcome:{code:room.game.code,seat,token:session.token}})
    }else if(msg.a==='preview'){
@@ -51,7 +52,9 @@ ws.on('connection',socket=>{
     return send(socket,{picture:msg.id,data,side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else db.save(room,apply(room.game,seat,msg))
    broadcast(room,msg.a==='undo')
-  }catch(e){send(socket,{error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message})}
+  }catch(e){
+   if(e.review)return send(socket,{review:e.review,command:msg.a==='preview'?msg.command:msg,preview:msg.a==='preview'})
+   send(socket,{error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message})}
  })
  socket.on('close',()=>{if(room){room.clients.delete(socket);broadcast(room);db.drop(room)}})
 })

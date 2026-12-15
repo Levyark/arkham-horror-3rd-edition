@@ -173,7 +173,23 @@ export function board(root,C,select,move,loadCard,warn){
    loadCard(c).then(url=>{if(url&&group.parent){face.material=material(0xffffff,url);render()}})
   }
  }
- function update(g){
+ let routes=[],seat=0,game,showing=false
+ const marks=new T.Group();scene.add(marks)
+ const markerMaterials=[0x63edbc,0xffc057].map(color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.9,side:T.DoubleSide}))
+ function showMoves(active=true){
+  showing=active;marks.clear()
+  if(active)for(const {spot,cost} of routes){
+   const [x,z]=C.spots[spot],disc=new T.Mesh(shape('RingGeometry',1.24,1.41,48),markerMaterials[+!!cost])
+   disc.rotation.x=-Math.PI/2;disc.position.set(x,.37,z);marks.add(disc)
+  }
+  el.dataset.destinations=marks.children.length
+  render()
+ }
+ function update(g,me=seat){
+  const changed=game?.revision!==g.revision
+  seat=me;game={revision:g.revision,question:g.question,auto:g.auto}
+  routes=g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]
+  if(changed||showing)showMoves(!!g.question?.destinations||!!drag?.obj.userData.hero)
   const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
   const cards=g.table.filter(c=>c.owner==null&&['Cenário','Vitrine','Códice'].includes(c.zone))
   if(g.eventTop)cards.push(g.eventTop)
@@ -281,6 +297,7 @@ export function board(root,C,select,move,loadCard,warn){
    controls.enabled=false;el.setPointerCapture(e.pointerId)
    drag={obj,x:e.clientX,y:e.clientY};return
   }
+  if(obj.userData.key==='p'+seat&&game.auto)showMoves()
   obj.userData.picked=true
   controls.enabled=false;el.setPointerCapture(e.pointerId);drag={obj,origin:(obj.userData.destination||obj.position).clone(),x:e.clientX,y:e.clientY};highlight(obj.userData.key)
  },true)
@@ -288,7 +305,10 @@ export function board(root,C,select,move,loadCard,warn){
   const obj=hit(e);el.style.cursor=drag?'grabbing':obj?'grab':'default';root.querySelector('.hint').textContent=obj?.userData.name||obj?.userData.type||C.people[obj?.userData.hero]?.name||C.labels[nearest()]||nearest()||''
   if(!drag||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
   if(drag.obj.userData.fixed)return
-  drag.moved=true;drag.obj.position.set(cursor.x,.7,cursor.z);const key=nearest(),pt=C.spots[key];root.querySelector('.hint').textContent=C.labels[key]||key||'Solte para cancelar';ring.visible=!!pt;if(pt)ring.position.set(pt[0],.29,pt[1]);render()
+  drag.moved=true;drag.obj.position.set(cursor.x,.7,cursor.z);const key=nearest(),pt=C.spots[key];const dest=routes.find(m=>m.spot===key),mine=drag.obj.userData.key==='p'+seat&&game.auto
+  const status=mine&&pt?(dest?(dest.cost?' · $'+dest.cost:' · grátis'):key===drag.obj.userData.spot?'':' · revisar'):''
+  root.querySelector('.hint').textContent=(C.labels[key]||key||'Solte para cancelar')+status
+  ring.visible=!!pt;if(pt)ring.position.set(pt[0],.29,pt[1]);render()
  })
  function release(e){if(!drag)return;const {obj,moved,origin}=drag;controls.enabled=true
   if(obj.userData.fixed){
@@ -296,10 +316,10 @@ export function board(root,C,select,move,loadCard,warn){
    if(e.type==='pointerup'&&hit(e)===obj)select(obj.userData.key)
    return
   }
-  obj.position.copy(origin);ring.visible=false;hit(e);const dest=nearest();drag=null;render();if(e.type==='pointercancel')return
-  if(moved){if(dest)move(obj.userData.key,dest)}else select(obj.userData.key)
+  obj.position.copy(origin);ring.visible=false;hit(e);const dest=nearest();drag=null;showMoves(!!game.question?.destinations);if(e.type==='pointercancel')return
+  if(moved){if(dest)move(obj.userData.key,dest,e.altKey)}else select(obj.userData.key)
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
  el.addEventListener('contextmenu',e=>{e.preventDefault();const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
- return {settled:()=>!animations.size&&!moving.size,inspect,idle,rebuild:g=>{signature='';update(g)},view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
+ return {showMoves,settled:()=>!animations.size&&!moving.size,inspect,idle,rebuild:g=>{signature='';update(g)},view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
 }

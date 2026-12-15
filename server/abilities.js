@@ -134,8 +134,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!r.when||r.when==='harm'||r.when==='shop')return false
   if(r.when==='attack'||r.when==='evade'||r.when==='action'){
    const action=actionName(r)
-   if(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i))return false
-   if(creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&r.op!=='wither')return false
+   if(!g.house&&(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i)))return false
+   if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&r.op!=='wither')return false
    if(r.op==='fund')return p.stats.Dinheiro<3
    if(r.op==='recruit')return g.piles.aliados.length>0&&p.stats.Dinheiro>=2+list(g,i).filter(r=>r.type==='Aliado').length
    if(r.when==='attack')return creatures.monsters(g).some(c=>c.spot===p.spot)
@@ -515,5 +515,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   g.players[i].stats.Dinheiro-=price
   return price
  }
- return {restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
 }

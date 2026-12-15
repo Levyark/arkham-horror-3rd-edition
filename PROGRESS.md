@@ -59,6 +59,18 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - O Chrome confirmou as escolhas do Violino entre dois perfis com recarga, o Violão e a ordem com Pechincha quando disponível. Na captura `artifacts/bonnie.jpg` a troca de Conhecimento por Força habilita Influência e o cancelamento anterior preservou a ativação. Conferidos também valor de item durante a Greve e alocações em Duque no motor.
 - Verificação final de 14/12/2026. Passaram `npm.cmd test` com 67 casos, `npm.cmd run e2e` com dez cenários e `npm.cmd run browser` no Chrome com código 0. O Edge passou na revisão dos desfechos, antes das mudanças dos instrumentos. As suítes não acessam as salas de jogo. A matriz e os documentos de continuidade foram atualizados.
 
+## 15/12/2026 · Retomada de 795778a
+
+- Conferido o estado limpo dos cinco commits anteriores. O cenário e os recursos permanecem locais. A regra solicitada para transporte permite três espaços grátis mais dois pagos. O texto de Gabriel e Motocicleta indica apenas um pago.
+- O Unity 6000.3.10f1 em modo de lote leu o Avatar humanoide com 78 ossos. `tools/amostrar.py` e `tools/SampleAvatar.cs` geraram em `artifacts/unity-clips/` os dados de idle (349 amostras), insanity (517), delayed (2), trigger (96) e death (104). Ainda falta verificar as transformações e integrar ao GLB.
+- Em andamento a revisão de ações e arrasto. A prévia de regras e o pagamento devem usar a revisão da sala e nunca contornar permissões ou decisões pendentes.
+
+## Ações e movimento por arrasto
+
+- As nove ações aparecem juntas. Restrições indicam a razão. Um comando confirmado registra a exceção na revisão atual. Testes e decisões alheias permanecem protegidos. Alt + arrastar oferece uma correção de posição confirmada. O movimento comum só usa o arrasto, com marcação de alcance, caminhos e pagamento prévio. Destinos de Viagem Astral e Encontrar Portal aparecem no mapa.
+- O Observador Sem Olhos não bloqueia ações, o Ritualista do Oculto é elusivo e a Melodia Cativante permite defender engajado e repartir sucessos entre exaustão e remoção de perdição.
+- Passaram os 67 testes anteriores, três novos do motor e os dois novos do Playwright Test. A regressão `npm.cmd run browser` passou com mouse e toque. Inspecionada `artifacts/acoes-abertas.jpg`. Revalidar em conjunto ao fim. Ainda falta integrar ao GLB as amostras do Unity e ampliar os encontros.
+
 ## Pendências e próximas etapas
 
 1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.

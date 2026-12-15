@@ -263,6 +263,59 @@ test('Peter resolve o violão e a Pechincha na ordem escolhida',async({page:p})=
  expect(log).toEqual([])
 })
 
+async function dragPlayer(p,key,spot,adjust=false){
+ await click(p,'view','top')
+ await p.waitForFunction(()=>window.__arkhamTest.settled())
+ const [from,to]=await p.evaluate(([k,s])=>[window.__arkhamTest.piece(k),window.__arkhamTest.project(s)],[key,spot])
+ if(adjust)await p.keyboard.down('Alt')
+ await p.mouse.move(from.x,from.y);await p.mouse.down()
+ await p.mouse.move(to.x,to.y,{steps:8});await p.mouse.up()
+ if(adjust){await p.keyboard.up('Alt');await click(p,'acceptRule')}
+}
+test('Arrasto pago e decisão de exceção no menu aberto',async({page:p})=>{
+ const [owner]=seededRoom(g=>{
+  g.players[0].stats.Dinheiro=4
+  g.table=g.table.filter(c=>c.zone!=='Mapa')
+  return g
+ })
+ await resume(p,owner)
+ await dragPlayer(p,'p0','La Bella Luna')
+ await expect(p.locator('.rulePanel')).toContainText('gastará $1')
+ await click(p,'rejectRule')
+ await expect(p.locator('#side small').first()).toHaveText('Estação Ferroviária')
+ await dragPlayer(p,'p0','La Bella Luna')
+ await click(p,'acceptRule')
+ await expect(p.locator('#side small').first()).toHaveText('La Bella Luna')
+ await p.keyboard.press('f')
+ await expect(p.locator('#route')).toHaveCount(0)
+ await expect(p.locator('.actionGrid .option')).toHaveCount(9)
+ await expect(p.locator('.restricted').filter({hasText:'Mover'})).toContainText('repetida')
+ await shot(p,'acoes-abertas')
+ await click(p,'action','Coletar recursos')
+ await expect(p.locator('#modal h2')).toContainText('2/2')
+ await click(p,'action','Coletar recursos')
+ await expect(p.locator('.rulePanel')).toContainText('repetida')
+ await shot(p,'acao-restrita')
+ await click(p,'acceptRule')
+ await expect(p.locator('#modal h2')).toContainText('3/2')
+ await expect(p.locator('#feed')).toContainText('Regra da mesa')
+})
+test('Patrice engajada defende com Melodia enquanto a coleta pede confirmação',async({page:p})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const [s]=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'patrice-hathaway',choice:0})
+  const c=g.table.find(c=>c.zone==='Mapa')
+  c.key=decks.monstros.find(k=>cards[k].tts===952400)
+  c.spot=g.players[0].spot;c.engaged=0;c.side='front'
+  g.tokens=[]
+  return g
+ })
+ await resume(p,s);await p.keyboard.press('f')
+ await expect(p.locator('.restricted').filter({hasText:'Coletar'})).toContainText('Engajado')
+ await expect(p.locator('.restricted').filter({hasText:'Defender'})).toHaveCount(0)
+ await click(p,'guided','Defender')
+ await expect(p.locator('.pool')).toContainText('Conhecimento')
+})
 function prepareEnding(g,key){
  const act=(a,data={})=>g=apply(g,0,{a,...data})
  const chapter=(step,data={})=>act('chapter',{step,...data})

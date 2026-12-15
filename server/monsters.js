@@ -1,3 +1,4 @@
+import {funds} from './funds.js'
 import {ready as availableUse} from './effects.js'
 // Valores conferidos nas duas faces das dez cartas distintas do baralho do cenário.
 // A ordem das cópias, o GUID e a arte continuam vindo do save privado.
@@ -41,14 +42,31 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   }
   return paths
  }
+ function travelMap(g,i,range){
+  const p=g.players[i],free=range??kit.mod(g,i,'move',2),limit=range??free+2
+  const barrier=g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
+  const unobserved=kit.has(g,i,'Manto Esfarrapado')||kit.has(g,i,'Discreta')||kit.mod(g,i,'hidden')
+  const stop=s=>s===barrier||!unobserved&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive&&!info(g,c).observer)
+  return {free,limit,barrier,safe:routes(p.spot,stop),all:routes(p.spot)}
+ }
+ function journey(g,i,spot,range,map=travelMap(g,i,range)){
+  const p=g.players[i],{free,limit,barrier}=map
+  const safe=map.safe.get(spot)
+  const path=safe||map.all.get(spot)||[]
+  const issues=[]
+  if(spot===barrier)issues.push('A ficha vermelha está protegida pela barreira. Resolva o ritual da carta 6.')
+  if(!path.length)issues.push('O Futuro exige a passagem pelo epicentro da carta 8.')
+  else if(!safe)issues.push('A rota atravessa uma barreira ou um monstro preparado que interrompe o movimento.')
+  if(path.length>limit)issues.push('São '+path.length+' espaços. O alcance máximo é '+limit+'.')
+  const cost=range==null?Math.min(2,Math.max(0,path.length-free)):0
+  if(cost>funds(p))issues.push('Falta dinheiro. O percurso custa $'+cost+' e você tem $'+funds(p)+'.')
+  return {spot,path,cost,issues}
+ }
  function moves(g,i,range){
   const p=g.players[i]
   if(p.defeated||blocks(g,i)||!adjacent[p.spot])return []
-  const free=range??kit.mod(g,i,'move',2)
-  const barrier=g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
-  const stop=s=>s===barrier||!kit.has(g,i,'Manto Esfarrapado')&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive)
-  return [...routes(p.spot,stop)].filter(([s,path])=>s!==barrier&&path.length&&path.length<=(range??Math.min(4,free+p.stats.Dinheiro)))
-   .map(([spot,path])=>({spot,path,cost:Math.max(0,path.length-free)}))
+  const map=travelMap(g,i,range)
+  return [...map.safe.keys()].slice(1).map(spot=>journey(g,i,spot,range,map)).filter(m=>!m.issues.length)
  }
  const ready=c=>c.engaged==null&&!c.exhausted
  function targets(g,c,at){
@@ -195,5 +213,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    at(c,dest);report(g,label(c)+' → '+dest)
   }
  }
- return {isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

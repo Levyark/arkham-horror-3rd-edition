@@ -214,7 +214,7 @@ test('Tommy pode interceptar e Silas pode redirecionar uma caça',()=>{
  c.key=decks.monstros.find(k=>cards[k].tts===952500)
  c.spot=g.players[0].spot
  g.players[0].focus=['Determinação','Determinação','Determinação']
- g=play(g,'move',{id:'player',player:1,spot:c.spot})
+ g=play(g,'move',{id:'player',confirmRule:true,expected:g.revision,player:1,spot:c.spot})
  if(g.question.title.includes('Engajar'))g=choose(g,1)
  assert.match(g.question.title,/Escudo do Mal/)
  g=choose(g,'yes')

@@ -58,7 +58,7 @@ rule('Acesso aos Livros Raros','Após um encontro na Universidade do Miskatonic.
 rule('Tudo Faz Sentido','Some um a cada dado ao analisar.')
 rule('Superar Todas as Adversidades','Permite duas concentrações por proficiência.')
 rule('Mente Analítica','No limite de concentração, +1 dado de Conhecimento ou Observação.')
-rule('Gabriel|Motocicleta','Movimento de três espaços ou quatro pagando $1.',{transport:true})
+rule('Gabriel|Motocicleta','Três espaços grátis. A regra desta mesa permite até dois extras por $1 cada.',{transport:true})
 rule('Souvenir Precioso','Ao receber uma pista, remova dois horrores desta carta.')
 rule('Ás de Espadas','Ao gastar concentração para rerrolar, recupere uma sanidade.',{when:'focusSpent',op:'restore'})
 rule('Bico como Repórter','+1 ao analisar e $2 por receber uma pista.')
@@ -214,5 +214,6 @@ export function inventory(catalog,cards,decks){
  const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[g.players[i].spot][2]).length
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
- return {list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ const sameDistrict=(g,i,j)=>{const a=spots[g.players[i].spot][2];return !['ruas','futuro'].includes(a)&&a===spots[g.players[j].spot][2]}
+ return {sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

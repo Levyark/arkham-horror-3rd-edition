@@ -1,12 +1,30 @@
+import {funds,pay} from './funds.js'
 import {emit} from './effects.js'
 export function actions({people,check,creatures,remove,kit,powers}){
+ function reasons(g,i,name,exception=false){
+  const p=g.players[i],bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name,issues=[]
+  if(g.phase!==0)issues.push('A fase atual não é a de ação.')
+  if(!bonus&&g.turn!==i)issues.push('Vez de '+g.players[g.turn].name+'.')
+  if(!bonus&&p.used.length>=kit.limit(g,i))issues.push('Você já usou todas as ações do turno.')
+  if(p.used.includes(name)&&!(name==='Atacar'&&kit.mod(g,i,'repeatAttack')))issues.push('Ação repetida neste turno.')
+  if(!exception&&creatures.blocks(g,i)&&!['Concentrar','Evadir','Atacar'].includes(name)&&!(name==='Defender'&&kit.mod(g,i,'wardEngaged')))issues.push('Engajado com um monstro que restringe esta ação.')
+  return issues
+ }
+ function restrictions(g,i,name,exception=false){
+  const p=g.players[i],issues=reasons(g,i,name,exception),here=creatures.monsters(g).filter(c=>c.spot===p.spot)
+  if(name==='Defender'&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição')&&!(kit.has(g,i,'Melodia Cativante')&&here.some(c=>!c.exhausted)))issues.push('Não há perdição no seu espaço.')
+  if(name==='Analisar'&&!p.stats.Pistas)issues.push('Obtenha uma pista antes de analisar.')
+  if(name==='Atacar'&&!here.length)issues.push('Não há monstro no seu espaço.')
+  if(name==='Evadir'&&!creatures.engaged(g,i).length)issues.push('Não há monstros engajados.')
+  if(name==='Concentrar'&&!kit.focusLimit(g,i))issues.push('Seu limite de concentração é zero.')
+  if(name==='Trocar'&&!g.players.some((q,j)=>i!==j&&!q.defeated&&(q.spot===p.spot||kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,j))))issues.push('Não há outro investigador ao alcance.')
+  return issues
+ }
  function spend(g,i,name,exception=false){
-  const p=g.players[i]
-  const bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name
-  check((bonus||g.turn===i)&&g.phase===0&&!p.defeated,'Aguarde sua vez na fase de ação.')
-  check(!g.test,'Resolva primeiro o teste em andamento.')
-  check((bonus||p.used.length<kit.limit(g,i))&&(!p.used.includes(name)||name==='Atacar'&&kit.mod(g,i,'repeatAttack')),'Ação repetida ou limite de ações atingido.')
-  check(exception||name==='Defender'&&kit.mod(g,i,'wardEngaged')||!creatures.blocks(g,i)||['Concentrar','Evadir','Atacar'].includes(name),'Enquanto engajado, ataque, evada ou concentre-se.')
+  const p=g.players[i],bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name
+  check(!p.defeated&&!g.test,'Resolva o teste ou substitua o investigador derrotado.')
+  const issues=reasons(g,i,name,exception)
+  check(g.house||!issues.length,issues.join(' '))
   if(g.triggers)delete g.triggers[i]
   g.liveRoll=null
   if(bonus){p.limit=(p.limit??2)+1;g.bonusAction=null}
@@ -17,26 +35,28 @@ export function actions({people,check,creatures,remove,kit,powers}){
   check(['Mover','Concentrar','Analisar','Defender','Atacar','Evadir','Carta 9'].includes(name))
   spend(g,i,name)
   if(name==='Mover'){
-   const move=creatures.moves(g,i).find(x=>x.spot===m.spot)
-   check(move,'Destino fora do alcance, bloqueado ou sem dinheiro suficiente.')
-   p.stats.Dinheiro-=move.cost
+   const move=creatures.journey(g,i,m.spot)
+   check(g.house||!move.issues.length,move.issues.join(' '))
+   const cost=Math.min(move.cost,funds(p))
+   pay(p,cost)
    creatures.relocate(g,i,move.spot);powers.trigger(g,i,'moved')
    const before=p.distance||0;p.distance=before+move.path.length
    if(before<3&&p.distance>=3)emit(g,i,'distance')
-   return 'Moveu · '+move.path.join(' → ')+(move.cost?' · −$'+move.cost:'')
+   return 'Moveu · '+(move.path.join(' → ')||move.spot)+(cost?' · −$'+cost:'')
   }
   if(name==='Concentrar'){
    powers.focus(g,i,m);emit(g,i,'concentrated',m.key);return 'Concentração · '+m.key
   }
   let skill='Observação',mod=m.mod??0,id=null
   check(Number.isInteger(mod)&&Math.abs(mod)<=30,'Modificador inválido.')
-  if(name==='Analisar')check(p.stats.Pistas,'Obtenha uma pista antes de analisar.')
+  if(name==='Analisar')check(g.house||p.stats.Pistas,'Obtenha uma pista antes de analisar.')
   if(name==='Defender'){
    skill='Conhecimento'
-   check(g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'),'Não há perdição no seu espaço.')
+   check(g.house||kit.has(g,i,'Melodia Cativante')||g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'),'Não há perdição no seu espaço.')
   }
   if(name==='Atacar'){
    const c=creatures.monsters(g).find(c=>c.id===m.id&&c.spot===p.spot)
+   if(!c&&g.house)return 'Atacar · resolva o alvo manualmente'
    check(c,'Escolha um monstro no seu espaço.')
    skill='Força';mod+=creatures.info(g,c).attack;id=c.id
    // Guia 403.6 · atacar um exausto não provoca engajamento.
@@ -44,6 +64,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
   }
   if(name==='Evadir'){
    const enemies=creatures.engaged(g,i)
+   if(!enemies.length&&g.house)return 'Evadir · resolva manualmente'
    check(enemies.length,'Não há monstros engajados.')
    mod+=Math.min(...enemies.map(c=>creatures.info(g,c).evade))
   }
@@ -70,11 +91,17 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Analisar · '+n+' pista(s) para o cenário'
   }
   if(t.name==='Defender'){
+   const ids=m.exhaust||[]
+   check(Array.isArray(ids)&&new Set(ids).size===ids.length&&(!ids.length||kit.has(g,i,'Melodia Cativante')&&count+ids.length<=hits),'Cada monstro exige um sucesso disponível.')
+   for(const id of ids){
+    const c=creatures.monsters(g).find(c=>c.id===id&&c.spot===p.spot&&!c.exhausted)
+    check(c,'Monstro indisponível.');creatures.setState(c,null,true)
+   }
    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot).slice(0,count)
    for(const token of tokens)remove(g,token)
    if(hits>=2)emit(g,i,'wardTest',hits)
    if(tokens.length>=2){p.stats.Espólios++;emit(g,i,'loot');emit(g,i,'ward',tokens.length)}
-   return 'Defender · removeu '+tokens.length+' perdição(ões)'+(tokens.length>=2?' · +1 espólio':'')
+   return 'Defender · removeu '+tokens.length+' perdição(ões)'+(ids.length?' · exaustos '+ids.length:'')+(tokens.length>=2?' · +1 espólio':'')
   }
   if(t.name==='Atacar'){
    const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted))
@@ -105,5 +132,5 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Ritual · '+g.futureClues+'/5 pistas na carta 8'
   }
  }
- return {spend,begin,resolve}
+ return {reasons,restrictions,spend,begin,resolve}
 }

@@ -66,59 +66,49 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${i===t.i?`<label>Para rerrolar, escolha o custo e clique no dado<select id="cost">${options(optionsForCost)}</select></label>
    ${g.resources.some(r=>r.op==='research'&&!r.spent)?'<label><input id="research" type="checkbox"> Anotações de Pesquisa · +1 em vez de rerrolar</label>':''}
    ${mayChoose?`<label>${t.name==='Defender'?'Perdições a remover':'Pistas para o cenário'}<select id="amount">${opts(Array.from({length:max+1},(_,j)=>j),max)}</select></label>`:''}
+   ${t.name==='Defender'&&g.wardEngaged&&r.hits?local(g,i).filter(c=>!c.exhausted).map(c=>`<label class="melody"><input type="checkbox" value="${c.id}"> Usar um sucesso para esgotar ${enemyName(c)}</label>`).join(''):''}
    ${choices}${btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
    ${i===0||i===t.i?btn('resolve','Resolver manualmente','manual'):''}`]
  }
  function actions(g,i){
   if(g.test)return test(g,i)
   const p=g.players[i],h=C.people[p.hero],here=local(g,i),limit=g.actionLimit
-  const record=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
-  const act=(n,label=n)=>btn('guided',label,n)
-  const b=g.bonusAction,allowed=n=>!b||b.seat===i&&b.name===n
-  const active=g.auto&&g.phase===0&&!p.defeated&&(b?b.seat===i:g.turn===i&&p.used.length<limit)
-  const moves=g.moves.map(x=>[x.spot,x.spot+' · '+x.path.length+' espaço(s)'+(x.cost?' · $'+x.cost:'')])
-  const move=active&&allowed('Mover')&&!p.used.includes('Mover')&&moves.length?`<h3>Movimento · ${g.moveLimit} espaços grátis</h3><div class="row"><select id="route">${options(moves)}</select>${act('Mover')}</div><small id="path">${esc(g.moves[0].path.join(' → '))}</small>`:''
-  const skills=Object.entries(h.skills).map(([key,v])=>[key,key+' · '+g.skills[key]])
+  const b=g.bonusAction,restrictions=g.restrictions||{}
+  const skills=Object.keys(h.skills).map(k=>[k,k+' · '+g.skills[k]])
   const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
-  const abilities=skills.map(([key,label])=>btn('focus',badge(key)+label,key,p.focus.includes(key)?'active':'')).join('')
-  const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated&&(q.spot===p.spot||g.resources.some(r=>r.name==='Duque')&&C.spots[p.spot][2]!=='ruas'&&C.spots[p.spot][2]===C.spots[q.spot][2])?[[j,q.name]]:[])
-  const trade=!b&&others.length&&(!g.auto||g.turn===i&&g.phase===0&&!g.blocked&&(active||p.used.at(-1)==='Trocar'))?`
-   <details><summary>Trocar recursos neste espaço</summary>
-    <p>O primeiro envio registra Trocar. Envie os outros recursos antes da próxima ação. Entregue cartas pelo leitor.</p>
-    <div class="row"><select id="recipient">${options(others)}</select><select id="currency">${opts(['Dinheiro','Pistas','Espólios'])}</select>
-    <input id="quantity" type="number" min="1" value="1">${btn('trade','Entregar')}</div>
-   </details>`:''
-  const actions=[]
-  if(g.blocked&&g.wardEngaged&&!p.used.includes('Defender')&&g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))actions.push(act('Defender','Defender · Melodia'))
-  if(!g.blocked){
-   if(allowed('Coletar recursos')&&!p.used.includes('Coletar recursos'))actions.push(btn('action','Coletar $1','Coletar recursos'))
-   if(allowed('Defender')&&!p.used.includes('Defender')&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))actions.push(act('Defender','Defender · Conhecimento'))
-   if(allowed('Analisar')&&!p.used.includes('Analisar')&&p.stats.Pistas)actions.push(act('Analisar','Analisar · Observação'))
+  const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated?[[j,q.name+(q.spot===p.spot?'':' · '+q.spot)]]:[])
+  const state=(name,label,cmd='guided',v=name,fields='')=>{
+   const reasons=restrictions[name]||[]
+   const blocked=reasons.length>0
+   if(b&&b.name!==name)return ''
+   return `<section class="option ${blocked?'restricted':''}">${btn(g.auto?cmd:'action',label,g.auto?v:name,'wide')}${fields}
+   ${blocked?'<small>⚠ '+esc(reasons.join(' '))+'</small>':''}</section>`
   }
-  if(allowed('Evadir')&&here.some(c=>c.engaged===i)&&!p.used.includes('Evadir'))actions.push(act('Evadir','Evadir · Observação'))
+  const select=(id,list)=>`<select aria-label="${id}" id="${id}">${options(list)}</select>`
+  const trade=others.length?`<div class="swap">${select('recipient',others)}${select('currency',['Dinheiro','Pistas','Espólios'].map(x=>[x,x]))}<input aria-label="Quantidade" id="quantity" type="number" value="1" min="1"></div>`:''
+  const actions=`<div class="actionGrid">
+   ${state('Mover','Mover · arraste no mapa','showMoves','',`<small>${g.moveLimit} grátis · até +2 por $1 cada</small>`)}
+   ${state('Coletar recursos','Coletar $1','action')}
+   ${state('Concentrar','Concentrar',focus.length?'guided':'action','Concentrar',select('focusKey',focus)+(p.focus.length>=g.focusLimit&&p.focus.length?select('drop',p.focus.map(k=>[k,'Trocar '+k])):''))}
+   ${state('Defender',g.wardEngaged?'Defender · Melodia':'Defender · Conhecimento')}
+   ${state('Analisar','Analisar · Observação')}
+   ${state('Evadir','Evadir · Observação',here.some(c=>c.engaged===i)?'guided':'action')}
+   ${state('Atacar','Atacar · Força',here.length?'guided':'action','Atacar',here.length?select('target',here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida'])):'')}
+   ${state('Trocar',others.length?'Trocar · entregar':'Trocar',others.length?'trade':'action','Trocar',trade)}
+   ${state('Componente','Componente','action')}
+  </div>`
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
-   <p>${esc(p.spot)} · ${p.used.join(' · ')||'Nenhuma ação registrada'}</p>
-   ${fx.inline(g,i)}${fx.before(g)}
-   ${active?`
-   ${g.blocked?'<p>Você está engajado. Evada, ataque ou concentre-se.</p>':''}
-   ${b?`<div class="rumor">${b.source} · ${b.name} ${btn('passBonus','Passar')}</div>`:''}
-   ${p.hero==='calvin-wright'&&!b&&!g.blocked&&!p.used.includes('Amigo de Verdade')?`<details><summary>Amigo de Verdade · trocar fichas</summary>
-    <p>Valor positivo transfere para Calvin. Valor negativo transfere para o alvo. O dono seleciona o aliado.</p>
+   <div class="actionInfo"><span>${esc(p.spot)} · ${esc(p.used.join(' · ')||'Nenhuma ação registrada')}</span><label>Modificador <input id="bonus" type="number" value="0" min="-30" max="30"></label></div>
+   ${g.blocked?'<p class="ruleHelp">Engajado · ações marcadas pedem confirmação.</p>':here.some(c=>c.engaged===i&&c.monster.observer)?'<p>Observador Sem Olhos · não restringe suas ações.</p>':''}
+   ${b?`<div class="rumor">${esc(b.source)} · ${esc(b.name)} ${btn('passBonus','Passar')}</div>`:''}
+   ${actions}
+   ${fx.inline(g,i)}
+   ${p.hero==='calvin-wright'&&!b?`<h3>Amigo de Verdade</h3>
     <select id="partner">${options(g.players.flatMap((q,j)=>q.defeated?[]:[...(j===i?[]:[[String(j),q.name]]),['a'+j,'Aliado de '+q.name]]))}</select>
-    <div class="row"><label>Dano<input type="number" value="0" id="transferD"></label><label>Horror<input type="number" value="0" id="transferH"></label>${btn('exchange','Trocar')}</div></details>`:''}
-   ${move}
-   ${allowed('Concentrar')&&focus.length&&!p.used.includes('Concentrar')?`<div class="row"><select id="focusKey">${options(focus)}</select>
-    ${p.focus.length>=g.focusLimit?'<select id="drop">'+options(p.focus.map(k=>[k,'Substituir '+k]))+'</select>':''}${act('Concentrar')}</div>`:''}
-   <div class="row"><label>Modificador de cartas<input id="bonus" type="number" value="0" min="-30" max="30"></label>${actions.join('')}</div>
-   ${allowed('Atacar')&&here.length&&(!p.used.includes('Atacar')||g.repeatAttack)?`<div class="row"><select id="target">${options(here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida · Força '+c.monster.attack]))}</select>${act('Atacar','Atacar · Força')}</div>`:''}
-   `:g.auto?'<p>As ações guiadas ficam disponíveis na sua vez, na fase de ação.</p>':''}
-   ${trade}
-   <div class="row">${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('piece','Meu marcador','p'+i)}${btn('action','Componente','Componente')}</div>
-   <details ${g.auto?'':'open'}><summary>Ajustes manuais de ações e concentração</summary>
-   <p>Registre a ação e resolva os efeitos na mesa. Coletar recursos soma $1 na automação parcial.</p>
-   <div class="row">${record.map(n=>btn('action',n,n)).join('')}</div>
-   <small>Limite de concentração · ${esc(g.focusLimit)}</small><div class="row">${abilities}</div>${btn('clear','Limpar ações')}</details>`]
+    <div class="row"><label>Dano<input type="number" value="0" id="transferD"></label><label>Horror<input type="number" value="0" id="transferH"></label>${btn('exchange','Trocar fichas')}</div>`:''}
+   <div class="row">${open('resources','Recursos')}${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('clear','Limpar ações')}</div>
+   <small>Ajustar concentrações · limite ${esc(g.focusLimit)}</small><div class="row">${skills.map(([k])=>btn('focus',badge(k)+k,k,p.focus.includes(k)?'active':'')).join('')}</div>`]
  }
  function monsters(g,i){
   const turn=i===0||i===g.turn

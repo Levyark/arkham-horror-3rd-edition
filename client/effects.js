@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 export const keys={r:'dice',b:'decks',m:'myth',c:'library',f:'actions',e:'resources',t:'tokens',n:'monsters',x:'codex',i:'unstable',h:'shortcuts','?':'shortcuts',v:'injury'}
 const labels={dice:'Rolar dados',decks:'Baralhos',myth:'Mito',library:'Compêndio',actions:'Ações',resources:'Recursos e efeitos',tokens:'Peças',monsters:'Monstros',codex:'Códice',unstable:'Espaço instável',shortcuts:'Atalhos',injury:'Dano e horror'}
 export function shortcuts(){
- const entries=[['W A S D','Deslocar a câmera'],['1 / 2','Superior / Isométrica'],['Espaço','Meu local'],['Esc','Fechar janela'],...Object.entries(keys).filter(([k])=>k!=='?').map(([k,v])=>[k.toUpperCase(),labels[v]])]
+ const entries=[['W A S D','Deslocar a câmera'],['1 / 2','Superior / Isométrica'],['Espaço','Meu local'],['Alt + arrastar','Ajustar posição com confirmação'],['Esc','Fechar janela'],...Object.entries(keys).filter(([k])=>k!=='?').map(([k,v])=>[k.toUpperCase(),labels[v]])]
  return ['Atalhos da mesa','<div class="hotkeys">'+entries.map(([k,label])=>`<div><kbd>${k}</kbd> ${label}</div>`).join('')+'</div><p>Arraste para girar, use o botão direito para deslocar e a roda para ampliar. Clique com o botão direito em um espaço para colocar uma peça.</p>']
 }
 export function effects(C,{btn,esc,img,options,opts,cardImage}){

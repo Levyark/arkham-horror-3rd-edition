@@ -210,7 +210,7 @@ test('As ações mágicas usam alcance, engajamento, destinos e cura do cenário
  g=add(game(),'Secagem')
  const c=g.table.find(c=>c.zone==='Mapa')
  assert.throws(()=>use(g,'Secagem',{target:c.id}))
- g=play(g,'move',{id:'player',spot:c.spot})
+ g=play(g,'move',{id:'player',confirmRule:true,expected:g.revision,spot:c.spot})
  g=use(g,'Secagem',{target:c.id});g.roll.hits=5
  g=play(g,'resolve')
  assert.ok(!g.table.some(x=>x.id===c.id))
@@ -232,7 +232,7 @@ test('Perda de Vigor soma sucessos ao ataque e Névoas permite evasão com Conhe
   if(name==='Tempestade de Espíritos')g.players[0].assets=[name]
   else g=add(g,name)
   const c=g.table.find(c=>c.zone==='Mapa')
-  g=play(g,'move',{id:'player',spot:c.spot})
+  g=play(g,'move',{id:'player',confirmRule:true,expected:g.revision,spot:c.spot})
   g=use(g,name,{target:c.id})
   assert.equal(g.roll.skill,'Conhecimento')
   if(name==='Perda de Vigor'){
