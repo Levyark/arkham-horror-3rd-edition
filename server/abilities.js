@@ -231,7 +231,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(p.condition==='Abençoado'&&!g.roll.hits||p.condition==='Amaldiçoado'&&g.roll.hits)p.condition=null
   if(!g.roll.hits)emit(g,i,'failed')
   if(g.liveRoll.one||g.roll.dice.includes(1))emit(g,i,'one')
-  if(g.roll.skill==='Observação')emit(g,i,'observed')
+  if(g.roll.skill==='Observação'&&p.hero==='wendy-adams-re'){
+   // A reação só pode mover Wendy após a conclusão do encontro.
+   const card=g.phase===2&&g.table.find(c=>c.owner===i&&c.encounter&&(!g.story||c.id===g.story.id))
+   if(card)card.observed=true
+   else emit(g,i,'observed')
+  }
  }
  function reroll(g,i,m){
   const a=g.roll,l=g.liveRoll,p=g.players[i],r=m.resource?get(g,i,m.resource):null
@@ -483,11 +488,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(window)(window.used??=[]).push(r.id)
   return r.name+' · efeito aplicado'
  }
- function buy(g,i,c,m){
+ function buy(g,i,c,m,half=false){
   let price=kit.definition(c.key)?.price
   check(c.zone==='Vitrine'&&price&&g.auto,'Escolha um item da vitrine.')
   price+=surcharge(g,i)
-  if(m.discount){
+  if(half)price=Math.ceil(price/2)
+  else if(m.discount){
    const card=get(g,i,m.discount)
    check(card?.when==='shop'&&!card.spent)
    price=Math.ceil(price/2);use(g,i,card)

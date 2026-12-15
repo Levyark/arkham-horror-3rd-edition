@@ -1,6 +1,10 @@
-# Continuidade · 13/12/2026
+# Continuidade · 14/12/2026
 
 **Azathoth se Aproxima** funciona como uma mesa local de regras assistidas. A cópia atual está importada e pronta para abrir com [INICIAR_JOGO.cmd](INICIAR_JOGO.cmd). Para a primeira rodada, veja [README.md](README.md). A aplicação roda com Node, SQLite, WebSocket, Three.js e recursos locais. Não há dependência da autenticação do agente anterior.
+
+## Ponto de retomada
+
+Leia primeiro [PROGRESS.md](PROGRESS.md) e [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md). A retomada corrigiu o arrasto durante uma animação. A matriz registra cobertura parcial das 32 fichas e os testes por efeito. O modo assistido oferece **Resolver o evento** para os 72 trechos das 24 cartas de Azathoth. Os estados da escolha e do teste persistem na sala. Apenas o dono vê o resumo de recompensas. Consulte `server/encounters.js`, `tests/encounters.test.js` e `tests/experience.spec.js`.
 
 ## Diagnóstico da interrupção
 
@@ -12,33 +16,34 @@ A ordem dos nomes já era 2 e 3, mas a captura da mesa mostrava a imagem 3 sob a
 
 - Foram preservados o renderizador, a importação, o lobby, a escolha de investigador e bens, até seis assentos, os controles manuais, a mão privada, o chat, os manuais e a persistência. A ficha de cenário, a vitrine e o códice são clicáveis também no tampo.
 - A mesa oferece rotas por 22 espaços, ações com aplicação de sucessos, rerrolagens, concentração, custos, trocas, patrulha, engajamento, evasão, dano e horror, derrota e substituição.
-- O leitor abre privadamente no encontro. A resolução dos textos continua assistida. O Mito controla duas retiradas e resolve os cultistas e o Olhar de Innsmouth. O descarte de eventos é público no tampo. A Estação Ferroviária é a referência na ausência de descartes.
+- O leitor abre privadamente no encontro. Os encontros comuns, as anomalias e as manchetes sem rumor continuam com resolução pela mesa. O Mito controla duas retiradas e resolve os cultistas e o Olhar de Innsmouth. O descarte de eventos é público no tampo. A Estação Ferroviária é a referência na ausência de descartes.
 - Códice #2 a #9 com marcadores secretos, ritual, barreira, epicentro, entrada no Futuro e três desfechos. O grupo confirma as transições indicadas no painel. Veja [LIMITACOES.md](LIMITACOES.md).
 
 ## Recursos e decisões em Azathoth
 
-- `server/resources.js` identifica 34 bens iniciais, 28 itens, 12 aliados, 10 feitiços e 26 especiais do save. `server/abilities.js` aplica efeitos automáticos e oferece reações, modificadores e custos. A cobertura dos textos continua parcial.
+- `server/resources.js` trabalha com o catálogo de 99 bens, 28 itens, 12 aliados, 10 feitiços e 26 especiais do save. `server/abilities.js` aplica efeitos automáticos e oferece reações, modificadores e custos. A cobertura dos textos continua parcial.
 - `server/decisions.js` retoma a fila de escolhas por identificador. Uma resposta individual pertence ao dono. O líder ou anfitrião resolve empates públicos. A fila, os testes suspensos e as cartas sob a Bagagem ficam no servidor.
 - `client/effects.js` apresenta as opções, atalhos e áudio local. `client/board.js` movimenta a câmera com WASD, desenha os efeitos e fornece a prévia do painel. A mesa usa **R** para dados e **H** para atalhos.
 - Não há reimportação ou migração destrutiva. Para obter o cliente atualizado, recarregue a aba após reiniciar o servidor. Use o mesmo navegador e endereço.
 
 ## Verificação
 
-- Node 26.14.0. Importação local com SHA-256 `42bba63919b7d61815e9402cb61d811d689214dacb4b5b1ec368f5654a16eb4e`, 384 cartas, 11 investigadores, 34 bens, 12 peças, 43 páginas e nenhum recurso ausente. Não é preciso repetir a importação nesta cópia. Os originais e o Lua permanecem intactos.
-- `npm.cmd test` passou nos 34 casos. O teste de desfechos prepara estados e controla sucessos para cobrir as ramificações. O conjunto inclui os custos dos dez feitiços do baralho, alocação e retomada do ataque.
-- `npm.cmd run browser` passou no Chrome e com `$env:BROWSER='msedge'` no Edge, em perfis temporários. O Edge precisou rodar fora da sandbox local porque o processo encerrava ao iniciar. Os testes usam servidor efêmero em loopback e `artifacts/browser.sqlite`.
+- Node 26.14.0. Importação local com SHA-256 `42bba63919b7d61815e9402cb61d811d689214dacb4b5b1ec368f5654a16eb4e`, 385 cartas, 32 fichas de investigador, 99 bens, 12 peças, 65 páginas e nenhum recurso ausente. Não é preciso repetir a importação nesta cópia. Os originais e o Lua permanecem intactos.
+- `npm.cmd test` passou nos 62 casos. O teste de desfechos prepara estados e controla sucessos para cobrir as ramificações. O conjunto inclui os custos dos dez feitiços do baralho, alocação e retomada do ataque.
+- `npm.cmd run e2e` passou em quatro cenários no Chrome, incluindo recarga da Botica e da Estação.
+- `npm.cmd run browser` passou no Chrome nesta etapa e em revisão anterior com `$env:BROWSER='msedge'` no Edge, em perfis temporários. O Edge precisou rodar fora da sandbox local porque o processo encerrava ao iniciar. Os testes usam servidor efêmero em loopback e `artifacts/browser.sqlite`.
 - Além das telas da partida, as capturas em `artifacts/` incluem `cigarreira.png`, `allocation.png`, `resources.png`, `anomaly.png` e `burst.png`.
 
 ## Retomada
 
-Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md). Priorize eventos e encontros por local em Azathoth. Rode os testes de motor e de navegador após mudanças. Preserve `private/`, os bancos, os arquivos originais e as capturas fora do Git. Para instalar em outro ambiente, consulte [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) e as variáveis `AH_SAVE`, `AH_TTS` e `AH_ACERVO`.
+Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md). Priorize a cobertura de desfechos e seis lugares no navegador e os encontros comuns de Azathoth. Rode os testes de motor e de navegador após mudanças. Preserve `private/`, os bancos, os arquivos originais e as capturas fora do Git. Para instalar em outro ambiente, consulte [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) e as variáveis `AH_SAVE`, `AH_TTS` e `AH_ACERVO`.
 
 ## 14/12/2026 · Fundação, preparação e testes
 
-Reimporte com `python -X utf8 tools/importar.py` antes de executar esta revisão. O catálogo local passou para 32 fichas, 99 bens e 65 páginas. A prévia no WebSocket simula o comando em cópia privada e a confirmação valida a revisão. Consulte server/effects.js, server/abilities.js e tests/expansion.test.js. As fichas adicionais têm automação parcial. O fluxo antigo de cartas manuais continua disponível. O teste de navegador passou com Chrome e banco isolado.
+A importação com `python -X utf8 tools/importar.py` já foi realizada nesta máquina. O catálogo local passou para 32 fichas, 99 bens e 65 páginas. A prévia no WebSocket simula o comando em cópia privada e a confirmação valida a revisão. Consulte server/effects.js, server/abilities.js e tests/expansion.test.js. As fichas adicionais têm automação parcial. O fluxo antigo de cartas manuais continua disponível. O teste de navegador passou com Chrome e banco isolado.
 
 ### Conteúdo de Azathoth
-Os quatro rumores da folha de 32 manchetes estão vinculados aos IDs físicos em server/rumors.js. Testes de falha, pagamento, vitrine, substituição e explosão em tests/expansion.test.js. Elite usa o total inicial da sala. 43 testes de motor passaram. Demais manchetes continuam com leitura da face e resolução pela mesa.
+Os quatro rumores da folha de 32 manchetes estão vinculados aos IDs físicos em server/rumors.js. Testes de falha, pagamento, vitrine, substituição e explosão em tests/expansion.test.js. Elite usa o total inicial da sala. Naquele marco passaram 43 testes de motor. Demais manchetes continuam com leitura da face e resolução pela mesa.
 
 ### Experiência, GLB e continuidade
 GLB privado de Agnes validado no Chrome, instruções em MINIATURAS.md. Respiração local, clipes do Avatar pendentes. Novo botão de rodada abre relógio e reversão de até 12 operações. Histórico privado, revisão crescente, retomada e alerta para conhecimento revelado. `npm.cmd run browser` espera confirmação real de salvamento. `npm.cmd run e2e` abre perfis descartáveis e salva imagens em artifacts. Mantido o banco principal intacto.

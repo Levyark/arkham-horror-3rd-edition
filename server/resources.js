@@ -7,6 +7,8 @@ function rule(names,hint,props={}){
 }
 const prices=[1,5,4,2,3,2,1,3,5,2,6,4,5,4,2,6,4,1,3,6,4,2,5,3,1,4,4,3]
 const curiosity=[0,1,3,4,7,9,10,11,12,13,14,15,16,18,20,22,23,24,27]
+// Atributos independentes na linha de tipo de cada face (Guia 420).
+const common=[0,1,2,3,5,6,8,9,14,15,16,17,18,19,21,24,25,26,27]
 const capacity={
  'Colete à Prova de Balas':[4,0],'Analgésicos':[2,0],'Casaco de Couro':[3,0],
  'Amuleto do Símbolo Ancestral':[2,4],'Coragem Líquida':[0,2],'Amuleto de Fé':[0,3],
@@ -156,7 +158,7 @@ export function inventory(catalog,cards,decks){
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
   const type=deck==='aliados'||allies.includes(name)?'Aliado':deck==='feiticos'?'Feitiço':talents.includes(name)?'Talento':'Item'
-  entries.set(key,{type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index)})
+  entries.set(key,{type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
  }
  function list(g,i){
   const p=g.players[i]

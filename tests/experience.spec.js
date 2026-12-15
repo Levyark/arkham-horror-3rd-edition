@@ -1,5 +1,7 @@
 import {test,expect} from 'playwright/test'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
+import {store} from '../server/store.js'
+import {apply} from '../server/engine.js'
 const button=(p,cmd,value)=>p.locator('[data-cmd="'+cmd+'"]'+(value?'[data-v="'+value+'"]':'')).first()
 const click=(...args)=>button(...args).click()
 async function create(p,hero){
@@ -10,6 +12,31 @@ async function create(p,hero){
  await expect(button(p,'choose',hero)).toHaveClass(/active/)
 }
 const shot=(p,name)=>p.screenshot({path:'artifacts/'+name+'.jpg',quality:90})
+// Só a preparação é semeada. Cada interação subsequente usa a sala via WebSocket.
+async function startEvent(p,tts,spot){
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const db=store('artifacts/playwright.sqlite')
+ let session
+ try{
+  const {room,seat,token}=db.enter({a:'create',name:'Aurora'})
+  const g=apply(room.game,0,{a:'start'})
+  const key=decks.eventos.find(k=>cards[k].tts===tts),nb=cards[key].nb
+  g.phase=2;g.players[0].spot=spot;g.players[0].stats.Dinheiro=9
+  g.tokens=[{type:'Pista',spot:nb,id:'pista'}]
+  for(const piles of [g.piles,g.discards])for(const name in piles)piles[name]=piles[name].filter(k=>k!==key)
+  g.piles[nb].unshift(key)
+  const slot=g.table.find(c=>c.zone==='Vitrine')
+  const index=g.piles.itens.indexOf(decks.itens[0])
+  if(index>=0)[slot.key,g.piles.itens[index]]=[g.piles.itens[index],slot.key]
+  db.save(room,g)
+  session={code:g.code,seat,token}
+ }finally{db.close()}
+ await p.goto('/')
+ await p.evaluate(s=>localStorage.rooms=JSON.stringify({[s.code]:s}),session)
+ await p.goto('/?e2e#'+session.code)
+ await click(p,'encounter')
+ await click(p,'story')
+}
 async function errors(p,list){
  p.on('pageerror',e=>list.push(e.message))
  p.on('console',m=>{if(m.type()==='error')list.push(m.text())})
@@ -86,4 +113,40 @@ test('Dois contextos · confirmação e desfazer sincronizado',async({browser,ba
   await b.reload();await expect(b.locator('#feed')).toContainText('Desfez')
   expect(log).toEqual([])
  }finally{await Promise.all(contexts.map(c=>c.close()))}
+})
+test('Botica · retomar compra pela metade e receber a pista uma vez',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await startEvent(p,1915,'Botica de Curiosidades')
+ await expect(p.locator('#modal')).toContainText('metade')
+ await p.reload()
+ await expect(p.locator('#modal .storyReader img').first()).toHaveAttribute('src',/^data:/)
+ const lupa=p.locator('.storyReader label').filter({hasText:'Lupa'}).locator('input[name=acquire]')
+ await lupa.check()
+ await shot(p,'evento-botica')
+ await click(p,'storyShop')
+ await expect(p.locator('#feed')).toContainText('pista recebida')
+ await expect(p.locator('#modal')).not.toBeVisible()
+ await expect(p.locator('#unstable')).toContainText('Zona Norte')
+ await click(p,'open','timeline')
+ await expect(p.locator('#modal')).toContainText('Lupa · −$1 · 1 pista')
+ await click(p,'close')
+ await p.keyboard.press('e')
+ await expect(p.locator('.resource').filter({hasText:'Lupa'})).toHaveCount(1)
+ expect(log).toEqual([])
+})
+test('Estação · preparar os dados e concluir o evento após recarregar o teste',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await startEvent(p,1914,'Estação Ferroviária')
+ await click(p,'storyChoice','test')
+ await expect(p.locator('#modal')).toContainText('Influência')
+ await click(p,'throw')
+ await expect(p.locator('#modal #cost')).toBeVisible()
+ const result=await p.locator('#last button').first().textContent()
+ await p.reload()
+ await expect(p.locator('#modal #cost')).toBeVisible()
+ await expect(p.locator('#last button').first()).toHaveText(result)
+ await click(p,'resolve')
+ await expect(p.locator('#feed')).toContainText(/pista recebida|evento reinserido/)
+ await expect(p.locator('#modal')).not.toBeVisible()
+ expect(log).toEqual([])
 })

@@ -11,6 +11,7 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 | 74085c5 | Quatro rumores, vida de elite e acerto de contas | 43 testes do motor |
 | f07b204 | Agnes em GLB, dados animados, histórico, tempo e desfazer | Chrome, Playwright MCP, Playwright Test e inspeção no Blender |
 | a4b5c4c | Reações cooperativas, condições, dupla face de Agatha, Observador e outros bens | 55 testes do motor e dois cenários Playwright Test |
+| 42ca431 | Arrasto estável, matriz de regras e registro de retomada | Fluxo de navegador retomado e aprovado |
 
 ## Estado e decisões
 
@@ -26,8 +27,15 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - A última falha confirmada era o arrasto de Jenny durante uma animação. O ajuste cancela a interpolação quando o jogador segura a peça e espera a estabilização antes de medir coordenadas no teste. A execução anterior foi interrompida sem resultado final recuperável.
 - A execução retomada de `npm.cmd run browser` no Chrome terminou com código 0. A sala de teste passou pelo arrasto de Jenny, defesa, monstros, encontros, cartas, alocação, explosão, reinício do servidor, retomada, Mito e encerramento. A matriz com as 32 fichas e os quatro rumores foi conferida e incluída no versionamento.
 
+## Encontros de evento de Azathoth
+
+- Implementados os três locais das 24 cartas com base nas imagens do mod. O motor mantém o roteiro no servidor e envia ao dono apenas a escolha atual. Compras em lote usam a vitrine anterior à reposição. Comum e Curiosidade podem coexistir no mesmo item.
+- Os sete testes de `tests/encounters.test.js` passaram. São 144 percursos pelos 72 trechos e verificações de escolhas, custos, sigilo, cura, Greve e reação de Wendy RE. Ela aguarda o fim do encontro para se mover. O leitor manual permanece disponível. Os encontros de bairro comuns ainda exigem leitura e resolução pela mesa.
+- `npm.cmd test` passou nos 62 casos. `npm.cmd run e2e` passou em quatro cenários no Chrome. A Botica retomou a oferta ao recarregar e aplicou $1 e uma pista pela Lupa. O teste de Influência da Estação preservou o resultado ao recarregar. A captura `artifacts/evento-botica.jpg` confirmou o acesso à alternativa manual sem rolagem a 1280 × 720 após ajuste visual.
+- O painel de partida mostra o último evento privadamente. Uma mensagem de outro jogador não desmarca os itens escolhidos. A matriz foi atualizada. A regressão completa com `npm.cmd run browser` passou com código 0 no Chrome, inclusive reconexão e encerramento. Próximo passo técnico, cobrir no navegador seis assentos e as resoluções do códice.
+
 ## Pendências e próximas etapas
 
 1. Atualizar os números antigos dos documentos de continuidade e manter as referências de pesquisa junto às decisões técnicas.
-2. Ampliar os eventos específicos de Azathoth e os efeitos de cartas que ainda dependem da mesa. Não considerar uma ficha concluída apenas pela seleção.
+2. Ampliar os efeitos de cartas que ainda dependem da mesa. Não considerar uma ficha concluída apenas pela seleção.
 3. Cobrir desfechos no navegador, seis perfis simultâneos e reconexões em decisões complexas.

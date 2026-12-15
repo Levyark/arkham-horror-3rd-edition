@@ -1,3 +1,4 @@
+import {encounters,section} from './encounters.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
@@ -22,6 +23,7 @@ const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatur
 const {spend,begin,resolve}=actions({people,check,creatures,remove,kit,powers})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
+const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people})
 const partner=partners({kit,people,creatures,check,spend})
 const flow=decisions({resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
@@ -184,6 +186,14 @@ function resolveMyth(g,p,i){
  g.mythDetail=detail
  return [myth[i].name,detail].filter(Boolean).join(' · ')
 }
+function gain(g,i,c){
+ const {deck,nb}=cards[c.key]
+ check(deck==='eventos'&&spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.')
+ const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb)
+ check(t,'Ajuste a pista manualmente')
+ remove(g,t);g.players[i].stats.Pistas++
+ if(g.auto){powers.clue(g,i);emit(g,i,'districtClue')}
+}
 function useCard(g,i,m){
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
  const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const price=m.op==='buy'?powers.buy(g,i,c,m):0,op=price?'hand':m.op
@@ -203,7 +213,7 @@ function useCard(g,i,m){
  if(op==='map'){check(d==='monstros');c.zone='Mapa';c.spot=g.players[i].spot;c.owner=null;if(g.auto)creatures.engage(g,c);return `No mapa · ${name}`}
  if(op==='retry'){check(d==='eventos');mix(g,c.key)}
  else if(op==='gain'){
-  check(d==='eventos');check(spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.');const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb);check(t,'Ajuste a pista manualmente');remove(g,t);g.players[i].stats.Pistas++;if(g.auto){powers.clue(g,i);emit(g,i,'districtClue')}g.discards[d].push(c.key)
+  gain(g,i,c);g.discards[d].push(c.key)
  }else if(op==='top')pile.unshift(c.key)
  else if(op==='bottom')pile.push(c.key)
  else if(op==='discard'){
@@ -215,6 +225,7 @@ function useCard(g,i,m){
  else check(false)
  if(c.stored)g.piles.itens.push(...c.stored)
  if(c.encounter&&g.roll?.i===i&&!g.test&&g.liveRoll){powers.finishRoll(g,i);g.liveRoll=null}
+ if(c.observed&&c.owner===i)emit(g,i,'observed')
  g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
 }
 function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+n))}
@@ -226,6 +237,7 @@ function act(g,i,m){
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
+ if(g.story&&!['storyChoice','storyManual','resolve','activate','reroll','strike','notes'].includes(a))check(false,'Conclua o encontro guiado antes de continuar.')
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
   if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
@@ -284,11 +296,19 @@ function act(g,i,m){
  case 'guided':
   check(g.auto&&m.name!=='Carta 9')
   return begin(g,i,m)
- case 'strike':return rumor.test(g,i,m)
+ case 'story':return story.start(g,i,m.id)
+ case 'storyChoice':case 'storyManual':return story.choose(g,i,m)
+ case 'strike':
+  if(g.story){
+   check(i===g.story.i&&g.story.steps[0]?.op==='shop'&&!g.story.steps[0].tried)
+   g.story.steps[0].tried=true
+  }
+  return rumor.test(g,i,m)
  case 'endRoll':check(!g.test&&g.liveRoll&&g.roll.i===i);powers.finishRoll(g,i);g.liveRoll=null;return 'Teste concluído'
  case 'resolve':
   check(i===g.test?.i||host&&m.manual,'Aguarde o jogador que iniciou o teste.')
   if(g.test.rumor)return rumor.resolve(g,g.test.i,m)
+  if(g.test.story)return story.resolve(g,g.test.i,m)
   return resolve(g,g.test.i,m)
  case 'monsters':{
   turn();check(g.phase===1&&g.monsterRound!==g.round,'Fase dos monstros indisponível ou já resolvida.')
@@ -333,6 +353,7 @@ function act(g,i,m){
  case 'roll':case 'reroll':{
   if(a==='roll'){
    check(Number.isInteger(m.mod)&&Math.abs(m.mod)<=30&&(m.skill==='Livre'||Object.hasOwn(h.skills,m.skill)))
+   if(g.phase===2)for(const c of g.table)if(c.encounter&&c.owner===i)c.manualTest=true
    powers.roll(g,i,m.skill,m.mod,'Teste',m)
   }else powers.reroll(g,i,m)
   return `${g.roll.skill} · ${g.roll.dice.join(' ')} · ${g.roll.hits} sucesso(s)`
@@ -400,11 +421,12 @@ function defeat(g,i){
 }
 // Prévia privada, sem sorteio, custo ou mutação da sala.
 export function preview(g,i,command){
- check(['guided','roll','activate','chapter','strike'].includes(command?.a))
+ check(['guided','roll','activate','chapter','strike','storyChoice'].includes(command?.a))
+ if(command.a==='storyChoice')check(command.value==='test'&&['pay','test'].includes(g.story?.steps[0]?.op))
  if(command.a==='chapter')check(command.step==='transfer')
  if(command.a==='activate')check(kit.list(g,i).some(r=>r.id===command.id&&(r.cost||['job','bag'].includes(r.op))))
  check(!Object.hasOwn(command,'internalCarry'))
- const next=structuredClone(g);next.preview=true
+ const next=structuredClone(snapshot(g));next.preview=true
  try{act(next,i,command)}catch(e){if(e.plan)return e.plan;throw e}
  check(false,'Esta ação não requer um teste.')
 }
@@ -422,6 +444,13 @@ export function apply(g,i,m){
  if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
  if(g.track&&next.track.Perdição>g.track.Perdição)for(let n=g.track.Perdição;n<next.track.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
  if(next.steps?.length&&!next.question&&!next.test?.rumor)flow.advance(next)
+ if(next.story&&!next.question&&!next.test&&!next.bonusAction){
+  do{
+   story.advance(next)
+   if(!next.steps?.length)break
+   flow.advance(next)
+  }while(next.story&&!next.question&&!next.test&&!next.bonusAction&&next.status==='game')
+ }
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
   const details=next.players.map((_,idx)=>defeat(next,idx))
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
@@ -437,8 +466,11 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i){
- const {history,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
+ const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
+ visible.receipt=receipts?.[i]??null
+ visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):{i:encounter.i}):null
+ visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&c.encounter===g.players[i].spot&&!c.manualTest&&section(cards[c.key].tts,c.encounter))?.id??null:null
  visible.bonusAction=g.bonusAction||null
  visible.undo=historyView(g,i);visible.pending=steps?.length||0
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))

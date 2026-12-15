@@ -26,7 +26,8 @@ function timeline(){
  <small>${p.defeated?'Derrotado':g.done.includes(j)?'Concluiu':g.turn===j?'Vez atual':'Aguarda'} · ${g.online.includes(j)?'online':'ausente'}</small></div><b>${g.phase===0?Math.max(0,(p.actionLimit??p.limit)-p.used.length)+' ações':g.phase===3?(p.myth||0)+'/2 fichas':''}</b></section>`).join('')
  const undo=g.undo?`<section class="rumor"><small>ÚLTIMA AÇÃO · ${g.undo.count}/12</small><p>${esc(g.undo.label)}</p>${g.undo.sensitive?'<p>Já houve uma revelação ou decisão sensível. Desfazer não apaga o que os jogadores viram.</p>':''}${btn('undo','Desfazer última ação')}</section>`:''
  return ['Partida · '+phases[g.phase],`<div class="pool">Rodada ${g.round}<strong data-clock></strong></div>${rows}
- <p>${g.pending} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):'Sem decisão pendente'}</p>
+ <p>${g.pending+(g.story?1:0)} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):g.story?'Encontro de '+esc(g.players[g.story.i].name):'Sem decisão pendente'}</p>
+ ${g.receipt?`<section class="rumor"><small>SEU ÚLTIMO EVENTO · RODADA ${g.receipt.round}</small><h3>${esc(g.receipt.spot)}</h3><p>${esc(g.receipt.notes.join(' · ')||'Sem ganhos ou custos')}${g.receipt.manual?' · Continuação manual':''}</p></section>`:''}
  ${g.question?btn('open','Ver decisão','decision'):''}${undo}${rumorPanel()}<h3>Linha do tempo</h3><div class="timeline">${events(g.log)}</div>`]
 }
 function dashboard(p,h){
@@ -121,10 +122,16 @@ function connect(data){
   }
   const encounter=seen&&g.table?.find(c=>c.encounter&&c.owner===me&&!seen.includes(c.id))
   if(encounter){skill='Observação';mod=0;open('card',encounter.id)}
+  if(g.story?.i===me&&g.story.op&&!g.question&&!g.test&&(!prev.story?.op||prev.story.op!==g.story.op||m.patch.story&&panel==='card'))open('story')
+  if(prev.story?.i===me&&!g.story&&!g.question&&!g.test){
+   if(['actions','story','card'].includes(panel))close()
+   const end=g.log.slice(-4).findLast(x=>/Encontro concluído|Sem pista|Continuação manual/.test(x.text))?.text||'Encontro encerrado'
+   warn([end,...(g.receipt?.notes||[]).filter(x=>x!=='1 pista')].join(' · '))
+  }
   if(g.bonusAction?.seat===me&&!g.question&&!prev.bonusAction)open('actions')
   if(g.test?.i===me&&(!oldTest||oldTest.i!==me)&&!g.question)open('actions')
   if(oldTest?.i===me&&!g.test&&!g.question&&g.phase===1&&panel==='actions')open('monsters')
-  if(oldTest&&oldTest.i===me&&!g.test&&g.status==='game')warn(g.log.at(-1).text)
+  if(oldTest&&oldTest.i===me&&!g.test&&!prev.story&&g.status==='game')warn(g.log.at(-1).text)
   if(hadModal&&modal.open)changes(prev,g,me,phases,modal)
   if(m.patch.log?.at(-1)?.text==='Salvou a partida'&&prev.table)warn('Partida salva')
   if(previous==='lobby'&&g.table)deal()
@@ -192,7 +199,7 @@ function render(){
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
- if(modal.open&&['asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
+ if(modal.open&&['story','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
  hydrate()
 }
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
@@ -205,6 +212,25 @@ function piece(k){
  const name=obj.hero?C.people[obj.hero].name:obj.name||obj.type
  scene?.highlight(k)
  return [esc(name),`<div class="row">${locations(obj.spot)}${btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
+}
+function encounterPanel(){
+ const s=g.story
+ if(!s?.op)return ['Encontro',g.test?btn('open','Continuar o teste','actions'):g.question?btn('open','Ver decisão','decision'):'Encontro concluído.']
+ const card=g.table.find(c=>c.id===s.id)
+ let form=s.options.map(([key,label])=>btn('storyChoice',esc(label),key,key==='skip'?'wide':'wide primary')).join('')
+ if(s.op==='shop'){
+  const all=g.table.filter(c=>c.zone==='Vitrine')
+  form=`<p>Disponível · $${s.cash}. ${s.single?'Escolha até um item.':'Escolha os itens antes da reposição.'} ${s.onBuy?'Uma compra concede a pista.':''}</p>
+  ${s.strike?btn('strike','Greve · testar Influência −1'):''}
+  <div class="market">${s.items.map(c=>`<label><input type="${s.single?'radio':'checkbox'}" name="acquire" value="${c.id}">${esc(c.name)} <b>$${c.price}</b></label>`).join('')||'<p>Sem item do tipo pedido.</p>'}</div>
+  ${s.discounts.length&&s.items.length?`<label>Desconto<select id="rebate">${options([['','Sem desconto'],...s.discounts])}</select></label><select id="rebateItem">${options(s.items.map(c=>[c.id,c.name]))}</select>`:''}
+  <details><summary>Sem compra · descartar até dois</summary><div class="market">${all.map(c=>`<label><input type="checkbox" name="refreshStock" value="${c.id}">${esc(c.name)}</label>`).join('')}</div></details>
+  <div class="row">${btn('storyShop','Confirmar seleção','','primary')}${btn('storyChoice','Passar','skip')}</div>`
+ }
+ return ['Encontro · '+esc(s.spot),`<div class="reader storyReader">${card?cardImage(card,'read'):''}<div>
+ <small>${esc(s.notes.join(' · '))}</small><h3>${esc(s.title)}</h3>
+ ${s.success?'<p>Sucesso · '+esc(s.success)+'</p>':''}${s.failure?'<p>Falha · '+esc(s.failure)+'</p>':''}
+ ${form}<div class="divider"></div>${btn('storyManual','Continuar manualmente')}</div></div>`]
 }
 function encounterControls(){
  const choices=Object.entries(hero().skills).map(([key,n])=>[key,key+' · '+g.skills[key]])
@@ -219,7 +245,7 @@ function encounterControls(){
 }
 function cardBody(c){
  const use=(op,label)=>btn('use',label,op),monster=c.deck==='monstros'
- return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>Resolva o trecho do seu local antes de devolver a carta.</p>':''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small>${fx.shop(g,c)}<div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
+ return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>Resolva o trecho do seu local antes de devolver a carta.</p>'+(g.guidedEvent===c.id?btn('story','Resolver o evento',c.id,'primary wide'):g.story?.id===c.id?btn('open','Continuar o evento','story','primary wide'):''):''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small>${fx.shop(g,c)}<div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
 }
 const players=()=>options(g.players.map((p,i)=>[i,p.name]),me)
 function decksPanel(){
@@ -249,6 +275,7 @@ function replaceControls(p){
 function content(){
  switch(panel){
  case 'timeline':return timeline()
+ case 'story':return encounterPanel()
  case 'plan':return planPanel()
  case 'decision':return fx.decision(g,me)
  case 'resources':return fx.panel(g,me)
@@ -281,10 +308,18 @@ function content(){
  }
 }
 function refresh(){
+ const stock=panel==='story'&&g.story?.op==='shop'&&modal.dataset.story===g.story.id
+ const selected=stock?[...modal.querySelectorAll('.market input:checked')].map(x=>x.name+':'+x.value):[]
+ const rebate=stock?[$('rebate')?.value,$('rebateItem')?.value]:[]
  if(modal.contains($('notice')))document.body.append($('notice'))
  const keep=modal.querySelector('details[open]')?.querySelector('summary')?.textContent,scroll=modal.scrollTop,focus=document.activeElement,old=modal.contains(focus)&&focus.id?{id:focus.id,value:focus.value}:null
  const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
  modal.dataset.nonce=panel==='decision'?g.question?.nonce||'':''
+ modal.dataset.story=panel==='story'?g.story?.id||'':''
+ if(stock){
+  for(const x of modal.querySelectorAll('.market input'))x.checked=selected.includes(x.name+':'+x.value)
+  for(const [j,id] of ['rebate','rebateItem'].entries())if($(id)&&[...$(id).options].some(x=>x.value===rebate[j]))$(id).value=rebate[j]
+ }
  fx.allocation(g)
  if(old&&$(old.id)&&old.id!==modal.id){$(old.id).value=old.value;$(old.id).focus({preventScroll:true})}hydrate()
 }
@@ -340,12 +375,24 @@ document.addEventListener('click',async e=>{
   draft.command.replaceSkill=draft.command.replaceSkill===v?null:v
   delete draft.command.selected
   return send('preview',{command:draft.command,request:++request})
- case 'replan':delete draft.command.selected;return send('preview',{command:draft.command,request:++request})
+ case 'replan':
+  delete draft.command.selected
+  if(draft.command.a==='storyChoice')draft.command.expected=g.revision
+  return send('preview',{command:draft.command,request:++request})
  case 'throw':{
   if(draft.requestPending)return
   const {command,revision,from}=draft
   open(...from);send(command.a,{...command,expected:revision});return
  }
+ case 'story':return send(a,{id:v,expected:g.revision})
+ case 'storyChoice':return (v==='test'?prepare:send)(a,{value:v,expected:g.revision})
+ case 'storyShop':{
+  const checked=name=>[...modal.querySelectorAll('[name="'+name+'"]:checked')].map(input=>input.value)
+  return send('storyChoice',{ids:checked('acquire'),discard:checked('refreshStock'),discount:$('rebate')?.value,discountItem:$('rebateItem')?.value,expected:g.revision})
+ }
+ case 'storyManual':
+  if(confirm('Continuar pela mesa? Custos e ganhos já aplicados serão mantidos.'))send('storyManual',{expected:g.revision})
+  return
  case 'strike':return prepare(a,{})
  case 'condition':return send(a,{name:v})
  case 'counter':return send(a,{key:arg,delta:+v})

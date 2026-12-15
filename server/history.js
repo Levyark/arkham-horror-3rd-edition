@@ -8,7 +8,7 @@ export function snapshot(g){
 export function record(g,next,m,i,text){
  if(!g.table||['chat','save'].includes(m.a))return
  const code=m.a
- const sensitive=['myth','event','shuffle','roll','reroll','guided','draw','recover','fetch','encounter','chapter','activate','strike','monsters','answer','resolve','replace','hero','finish'].includes(code)&&
+ const sensitive=['story','storyChoice','storyManual','myth','event','shuffle','roll','reroll','guided','draw','recover','fetch','encounter','chapter','activate','strike','monsters','answer','resolve','replace','hero','finish'].includes(code)&&
   !(code==='guided'&&['Mover','Concentrar'].includes(m.name))||
   code==='card'&&!['damage','map'].includes(m.op)||next.roll?.sequence!==g.roll?.sequence||
   JSON.stringify(next.piles)!==JSON.stringify(g.piles)||next.tokens.some(t=>t.secret&&!g.tokens.some(x=>x.id===t.id))
