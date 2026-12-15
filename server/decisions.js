@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -79,6 +79,25 @@ export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creature
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='molly'){
+    const i=t.i,choice={seat:i,personal:true,type:'pick'}
+    if(!t.revealed){
+     const cost=kit.list(g,i).filter(r=>['Item','Feitiço'].includes(r.type))
+     if(!cost.length||g.piles.feiticos.length<2||t.answer==='')continue
+     if(t.answer===undefined){
+      ask(g,t,{...choice,title:'Molly Maxwell · revelar dois feitiços?',options:[...cost.map(r=>[r.id,'Descartar '+r.name]),['','Passar']]})
+      break
+     }
+     kit.discard(g,i,cost.find(r=>r.id===t.answer))
+     t.revealed=Array.from({length:2},()=>{draw(g,'feiticos',i,'Mesa');return g.table.at(-1).id})
+     const options=t.revealed.map(id=>[id,cards[g.table.find(c=>c.id===id).key].name])
+     delete t.answer
+     ask(g,t,{...choice,title:'Molly Maxwell · escolha um feitiço e descarte o outro',showCards:true,options})
+     break
+    }
+    for(const id of t.revealed)useCard(g,i,{id,op:id===t.answer?'hand':'discard'})
+    continue
+   }
    if(t.type==='mist'){
     if(t.answer===undefined){ask(g,t,{seat:t.i,personal:true,type:'pick',title:'Atraída pelas Brumas · '+g.lastMythName,
      options:[['replace','Sofrer 1 horror direto e colocar 1 perdição'],['normal','Resolver a ficha']]});break}
@@ -163,7 +182,7 @@ export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creature
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)
    check(option,'Selecione uma opção disponível.')
-   if([...social,'mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
+   if([...social,'molly','mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true
     if(m.value){
@@ -184,6 +203,7 @@ export function decisions({resolveMyth,partner,rumor,handleEffects,doom,creature
     else g.steps.unshift({type:'harm',i,damage:0,horror:1,source:'Olhar de Innsmouth'})
    }else if(q.personal){g.steps.shift();creatures.relocate(g,i,option[0])}
    else t.answer=m.value
+   if(t.type==='molly')return 'Molly Maxwell · '+(t.revealed?'recebeu um feitiço':m.value?'revelou dois feitiços':'passou')
    return q.title+' · '+option[1]
   }
   if(q.type==='shield'){

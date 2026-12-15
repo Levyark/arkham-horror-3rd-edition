@@ -1,3 +1,4 @@
+import {funds,pay} from './funds.js'
 import {surcharge} from './rumors.js'
 import {emit,grant,stamp,effect,focusChoices} from './effects.js'
 import {randomInt} from 'node:crypto'
@@ -118,7 +119,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(r.type==='Habilidade'&&['all','smoke'].includes(r.op)&&a.skill!=='Conhecimento')return false
    if(r.op==='districtPlus'&&g.liveRoll.context!=='Atacar')return false
    if(['districtPlus','doomPlus'].includes(r.op)&&(!value(g,i,r)||!a.dice.some(x=>x<6)))return false
-   if(r.op==='mateo'&&!p.stats.Espólios||r.op==='pay'&&!p.stats.Dinheiro)return false
+   if(r.op==='mateo'&&!p.stats.Espólios||r.op==='pay'&&!funds(p))return false
    if(r.op==='rain'&&(a.hits||!p.focus.includes('Determinação'))||r.op==='extraDie'&&(a.hits||!p.focus.length))return false
    if(r.op==='reckless'&&(p.stats.Atraso||a.hits>=a.dice.length))return false
    if(!local||!fits(r,g.liveRoll.context))return false
@@ -137,7 +138,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(!g.house&&(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i)))return false
    if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&r.op!=='wither')return false
    if(r.op==='fund')return p.stats.Dinheiro<3
-   if(r.op==='recruit')return g.piles.aliados.length>0&&p.stats.Dinheiro>=2+list(g,i).filter(r=>r.type==='Aliado').length
+   if(r.op==='recruit')return g.piles.aliados.length>0&&funds(p)>=2+list(g,i).filter(r=>r.type==='Aliado').length
    if(r.when==='attack')return creatures.monsters(g).some(c=>c.spot===p.spot)
    if(r.when==='evade')return creatures.engaged(g,i).length>0
    if(r.op==='repeat')return p.used.length>0
@@ -147,7 +148,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    return true
   }
   if(r.when==='replacement')return false
-  if(r.op==='club'&&p.stats.Dinheiro<2)return false
+  if(r.op==='club'&&funds(p)<2)return false
   if(g.triggers?.[i]?.[r.when]?.used?.includes(r.id)||!triggered(g,i,r.when))return false
   if(r.nb&&!r.nb.split('|').includes(area(g,i)))return false
   if(r.op==='ward'&&!countDoom(g,i)||['analyse','statue'].includes(r.op)&&!p.stats.Pistas)return false
@@ -262,7 +263,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     if(m.action==='analyse'){check(p.stats.Pistas>0);p.stats.Pistas--;g.track.Pistas++}
     else event(g,'clue')
    }
-   if(r.op==='pay'){check(p.stats.Dinheiro>=ids.length);p.stats.Dinheiro-=ids.length;max=ids.length}
+   if(r.op==='pay'){pay(p,ids.length);max=ids.length}
    if(r.op==='mateo')spendLoot(g,i,1)
    if(r.op==='portrait')creatures.queue(g,losses(i,1,0,r.name))
    if(r.op==='voice')creatures.queue(g,losses(i,0,1,r.name))
@@ -461,7 +462,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    spendLoot(g,i,2);p.myth=(p.myth||0)+1;g.mythDetail=event(g,'camera')
   }else if(op==='amulet'){grant(g,i,r.name,'actions',1);creatures.queue(g,losses(i,0,1,r.name,{direct:true}))}
   else if(op==='fund')p.stats.Dinheiro+=3
-  else if(op==='recruit'){p.stats.Dinheiro-=2+list(g,i).filter(a=>a.type==='Aliado').length;draw(g,'aliados',i,'Mão')}
+  else if(op==='recruit'){pay(p,2+list(g,i).filter(a=>a.type==='Aliado').length);draw(g,'aliados',i,'Mão')}
   else if(op==='flee'){
    for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
    grant(g,i,r.name,'hidden',1,'round');creatures.queue(g,losses(i,0,1,r.name))
@@ -483,8 +484,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
    if(r.san&&state.horror>=r.san||r.hp&&state.damage>=r.hp)kit.discard(g,i,r)
   }else if(op==='club'){
-   check(p.stats.Dinheiro>=2,'Dinheiro insuficiente.')
-   const n=dice(1)[0];p.stats.Dinheiro+=n-2
+   pay(p,2)
+   const n=dice(1)[0];p.stats.Dinheiro+=n
    g.log.push({i,text:'Clube Clover · −$2 · +$'+n})
   }else if(op==='ward')remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot))
   else if(op==='cuffs'){
@@ -511,8 +512,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    check(card?.when==='shop'&&!card.spent)
    price=Math.ceil(price/2);use(g,i,card)
   }
-  check(g.players[i].stats.Dinheiro>=price,'Dinheiro insuficiente.')
-  g.players[i].stats.Dinheiro-=price
+  pay(g.players[i],price)
   return price
  }
  return {actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}

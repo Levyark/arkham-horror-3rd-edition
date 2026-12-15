@@ -1,4 +1,4 @@
-import {funds} from './funds.js'
+import {funds,favors} from './funds.js'
 import {encounters,section} from './encounters.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
@@ -26,7 +26,7 @@ const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,chec
 const rumor=rumors({cards,check,event,doom,...powers})
 const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people})
 const partner=partners({kit,people,creatures,check,spend})
-const flow=decisions({resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -117,7 +117,16 @@ function startTurn(g){
  expire(g)
  if(!g.phase){
   const p=g.players[g.turn]
-  if(!p.activeThisRound){emit(g,g.turn,'start');p.activeThisRound=true}
+  if(!p.activeThisRound){
+   const i=g.turn
+   emit(g,i,'start');p.activeThisRound=true
+   if(g.auto&&kit.has(g,i,'Molly Maxwell'))(g.steps??=[]).push({type:'molly',i})
+   if(g.auto&&kit.has(g,i,favors)){
+    ;(p.counters??={})[favors]=0
+    g.test={i,favors:true,name:favors,spot:p.spot}
+    powers.roll(g,i,'Influência',0,favors)
+   }
+  }
  }
 }
 function advance(g){
@@ -357,6 +366,15 @@ function act(g,i,m){
  case 'endRoll':check(!g.test&&g.liveRoll&&g.roll.i===i);powers.finishRoll(g,i);g.liveRoll=null;return 'Teste concluído'
  case 'resolve':
   check(i===g.test?.i||host&&m.manual,'Aguarde o jogador que iniciou o teste.')
+  if(g.test.favors){
+   const seat=g.test.i
+   if(!m.manual){
+    powers.finishRoll(g,seat)
+    g.players[seat].counters[favors]=g.roll.hits
+   }
+   g.test=null;g.liveRoll=null
+   return favors+(m.manual?' · ajuste manual':' · $'+g.roll.hits+' para gastar até o próximo turno')
+  }
   if(g.test.rumor)return rumor.resolve(g,g.test.i,m)
   if(g.test.story)return story.resolve(g,g.test.i,m)
   return resolve(g,g.test.i,m)
@@ -490,7 +508,7 @@ export function apply(g,i,m){
  if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
  if(!next.test&&g.table&&next.auto){
   if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
-  if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus)partner.offer(next,i,g.test.name)
+  if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.name)
  }
  if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
  if(g.track&&next.track.Perdição>g.track.Perdição)for(let n=g.track.Perdição;n<next.track.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))

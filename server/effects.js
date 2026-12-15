@@ -1,3 +1,4 @@
+import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
 // As instâncias persistidas contêm apenas dados. Predicados e operações ficam no servidor.
 const definitions=[]
@@ -115,7 +116,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
  const response=(i,source,result,only)=>({type:'effects',i,batch:[{title:source,source,result,only,optional:true,frequency:'always'}]})
  function choices(g,t,e){
   const {i}=t,p=g.players[i],h=people[p.hero],s=p.stats,op=e.result
-  if(e.cost==='$1'&&!s.Dinheiro)return []
+  if(e.cost==='$1'&&!funds(p))return []
   const options=[]
   if(['focus','research','over','mindFocus','early','manyFocus','clueFocus','twice'].includes(op)){
    if(op==='manyFocus'&&!t.value||op==='clueFocus'&&!kit.clues(g,i))return []
@@ -190,7 +191,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
    if(key){
     check(options.some(([v])=>v===key))
     if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
-    if(e.cost==='$1')p.stats.Dinheiro--
+    if(e.cost==='$1')spendCash(p,1)
     if(op==='violin'){
      if(batch.length){delete t.chosen;delete t.answer;g.steps.unshift(t)}
      g.steps.unshift(...neighbors(g,i).map(j=>response(j,e.title,'focus',key)))

@@ -140,7 +140,7 @@ test('Contador pessoal de Herança e limite de Charlie após compra',()=>{
  assert.equal(g.players[0].counters.Herança,2)
  const money=g.players[0].stats.Dinheiro
  g=reckon(g);assert.equal(g.players[0].stats.Dinheiro,money+3)
- g=game('charlie-kane',1)
+ g=play(game('charlie-kane',1),'resolve')
  assert.equal(view(g,0).focusLimit,0)
  g=play(g,'activate',{id:'hero:charlie-kane'});assert.equal(view(g,0).focusLimit,1)
 })
@@ -430,4 +430,38 @@ test('Descarte de Bonnie ao pagar horror cancela a concentração e a substitui�
  assert.equal(g.roll.skill,'Conhecimento')
  assert.ok(!view(g,0).resources.find(r=>r.name==='Voz da Autoridade').spent)
  assert.equal(play(g,'resolve').test,null)
+})
+test('Molly Maxwell mantém o custo privado e espera a escolha após revelar',()=>{
+ let g=game('dexter-drake-re',0,2)
+ const top=g.piles.feiticos.slice(0,2)
+ assert.equal(view(g,1).question.type,'waiting')
+ assert.throws(()=>play(g,'answer',{nonce:g.question.nonce,value:''},1))
+ assert.ok(choose(g,'').players[0].assets.includes('Luz Ofuscante'))
+ g=choose(g,'base:Luz Ofuscante')
+ assert.ok(!g.players[0].assets.includes('Luz Ofuscante'))
+ assert.ok(!view(g,1).log.at(-1).text.includes('Luz Ofuscante'))
+ assert.deepEqual(g.table.slice(-2).map(c=>c.key),top)
+ const value=g.question.options[1][0]
+ g=choose(JSON.parse(JSON.stringify(g)),value)
+ assert.equal(g.piles.feiticos.at(-1),top[0])
+ assert.equal(g.table.find(c=>c.id===value).owner,0)
+ assert.equal(g.players[0].used.length,0)
+ assert.ok(!game('dexter-drake-re',1).question)
+})
+test('Cobrando Favores renova o saldo e paga recrutamento sem trocas',()=>{
+ let g=game('charlie-kane',1,2)
+ assert.equal(g.roll.skill,'Influência')
+ g.roll.hits=3
+ g=play(g,'resolve')
+ const value=g=>g.players[0].counters['Cobrando Favores']
+ assert.equal(value(g),3)
+ g.players[0].stats.Dinheiro=0
+ assert.throws(()=>play(g,'trade',{player:1,key:'Dinheiro',amount:1}),/insuficiente/)
+ g=play(g,'activate',{id:'hero:charlie-kane'})
+ assert.equal(value(g),1)
+ assert.equal(g.players[0].stats.Dinheiro,0)
+ g.phase=3;g.turn=1;g.done=[0]
+ g=play(g,'next',{},1)
+ assert.equal(value(g),0)
+ assert.equal(g.test.name,'Cobrando Favores')
 })

@@ -62,6 +62,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const choices=t.name==='Evadir'&&r.hits&&r.hits<engaged.length?'<p>Escolha '+r.hits+' monstro(s) para deixar exausto(s).</p>'+engaged.map(c=>'<label class="evade"><input type="checkbox" name="evade" value="'+c.id+'">'+enemyName(c)+'</label>').join(''):''
   return ['Teste · '+t.name,`<h3>${esc(g.players[t.i].name)} · ${r.skill} ${r.mod||''}</h3>
    <div class="row dice">${dice}</div><h3>${r.hits} sucesso(s)</h3>
+   ${t.favors?'<p>Cada sucesso coloca $1 nesta carta. Gaste antes do próximo turno. Esse dinheiro não pode ser trocado.</p>':''}
    ${fx.inline(g,i)}
    ${i===t.i?`<label>Para rerrolar, escolha o custo e clique no dado<select id="cost">${options(optionsForCost)}</select></label>
    ${g.resources.some(r=>r.op==='research'&&!r.spent)?'<label><input id="research" type="checkbox"> Anotações de Pesquisa · +1 em vez de rerrolar</label>':''}

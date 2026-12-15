@@ -1,3 +1,4 @@
+import {funds,pay as spendCash} from './funds.js'
 // Os números são IDs físicos do save. O local é o título impresso da seção,
 // sem depender da ordem dos espaços do mapa ou da ordem das cartas na pilha.
 import {surcharge} from './rumors.js'
@@ -85,7 +86,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
  function items(g,e){
   return g.table.filter(c=>c.zone==='Vitrine'&&kit.definition(c.key)?.[e.trait])
  }
- function canPay(p,cost){return cost==='Atraso'?!p.stats.Atraso:p.stats[cost]>0}
+ function canPay(p,cost){return cost==='Atraso'?!p.stats.Atraso:cost==='Dinheiro'?funds(p)>0:p.stats[cost]>0}
  function prompt(g){
   const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
@@ -112,7 +113,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   }
   if(e.op==='shop'){
    view.title='Vitrine · '+traits[e.trait]+(e.half?' · metade do preço':'')
-   view.single=e.single;view.onBuy=e.onBuy;view.cash=p.stats.Dinheiro
+   view.single=e.single;view.onBuy=e.onBuy;view.cash=funds(p)
    view.strike=!!surcharge(g,i)&&!e.tried
    view.discounts=e.half?[]:kit.list(g,i).filter(r=>r.when==='shop'&&!r.spent).map(r=>[r.id,r.name])
    view.items=items(g,e).map(c=>{
@@ -213,7 +214,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   if(e.op==='pay'&&key==='pay'){
    if(e.cost==='Atraso')p.stats.Atraso=1
    if(e.cost==='Espólios')powers.spendLoot(g,i,1)
-   if(e.cost==='Dinheiro')p.stats.Dinheiro--
+   if(e.cost==='Dinheiro')spendCash(p,1)
    s.notes.push(costs[e.cost]);s.steps.unshift(...e.then)
   }
   if(e.op==='heal'){

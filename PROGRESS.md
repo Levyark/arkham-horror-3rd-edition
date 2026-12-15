@@ -76,6 +76,12 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Conversão concluída no GLB opcional, preservando o original. Verificado que delayed é pose fixa. O ensaio inicial revelou uma falha de inicialização do carregador, corrigida antes da nova execução. O Playwright Test passou com os cinco clipes, peão, dados e modo econômico. Conferidas visualmente as capturas de repouso e ativação.
 - O procedimento e as escolhas de reprodução estão em MINIATURAS.md. Próxima etapa, escolhas de turno e encontros.
 
+## Início do turno de Dexter e Charlie
+
+- Molly Maxwell permite passar ou descartar um item ou feitiço. A mesa revela duas cartas. Só o dono decide qual guardar. O custo e o nome da escolhida não entram no histórico público. O estado sobrevive à reconexão.
+- Cobrando Favores renova o saldo a cada turno de ação e testa Influência. O servidor gasta o crédito antes do dinheiro pessoal, inclusive em compras, recrutamento, movimento e custos opcionais. Trocas usam apenas dinheiro pessoal.
+- Passaram os 70 testes existentes, dois novos do motor e dois novos no Chrome, incluindo recarga. Conferida a captura artifacts/molly.jpg. Próximos passos são o espaço virtual de Andarilho e os encontros comuns.
+
 ## Pendências e próximas etapas
 
 1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.
