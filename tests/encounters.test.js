@@ -6,7 +6,7 @@ import {section} from '../server/encounters.js'
 const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
 const play=(g,a,data={},i=0)=>apply(g,i,{a,...data})
 function setup(tts,spot,hero,origin){
- const key=decks.eventos.find(k=>cards[k].tts===tts),nb=cards[key].nb
+ const nb=catalog.spots[spot][2],key=[...decks.eventos,...decks[nb]].find(k=>cards[k].tts===tts)
  let g=lobby('LOCAL')
  join(g,'Um');join(g,'Dois')
  if(hero)g=play(g,'hero',{hero,choice:origin?1:0})
@@ -168,4 +168,59 @@ test('Andarilho testa no local visitado e recebe a pista sem deslocar o peão',(
  assert.equal(preview(g,0,{a:'roll',skill:'Influência',mod:0}).mod,0)
  g.players[0].encounter=false
  assert.deepEqual(view(g,0).walk,[])
+})
+test('120 trechos comuns terminam sem duplicação em três rotas de pagamento e teste',()=>{
+ let n=0
+ for(const [nb,locations] of Object.entries(catalog.locs))for(const key of decks[nb])for(const spot of locations){
+  const {tts}=cards[key]
+  assert.ok(section(tts,spot),tts+' · '+spot)
+  for(const mode of ['pagar','passar','falhar']){
+   let g=setup(tts,spot,'agnes-baker'),steps=0
+   while(g.story||g.question){
+    assert.ok(++steps<16,'Ciclo em '+tts+' · '+spot)
+    const v=view(g,0).story,q=g.question
+    if(q){
+     g=play(g,'answer',{nonce:q.nonce,value:q.options?.[0][0],rows:[]},q.seat)
+    }else if(g.test)g=resolve(g,mode==='falhar'?0:2)
+    else if(v.op==='shop')g=pick(g,'',{ids:mode==='pagar'&&v.items.length?[v.items[0].id]:[]})
+    else{
+     assert.ok(v.options.length,tts+' · '+spot+' · '+v.op)
+     const option=v.options.at(mode==='pagar'?0:-1)
+     g=pick(g,option[0])
+    }
+   }
+   assert.equal(g.piles[nb].at(-1),key,tts+' · '+spot)
+   assert.equal(g.piles[nb].filter(k=>k===key).length,1)
+   assert.equal(g.table.some(c=>c.key===key),false)
+   assert.equal(g.players[0].used.length,0)
+   assert.ok(!g.test&&!g.receipts[0].manual)
+   assert.equal(view(g,1).receipt,null)
+   n++
+  }
+ }
+ assert.equal(n,360)
+})
+test('Faixa de preço, pagamento à escolha e aposentadoria sem perdição',()=>{
+ let g=setup(965700,'Delegacia de Polícia')
+ g=resolve(pick(g,'test'),1)
+ assert.equal(view(g,0).story.op,'item')
+ for(const [id] of view(g,0).story.options)if(id!=='deck')assert.ok(view(g,0).table.find(c=>c.id===id).price>=4)
+ g=setup(961700,'Docas do Rio')
+ assert.equal(pick(g,'Dinheiro').players[0].stats.Dinheiro,9)
+ assert.equal(pick(g,'Espólios').players[0].stats.Espólios,0)
+ g=setup(963400,'Estação Ferroviária')
+ const doom=g.track.Perdição
+ g=pick(g,'right')
+ assert.equal(g.track.Perdição,doom)
+ assert.equal(g.players[0].defeated,true)
+ assert.ok(g.retired.includes(g.players[0].hero))
+})
+test('A carona oferece até três espaços sem cobrar nem gastar ação',()=>{
+ let g=pick(setup(966200,'Armazém'),'skip')
+ const q=g.question
+ assert.ok(q.destinations.includes('Armazém'))
+ g=play(g,'answer',{nonce:q.nonce,value:q.destinations[1]})
+ assert.equal(g.players[0].spot,q.destinations[1])
+ assert.equal(g.players[0].stats.Dinheiro,12)
+ assert.equal(g.story,null)
 })

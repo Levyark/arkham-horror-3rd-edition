@@ -88,6 +88,13 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Motor e Playwright Test passaram na visita da Rua Arborizada 2 à Estação Ferroviária, com recarga durante o teste. Validados destino não adjacente, pista, limite de rodada e posição após resolver. Captura em artifacts/andarilho.jpg.
 - Próxima etapa, 40 cartas comuns de vizinhança e respectivos ramos.
 
+## Encontros comuns de Azathoth
+
+- O arquivo server/sections.js reúne os 72 trechos de evento anteriores e 120 trechos das 40 cartas comuns transcritas das imagens locais. A seção é escolhida pelo identificador físico e pelo nome do local.
+- Custos, vitrine, limites de valor, danos, condições, cartas especiais, geração de pista, concentração, apostas, carona e aposentadoria usam as rotinas da mesa. Encontros comuns vão ao fundo. Eventos continuam com descarte ou reinserção. A aposentadoria permite trocar a ficha no fim da rodada sem a perdição de derrota.
+- Motor aprovado em 360 percursos comuns e 144 de eventos. No Chrome passaram os cinco exemplos de bairro, com recarga no Manicômio e arrasto na carona. A captura das Docas mostrou contraste baixo durante o hover e o CSS foi corrigido. Conferir novamente na bateria final.
+- Faltam os baralhos separados de ruas e anomalias, além de combinações avançadas. Próxima etapa, rever os avisos nos deslocamentos de cartas e a documentação para o bot.
+
 ## Pendências e próximas etapas
 
 1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.

@@ -1,0 +1,122 @@
+// Os números são IDs físicos do save. O local é o título impresso da seção,
+// sem depender da ordem dos espaços do mapa ou da ordem das cartas na pilha.
+export const clue={op:'clue'},loot={op:'loot'},horror={op:'horror'}
+const money=n=>({op:'money',n})
+const deck=name=>({op:'deck',name})
+const ally=deck('aliados'),spell=deck('feiticos')
+const common={op:'item',trait:'common'},curiosity={op:'item',trait:'curiosity'}
+const shop=(item,single=false,half=false,onBuy=false)=>({op:'shop',trait:item.trait,single,half,onBuy})
+const heal=(life,mind)=>({op:'heal',life,mind})
+const test=(skill,pass,fail=[])=>({op:'test',skill,pass,fail})
+const pay=(cost,then,alternative=null)=>({op:'pay',cost,then,alternative})
+const cash=(...then)=>pay('Dinheiro',then)
+const spoils=(...then)=>pay('Espólios',then)
+const delay=(...then)=>pay('Atraso',then)
+const lore='Conhecimento',will='Determinação',eye='Observação',talk='Influência',strength='Força'
+const payment=[money(3),clue]
+const shopClue=item=>shop(item,false,false,true)
+const paths=new Map()
+function district(locations,entries){
+ for(const [id,programs] of Object.entries(entries)){
+  paths.set(Number(id),new Map(locations.map((spot,j)=>[spot,programs[j]])))
+ }
+}
+district(['Manicômio de Arkham','Praça da Independência','La Bella Luna'],{
+ 39610:[[cash(heal(0,2),clue)],[cash(curiosity,clue)],[clue,test(eye,[money(3)])]],
+ 39608:[[heal(0,2),test(eye,[clue])],[clue,test(will,[curiosity])],[test(talk,payment)]],
+ 39605:[[clue,cash(heal(0,3))],[shop(curiosity),test(eye,[clue])],[test(eye,payment)]],
+ 39606:[[cash(heal(0,3),clue)],[clue,shop(common,true)],[money(2),test(eye,[clue])]]
+})
+district(['Caverna Negra','Armazém','Cemitério'],{
+ 39918:[[spell,test(will,[clue])],[clue,shop(common)],[money(2),test(will,[clue])]],
+ 39922:[[clue,test(lore,[spell])],[shopClue(common)],[pay('Atraso',payment,strength)]],
+ 39923:[[test(lore,[spell,clue])],[clue,shop(common)],[test(strength,payment)]],
+ 39921:[[test(will,[clue]),delay(spell)],[shopClue(common)],[clue,test(strength,[money('hits')])]]
+})
+district(['Gazeta de Arkham','Botica de Curiosidades','Estação Ferroviária'],{
+ 1915:[[spoils(...payment)],[shop(curiosity,true,true,true)],[clue,test(talk,[ally])]],
+ 1914:[[clue,spoils(money(3))],[shopClue(curiosity)],[test(talk,[ally,clue])]],
+ 1911:[[clue,spoils(money(3))],[shop(curiosity),test(lore,[clue])],[test(talk,[ally,clue])]],
+ 1913:[[delay(...payment)],[clue,shop(curiosity)],[test(talk,[ally,clue])]],
+ 1910:[[money(2),test(eye,[clue])],[clue,shop(curiosity)],[ally,test(talk,[clue])]],
+ 1912:[[spoils(...payment)],[shop(curiosity),test(eye,[clue])],[clue,test(talk,[ally])]]
+})
+district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
+ 1706:[[common,test(eye,[clue])],[heal(1,1),test(lore,[clue])],[clue,test(will,[curiosity])]],
+ 1708:[[clue,spoils(money(3))],[pay('Dinheiro',[heal(0,3),clue],talk)],[delay(clue,loot)]],
+ 1709:[[spoils(...payment)],[clue,cash(heal(0,3))],[test(will,[curiosity,clue])]],
+ 1707:[[clue,spoils(money(3))],[cash(heal(3,0)),test(eye,[clue])],[test(lore,[curiosity,clue],[horror])]],
+ 1710:[[spoils(common,clue)],[cash(heal(2,2),clue)],[clue,test(will,[curiosity])]],
+ 1711:[[pay('Espólios',payment,lore)],[clue,cash(heal(3,0))],[curiosity,test(lore,[clue])]]
+})
+district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
+ 39713:[[cash(heal(0,3),clue)],[pay('Espólios',[common,clue],talk)],[clue,cash(heal(3,0))]],
+ 39715:[[cash(heal(0,3)),test(eye,[clue])],[test(eye,[common,clue])],[clue,cash(heal(3,0))]],
+ 39712:[[heal(0,2),test(eye,[clue])],[test(eye,[clue])],[heal(2,0),cash(heal(2,0),clue)]],
+ 39716:[[clue,cash(heal(0,3))],[clue,pay('Espólios',[common],talk)],[cash(heal(3,0)),test(eye,[clue])]]
+})
+export const section=(tts,spot)=>paths.get(tts)?.get(spot)
+
+// Cartas comuns, nas três seções impressas de cada carta.
+const bless={op:'condition',name:'Abençoado'},curse={op:'condition',name:'Amaldiçoado'}
+const late={op:'late'},ward={op:'ward'},spawnClue={op:'spawnClue'}
+const focus={op:'focus'},focusOver={op:'focus',over:true}
+const cheap={...common,max:3},costly={...common,min:4}
+const special=name=>({op:'special',name})
+const self=(life,mind)=>({...heal(life,mind),self:true})
+const harm=(damage,horror=0)=>({op:'harm',damage,horror})
+const lose=n=>({op:'lose',n})
+const price=(n,then,alternative)=>({...pay('Dinheiro',then,alternative),n})
+const tradeFor=gift=>({...pay(['Dinheiro','Espólios'],[gift]),n:3})
+const instead=(skill,...then)=>pay('Espólios',then,skill)
+const either=(a,left,b,right)=>({op:'either',a,left,b,right})
+district(['Gazeta de Arkham','Botica de Curiosidades','Estação Ferroviária'],{
+ 963600:[[money(2),instead(talk,money(2))],[shop(curiosity)],[either('Comprar um item comum',[shop(common,true)],'Testar Determinação',[test(will,[common])])]],
+ 963500:[[spoils(money(3))],[shop(curiosity),test(lore,[spell])],[test(will,[bless])]],
+ 963400:[[spawnClue,instead(talk,money(3))],[test(will,[curiosity],[horror])],[either('Receber um aliado',[ally],'Aposentar investigador',[{op:'retire'}])]],
+ 963300:[[special('Bico como Repórter')],[price(3,[bless])],[delay(ally)]],
+ 963200:[[pay(['Pistas','Espólios'],[money(3)])],[price(3,[special('Homúnculo de Madeira')],lore)],[test(talk,[special('Bagagem Abandonada')])]],
+ 963100:[[instead(eye,money(3))],[shop(curiosity)],[test(will,[ally],[harm(2)])]],
+ 963000:[[instead(lore,money(3))],[shop(curiosity)],[test(talk,[common])]],
+ 962900:[[spoils(bless)],[shop(curiosity,true,true)],[test(talk,[ally])]]
+})
+district(['Manicômio de Arkham','Praça da Independência','La Bella Luna'],{
+ 965200:[[heal(0,2),price(1,[heal(0,2)],talk)],[shop(curiosity,true,true)],[money(3),test(eye,[],[harm(2)])]],
+ 965100:[[cash(heal(0,3))],[cash(special('A Lua'))],[test(talk,[money(3),bless],[lose(2)])]],
+ 965000:[[price(2,[self(0,3),bless])],[shop(common,true,true)],[test(eye,[money(3)],[harm(2)])]],
+ 964800:[[cash(heal(0,3))],[shop(common)],[test(talk,[money(3)],[harm(1)])]],
+ 964500:[[cash(heal(0,3))],[test(will,[curiosity],[horror])],[harm(2),ally]],
+ 964600:[[cash(focusOver,focusOver)],[test(will,[common],[horror])],[test(eye,[money(3)],[harm(2)])]],
+ 964700:[[heal(0,2),cash(heal(0,2))],[test(will,[bless],[horror])],[special('Membro do Clube Clover'),test(talk,[money(3)])]],
+ 964900:[[self(0,2),test(eye,[special('Daniel Chesterfield')])],[special('Ás de Paus')],[{op:'gamble'}]]
+})
+district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
+ 966000:[[{...price(1,[heal(0,3)],strength),fail:[harm(1)]}],[test(talk,[common])],[price(1,[bless],eye)]],
+ 965600:[[cash(heal(0,3))],[test(eye,[bless],[late])],[cash(heal(3,0))]],
+ 965700:[[cash(heal(0,2),special('Cão de Rua'))],[pay('Pistas',[costly],eye)],[cash(heal(3,0))]],
+ 965800:[[shop(common,true,true)],[cheap],[heal(2,0),test(talk,[special('Atendente na Lanchonete')])]],
+ 965900:[[heal(0,2)],[instead(talk,special('Policial de Arkham'),special('Revólver de Trabalho'))],[heal(2,0),shop(common,true,true)]],
+ 965300:[[heal(0,2),cash(heal(0,2))],[spawnClue,test(eye,[common],[late])],[cash(heal(3,0))]],
+ 965400:[[heal(0,2),cash(bless)],[cheap],[heal(2,0),cash(heal(2,0))]],
+ 965500:[[cash(heal(0,3))],[test(talk,[costly])],[cash(heal(3,0))]]
+})
+district(['Caverna Negra','Armazém','Cemitério'],{
+ 966800:[[test(will,[curiosity],[horror])],[bless,shop(common,true,true)],[test(will,[money(3)],[harm(0,2)])]],
+ 966600:[[delay(bless)],[shop(common)],[test(will,[money(3)],[horror])]],
+ 966300:[[instead(will,spell)],[shop(common)],[test(will,[loot],[horror])]],
+ 966100:[[spell,test(will,[],[harm(2)])],[price(1,[special('Gato de Rua')],talk)],[test(strength,[loot],[harm(1)])]],
+ 966400:[[test(lore,[special('Uísque Contrabandeado')])],[shop(common)],[pay('Atraso',[loot,money(3)],strength)]],
+ 966200:[[spell,test(will,[ward],[curse])],[shop(common),{op:'ride'}],[test(strength,[money(3)],[horror])]],
+ 966500:[[test(lore,[spell],[horror])],[shop(common)],[bless]],
+ 966700:[[pay('Pistas',[curiosity],lore)],[shop(common,true,true)],[either('Tornar-se Coveiro',[special('Coveiro')],'Recuperar sanidade',[heal(0,1)])]]
+})
+district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
+ 961300:[[test(strength,[money('hits')]),special('Estivador')],[heal(0,2),cash(self(0,2),{op:'drop'})],[instead(lore,curiosity)]],
+ 961400:[[{...instead(strength,common),fail:[harm(2)]}],[heal(1,1),price(2,[bless])],[test(will,[loot],[harm(0,2)])]],
+ 961500:[[spoils(money(3))],[cash(self(0,3),focus)],[test(will,[curiosity],[horror,late])]],
+ 961700:[[tradeFor(common)],[heal(3,0),{...price(1,[],talk),fail:[harm(2)]}],[curiosity,test(will,[],[late])]],
+ 961800:[[test(strength,[money('hits')]),common],[test(talk,[money(2),special('Artista')],[money(1)])],[loot,test(lore,[focus,focus],[harm(0,2)])]],
+ 961900:[[tradeFor(bless)],[cash(heal(2,2))],[test(lore,[loot],[horror])]],
+ 962000:[[delay(common)],[test(eye,[heal(3,0)],[cash(heal(3,0))])],[test(will,[bless],[horror])]],
+ 961600:[[{op:'sell'}],[cash(heal(2,2))],[pay('Pacto',[curiosity,focusOver,focusOver])]]
+})

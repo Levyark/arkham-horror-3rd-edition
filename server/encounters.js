@@ -1,99 +1,85 @@
 import {funds,pay as spendCash} from './funds.js'
-// Os números são IDs físicos do save. O local é o título impresso da seção,
-// sem depender da ordem dos espaços do mapa ou da ordem das cartas na pilha.
 import {surcharge} from './rumors.js'
-const clue={op:'clue'},loot={op:'loot'},horror={op:'horror'}
-const money=n=>({op:'money',n})
-const deck=name=>({op:'deck',name})
-const ally=deck('aliados'),spell=deck('feiticos')
-const common={op:'item',trait:'common'},curiosity={op:'item',trait:'curiosity'}
-const shop=(item,single=false,half=false,onBuy=false)=>({op:'shop',trait:item.trait,single,half,onBuy})
-const heal=(life,mind)=>({op:'heal',life,mind})
-const test=(skill,pass,fail=[])=>({op:'test',skill,pass,fail})
-const pay=(cost,then,alternative=null)=>({op:'pay',cost,then,alternative})
-const cash=(...then)=>pay('Dinheiro',then)
-const spoils=(...then)=>pay('Espólios',then)
-const delay=(...then)=>pay('Atraso',then)
-const lore='Conhecimento',will='Determinação',eye='Observação',talk='Influência',strength='Força'
-const payment=[money(3),clue]
-const shopClue=item=>shop(item,false,false,true)
-const paths=new Map()
-function district(locations,entries){
- for(const [id,programs] of Object.entries(entries)){
-  paths.set(Number(id),new Map(locations.map((spot,j)=>[spot,programs[j]])))
- }
-}
-district(['Manicômio de Arkham','Praça da Independência','La Bella Luna'],{
- 39610:[[cash(heal(0,2),clue)],[cash(curiosity,clue)],[clue,test(eye,[money(3)])]],
- 39608:[[heal(0,2),test(eye,[clue])],[clue,test(will,[curiosity])],[test(talk,payment)]],
- 39605:[[clue,cash(heal(0,3))],[shop(curiosity),test(eye,[clue])],[test(eye,payment)]],
- 39606:[[cash(heal(0,3),clue)],[clue,shop(common,true)],[money(2),test(eye,[clue])]]
-})
-district(['Caverna Negra','Armazém','Cemitério'],{
- 39918:[[spell,test(will,[clue])],[clue,shop(common)],[money(2),test(will,[clue])]],
- 39922:[[clue,test(lore,[spell])],[shopClue(common)],[pay('Atraso',payment,strength)]],
- 39923:[[test(lore,[spell,clue])],[clue,shop(common)],[test(strength,payment)]],
- 39921:[[test(will,[clue]),delay(spell)],[shopClue(common)],[clue,test(strength,[money('hits')])]]
-})
-district(['Gazeta de Arkham','Botica de Curiosidades','Estação Ferroviária'],{
- 1915:[[spoils(...payment)],[shop(curiosity,true,true,true)],[clue,test(talk,[ally])]],
- 1914:[[clue,spoils(money(3))],[shopClue(curiosity)],[test(talk,[ally,clue])]],
- 1911:[[clue,spoils(money(3))],[shop(curiosity),test(lore,[clue])],[test(talk,[ally,clue])]],
- 1913:[[delay(...payment)],[clue,shop(curiosity)],[test(talk,[ally,clue])]],
- 1910:[[money(2),test(eye,[clue])],[clue,shop(curiosity)],[ally,test(talk,[clue])]],
- 1912:[[spoils(...payment)],[shop(curiosity),test(eye,[clue])],[clue,test(talk,[ally])]]
-})
-district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
- 1706:[[common,test(eye,[clue])],[heal(1,1),test(lore,[clue])],[clue,test(will,[curiosity])]],
- 1708:[[clue,spoils(money(3))],[pay('Dinheiro',[heal(0,3),clue],talk)],[delay(clue,loot)]],
- 1709:[[spoils(...payment)],[clue,cash(heal(0,3))],[test(will,[curiosity,clue])]],
- 1707:[[clue,spoils(money(3))],[cash(heal(3,0)),test(eye,[clue])],[test(lore,[curiosity,clue],[horror])]],
- 1710:[[spoils(common,clue)],[cash(heal(2,2),clue)],[clue,test(will,[curiosity])]],
- 1711:[[pay('Espólios',payment,lore)],[clue,cash(heal(3,0))],[curiosity,test(lore,[clue])]]
-})
-district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
- 39713:[[cash(heal(0,3),clue)],[pay('Espólios',[common,clue],talk)],[clue,cash(heal(3,0))]],
- 39715:[[cash(heal(0,3)),test(eye,[clue])],[test(eye,[common,clue])],[clue,cash(heal(3,0))]],
- 39712:[[heal(0,2),test(eye,[clue])],[test(eye,[clue])],[heal(2,0),cash(heal(2,0),clue)]],
- 39716:[[clue,cash(heal(0,3))],[clue,pay('Espólios',[common],talk)],[cash(heal(3,0)),test(eye,[clue])]]
-})
-export const section=(tts,spot)=>paths.get(tts)?.get(spot)
+import {focusChoices,condition} from './effects.js'
+import {randomInt} from 'node:crypto'
+import {section,clue} from './sections.js'
+export {section}
 const traits={common:'Comum',curiosity:'Curiosidade'}
-const costs={Atraso:'Ficar atrasado',Dinheiro:'Gastar $1',Espólios:'Gastar 1 espólio'}
+const costs={Atraso:'Ficar atrasado',Dinheiro:'Gastar $1',Espólios:'Gastar 1 espólio',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro'}
 function describe(e){
  switch(e.op){
+ case 'condition':case 'special':return e.name
+ case 'late':return 'Ficar atrasado'
+ case 'ward':return 'Remover uma perdição na vizinhança'
+ case 'focus':return 'Concentração'+(e.over?' acima do limite':'')
+ case 'spawnClue':return 'Aparecer uma pista'
+ case 'drop':return 'Descartar uma concentração'
+ case 'lose':return 'Descartar $'+e.n
+ case 'harm':return [e.damage&&e.damage+' dano',e.horror&&e.horror+' horror'].filter(Boolean).join(' e ')
+ case 'pay':return 'Opção de pagar por '+benefit(e.then)
  case 'clue':return '1 pista'
  case 'money':return e.n==='hits'?'$1 por sucesso':'$'+e.n
  case 'heal':return [e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
  case 'deck':return e.name==='aliados'?'1 aliado':'1 feitiço'
- case 'item':return '1 item · '+traits[e.trait]
+ case 'item':return '1 item · '+traits[e.trait]+(e.min?' de $'+e.min+' ou mais':e.max?' de até $'+e.max:'')
  case 'loot':return '1 espólio'
  case 'horror':return '1 horror'
  }
 }
 const benefit=steps=>steps.map(describe).join(' + ')
-export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people}){
+export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire}){
  const card=g=>g.table.find(c=>c.id===g.story.id)
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
-  const steps=c&&cards[c.key].deck==='eventos'&&section(cards[c.key].tts,c.encounter)
-  check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Evento indisponível neste local.')
+  const steps=c&&section(cards[c.key].tts,c.encounter)
+  check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
   check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
   g.liveRoll=null
-  g.story={i,id,spot:c.encounter,steps:structuredClone(steps),notes:[],got:false}
-  return 'Encontro de evento · '+c.encounter
+  g.story={i,id,common:cards[c.key].deck!=='eventos',spot:c.encounter,steps:structuredClone(steps),notes:[],got:false}
+  return 'Encontro · '+c.encounter
+ }
+ function eligible(k,e){
+  const d=kit.definition(k)
+  return d?.[e.trait]&&(!e.min||d.price>=e.min)&&(!e.max||d.price<=e.max)
  }
  function items(g,e){
-  return g.table.filter(c=>c.zone==='Vitrine'&&kit.definition(c.key)?.[e.trait])
+  return g.table.filter(c=>c.zone==='Vitrine'&&eligible(c.key,e))
  }
- function canPay(p,cost){return cost==='Atraso'?!p.stats.Atraso:cost==='Dinheiro'?funds(p)>0:p.stats[cost]>0}
+ function canPay(g,i,cost,n){
+  const p=g.players[i]
+  if(cost==='Pacto')return g.piles.pactos.length&&!g.table.some(c=>c.owner===i&&cards[c.key].deck==='pactos')
+  if(cost==='Atraso')return !p.stats.Atraso
+  return cost==='Dinheiro'?funds(p)>=n:p.stats[cost]>0
+ }
+ const label=(cost,n)=>cost==='Dinheiro'?'Gastar $'+(n||1):costs[cost]
+ const wardOptions=(g,spot)=>[...new Set(g.tokens.filter(t=>t.type==='Perdição'&&spots[t.spot]?.[2]===spots[spot][2]).map(t=>t.spot))]
+ const payOptions=e=>Array.isArray(e.cost)?e.cost:[e.cost]
  function prompt(g){
   const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
   if(e.op==='pay'){
-   view.title=benefit(e.then)
-   if(canPay(p,e.cost))view.options.push(['pay',costs[e.cost]])
+   view.title=benefit(e.then)||'Pagar a conta ou passar no teste'
+   view.failure=benefit(e.fail||[])
+   for(const cost of payOptions(e))if(canPay(g,i,cost,e.n||1))view.options.push([Array.isArray(e.cost)?cost:'pay',label(cost,e.n)])
    view.options.push(e.alternative?['test','Testar '+e.alternative]:['skip','Recusar'])
+  }
+  if(e.op==='focus'){
+   view.title=e.over?'Concentrar mesmo acima do limite':'Concentrar uma proficiência'
+   view.options=focusChoices(g,i,kit,people,{over:e.over})
+  }
+  if(e.op==='drop'){
+   view.title='Descartar uma concentração'
+   view.options=[...new Set(p.focus)].map(k=>[k,k])
+  }
+  if(e.op==='ward'){
+   view.title=describe(e);view.options=wardOptions(g,spot).map(k=>[k,k])
+  }
+  if(e.op==='either'){
+   view.title='Escolha como continuar';view.options=[['left',e.a],['right',e.b]]
+  }
+  if(e.op==='sell'){
+   view.title='Venda espólios por $2 cada'
+   view.options=Array.from({length:p.stats.Espólios+1},(_,n)=>[String(n),n?n+' por $'+2*n:'Passar'])
   }
   if(e.op==='test'){
    view.title='Teste de '+e.skill
@@ -104,11 +90,11 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   if(e.op==='heal'){
    view.title='Recuperar '+describe(e)
    view.options.push(['self',people[p.hero].name])
-   for(const r of kit.list(g,i))if(r.type==='Aliado'&&(e.life&&r.damage||e.mind&&r.horror))view.options.push([r.id,r.name+' · '+r.damage+' dano / '+r.horror+' horror'])
+   if(!e.self)for(const r of kit.list(g,i))if(r.type==='Aliado'&&(e.life&&r.damage||e.mind&&r.horror))view.options.push([r.id,r.name+' · '+r.damage+' dano / '+r.horror+' horror'])
   }
   if(e.op==='item'){
-   view.title='Receber um item · '+traits[e.trait]
-   view.options.push(['deck','Procurar no baralho'])
+   view.title='Receber '+describe(e)
+   if(g.piles.itens.some(k=>eligible(k,e)))view.options.push(['deck','Procurar no baralho'])
    for(const c of items(g,e))view.options.push([c.id,cards[c.key].name+' · vitrine'])
   }
   if(e.op==='shop'){
@@ -129,14 +115,14 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    if(manual&&!s.got)c.manualTest=true
    else{
     if(s.got)c.encounter=null
-    useCard(g,s.i,{id:c.id,op:s.got?'discard':'retry'})
+    useCard(g,s.i,{id:c.id,op:s.got||s.common?'discard':'retry'})
    }
   }
   // O histórico público nunca revela a recompensa de uma mão privada.
   g.receipts??={}
-  g.receipts[s.i]={spot:s.spot,round:g.round,notes:s.notes,manual}
+  g.receipts[s.i]={id:s.id,spot:s.spot,round:g.round,notes:s.notes,manual}
   g.story=null
-  g.log.push({i:s.i,text:manual?'Continuação manual · efeitos já pagos mantidos':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas'})
+  g.log.push({i:s.i,text:manual?'Continuação manual · efeitos já pagos mantidos':s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas'})
  }
  function advance(g){
   const s=g.story,p=g.players[s.i]
@@ -144,6 +130,41 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   while(s.steps.length){
    const e=s.steps[0]
    switch(e.op){
+   case 'focus':case 'drop':case 'ward':case 'item':
+    if(prompt(g).options.length)return
+    s.notes.push(describe(e)+' · nenhuma opção disponível')
+    s.steps.shift();continue
+   case 'lose':
+    e.n=Math.min(e.n,p.stats.Dinheiro);p.stats.Dinheiro-=e.n;break
+   case 'late':p.stats.Atraso=1;break
+   case 'harm':
+    creatures.queue(g,{type:'harm',i:s.i,source:'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
+    break
+   case 'condition':
+    condition(p,e.name);s.notes.push(p.condition||'Sem condição')
+    s.steps.shift();continue
+   case 'spawnClue':
+    s.notes.push(event(g,'clue'));s.steps.shift();continue
+   case 'special':{
+    const pile=g.piles.especiais,j=pile.findIndex(k=>cards[k].name===e.name)
+    if(j===-1){s.notes.push(e.name+' · indisponível');s.steps.shift();continue}
+    powers.received(g,put(g,pile.splice(j,1)[0],'Mão',s.i));break
+   }
+   case 'retire':
+    finish(g);g.log.push({i:s.i,text:retire(g,s.i)});return
+   case 'ride':{
+    const spaces=creatures.moves(g,s.i,3).map(m=>m.spot)
+    if(spaces.length)creatures.queue(g,{type:'pickMove',i:s.i,title:'Carona · até três espaços ou permaneça onde está',spaces:[p.spot,...spaces]})
+    s.steps.shift();if(g.steps?.length)return
+    continue
+   }
+   case 'gamble':{
+    const dice=[randomInt(1,7),randomInt(1,7)],total=dice[0]+dice[1]
+    const change=[7,11].includes(total)?5:[2,3,12].includes(total)?-Math.min(3,p.stats.Dinheiro):0
+    p.stats.Dinheiro+=change
+    s.notes.push(dice.join(' + ')+' = '+total+' · '+(change<0?'−':'+')+'$'+Math.abs(change))
+    s.steps.shift();continue
+   }
    case 'money':if(e.n==='hits')e.n=s.hits;p.stats.Dinheiro+=e.n;break
    case 'loot':p.stats.Espólios++;break
    case 'deck':
@@ -211,11 +232,28 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    return 'Encontro · teste de '+skill
   }
   s.steps.shift()
-  if(e.op==='pay'&&key==='pay'){
-   if(e.cost==='Atraso')p.stats.Atraso=1
-   if(e.cost==='Espólios')powers.spendLoot(g,i,1)
-   if(e.cost==='Dinheiro')spendCash(p,1)
-   s.notes.push(costs[e.cost]);s.steps.unshift(...e.then)
+  if(e.op==='pay'&&key!=='skip'){
+   const cost=Array.isArray(e.cost)?key:e.cost
+   if(cost==='Atraso')p.stats.Atraso=1
+   if(cost==='Espólios')powers.spendLoot(g,i,1)
+   if(cost==='Dinheiro')spendCash(p,e.n||1)
+   if(cost==='Pistas')p.stats.Pistas--
+   if(cost==='Pacto')draw(g,'pactos',i,'Mão')
+   s.notes.push(label(cost,e.n));s.steps.unshift(...e.then)
+  }
+  if(e.op==='either')s.steps.unshift(...e[key])
+  if(e.op==='focus'){
+   const [skill,drop]=key.split('|')
+   powers.focus(g,i,{key:skill,drop},e.over);s.notes.push('Concentração · '+skill)
+  }
+  if(e.op==='drop'){p.focus.splice(p.focus.indexOf(key),1);s.notes.push('Descartou '+key)}
+  if(e.op==='ward'){
+   remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===key))
+   s.notes.push('−1 perdição · '+key)
+  }
+  if(e.op==='sell'){
+   const n=Number(key)
+   powers.spendLoot(g,i,n);p.stats.Dinheiro+=n*2;s.notes.push(n+' espólio(s) por $'+n*2)
   }
   if(e.op==='heal'){
    if(key==='self'){
@@ -229,7 +267,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   }
   if(e.op==='item'){
    if(key==='deck'){
-    const pile=g.piles.itens,j=pile.findIndex(k=>kit.definition(k)[e.trait])
+    const pile=g.piles.itens,j=pile.findIndex(k=>eligible(k,e))
     check(j>=0,'Sem item do tipo pedido no baralho. Confira a vitrine ou resolva manualmente.')
     const rest=pile.splice(0,j)
     const item=put(g,pile.shift(),'Mão',i)

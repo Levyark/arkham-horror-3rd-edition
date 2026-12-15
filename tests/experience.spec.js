@@ -421,3 +421,52 @@ test('Andarilho visita a estação a partir da rua e aplica a penalidade',async(
  await expect(p.locator('#feed')).toContainText(/pista recebida|evento reinserido/)
  await expect(p.locator('#side')).toContainText('Rua Arborizada 2')
 })
+async function neighborhood(p,nb,tts,spot){
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const key=decks[nb].find(k=>cards[k].tts===tts)
+ const [s]=seededRoom(g=>{
+  g.phase=2;g.players[0].spot=spot;g.players[0].stats.Dinheiro=6;g.players[0].stats.Espólios=2
+  g.tokens=[]
+  g.piles[nb]=[key,...g.piles[nb].filter(k=>k!==key)]
+  return g
+ })
+ await resume(p,s)
+ await click(p,'encounter')
+ await expect(button(p,'story')).toHaveText('Resolver o encontro')
+ await click(p,'story')
+}
+test('Bairros · Gazeta, Docas e Delegacia resolvem prêmio, venda e faixa de preço',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await neighborhood(p,'zona_norte',963300,'Gazeta de Arkham')
+ await expect(p.locator('#modal')).not.toBeVisible()
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ await click(p,'open','timeline');await expect(p.locator('#modal')).toContainText('Bico como Repórter')
+ await neighborhood(p,'distrito_comercial',961600,'Docas do Rio')
+ await expect(p.locator('#modal')).toContainText('2 por $4')
+ await shot(p,'docas-venda');await click(p,'storyChoice','2')
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ await neighborhood(p,'zona_leste',965800,'Delegacia de Polícia')
+ await expect(p.locator('#modal')).toContainText('até $3')
+ await click(p,'storyChoice','deck')
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ expect(log).toEqual([])
+})
+test('Bairros · Manicômio mantém as decisões e Armazém ilumina carona',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await neighborhood(p,'centro',964600,'Manicômio de Arkham')
+ await click(p,'storyChoice','pay')
+ await click(p,'storyChoice','Força')
+ await expect(p.locator('#modal')).toContainText('Concentração · Força')
+ await p.reload()
+ await expect(p.locator('#modal')).toContainText('Concentração · Força')
+ await click(p,'storyChoice','Observação')
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ await neighborhood(p,'ribeira',966200,'Armazém')
+ await click(p,'storyChoice','skip')
+ await expect(p.locator('#world>canvas')).toHaveAttribute('data-destinations',/^[1-9]/)
+ await shot(p,'carona')
+ await dragPlayer(p,'p0','Rua Residencial 3')
+ await expect(p.locator('#side small').first()).toHaveText('Rua Residencial 3')
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ expect(log).toEqual([])
+})

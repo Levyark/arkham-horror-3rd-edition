@@ -31,14 +31,14 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    const b=g.bonusAction
    return [b.source,esc(g.players[b.seat].name)+' · '+b.name,b.seat===i?open('actions','Realizar ação extra'):i===0?btn('passBonus','Dispensar'):'Aguardando']
   }
-  if(g.story)return ['Encontro de '+esc(g.players[g.story.i].name),g.story.i===i?esc(g.story.spot):'Aguardando resolução',g.story.i===i?open('story','Continuar o evento'):'']
+  if(g.story)return ['Encontro de '+esc(g.players[g.story.i].name),g.story.i===i?esc(g.story.spot):'Aguardando resolução',g.story.i===i?open('story','Continuar o encontro'):'']
   if(g.phase===1)return ['Fase dos monstros',g.monsterRound===g.round?'Efeitos aplicados. Confira o histórico.':'Ative os monstros, resolva os ataques e prepare os exaustos.',open('monsters','Ver monstros')]
   if(g.phase===3&&g.players.some(q=>q.defeated)){
    const n=g.players.findIndex(q=>q.defeated)
-   if(i===0||p.defeated)return ['Investigador derrotado','Retire as fichas do Mito normalmente. Escolha o sucessor antes da próxima rodada.',btn('player','Substituir',p.defeated?i:n)]
+   if(i===0||p.defeated)return [g.players[p.defeated?i:n].retired?'Investigador aposentado':'Investigador derrotado','Retire as fichas do Mito normalmente. Escolha o sucessor antes da próxima rodada.',btn('player','Substituir',p.defeated?i:n)]
   }
   if(!turn)return ['Vez de '+esc(g.players[g.turn].name),objective(g),open('codex','Ver códice')]
-  if(p.defeated&&g.phase!==3)return ['Investigador derrotado','Encerre o turno. Escolha um substituto no fim da rodada.',btn('next','Passar a vez')]
+  if(p.defeated&&g.phase!==3)return [p.retired?'Investigador aposentado':'Investigador derrotado','Encerre o turno. Escolha um substituto no fim da rodada.',btn('next','Passar a vez')]
   if(g.phase===3)return ['Fase do Mito',(p.myth||0)+'/2 fichas retiradas · '+g.remaining+' no repositório',open('myth','Abrir repositório')]
   if(g.phase===2){
    const done=p.encounter||g.blocked

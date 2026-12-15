@@ -24,7 +24,7 @@ const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatur
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
-const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people})
+const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend})
 const flow=decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
@@ -62,7 +62,7 @@ function put(g,key,zone='Mesa',owner=null,spot=null){
 function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k]));check(i>=0,'Carta indisponível');return list.splice(i,1)[0]}
 function equip(g,i){
  const p=g.players[i]
- const h=people[p.hero];p.gear={};p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.fixed,...h.choices[p.choice]]
+ const h=people[p.hero];p.gear={};p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.retired=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.fixed,...h.choices[p.choice]]
  p.usage={};p.effects=[];p.condition=null;p.distance=0;p.wasDelayed=false;p.started=false;p.counters={}
  if(p.hero==='padre-mateo')p.stats.Espólios++
  if(p.hero==='minh-thi-phan-re')draw(g,'aliados',i,'Mão')
@@ -482,10 +482,10 @@ function act(g,i,m){
  default:check(false)
  }
 }
-function defeat(g,i){
+function defeat(g,i,retired=false){
  const p=g.players[i]
- if(p.defeated||p.stats.Vida&&p.stats.Sanidade)return
- p.defeated=true;g.retired.push(p.hero);g.track.Perdição++
+ if(p.defeated||!retired&&p.stats.Vida&&p.stats.Sanidade)return
+ p.defeated=true;p.retired=retired;g.retired.push(p.hero);if(!retired)g.track.Perdição++
  if(g.test?.i===i&&g.suspended)powers.resumeTest(g,i,0,true)
  if(g.test?.i===i)g.test=null
  if(g.roll?.i===i)g.liveRoll=null
@@ -497,7 +497,7 @@ function defeat(g,i){
  if(new Set(Object.values(people).map(x=>x.identity)).size-new Set(g.retired.map(k=>people[k].identity)).size<g.players.length){
   g.status='Derrota';g.ending='Sem investigadores disponíveis'
  }
- return people[p.hero].name+' derrotado · +1 perdição no cenário'
+ return people[p.hero].name+(retired?' aposentado · substitua no fim da rodada':' derrotado · +1 perdição no cenário')
 }
 // Prévia privada, sem sorteio, custo ou mutação da sala.
 export function preview(g,i,command){
