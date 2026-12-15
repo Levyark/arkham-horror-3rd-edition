@@ -37,14 +37,15 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 - **WASD** desloca a câmera na direção da vista. **1** e **2** alternam entre superior e isométrica. **Espaço** centraliza o seu investigador. **H** ou **?** abre a aba **Atalhos**. Use **R** para dados, **F** para ações, **E** para recursos, **V** para dano e horror e **I** para o descarte de eventos. O teclado respeita campos de texto e janelas abertas.
 - A carta pública ao lado do códice é a última do descarte de eventos. Clique nela ou no painel **Espaço instável** para ler e centralizar o espaço assinalado no mapa. Sem descarte, o local é a Estação Ferroviária.
 - Use **Dano e horror** para perdas simultâneas. Nos feitiços, escolha se quer pagar parte do custo com espólios. Os aliados e itens que atingem o limite de dano ou horror são descartados. A janela de decisão pode ser reaberta pelo aviso na mesa.
+- Com Charlie e Bonnie Walsh, selecione a concentração antes de lançar. A prévia permite combinar a concentração com **Voz da Autoridade**. Voltar sem lançar preserva os usos da rodada. Com Patrice ou Peter, use **Coletar $1** em uma vizinhança. O jogo oferece os efeitos do instrumento e aguarda cada participante.
 - Clique na **rodada** para ver tempo de jogo, jogadores, ações, registro e o resumo privado do seu último evento. O anfitrião pode desfazer até 12 comandos. Todos recebem o novo estado. Informações reveladas já podem ter sido vistas.
 - Selecione Agnes e clique em **Miniatura** para aproximar a câmera. **Sala → Configurações** permite usar o modelo local ou o peão ilustrado, escolher a qualidade e ajustar áudio, velocidade e movimento. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
 
 ## Validação de 14/12/2026
 
-- `npm.cmd test` executa 62 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
+- `npm.cmd test` executa 67 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
 - `npm.cmd run browser` usa duas sessões para a partida e outra sala isolada para as cartas. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Chrome e Edge passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
-- `npm.cmd run e2e` executa oito cenários do Playwright Test, incluindo miniatura, dados, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
+- `npm.cmd run e2e` executa dez cenários do Playwright Test, incluindo miniatura, dados, reações de Patrice e Peter, Bonnie e Voz da Autoridade, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
 - Os testes usam banco separado e guardam capturas em `artifacts/`. Os PDFs são acessíveis pelo Compêndio em `/art/` a quem tiver acesso ao servidor. As imagens de cartas da mão são servidas pelo WebSocket após verificação do jogador.
 
 ## Documentos

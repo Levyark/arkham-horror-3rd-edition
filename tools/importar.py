@@ -100,7 +100,8 @@ for p in sorted(read(root/'acervo/investigadores/index.json'),key=extra):
  key=p['id'];p['guid']=next((o['GUID'] for o in objs if o['Name']=='CardCustom' and o['Nickname']==p['name']),None);people[key]=p
  p['identity']=key.removesuffix('-re')
  if key.endswith('-re'):p['name']+=' · RE'
- p['ability']=p['faces'][0]['text'].split('“',1)[0].split('Limite de Concentração')[0].strip() if not p['name'].startswith('“') else p['faces'][0]['text'].split('“Um dia')[0]
+ # A citação narrativa começa em outra linha. Preserve as aspas no nome do investigador.
+ p['ability']=p['faces'][0]['text'].split('\n“',1)[0].split('Limite de Concentração')[0].strip()
  p['portrait']=copy(p['portrait'],key+'.webp');p['money']=int(re.search(r'\$(\d+)',p['faces'][1]['text'])[1]);
  for face in p['faces']:face['image']=copy(face['image'],key+'-'+face['side']+'.webp')
  p['assets']=[n.replace('Fotografia Misteriosa','Foto Misteriosa') for n in p['assets']]

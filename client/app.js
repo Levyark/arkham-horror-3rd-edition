@@ -58,6 +58,7 @@ function planPanel(){
  return ['Preparar · '+l.context,`<div class="pool">${ui.badge(l.skill)}<div><h3>${l.skill} · ${l.base} de base</h3>
  <small>Ficha ${l.effective} &nbsp; • &nbsp; Modificador ${l.mod} &nbsp; • &nbsp; Bônus +${l.bonus}</small></div><strong>${l.count} dados</strong></div>
  <p>${l.spell?esc(l.spell)+' · '+l.spellHands+' mão(s) reservada(s) · ':''}Mãos utilizadas <b>${l.hands}/${l.capacity}</b> · Sucesso em ${l.threshold}+${l.adjust?' · +1 por dado':''}</p>
+ ${l.focusSource?.options.length?`<label>${esc(l.focusSource.name)} · uma vez por rodada<select id="beforeFocus">${options([['','Guardar para outro teste'],...l.focusSource.options],draft.command.beforeFocus)}</select></label>`:''}
  ${l.replacements.map(r=>btn('replaceSkill',esc(r.name)+' · '+esc(r.skill)+' · '+esc(r.cost),r.id,draft.command.replaceSkill===r.id?'active':'')).join('')}
  <div class="benefits">${items}</div>
  <p>${esc(l.names.join(' · '))||'Sem bônus adicionais.'}</p>
@@ -363,6 +364,12 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{if(panel==='decision')fx.allocation(g);if(e.target.id==='query'){query=e.target.value;$('results').innerHTML=book()}if(e.target.id==='mod')mod=+e.target.value})
 document.addEventListener('change',e=>{
  const {id,value}=e.target
+ if(id==='beforeFocus'&&panel==='plan'){
+  draft.command.beforeFocus=value
+  delete draft.command.replaceSkill
+  draft.requestPending=true
+  send('preview',{command:draft.command,request:++request})
+ }
  if(['motion','speed','figures'].includes(id)){localStorage[id]=value;if(id==='figures')scene?.rebuild(g);scene?.idle()}
  if(id==='route')$('path').textContent=g.moves.find(x=>x.spot===value).path.join(' → ')
  if(id==='replace'&&$('newChoice'))$('newChoice').innerHTML=options(C.people[value].choices.map((n,i)=>[i,n.join(' + ')||'Sem o bem opcional']))
@@ -399,10 +406,14 @@ document.addEventListener('click',async e=>{
   send('preview',{command:draft.command,request:++request});return
  }
  case 'replaceSkill':
+  draft.requestPending=true
   draft.command.replaceSkill=draft.command.replaceSkill===v?null:v
   delete draft.command.selected
   return send('preview',{command:draft.command,request:++request})
  case 'replan':
+  draft.requestPending=true
+  delete draft.command.beforeFocus
+  delete draft.command.replaceSkill
   delete draft.command.selected
   if(draft.command.a==='storyChoice')draft.command.expected=g.revision
   return send('preview',{command:draft.command,request:++request})

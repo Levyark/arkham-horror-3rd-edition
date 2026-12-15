@@ -6,6 +6,8 @@
 
 Leia primeiro [PROGRESS.md](PROGRESS.md) e [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md). A retomada corrigiu o arrasto durante uma animação. A matriz registra cobertura parcial das 32 fichas e os testes por efeito. O modo assistido oferece **Resolver o evento** para os 72 trechos das 24 cartas de Azathoth. Os estados da escolha e do teste persistem na sala. Apenas o dono vê o resumo de recompensas. Consulte `server/encounters.js`, `tests/encounters.test.js` e `tests/experience.spec.js`.
 
+Os efeitos dos instrumentos de Patrice e Peter usam a fila de efeitos em `server/effects.js`. O limite de convidados depende da Influência atual de Peter. O servidor deixa cada participante responder pela própria ficha. Em `server/abilities.js`, Bonnie Walsh pode mudar a concentração na prévia e habilitar a Voz da Autoridade antes da rolagem. Se o custo do feitiço descartar Bonnie, os efeitos dependentes dela são cancelados. Testes em `tests/expansion.test.js` e `tests/experience.spec.js`. O catálogo privado recebeu a correção de texto de Peter e Skids. Não repetir a importação.
+
 ## Diagnóstico da interrupção
 
 O último teste do agente anterior tentou projetar `Cemit?rio`. O mapa devolveu `null` e a leitura de `x` encerrou o processo com código 1. A verificação pós-reinício também usava a posição anterior ao arrasto. A interface procurava a zona `C?dice`, ocultando ações. Os três problemas foram corrigidos.
@@ -29,10 +31,10 @@ A ordem dos nomes já era 2 e 3, mas a captura da mesa mostrava a imagem 3 sob a
 ## Verificação
 
 - Node 26.14.0. Importação local com SHA-256 `42bba63919b7d61815e9402cb61d811d689214dacb4b5b1ec368f5654a16eb4e`, 385 cartas, 32 fichas de investigador, 99 bens, 12 peças, 65 páginas e nenhum recurso ausente. Não é preciso repetir a importação nesta cópia. Os originais e o Lua permanecem intactos.
-- `npm.cmd test` passou nos 62 casos. O teste de desfechos prepara estados e controla sucessos para cobrir as ramificações. O conjunto inclui os custos dos dez feitiços do baralho, alocação e retomada do ataque.
-- `npm.cmd run e2e` passou em oito cenários no Chrome. Inclui recarga da Botica e da Estação, seis contextos simultâneos, confirmação da seleção mesmo com chat e reconexão, sigilo dos ganhos e as três telas finais a partir de partidas preparadas.
+- `npm.cmd test` passou nos 67 casos. O teste de desfechos prepara estados e controla sucessos para cobrir as ramificações. O conjunto inclui os custos dos dez feitiços do baralho, alocação e retomada do ataque.
+- `npm.cmd run e2e` passou em dez cenários no Chrome. Inclui recarga da Botica e da Estação, seis contextos simultâneos, confirmação da seleção mesmo com chat e reconexão, sigilo dos ganhos e as três telas finais a partir de partidas preparadas.
 - `npm.cmd run browser` passou no Chrome e com `$env:BROWSER='msedge'` no Edge, em perfis temporários. O Edge precisou rodar fora da sandbox local porque o processo encerrava ao iniciar. Os testes usam servidor efêmero em loopback e `artifacts/browser.sqlite`.
-- Além das telas da partida, as capturas em `artifacts/` incluem `cigarreira.png`, `allocation.png`, `resources.png`, `anomaly.png` e `burst.png`.
+- As capturas em `artifacts/` incluem `evento-botica.jpg`, `bonnie.jpg`, `seis-assentos.jpg`, `desfecho-future.jpg`, `cigarreira.png`, `allocation.png`, `resources.png`, `anomaly.png` e `burst.png`.
 
 ## Retomada
 

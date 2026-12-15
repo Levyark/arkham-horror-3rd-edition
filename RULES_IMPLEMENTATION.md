@@ -24,6 +24,8 @@ Os nomes de arquivos de regras abaixo são relativos a `server/`, salvo indicaç
 | Duração por turno, fase e rodada, cálculo de limites | Guia §§201–204, 401, 419, 431 | Implementado e validado | effects.js, resources.js, engine.js | X, R | O anfitrião pode alterar a ordem. |
 | Ações, ordem e habilidade fora do turno | Guia §§401–410, 470 e FAQ p. 3 | Implementado parcialmente | actions.js, partners.js, engine.js | J, X | Escolha de ordem livre pelo anfitrião. Cópia de ações de componente e exceções de troca pendentes. |
 | Decisões pessoais e retomada | Guia pp. 2–3 e §463 | Implementado e validado | decisions.js, store.js, partners.js | R, X, B, P | Decisão individual exige reconectar o jogador. |
+| Concentração antes do teste e substituição de proficiência | Bonnie Walsh, Voz da Autoridade, Guia §§431, 479 e 491 | Implementado parcialmente | effects.js, abilities.js, resources.js, client/app.js | X, P | Escolha na prévia, substituição no limite, cancelamento e uso por rodada. Se o próprio custo descartar Bonnie, o teste volta à proficiência original. Ainda há testes sem prévia. |
+| Reações de vizinhança após coleta | Violino de Patrice, Violão do Peter, Pechincha, Guia §§404, 431, 475 e 495 | Implementado parcialmente | effects.js, decisions.js, resources.js | X, P | Proficiência comum de Patrice, alvos distintos de Peter, cura de aliado e ordem com Pechincha. Testados sigilo e recarga. Faltam combinações com as ações adicionais das expansões. |
 | Ordem de efeitos simultâneos | Guia p. 2, Kate e Descobertas Replicáveis | Implementado parcialmente | effects.js, decisions.js | X | Ordenação entre gatilhos de uma mesma resposta. Faltam prioridades globais entre cartas de jogadores diferentes, reações antigas e acertos. |
 | Mãos e seleção prévia, reserva do feitiço e custo | Guia §§453.10 e 491.2c | Implementado e validado | resources.js, abilities.js, engine.js, client/app.js | R, X, B | Casos de duas mãos, mão livre, combinação inválida e reserva. |
 | Vários testes na mesma ação | Guia §491.2c | Implementado parcialmente | abilities.js | R, X | Perda de Vigor carrega reserva no ataque. A mesa ainda controla mãos em cadeias de testes manuais. |
@@ -59,7 +61,7 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Agnes Baker | Implementado parcialmente | Sangue, lançamento, Herança, proteção e tempestade | R, B, P. Conferir todos os casos de prevenção e interrupção simultâneas. |
 | Calvin Wright | Implementado parcialmente | Troca bidirecional, Punhal, pacto opcional e talento resistente | X. Falta cobrir transferência letal para aliado e rerrolagem de pacto. |
 | Carson Sinclair | Implementado parcialmente | Auxílio, Antecipação, prevenção e cópia | X. Faltam ações de componente e múltiplos alvos simultâneos. |
-| Charlie Kane | Implementado parcialmente | Custo e foco por aliados, recrutamento, Voz | X. Bonnie, caixa de Cobrando Favores e descarte livre de aliados pendentes. |
+| Charlie Kane | Implementado parcialmente | Custo e foco por aliados, recrutamento, Voz | X, P. Bonnie e Voz da Autoridade testadas em conjunto. Faltam caixa de Cobrando Favores e descarte livre de aliados. |
 | Daniela Reyes | Implementado parcialmente | Gabriel, coleta, Chave Inglesa e Ás de Espadas | X, R. Verificar troca e repetição na mesma rodada. |
 | Dexter Drake | Implementado parcialmente | Limite por feitiços, Dom da Magia, movimento e evasão mágicos | X, R. Auditar perda do feitiço durante o teste. |
 | Dexter Drake RE | Implementado parcialmente | Substituição ou rerrolagem, Coragem de Veterano | X. Molly e Luz Ofuscante pendentes. |
@@ -73,8 +75,8 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Minh Thi Phan RE | Implementado parcialmente | Aliado aleatório, concentração dobrada, Mais Fortes Juntos | X. Bloco e Trabalho em Equipe pendentes. |
 | Norman Withers | Implementado parcialmente | Defesa, análise com horror, portal, Manual e Souvenir | R. Verificar remoção de perdição fora da defesa. |
 | Padre Mateo | Implementado parcialmente | Espólio inicial, dano e rerrolagem paga | X. Signum, Água Benta e bloqueio do acerto pendentes. |
-| Patrice Hathaway | Implementado parcialmente | Perdição do cenário, Melodia, Sonhos e condição do Observador | X. Violino e trajetórias excepcionais do Observador pendentes. |
-| Peter “Chaminé” | Implementado parcialmente | Pechincha e Duque | Falta Andarilho, Violão e sobretaxa de rumor em aquisições especiais. |
+| Patrice Hathaway | Implementado parcialmente | Perdição do cenário, Melodia, Violino, Sonhos e condição do Observador | X, P. Faltam trajetórias excepcionais do Observador. |
+| Peter “Chaminé” | Implementado parcialmente | Pechincha com Greve, Violão e Duque | X, P. Falta Andarilho e a resolução de encontros em outro espaço. |
 | Preston Fairmont | Implementado parcialmente | Conforto, Herança, dinheiro por rerrolagem e foco pago | X. Validar excesso de foco e transferências. |
 | Rex Murphy | Implementado parcialmente | Limiar 6, imunidade, foco por falha, Busca e escolhas | R, X. Verificar encerramento assistido fora de ações. |
 | Rex Murphy RE | Implementado parcialmente | Maldição, ganho por pista e Madrugar | Falta Persiga o Furo e efeitos simultâneos de condição. |

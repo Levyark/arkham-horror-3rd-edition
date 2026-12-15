@@ -44,7 +44,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   return `<div class="activation" data-id="${esc(r.id)}">${fields}${btn('activate',op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
  }
  function entry(g,i,r){
-  const status=r.spent&&r.once?'Usado nesta rodada':fast(r)?'Disponível':r.when==='before'?'Antes do teste':r.when==='harm'?'Ao sofrer perdas':r.when==='shop'?'Na vitrine':r.once?'Uma vez por rodada':r.when?'Condicional':'Contínuo'
+  const status=r.spent&&r.once?'Usado nesta rodada':fast(r)?'Disponível':['before','beforeFocus'].includes(r.when)?'Antes do teste':r.when==='afterCollect'?'Após coletar recursos':r.when==='harm'?'Ao sofrer perdas':r.when==='shop'?'Na vitrine':r.once?'Uma vez por rodada':r.when?'Condicional':'Contínuo'
   return `<article class="resource ${fast(r)?'lit':''}">${cover(g,r)}<div><small>${r.type} · ${status} ${stat(r)?' · '+stat(r):''}</small><h3>${esc(r.name)}</h3><div>${esc(r.hint)}</div>${!fast(r)&&r.reason?'<details><summary>Disponibilidade</summary>'+esc(r.reason)+'</details>':''}${controls(g,i,r)}</div></article>`
  }
  function panel(g,i){

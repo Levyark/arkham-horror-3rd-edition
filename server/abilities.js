@@ -1,5 +1,5 @@
 import {surcharge} from './rumors.js'
-import {emit,grant,stamp,effect} from './effects.js'
+import {emit,grant,stamp,effect,focusChoices} from './effects.js'
 import {randomInt} from 'node:crypto'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
@@ -129,7 +129,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(r.op==='plus'&&!a.dice.some(x=>x<6))return false
    return !g.liveRoll.used.includes(r.id)
   }
-  if(r.when==='before')return false
+  if(['before','beforeFocus','afterCollect'].includes(r.when))return false
   if(g.test)return false
   if(!r.when||r.when==='harm'||r.when==='shop')return false
   if(r.when==='attack'||r.when==='evade'||r.when==='action'){
@@ -198,7 +198,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function roll(g,i,skill,mod,context,m={},spell=null){
   const p=g.players[i],replacements=[]
+  let focusSource
+  if(m.beforeFocus)check(skill!=='Livre'&&g.auto,'Escolha uma proficiência para o teste.')
   if(skill!=='Livre'&&g.auto){
+   const helper=list(g,i).find(r=>r.when==='beforeFocus'&&!r.spent)
+   if(helper)focusSource={name:helper.name,options:focusChoices(g,i,kit,people)}
+   if(m.beforeFocus){
+    check(focusSource?.options.some(([key])=>key===m.beforeFocus),'Concentração indisponível antes do teste.')
+    const [key,drop]=m.beforeFocus.split('|')
+    focus(g,i,{key,drop});use(g,i,helper)
+   }
    const smoke=kit.talent(g,i).find(r=>r.op==='smoke'&&!r.spent)
    if(smoke&&skill!=='Conhecimento')replacements.push({id:smoke.id,name:smoke.name,skill:'Conhecimento',cost:'1 horror'})
    const voice=list(g,i).find(r=>r.name==='Voz da Autoridade'&&!r.spent)
@@ -214,7 +223,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const l=skill==='Livre'||!g.auto?{selected:[],hands:0,bonus:0,used:[],context,threshold:5}:prepare(g,i,skill,context,m,spell)
   const base=skill==='Livre'?0:kit.skill(g,i,skill)
   check(Number.isInteger(base)&&Number.isInteger(mod))
-  if(g.preview)throw {plan:{...l,replacements,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
+  if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
   delete l.options
   g.liveRoll=l
   g.roll={i,skill,dice:dice(base+mod+l.bonus),mod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
@@ -312,7 +321,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const cost=r.cost-loot,agnes=p.hero==='agnes-baker',blood=agnes&&m.blood
   use(g,i,r)
   if(r.op==='tempest')check(creatures.isSpace(m.place),'Escolha o espaço da tempestade.')
-  const task={type:'cast',replaceSkill:m.replaceSkill,selected:m.selected,place:m.place,i,id:r.id,op:r.op,target:enemy?.id,bonus:agnes&&(loot||blood)?2:0,alice:!!m.alice,skip:Array.isArray(m.skip)?m.skip:[]}
+  const task={type:'cast',beforeFocus:m.beforeFocus,replaceSkill:m.replaceSkill,selected:m.selected,place:m.place,i,id:r.id,op:r.op,target:enemy?.id,bonus:agnes&&(loot||blood)?2:0,alice:!!m.alice,skip:Array.isArray(m.skip)?m.skip:[]}
   if(g.preview)return continueCast(g,task)
   ;(g.steps??=[]).unshift(losses(i,blood?cost:0,blood?0:cost,r.name,{noShield:true,spell:true}),task)
   return 'Lançamento de feitiço'
@@ -331,6 +340,10 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    // Guarde a rolagem original e seus custos fora da vista dos clientes.
    g.suspended={roll:g.roll??null,liveRoll:g.liveRoll??null,test:g.test??null,steps:g.steps,skip:t.skip,spell:r}
    g.steps=[]
+  }
+  // A alocação do custo pode ter descartado a aliada desde a prévia.
+  if(t.beforeFocus&&!list(g,i).some(a=>a.when==='beforeFocus'&&!a.spent)){
+   delete t.beforeFocus;delete t.replaceSkill
   }
   roll(g,i,'Conhecimento',mod,'Feitiço',t,r)
   g.roll.extra=t.extra||0

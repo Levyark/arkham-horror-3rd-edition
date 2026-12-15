@@ -12,6 +12,9 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 | f07b204 | Agnes em GLB, dados animados, histórico, tempo e desfazer | Chrome, Playwright MCP, Playwright Test e inspeção no Blender |
 | a4b5c4c | Reações cooperativas, condições, dupla face de Agatha, Observador e outros bens | 55 testes do motor e dois cenários Playwright Test |
 | 42ca431 | Arrasto estável, matriz de regras e registro de retomada | Fluxo de navegador retomado e aprovado |
+| e946192 | 72 trechos dos 24 eventos de Azathoth | 62 testes de motor e quatro casos de Playwright Test |
+| b538ba0 | Seis assentos e telas dos desfechos | Oito casos de Playwright Test e regressão no Edge |
+| 56cf9bf | Documentação e inventário | Links locais e contagem de imagens conferidos |
 
 ## Estado e decisões
 
@@ -48,8 +51,16 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - O commit `b538ba0` registrou as telas de resultado e a verificação simultânea. Atualizados README, inventário, decisões, limitações, relatório e roteiro. O inventário físico confirma seis PDFs e 559 imagens WebP em `private/cards/`. Conferidos os links locais dos documentos, sem destino ausente.
 - Documentadas as consultas ao Context7, GitHub, Blender Bridge e Playwright MCP e as versões instaladas. Os artefatos locais continuam fora dos commits.
 
+## Concentração e efeitos de vizinhança
+
+- Documentação consolidada em `56cf9bf`. A prévia agora permite uma concentração por rodada com Bonnie Walsh e recalcula a Voz da Autoridade antes de lançar os dados. O Violino de Patrice oferece a mesma proficiência aos integrantes do bairro. Peter escolhe participantes até a Influência atual. Cada um decide entre concentração e recuperação de sanidade, incluindo a de um aliado.
+- O importador antes cortava a habilidade de Peter nas aspas do apelido e incluía a citação e os atributos de Skids. Corrigido o delimitador por linha. Conferidos os 32 valores, atualizados apenas os dois campos afetados de `private/catalog.json` a partir do texto local. Nenhum original ou banco foi alterado.
+- Os cinco testes novos do motor incluem o descarte de Bonnie no pagamento de um feitiço. O custo descarta a aliada, aplica o horror de Liderança e preserva o teste original sem consumir a substituição de proficiência.
+- O Chrome confirmou as escolhas do Violino entre dois perfis com recarga, o Violão e a ordem com Pechincha quando disponível. Na captura `artifacts/bonnie.jpg` a troca de Conhecimento por Força habilita Influência e o cancelamento anterior preservou a ativação. Conferidos também valor de item durante a Greve e alocações em Duque no motor.
+- Verificação final de 14/12/2026. Passaram `npm.cmd test` com 67 casos, `npm.cmd run e2e` com dez cenários e `npm.cmd run browser` no Chrome com código 0. O Edge passou na revisão dos desfechos, antes das mudanças dos instrumentos. As suítes não acessam as salas de jogo. A matriz e os documentos de continuidade foram atualizados.
+
 ## Pendências e próximas etapas
 
-1. Implementar as escolhas de concentração da Bonnie e dos instrumentos de Patrice e Peter, conferindo a ordem e o sigilo das decisões.
-2. Ampliar os efeitos de cartas que ainda dependem da mesa. Não considerar uma ficha concluída apenas pela seleção.
+1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.
+2. Ampliar os encontros comuns e as reações ainda assistidas. Verificar escolhas de Molly Maxwell e Cobrando Favores. A matriz mantém as 32 fichas em cobertura parcial.
 3. Percorrer uma campanha integral e testar reconexões em decisões complexas.

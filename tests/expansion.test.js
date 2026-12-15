@@ -15,6 +15,9 @@ const play=(g,a,data={},i=0)=>apply(g,i,{a,...data})
 const choose=(g,value)=>play(g,'answer',{nonce:g.question.nonce,value},g.question.seat)
 test('32 fichas, variantes exclusivas e preparação de cada opção',()=>{
  assert.equal(Object.keys(catalog.people).length,32)
+ assert.match(catalog.people['peter-chamine'].ability,/Pechincha/)
+ assert.match(catalog.people['skids-otoole'].ability,/Não Voltarei/)
+ assert.doesNotMatch(catalog.people['skids-otoole'].ability,/Limite de Concentração/)
  for(const [hero,h] of Object.entries(catalog.people))for(const [choice,assets] of h.choices.entries()){
   const g=game(hero,choice),v=view(g,0)
   assert.deepEqual(g.players[0].assets,[...h.fixed,...assets])
@@ -326,4 +329,105 @@ test('Faces de condição, descarte por resultado, imunidade e contador de carta
  g=play(g,'counter',{key:'Herança de Hiperbórea',delta:1})
  assert.equal(g.players[0].counters['Herança de Hiperbórea'],1)
  assert.equal(play(game('rex-murphy'),'condition',{name:'Abençoado'}).players[0].condition,null)
+})
+test('Bonnie antecede a Voz da Autoridade sem consumir o uso na prévia',()=>{
+ let g=game('charlie-kane',0)
+ const cmd={a:'roll',skill:'Força',mod:-1,beforeFocus:'Força'}
+ const before=JSON.stringify(g),plan=preview(g,0,cmd)
+ assert.equal(plan.focusSource.name,'Bonnie Walsh')
+ assert.equal(plan.count,catalog.people['charlie-kane'].skills.Força)
+ assert.equal(plan.replacements[0].name,'Voz da Autoridade')
+ assert.equal(JSON.stringify(g),before)
+ assert.throws(()=>apply(g,0,{...cmd,beforeFocus:'Livre'}))
+ g=apply(g,0,{...cmd,replaceSkill:plan.replacements[0].id})
+ assert.equal(g.roll.skill,'Influência')
+ assert.equal(g.roll.mod,-1)
+ assert.deepEqual(g.players[0].focus,['Força'])
+ assert.ok(view(g,0).resources.find(x=>x.name==='Bonnie Walsh').spent)
+ g=play(g,'endRoll')
+ assert.throws(()=>apply(g,0,{...cmd,beforeFocus:'Observação|Força'}))
+ g.round++
+ assert.throws(()=>apply(g,0,{...cmd,beforeFocus:'Observação'}))
+ g=apply(g,0,{...cmd,beforeFocus:'Observação|Força'})
+ assert.deepEqual(g.players[0].focus,['Observação'])
+})
+const collect=g=>play(g,'action',{name:'Coletar recursos'})
+test('Violino escolhe uma única proficiência e aguarda cada investigador da vizinhança',()=>{
+ let g=game('patrice-hathaway',0,4)
+ g.players[1].spot='Botica de Curiosidades'
+ g.players[2].spot='Caverna Negra'
+ g.players[3].spot='Gazeta de Arkham'
+ g.players[3].focus=['Força']
+ g=collect(g)
+ assert.equal(g.question.title,'Violino de Patrice')
+ g=choose(g,'Força')
+ assert.deepEqual(g.question.options.map(x=>x[0]),['Força',''])
+ g=choose(g,'')
+ assert.equal(g.question.seat,1)
+ assert.equal(view(g,0).question.type,'waiting')
+ assert.throws(()=>play(g,'answer',{nonce:g.question.nonce,value:'Força'}))
+ g=choose(JSON.parse(JSON.stringify(g)),'Força')
+ assert.ok(!g.question)
+ assert.deepEqual(g.players.map(p=>p.focus),[[],['Força'],[],['Força']])
+ assert.deepEqual(g.players[1].used,[])
+ g=game('patrice-hathaway',0,2)
+ g.players[0].spot='Rua Residencial 1';g.players[1].spot='Rua Residencial 2'
+ assert.ok(!collect(g).question)
+})
+test('Violão usa Influência atual, alvos distintos e decisões individuais, com a Pechincha na fila',()=>{
+ let g=game('peter-chamine',0,4)
+ g.players[0].focus=['Influência']
+ g.players[0].gear.Duque={horror:2}
+ g.players[1].spot='Botica de Curiosidades'
+ g.players[2].spot='Caverna Negra'
+ const slot=g.table.find(c=>c.zone==='Vitrine')
+ slot.key=decks.itens[0]
+ g=collect(g)
+ assert.equal(g.question.title,'Escolha o próximo efeito')
+ g=choose(g,g.question.options.find(x=>x[1]==='Violão do Peter')[0])
+ assert.match(g.question.title,/0\/2/)
+ assert.throws(()=>choose(g,'2'))
+ g=choose(g,'0')
+ assert.throws(()=>choose(g,'0'))
+ g=choose(g,'1')
+ g=choose(g,'heal:base:Duque')
+ assert.equal(g.players[0].gear.Duque.horror,1)
+ assert.equal(g.question.seat,1)
+ g=choose(g,'Determinação')
+ assert.deepEqual(g.players[1].focus,['Determinação'])
+ assert.equal(g.question.title,'Pechincha')
+ g=choose(g,slot.id)
+ assert.equal(g.table.filter(c=>c.zone==='Vitrine').length,5)
+ assert.ok(!g.question)
+ assert.deepEqual(g.players[3].focus,[])
+})
+test('Greve fecha Pechincha e o violão permite recuperar uma sanidade',()=>{
+ let g=game('peter-chamine',0,2)
+ g.rumor={kind:'strike',exempt:{}}
+ const max=g.players[1].stats.Sanidade
+ g.players[1].stats.Sanidade--
+ g=collect(g)
+ assert.match(g.question.title,/Violão do Peter/)
+ g=choose(choose(g,'1'),'mind')
+ assert.equal(g.players[1].stats.Sanidade,max)
+ assert.ok(!g.question)
+})
+test('Descarte de Bonnie ao pagar horror cancela a concentração e a substituição, mantendo o teste',()=>{
+ let g=game('charlie-kane')
+ g.players[0].gear['Bonnie Walsh']={horror:2}
+ const before=g.players[0].stats.Sanidade
+ const d=g.piles.feiticos
+ d.unshift(...d.splice(d.findIndex(k=>cards[k].name==='Processo Alquímico'),1))
+ g=play(g,'draw',{deck:'feiticos',hand:true})
+ const cmd={a:'activate',id:g.table.at(-1).id,beforeFocus:'Conhecimento',replaceSkill:'base:Voz da Autoridade'}
+ assert.equal(preview(g,0,cmd).skill,'Influência')
+ g=apply(g,0,cmd)
+ assert.equal(g.question.type,'harm')
+ g=play(g,'answer',{nonce:g.question.nonce,rows:[{id:'base:Bonnie Walsh',horror:1,damage:0}]})
+ assert.equal(g.players[0].stats.Sanidade,before-1)
+ assert.equal(view(g,0).focusLimit,0)
+ assert.deepEqual(g.players[0].focus,[])
+ assert.equal(g.roll.skill,'Conhecimento')
+ assert.ok(!view(g,0).resources.find(r=>r.name==='Voz da Autoridade').spent)
+ assert.equal(play(g,'resolve').test,null)
 })

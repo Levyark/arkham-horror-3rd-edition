@@ -1,3 +1,4 @@
+import {surcharge} from './rumors.js'
 // As instâncias persistidas contêm apenas dados. Predicados e operações ficam no servidor.
 const definitions=[]
 export function effect(source,trigger,result,options={}){
@@ -51,6 +52,16 @@ export function modifier(g,i,key,base,items){
  return base
 }
 
+export function focusChoices(g,i,kit,people,{only,over=false,suffix=''}={}){
+ const p=g.players[i],options=[],limit=kit.focusLimit(g,i)
+ const max=kit.has(g,i,'Superar Todas as Adversidades')?2:1
+ for(const key in people[p.hero].skills){
+  if(only&&only!==key||p.focus.filter(k=>k===key).length>=max)continue
+  if(over||p.focus.length<limit)options.push([key,'Concentrar · '+key+suffix])
+  else for(const old of new Set(p.focus))options.push([key+'|'+old,old+' → '+key+suffix])
+ }
+ return options
+}
 // Eventos pessoais. Um grupo simultâneo conserva os efeitos ainda não resolvidos.
 const responses=[]
 function on(source,event,title,result,optional=true,extra={}){
@@ -82,6 +93,8 @@ on('stella-clark','first','A Trabalho','anywhere')
 on('Antecipação','concentrated','Antecipação','clueFocus')
 on('Vida de Privilégios','concentrated','Vida de Privilégios','double',true,{cost:'$1'})
 on('peter-chamine','collect','Pechincha','shop')
+on('Violino de Patrice','collect','Violino de Patrice','violin',false)
+on('Violão do Peter','collect','Violão do Peter','guitar')
 on('patrice-hathaway','scenarioDoom','Pelos Olhos do Observador','over')
 on('wendy-adams-re','observed','Esperteza das Ruas','move')
 on('wendy-adams','evaded','Atalho · antes da ação extra','shortcut')
@@ -94,18 +107,31 @@ export function emit(g,i,event,value=1){
    (e.condition!=='curse'||p.condition==='Amaldiçoado'))
  if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value})
 }
-export function eventQueue({event,doom,kit,people,creatures,remove,draw,focus,restore,check,cards,spots}){
+export function eventQueue({event,doom,kit,people,creatures,remove,draw,received,focus,restore,check,cards,spots,locs}){
+ function neighbors(g,i){
+  const district=locs[spots[g.players[i].spot]?.[2]]
+  return district?g.players.flatMap((p,j)=>!p.defeated&&district.includes(p.spot)?[j]:[]):[]
+ }
+ const response=(i,source,result,only)=>({type:'effects',i,batch:[{title:source,source,result,only,optional:true,frequency:'always'}]})
  function choices(g,t,e){
   const {i}=t,p=g.players[i],h=people[p.hero],s=p.stats,op=e.result
   if(e.cost==='$1'&&!s.Dinheiro)return []
   const options=[]
   if(['focus','research','over','mindFocus','early','manyFocus','clueFocus','twice'].includes(op)){
    if(op==='manyFocus'&&!t.value||op==='clueFocus'&&!kit.clues(g,i))return []
-   for(const key in h.skills){
-    if(p.focus.includes(key)&&!(kit.has(g,i,'Superar Todas as Adversidades')&&p.focus.filter(k=>k===key).length===1))continue
-    if(op==='over'||op==='twice'||p.focus.length<kit.focusLimit(g,i))options.push([key,'Concentrar · '+key+(op==='research'?' e +1 espólio':'')])
-    else for(const old of new Set(p.focus))options.push([key+'|'+old,old+' → '+key])
+   options.push(...focusChoices(g,i,kit,people,{only:e.only,over:op==='over'||op==='twice',suffix:op==='research'?' e +1 espólio':''}))
+  }
+  if(op==='violin'&&neighbors(g,i).length)for(const k in h.skills)options.push([k,'Escolher '+k])
+  if(op==='guitar'){
+   const count=kit.skill(g,i,'Influência')
+   if((t.targets?.length||0)<count)for(const j of neighbors(g,i)){
+    if(!t.targets?.includes(j))options.push([String(j),'Convidar '+g.players[j].name+' · '+people[g.players[j].hero].name])
    }
+  }
+  if(op==='guitarChoice'){
+   options.push(...focusChoices(g,i,kit,people))
+   if(s.Sanidade<h.sanity)options.push(['mind','Recuperar 1 sanidade'])
+   for(const r of kit.list(g,i))if(r.type==='Aliado'&&r.horror)options.push(['heal:'+r.id,'Recuperar 1 sanidade · '+r.name])
   }
   if(op==='mindFocus'||op==='comfort')options.push(['mind','Recuperar 1 sanidade'])
   if(op==='grace'||op==='comfort')options.push(['life','Recuperar 1 vida'])
@@ -120,13 +146,17 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,focus,re
   if(op==='double')options.push(['double','Concentrar novamente · '+t.value])
   if(op==='clueBoard')options.push(['clueBoard','+1 pista para o cenário'])
   if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
-  if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price<=2)options.push([c.id,cards[c.key].name])
+  if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price+surcharge(g,i)<=2)options.push([c.id,cards[c.key].name])
   if(op==='anywhere')for(const x of Object.keys(spots))if(spots[x][2]!=='futuro'&&creatures.isSpace(x))options.push([x,x])
   if(['move','shortcut'].includes(op))for(const m of creatures.moves(g,i,op==='move'?1:2))options.push([m.spot,m.spot])
   return options
  }
  function step(g,t,ask){
   const {i,batch}=t,p=g.players[i]
+  // Nenhum efeito de coleta altera a elegibilidade dos demais antes da escolha.
+  if(!t.chosen&&t.answer===undefined&&batch.length>1&&batch.every(e=>e.trigger==='collect')){
+   for(let j=batch.length-1;j>=0;j--)if(!choices(g,t,batch[j]).length)batch.splice(j,1)
+  }
   if(!batch.length&&!t.chosen||p.defeated)return
   const prompt=(title,options)=>ask(g,t,{type:'pick',seat:i,personal:true,title,options})
   if(batch.length>1&&!t.chosen){
@@ -140,15 +170,37 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,focus,re
   else{
    const options=choices(g,t,e)
    if(options.length&&t.answer===undefined){
-    if(e.optional)options.push(['','Passar'])
-    return prompt(e.title+(e.cost?' · '+e.cost:''),options)
+    if(e.optional)options.push(['',op==='guitar'&&t.targets?.length?'Concluir seleção':'Passar'])
+    const extra=op==='guitar'?' · '+(t.targets?.length||0)+'/'+kit.skill(g,i,'Influência')+' escolhidos':e.only?' · '+e.only:''
+    return prompt(e.title+extra+(e.cost?' · '+e.cost:''),options)
    }
    const key=t.answer
+   if(op==='guitar'){
+    if(key){
+     ;(t.targets??=[]).push(Number(key))
+     delete t.answer
+     if(choices(g,t,e).length){g.steps.unshift(t);return}
+    }
+    // Todas as pessoas são escolhidas antes de aplicar a primeira recuperação.
+    const responses=(t.targets||[]).map(j=>response(j,e.title,'guitarChoice'))
+    delete t.targets;delete t.answer;delete t.chosen
+    if(batch.length)g.steps.unshift(t)
+    g.steps.unshift(...responses);return
+   }
    if(key){
     check(options.some(([v])=>v===key))
     if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
     if(e.cost==='$1')p.stats.Dinheiro--
+    if(op==='violin'){
+     if(batch.length){delete t.chosen;delete t.answer;g.steps.unshift(t)}
+     g.steps.unshift(...neighbors(g,i).map(j=>response(j,e.title,'focus',key)))
+     return
+    }
     if(key==='mind'||key==='life')restore(g,i,key==='mind'?'Sanidade':'Vida')
+    else if(op==='guitarChoice'&&key.startsWith('heal:')){
+     const r=kit.list(g,i).find(r=>r.id===key.slice(5))
+     kit.state(g,i,r).horror=r.horror-1
+    }
     else if(key==='spawnClue'){p.stats.Espólios--;event(g,'clue')}
     else if(key==='recover'){p.stats.Espólios--;restore(g,i,'Vida');restore(g,i,'Sanidade')}
     else if(key==='watcher'){p.stats.Pistas--;p.assets=p.assets.filter(n=>n!=='O Observador')}
@@ -166,7 +218,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,focus,re
      if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
      p.stats.Pistas--;g.track.Pistas++
     }else if(op==='shop'){
-     const c=g.table.find(x=>x.id===key);c.owner=i;c.zone='Mão'
+     const c=g.table.find(x=>x.id===key);c.owner=i;c.zone='Mão';received(g,c)
      if(g.piles.itens.length)draw(g,'itens',i,'Vitrine')
     }else if(['anywhere','move','shortcut'].includes(op))creatures.relocate(g,i,key)
     else{

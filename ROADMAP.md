@@ -32,7 +32,7 @@
 - [x] Leitor de encontro com dados e descarte, desfechos #5 e #9, entrada e encontro no Futuro, acerto de contas dos cultistas.
 - [x] Decisões de ordem, presa, rota, aparição e perdição. Distribuição de perdas, descarte por limite e cura de aliados.
 - [x] Preparação de 32 fichas, 99 bens e 76 cartas de itens, aliados, feitiços e especiais. Avisos, prévia com mãos, efeitos temporários e descontos.
-- [x] Quatro rumores, elite conforme o grupo inicial e reações cooperativas.
+- [x] Quatro rumores, elite conforme o grupo inicial, instrumentos de Patrice e Peter e concentração da Bonnie antes da substituição de proficiência.
 - [x] Roteiros de evento de Azathoth nos 72 trechos das 24 cartas, com alternativas manuais e resumo privado.
 - [ ] Automatizar textos condicionais de encontros comuns e anomalias, exceções de monstros, talentos de investigador e combinações restantes de cartas.
 - [ ] Variantes, modos de dificuldade e expansão gradual dos outros cenários.
@@ -48,10 +48,10 @@
 - [ ] Remapeamento de teclas e escolha de trajetos equivalentes do investigador.
 
 ## Marco 6 — Verificação · base entregue
-- [x] 62 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
+- [x] 67 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
 - [x] Playwright com dois perfis em Chrome e Edge, três resoluções, salvamento, reconexão, privacidade e cartas 4, 6 e 7.
 - [x] Capturas para auditoria de layout, OCR do códice e registro visual local.
-- [x] Playwright Test com oito casos, incluindo seis contextos Chrome, compras, reinício da aba e telas de desfecho em estados preparados.
+- [x] Playwright Test com dez casos, incluindo seis contextos Chrome, compras, reinício da aba e telas de desfecho em estados preparados.
 - [ ] Aparelho móvel físico, rede LAN com firewall, queda brusca do processo e desempenho em seis dispositivos independentes.
 - [x] Matriz de implementação com fontes, fichas, limitações e testes em [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md).
 - [ ] Jornadas completas de vitória e derrota no navegador.

@@ -11,6 +11,7 @@
 | Recursos | 99 bens de investigador mais 76 cartas de recursos. Testes de bônus e descontos, Cigarreira da Sorte, cura individual entre jogadores, feitiços, interrupções, alocação e descarte no limite. |
 | Mesa de Azathoth | Imagem do descarte, espaço instável e retorno ao início, câmera WASD, aba de atalhos, avisos, prévia de anomalia e explosão de portais. |
 | Preparação e efeitos | 32 fichas, quatro variantes, escolhas de bens, limites dinâmicos, prévia de mãos, fila de reações, quatro rumores e elite. A cobertura por ficha está na [matriz](RULES_IMPLEMENTATION.md). |
+| Reações individuais | Violino após a coleta, escolha privada de concentração, recuperação pelo Violão, ordem com Pechincha e concentração de Bonnie antes de substituir a proficiência. |
 | Encontros de evento | 24 cartas e 72 locais de resolução, 144 percursos no motor. Botica e Estação retomadas após recarga no Chrome, com resumo privado e atualização do descarte. |
 | Partida | Relógio, painel de seis assentos, reversão sincronizada com confirmação, reconexão após desfazer e apresentação dos dados. |
 | Conclusão | O motor e o navegador cobrem Proteção sobre Arkham, Perdido no Tempo e Caos Cego. As três telas finais foram verificadas a partir de estados preparados e recarregadas após leitura. Há teste separado de encerramento pelo anfitrião. |
