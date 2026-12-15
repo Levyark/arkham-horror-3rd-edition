@@ -63,10 +63,19 @@ test('Agnes em GLB, modo econômico e standee, dados e relógio',async({page:p})
  await expect(canvas).toHaveAttribute('data-tiles','12')
  if(existsSync('private/art/agnes-baker.glb')){
   await expect(canvas).toHaveAttribute('data-model','agnes-baker')
-  await expect(canvas).toHaveAttribute('data-clip','Respiracao_local')
+  const animated=existsSync('private/art/agnes-baker-anim.glb')
+  await expect(canvas).toHaveAttribute('data-clip',animated?'idle':'Respiracao_local')
   await click(p,'inspect')
   await p.waitForFunction(()=>document.querySelector('canvas').dataset.loaded>=15)
   await shot(p,'agnes-glb')
+  if(animated){
+   for(const clip of ['trigger','insanity','delayed','death','idle']){
+    await p.selectOption('#motionClip',clip)
+    await expect(canvas).toHaveAttribute('data-clip',clip)
+    await p.waitForFunction(n=>Number(document.querySelector('#world canvas').dataset.clipTime)>n,clip==='delayed'?.02:clip==='death'?2.9:1)
+    await shot(p,'agnes-'+clip)
+   }
+  }
   const box=await canvas.boundingBox()
   await p.mouse.click(box.x+box.width/2,box.y+box.height/2)
   await expect(p.locator('#modal')).toBeVisible()

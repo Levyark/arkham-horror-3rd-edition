@@ -39,6 +39,7 @@ export function board(root,C,select,move,loadCard,warn){
  function quality(){const low=localStorage.quality==='low';renderer.shadowMap.enabled=!low;renderer.setPixelRatio(low?1:Math.min(1.65,devicePixelRatio));resize()}
  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
  function view(mode){
+  const clip=root.querySelector("#motionClip");if(clip)clip.hidden=true
   preset=mode;resize();const iso=mode==='iso',distance=Math.max(39,66/camera.aspect)*(iso?1.13:1)
   controls.target.copy(target);camera.position.copy(target).add(new T.Vector3(iso?.105:0,iso?.86:1,iso?.52:.001).normalize().multiplyScalar(distance));controls.update();render()
  }
@@ -186,6 +187,15 @@ export function board(root,C,select,move,loadCard,warn){
   render()
  }
  function update(g,me=seat){
+  for(const [j,p] of g.players.entries()){
+   const before=lastStats.get(p.hero),m=playing.get(p.hero)
+   if(before&&m&&!minimal()){
+    const clip=p.stats.Atraso&&!before.delay?'delayed':!p.stats.Atraso&&before.delay?'idle':before.mind>p.stats.Sanidade?'insanity':g.roll?.i===j&&g.roll.sequence!==before.seq?'trigger':null
+    if(clip)play(m,clip,clip==='idle')
+   }
+   lastStats.set(p.hero,{delay:p.stats.Atraso,mind:p.stats.Sanidade,seq:g.roll?.sequence})
+  }
+  if(localStorage.figures==='off')selector.hidden=true
   const changed=game?.revision!==g.revision
   seat=me;game={revision:g.revision,question:g.question,auto:g.auto}
   routes=g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]
@@ -238,9 +248,27 @@ export function board(root,C,select,move,loadCard,warn){
  // Uma única ficha por identidade na mesa. O mesmo grafo e esqueleto
  // são religados à base quando a distribuição das peças muda.
  const available=fetch('/figures.json').then(r=>r.json()).catch(()=>[])
- const figures=new Map(),glb=new GLTFLoader()
+ const figures=new Map(),glb=new GLTFLoader(),playing=new Map(),lastStats=new Map()
+ const selector=document.createElement('select')
+ selector.setAttribute('aria-label','Animação da miniatura');selector.id='motionClip';selector.hidden=true
+ root.querySelector('.camera').append(selector)
+ let inspected
+ const clipNames={idle:'Repouso',trigger:'Ativação',delayed:'Atraso',insanity:'Insanidade',death:'Derrota',Respiracao_local:'Respiração local'}
+ function play(m,name,repeat=false){
+  const clip=m.animations.find(c=>c.name===name)
+  if(!clip)return
+  m.mixer.stopAllAction()
+  const action=m.mixer.clipAction(clip).reset()
+  if(!repeat){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true}
+  action.play();m.mixer.update(0)
+  m.time=performance.now();m.single=!repeat;m.action=action
+  el.dataset.clip=name;el.dataset.clipTime='0'
+  if(inspected===m)selector.value=name
+  idle()
+ }
+ selector.onchange=()=>{if(inspected)play(inspected,selector.value,['idle','Respiracao_local'].includes(selector.value))}
  function model(id){
-  if(!figures.has(id))figures.set(id,glb.loadAsync('/art/'+id+'.glb').then(({scene:figure,animations})=>{
+  if(!figures.has(id))figures.set(id,available.then(ids=>ids.includes(id+'-anim')?glb.loadAsync('/art/'+id+'-anim.glb').catch(()=>glb.loadAsync('/art/'+id+'.glb')):glb.loadAsync('/art/'+id+'.glb')).then(({scene:figure,animations})=>{
    figure.updateMatrixWorld(true)
    const bounds=new T.Box3().setFromObject(figure,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
    if(!size.y||!Number.isFinite(size.y))throw Error('escala')
@@ -249,9 +277,8 @@ export function board(root,C,select,move,loadCard,warn){
    figure.position.set(-center.x*scale,.35-bounds.min.y*scale,-center.z*scale)
    figure.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false;m.frustumCulled=false}})
    const mixer=new T.AnimationMixer(figure)
-   const idle=animations.find(a=>/respira|idle/i.test(a.name))
-   if(idle)mixer.clipAction(idle).play()
-   return {figure,mixer,idle}
+   const base=animations.find(a=>a.name==='idle')||animations.find(a=>/respira/i.test(a.name))
+   return {figure,mixer,base,animations}
   }).catch(()=>{warn('Miniatura indisponível. Mantendo a peça de papel.');return null}))
   return figures.get(id)
  }
@@ -262,12 +289,20 @@ export function board(root,C,select,move,loadCard,warn){
   const m=await model(id)
   if(!m||version!==figureVersion||obj.parent!==pieces)return
   obj.remove(stand);obj.add(m.figure);el.dataset.model=id
-  el.dataset.clip=m.idle?.name||'static'
+  playing.set(id,m)
+  if(!m.action&&m.base)play(m,m.base.name,true)
+  if(!m.base)el.dataset.clip='static'
   render()
  }
  function inspect(key){
   const obj=pieces.children.find(p=>p.userData.key===key)
   if(!obj)return
+  inspected=playing.get(obj.userData.hero)
+  selector.hidden=!inspected||!el.dataset.model||minimal()
+  if(!selector.hidden){
+   selector.replaceChildren(...inspected.animations.map(c=>new Option(clipNames[c.name]||c.name,c.name)))
+   selector.value=el.dataset.clip
+  }
   preset=''
   controls.target.copy(obj.position).y+=1.8
   camera.position.copy(controls.target).add(new T.Vector3(1.6,1.35,5.7).applyAxisAngle(new T.Vector3(0,1,0),obj.rotation.y))
@@ -276,10 +311,16 @@ export function board(root,C,select,move,loadCard,warn){
  function idle(){
   clearTimeout(idleTimer)
   if(!el.isConnected||minimal()||document.hidden||camera.position.distanceTo(controls.target)>20||!el.dataset.model)return
-  for(const obj of pieces.children)if(obj.userData.hero&&figures.has(obj.userData.hero)){
-   figures.get(obj.userData.hero).then(m=>{if(m?.idle&&m.figure.parent===obj){m.mixer.setTime(performance.now()*.001*speed());render()}})
+  const now=performance.now()
+  for(const m of playing.values()){
+   if(m.figure.parent?.parent!==pieces||!m.action)continue
+   m.mixer.update(Math.min(.1,(now-m.time)/1000)*speed())
+   m.time=now
+   el.dataset.clipTime=m.action.time.toFixed(3)
+   if(m.single&&!m.action.isRunning()&&m.action.getClip().name!=='delayed'&&m.action.getClip().name!=='death')return play(m,m.base.name,true)
   }
-  idleTimer=setTimeout(idle,55)
+  render()
+  idleTimer=setTimeout(idle,34)
  }
  controls.addEventListener('change',idle)
  document.addEventListener('visibilitychange',idle)

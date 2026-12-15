@@ -71,6 +71,11 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - O Observador Sem Olhos não bloqueia ações, o Ritualista do Oculto é elusivo e a Melodia Cativante permite defender engajado e repartir sucessos entre exaustão e remoção de perdição.
 - Passaram os 67 testes anteriores, três novos do motor e os dois novos do Playwright Test. A regressão `npm.cmd run browser` passou com mouse e toque. Inspecionada `artifacts/acoes-abertas.jpg`. Revalidar em conjunto ao fim. Ainda falta integrar ao GLB as amostras do Unity e ampliar os encontros.
 
+## Clipes de Agnes
+
+- Conversão concluída no GLB opcional, preservando o original. Verificado que delayed é pose fixa. O ensaio inicial revelou uma falha de inicialização do carregador, corrigida antes da nova execução. O Playwright Test passou com os cinco clipes, peão, dados e modo econômico. Conferidas visualmente as capturas de repouso e ativação.
+- O procedimento e as escolhas de reprodução estão em MINIATURAS.md. Próxima etapa, escolhas de turno e encontros.
+
 ## Pendências e próximas etapas
 
 1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.
