@@ -203,7 +203,8 @@ export function board(root,C,select,move,loadCard,warn){
      animate(520,t=>{obj.scale.setScalar(.15+.85*t);obj.position.y=.21+2*(1-t)**2})
     }else if(before&&before.spot!==spot){
      const start=new T.Vector3(C.spots[before.spot][0],.21,C.spots[before.spot][1]),end=obj.position.clone()
-     animate(530,t=>{if(drag?.obj!==obj){obj.position.lerpVectors(start,end,t*t*(3-2*t));obj.position.y+=Math.sin(t*Math.PI)*1.25}})
+     obj.userData.destination=end
+     animate(530,t=>{if(drag?.obj!==obj&&!obj.userData.picked){obj.position.lerpVectors(start,end,t*t*(3-2*t));obj.position.y+=Math.sin(t*Math.PI)*1.25}})
     }
     mesh(obj,shape('CylinderGeometry',.88,.96,.23,40),material(entry.color),.12)
     mesh(obj,shape('CylinderGeometry',.76,.8,.15,40),material(0x201f1b),.29)
@@ -280,7 +281,8 @@ export function board(root,C,select,move,loadCard,warn){
    controls.enabled=false;el.setPointerCapture(e.pointerId)
    drag={obj,x:e.clientX,y:e.clientY};return
   }
-  controls.enabled=false;el.setPointerCapture(e.pointerId);drag={obj,origin:obj.position.clone(),x:e.clientX,y:e.clientY};highlight(obj.userData.key)
+  obj.userData.picked=true
+  controls.enabled=false;el.setPointerCapture(e.pointerId);drag={obj,origin:(obj.userData.destination||obj.position).clone(),x:e.clientX,y:e.clientY};highlight(obj.userData.key)
  },true)
  el.addEventListener('pointermove',e=>{
   const obj=hit(e);el.style.cursor=drag?'grabbing':obj?'grab':'default';root.querySelector('.hint').textContent=obj?.userData.name||obj?.userData.type||C.people[obj?.userData.hero]?.name||C.labels[nearest()]||nearest()||''
@@ -299,5 +301,5 @@ export function board(root,C,select,move,loadCard,warn){
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
  el.addEventListener('contextmenu',e=>{e.preventDefault();const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
- return {inspect,idle,rebuild:g=>{signature='';update(g)},view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
+ return {settled:()=>!animations.size&&!moving.size,inspect,idle,rebuild:g=>{signature='';update(g)},view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality}
 }
