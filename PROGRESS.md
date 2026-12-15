@@ -82,6 +82,12 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Cobrando Favores renova o saldo a cada turno de ação e testa Influência. O servidor gasta o crédito antes do dinheiro pessoal, inclusive em compras, recrutamento, movimento e custos opcionais. Trocas usam apenas dinheiro pessoal.
 - Passaram os 70 testes existentes, dois novos do motor e dois novos no Chrome, incluindo recarga. Conferida a captura artifacts/molly.jpg. Próximos passos são o espaço virtual de Andarilho e os encontros comuns.
 
+## Andarilho
+
+- Peter escolhe entre seu espaço e um adjacente. A carta guarda a origem e o turno. A vizinhança visitada determina a pilha, a anomalia, a pista e a penalidade de um dado em testes, sem mover a peça. O modificador aparece na prévia e expira com o encontro.
+- Motor e Playwright Test passaram na visita da Rua Arborizada 2 à Estação Ferroviária, com recarga durante o teste. Validados destino não adjacente, pista, limite de rodada e posição após resolver. Captura em artifacts/andarilho.jpg.
+- Próxima etapa, 40 cartas comuns de vizinhança e respectivos ramos.
+
 ## Pendências e próximas etapas
 
 1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.

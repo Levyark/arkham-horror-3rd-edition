@@ -196,9 +196,15 @@ function resolveMyth(g,p,i){
  g.mythDetail=detail
  return [myth[i].name,detail].filter(Boolean).join(' · ')
 }
+function walk(g,i){
+ const p=g.players[i]
+ if(!g.auto||g.phase!==2||g.turn!==i||p.encounter||p.defeated||creatures.blocks(g,i))return []
+ if(!kit.list(g,i).some(r=>r.name==='Andarilho'&&!r.spent))return []
+ return (adjacent[p.spot]||[]).filter(s=>s!==creatures.closedSpot(g))
+}
 function gain(g,i,c){
  const {deck,nb}=cards[c.key]
- check(deck==='eventos'&&spots[g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.')
+ check(deck==='eventos'&&spots[c.walkFrom?c.encounter:g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.')
  const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb)
  check(t,'Ajuste a pista manualmente')
  remove(g,t);g.players[i].stats.Pistas++
@@ -450,14 +456,20 @@ function act(g,i,m){
  case 'encounter':{
   turn()
   if(g.auto)check(!p.defeated&&(g.house||g.phase===2&&g.turn===i&&!p.encounter&&!creatures.blocks(g,i)),'Encontro indisponível. Confira a fase, o turno e o engajamento.')
-  const nb=spots[p.spot][2];p.encounter=true
+  const spot=m.spot??p.spot
+  if(spot!==p.spot){
+   check(m.hand&&walk(g,i).includes(spot),'Andarilho exige um espaço adjacente disponível e só pode ser usado uma vez por rodada.')
+   kit.state(g,i,kit.list(g,i).find(r=>r.name==='Andarilho')).roundUsed=g.round
+  }
+  const nb=spots[spot][2];p.encounter=true
   if(nb==='futuro'){
    check(g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='9'),'Confira a carta 9.')
    flow.harm(g,i,0,2,'O Futuro');return 'O Futuro · sofreu dois horrores'
   }
   const d=anomaly(g,nb)?'anomalias':nb
   const result=draw(g,d,i,m.hand?'Mão':'Mesa')
-  g.table.at(-1).encounter=p.spot
+  const c=g.table.at(-1);c.encounter=spot
+  if(spot!==p.spot){c.walkFrom=p.spot;c.walkTurn=g.turnId}
   return result
  }
  case 'fetch':{turn();const d=m.deck;check(['arquivo','especiais'].includes(d));const key=take(g,d,c=>c.name===m.name);put(g,key,d==='arquivo'?'Códice':'Mesa');return `${labels[d]} · ${m.name}`}
@@ -539,7 +551,8 @@ export function view(g,i){
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):{i:encounter.i}):null
- visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&c.encounter===g.players[i].spot&&!c.manualTest&&section(cards[c.key].tts,c.encounter))?.id??null:null
+ visible.walk=walk(g,i)
+ visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot)&&!c.manualTest&&section(cards[c.key].tts,c.encounter))?.id??null:null
  visible.bonusAction=g.bonusAction||null
  visible.undo=historyView(g,i);visible.pending=steps?.length||0
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))

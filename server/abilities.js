@@ -88,8 +88,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   return true
  }
- function area(g,i){return spots[g.players[i].spot][2]}
- const countDoom=(g,i)=>g.tokens.filter(t=>t.type==='Perdição'&&t.spot===g.players[i].spot).length
+ function area(g,i){return spots[kit.location(g,i)][2]}
+ const countDoom=(g,i)=>g.tokens.filter(t=>t.type==='Perdição'&&t.spot===kit.location(g,i)).length
  function value(g,i,r){
   const p=g.players[i]
   if(r.bonus==='clues'||r.name==='Alice Luxley')return p.stats.Pistas+kit.clues(g,i)
@@ -223,6 +223,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   const l=skill==='Livre'||!g.auto?{selected:[],hands:0,bonus:0,used:[],context,threshold:5}:prepare(g,i,skill,context,m,spell)
   const base=skill==='Livre'?0:kit.skill(g,i,skill)
+  const walker=skill!=='Livre'&&kit.walking(g,i)
+  if(walker){mod--;l.names.push('Andarilho · −1 dado em '+walker.encounter)}
   check(Number.isInteger(base)&&Number.isInteger(mod))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
   delete l.options

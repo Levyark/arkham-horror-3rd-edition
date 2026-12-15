@@ -77,7 +77,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
   const steps=c&&cards[c.key].deck==='eventos'&&section(cards[c.key].tts,c.encounter)
-  check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&c.encounter===g.players[i].spot,'Evento indisponível neste local.')
+  check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Evento indisponível neste local.')
   check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
   g.liveRoll=null
   g.story={i,id,spot:c.encounter,steps:structuredClone(steps),notes:[],got:false}

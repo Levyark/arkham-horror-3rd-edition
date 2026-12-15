@@ -200,7 +200,7 @@ function render(){
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
- if(modal.open&&['story','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
+ if(modal.open&&['walk','story','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat'].includes(panel))refresh()
  hydrate()
 }
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
@@ -275,7 +275,7 @@ function cardBody(c){
   return `<div class="reader">${cardImage(c,'read')}<div>${btn('zoom','Ampliar')}${btn('open','Ver histórico','timeline')}</div></div>`
  }
  const use=(op,label)=>btn('use',label,op),monster=c.deck==='monstros'
- return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>Resolva o trecho do seu local antes de devolver a carta.</p>'+(g.guidedEvent===c.id?btn('story','Resolver o evento',c.id,'primary wide'):g.story?.id===c.id?btn('open','Continuar o evento','story','primary wide'):''):''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small>${fx.shop(g,c)}<div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
+ return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>'+(c.walkFrom?'Andarilho · −1 dado por teste. Peão em '+esc(c.walkFrom):'Resolva o trecho do seu local antes de devolver a carta.')+'</p>'+(g.guidedEvent===c.id?btn('story','Resolver o evento',c.id,'primary wide'):g.story?.id===c.id?btn('open','Continuar o evento','story','primary wide'):''):''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small>${fx.shop(g,c)}<div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
 }
 const players=()=>options(g.players.map((p,i)=>[i,p.name]),me)
 function decksPanel(){
@@ -314,6 +314,10 @@ function content(){
   </section><div class="row">${btn('rejectRule','Cancelar')}${btn('acceptRule',bad?'Executar mesmo assim':'Pagar $'+r.cost+' e mover','','primary')}</div>`]
  }
  case 'timeline':return timeline()
+ case 'walk':return ['Andarilho',`<p>Escolha onde resolver o encontro. Seu peão fica em ${esc(own().spot)}.</p>
+ ${btn('meet','Aqui · '+esc(own().spot),'','primary wide')}
+ <h3>Espaço adjacente · −1 dado por teste</h3>
+ ${g.walk.map(s=>btn('meet',esc(s),s,'wide')).join('')}`]
  case 'story':return encounterPanel()
  case 'plan':return planPanel()
  case 'decision':return fx.decision(g,me)
@@ -527,7 +531,10 @@ document.addEventListener('click',async e=>{
  case 'reveal':return send('chapter',{step:'reveal',id:v,retreat:$('retreat')?.value})
  case 'addMyth':return send(a,{index:+$('extra').value})
  case 'event':send(a,{kind:v});return close()
- case 'encounter':tab='Minha mão';return send(a,{hand:true})
+ case 'encounter':
+  if(g.walk.length)return open('walk')
+  tab='Minha mão';return send(a,{hand:true})
+ case 'meet':tab='Minha mão';return send('encounter',{hand:true,spot:v||undefined,expected:g.revision})
  default:send(a)
  }
 })

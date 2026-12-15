@@ -34,6 +34,7 @@ dice('Daniel Chesterfield','pact','Rerrole dados e receba um pacto se necessári
 dice('Busca por Isabelle','isabelle','Sofra um dano e um horror para rerrolar dados.')
 dice('Gêmeas .45 da Jenny|Derringer .41','plus','No ataque, some 1 a um dado.',{during:'Atacar',once:false})
 dice('Gato de Rua','cat','Descarte para obter dois sucessos na evasão.',{during:'Evadir',once:false})
+rule('Andarilho','Uma vez por rodada, resolva o encontro adjacente com um dado a menos.',{once:true})
 rule('Alice Luxley','Antes de rolar, acrescente um dado por pista sua ou na vizinhança.',{when:'before',once:true})
 rule('Relógio de Bolso|Gabriel Carillo','Uma ação extra por turno.',{extra:1})
 rule('Colete à Prova de Balas','Ao receber dois danos ou mais nesta carta, evite um.',{once:true,when:'harm'})
@@ -211,9 +212,11 @@ export function inventory(catalog,cards,decks){
   g.players.forEach((q,j)=>{if(i!==j&&q.spot===p.spot&&q.focus.includes(key)&&has(g,j,'Sinergia'))value++})
   return value
  }
- const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[g.players[i].spot][2]).length
+ const walking=(g,i)=>g.phase===2&&g.turn===i&&g.table.find(c=>c.owner===i&&c.walkFrom&&c.encounter&&c.walkTurn===g.turnId)
+ const location=(g,i)=>walking(g,i)?.encounter||g.players[i].spot
+ const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[location(g,i)][2]).length
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
  const sameDistrict=(g,i,j)=>{const a=spots[g.players[i].spot][2];return !['ruas','futuro'].includes(a)&&a===spots[g.players[j].spot][2]}
- return {sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ return {walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

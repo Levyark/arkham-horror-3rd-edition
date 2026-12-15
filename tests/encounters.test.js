@@ -5,18 +5,22 @@ import {catalog,lobby,join,apply,preview,view} from '../server/engine.js'
 import {section} from '../server/encounters.js'
 const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
 const play=(g,a,data={},i=0)=>apply(g,i,{a,...data})
-function setup(tts,spot,hero){
+function setup(tts,spot,hero,origin){
  const key=decks.eventos.find(k=>cards[k].tts===tts),nb=cards[key].nb
  let g=lobby('LOCAL')
  join(g,'Um');join(g,'Dois')
- if(hero)g=play(g,'hero',{hero,choice:0})
+ if(hero)g=play(g,'hero',{hero,choice:origin?1:0})
  g=play(g,'start')
- g.phase=2;g.players[0].spot=spot
+ g.phase=2;g.players[0].spot=origin||spot
  Object.assign(g.players[0].stats,{Dinheiro:12,Espólios:1})
  g.tokens=[{type:'Pista',spot:nb,id:'pista'}]
  for(const piles of [g.piles,g.discards])for(const d in piles)piles[d]=piles[d].filter(k=>k!==key)
  g.piles[nb].unshift(key)
- g=play(g,'encounter',{hand:true})
+ if(origin){
+  assert.ok(view(g,0).walk.includes(spot))
+  assert.throws(()=>play(g,'encounter',{hand:true,spot:'Cemitério'}),/adjacente/)
+ }
+ g=play(g,'encounter',{hand:true,spot})
  const c=g.table.at(-1)
  assert.equal(c.key,key)
  assert.equal(view(g,0).guidedEvent,c.id)
@@ -149,4 +153,19 @@ test('Greve volta à oferta sem permitir outro teste e sem duplicar a compra',()
  g=pick(g,'',{ids:[slot.id]})
  assert.equal(g.players[0].stats.Dinheiro,11)
  assert.equal(g.players[0].stats.Pistas,1)
+})
+test('Andarilho testa no local visitado e recebe a pista sem deslocar o peão',()=>{
+ const from='Rua Arborizada 2',dest='Estação Ferroviária'
+ let g=setup(1914,dest,'peter-chamine',from)
+ const cmd={a:'storyChoice',value:'test',expected:g.revision}
+ assert.equal(preview(g,0,cmd).mod,-1)
+ g=apply(g,0,cmd)
+ assert.equal(g.roll.mod,-1)
+ g=resolve(structuredClone(g),1)
+ assert.equal(g.players[0].spot,from)
+ assert.equal(g.players[0].stats.Pistas,1)
+ assert.equal(g.tokens.length,0)
+ assert.equal(preview(g,0,{a:'roll',skill:'Influência',mod:0}).mod,0)
+ g.players[0].encounter=false
+ assert.deepEqual(view(g,0).walk,[])
 })

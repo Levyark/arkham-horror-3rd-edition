@@ -32,11 +32,12 @@ async function resume(p,session){
  await p.goto('/?e2e#'+session.code)
  await expect(p.locator('#side')).toBeVisible()
 }
-async function startEvent(p,tts,spot,count=1){
+async function startEvent(p,tts,spot,count=1,origin){
  const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
  const [owner,...others]=seededRoom(g=>{
   const key=decks.eventos.find(k=>cards[k].tts===tts),nb=cards[key].nb
-  g.phase=2;g.players[0].spot=spot;g.players[0].stats.Dinheiro=9
+  if(origin)g=apply(g,0,{a:'hero',hero:'peter-chamine',choice:1})
+  g.phase=2;g.players[0].spot=origin||spot;g.players[0].stats.Dinheiro=9
   g.tokens=[{type:'Pista',spot:nb,id:'pista'}]
   for(const piles of [g.piles,g.discards])for(const name in piles)piles[name]=piles[name].filter(k=>k!==key)
   g.piles[nb].unshift(key)
@@ -47,6 +48,10 @@ async function startEvent(p,tts,spot,count=1){
  },count)
  await resume(p,owner)
  await click(p,'encounter')
+ if(origin){
+  await expect(p.locator('#modal')).toContainText('Andarilho')
+  await shot(p,'andarilho');await click(p,'meet',spot)
+ }
  await click(p,'story')
  return others
 }
@@ -406,4 +411,13 @@ test('Favores testa Influência no início sem gastar ação',async({page:p})=>{
  await shot(p,'favores');await click(p,'resolve')
  await expect(button(p,'resolve')).toHaveCount(0)
  await expect(p.locator('#side')).toContainText('0/2')
+})
+test('Andarilho visita a estação a partir da rua e aplica a penalidade',async({page:p})=>{
+ await startEvent(p,1914,'Estação Ferroviária',1,'Rua Arborizada 2')
+ await click(p,'storyChoice','test')
+ await expect(p.locator('#modal')).toContainText('Andarilho · −1 dado')
+ await click(p,'throw');await expect(p.locator('#cost')).toBeVisible()
+ await p.reload();await click(p,'resolve')
+ await expect(p.locator('#feed')).toContainText(/pista recebida|evento reinserido/)
+ await expect(p.locator('#side')).toContainText('Rua Arborizada 2')
 })

@@ -42,9 +42,10 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   }
   return paths
  }
+ const closedSpot=g=>g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
  function travelMap(g,i,range){
   const p=g.players[i],free=range??kit.mod(g,i,'move',2),limit=range??free+2
-  const barrier=g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
+  const barrier=closedSpot(g)
   const unobserved=kit.has(g,i,'Manto Esfarrapado')||kit.has(g,i,'Discreta')||kit.mod(g,i,'hidden')
   const stop=s=>s===barrier||!unobserved&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive&&!info(g,c).observer)
   return {free,limit,barrier,safe:routes(p.spot,stop),all:routes(p.spot)}
@@ -213,5 +214,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    at(c,dest);report(g,label(c)+' → '+dest)
   }
  }
- return {isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }
