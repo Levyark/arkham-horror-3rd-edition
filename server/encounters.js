@@ -154,7 +154,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
     finish(g);g.log.push({i:s.i,text:retire(g,s.i)});return
    case 'ride':{
     const spaces=creatures.moves(g,s.i,3).map(m=>m.spot)
-    if(spaces.length)creatures.queue(g,{type:'pickMove',i:s.i,title:'Carona · até três espaços ou permaneça onde está',spaces:[p.spot,...spaces]})
+    if(spaces.length)creatures.queue(g,{type:'pickMove',i:s.i,range:3,title:'Carona · até três espaços ou permaneça onde está',spaces:[p.spot,...spaces]})
     s.steps.shift();if(g.steps?.length)return
     continue
    }

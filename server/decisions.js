@@ -180,7 +180,7 @@ export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEf
   check(i===q.seat||i===0&&q.type==='pick'&&!q.personal,'Aguarde a decisão do jogador.')
   g.question=null
   if(q.type==='pick'){
-   const option=q.options.find(([v])=>v===m.value)
+   const option=q.options.find(([v])=>v===m.value)||(g.house&&t.type==='pickMove'?[m.value,m.value]:null)
    check(option,'Selecione uma opção disponível.')
    if([...social,'molly','mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){

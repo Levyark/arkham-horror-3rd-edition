@@ -24,7 +24,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   return select('patient',entries,'Recuperar')
  }
  function controls(g,i,r){
-  if(!fast(r))return ''
+  if(!fast(r)&&!r.review)return ''
   const p=g.players[i],op=r.op
   let fields=r.cost?pay(p,r):''
   if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
@@ -41,7 +41,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    const single=['plus','one','watcher','dream','carson'].includes(op)
    fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
   }
-  return `<div class="activation" data-id="${esc(r.id)}">${fields}${btn('activate',op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
+  return `<div class="activation" data-id="${esc(r.id)}">${r.review?'<p class="ruleHelp">⚠ '+esc(r.review)+'</p>':''}${fields}${btn('activate',r.review?'Revisar ação':op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
  }
  function entry(g,i,r){
   const status=r.spent&&r.once?'Usado nesta rodada':fast(r)?'Disponível':['before','beforeFocus'].includes(r.when)?'Antes do teste':r.when==='afterCollect'?'Após coletar recursos':r.when==='harm'?'Ao sofrer perdas':r.when==='shop'?'Na vitrine':r.once?'Uma vez por rodada':r.when?'Condicional':'Contínuo'

@@ -1,6 +1,6 @@
 # Progresso · Arkham Experimental
 
-Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
+Atualização de 15/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
 
 ## Etapas concluídas
 
@@ -19,10 +19,10 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 ## Estado e decisões
 
 - Azathoth se Aproxima permanece como cenário principal. A automação é parcial. A matriz de regras registra o escopo por investigador e referências.
-- Arquivos privados conferidos após a interrupção. O catálogo contém 32 fichas, 99 bens, 385 cartas e 65 páginas. O GLB de Agnes ocupa 3.603.496 bytes. A importação e a conversão já foram feitas nesta máquina.
+- Arquivos privados conferidos após a interrupção. O catálogo contém 32 fichas, 99 bens, 385 cartas e 65 páginas. O GLB base de Agnes ocupa 3.603.496 bytes e o animado ocupa 4.592.004 bytes. A importação e a conversão já foram feitas nesta máquina.
 - O servidor em Node.js valida resultados, mãos e custos. A prévia usa uma cópia privada da partida. A fila serializável aguarda o jogador responsável. O cliente Three.js representa o resultado recebido.
 - O anfitrião pode restaurar até 12 estados. O relógio exclui períodos sem conexões. Os testes usam bancos em `artifacts/`. Não usar `private/rooms.sqlite` para ensaios.
-- A respiração de Agnes é um ciclo novo. Os cinco clipes do Unity exigem retargeting. Consulte [MINIATURAS.md](MINIATURAS.md). Nenhum dado do mod, banco ou captura entra nos commits.
+- O GLB animado já usa as curvas amostradas do Avatar em Unity. O GLB base conserva a respiração alternativa. Consulte [MINIATURAS.md](MINIATURAS.md). Nenhum dado do mod, banco ou captura entra nos commits.
 
 ## Retomada após o limite de uso
 
@@ -95,8 +95,20 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Motor aprovado em 360 percursos comuns e 144 de eventos. No Chrome passaram os cinco exemplos de bairro, com recarga no Manicômio e arrasto na carona. A captura das Docas mostrou contraste baixo durante o hover e o CSS foi corrigido. Conferir novamente na bateria final.
 - Faltam os baralhos separados de ruas e anomalias, além de combinações avançadas. Próxima etapa, rever os avisos nos deslocamentos de cartas e a documentação para o bot.
 
+## Revisão de jogadas e Playwright MCP
+
+- A decisão de movimento especial aceita revisão quando o próprio jogador solta fora da área iluminada. A confirmação exige a mesma revisão, assento e decisão. A tela de recursos permite revisar ações de cartas bloqueadas pelo turno ou engajamento quando os demais requisitos estão presentes.
+- Passaram os 76 testes Node. No Playwright MCP, criada sala descartável na porta 4195. Conferidos os nove botões e a justificativa por falta de perdição. A exceção confirmada levou ao teste de Conhecimento, consumiu exatamente uma ação e removeu zero perdições. Console sem erros. Os servidores auxiliares foram encerrados.
+- Commits nesta sequência de desenvolvimento incluem 177ee55, 9721d35, 727913b, 170735d e f5527ac.
+
+## Testes integrados de 15/12/2026
+
+- A bateria inicial revelou que o aviso de uma carona longa mostrava a fase errada. A regra da ação comum sobrescrevia a regra da carta. Corrigida essa sobreposição e incluída a validação do motivo e do cancelamento.
+- Passaram 76 casos em `npm.cmd test`, a regressão isolada `npm.cmd run browser` com mouse, toque e reconexão e os 18 cenários de `npm.cmd run e2e` em Chrome, incluindo seis contextos, os cinco clipes e três finais preparados. Conferido o contraste nas Docas após correção e o alerta no teste de arrasto sobre a ficha vermelha. Capturas em `artifacts/docas-venda.jpg` e `artifacts/barreira.jpg`.
+- A verificação de ações abrange fase, turno, repetição, limite, engajamento, alvo, alcance e custo conforme o comando. A exceção vale para aquela revisão. Decisões privadas e pré-requisitos estruturais continuam protegidos.
+
 ## Pendências e próximas etapas
 
-1. Retomar pelo commit local que implementa Bonnie e os instrumentos. Verificar o estado do Git e evitar reimportar o catálogo. O próximo caso da matriz é Andarilho, de Peter. Antes de codificar, conferir o local temporário do encontro, a origem da pista, o modificador de um dado a menos e o retorno ao local físico.
-2. Ampliar os encontros comuns e as reações ainda assistidas. Verificar escolhas de Molly Maxwell e Cobrando Favores. A matriz mantém as 32 fichas em cobertura parcial.
-3. Percorrer uma campanha integral e testar reconexões em decisões complexas.
+1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados.
+2. Ampliar ruas, anomalias, manchetes, interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
+3. Percorrer uma campanha integral e testar dispositivos físicos. Manter bancos e arte privada fora do Git.

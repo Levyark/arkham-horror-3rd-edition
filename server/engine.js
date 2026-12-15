@@ -249,17 +249,34 @@ const actionList=['Mover','Coletar recursos','Concentrar','Defender','Atacar','E
 // As exceções são por comando e por revisão. Nunca dispensam controle do assento,
 // validação do alvo, propriedade de cartas ou decisões em curso.
 function review(g,i,m){
- if(!g.auto||g.status!=='game'||g.question||g.test||g.story)return
+ if(!g.auto||g.status!=='game')return
+ const q=g.question,t=g.steps?.[0]
+ const special=m.a==='answer'&&q?.destinations&&q.seat===i&&m.nonce===q.nonce&&t?.type==='pickMove'
+ if(!special&&(q||g.test||g.story))return
  let name,move,allowEngaged=false,issues=[]
+ if(special&&!q.destinations.includes(m.value)){
+  check(creatures.isSpace(m.value)||m.value==='O Futuro','Destino inválido.')
+  name=q.title
+  if(t.range){
+   move=creatures.journey(g,i,m.value,t.range)
+   issues.push(...move.issues)
+  }else if(m.value===creatures.closedSpot(g))issues.push('A ficha vermelha está protegida pela barreira da carta 7.')
+  else if(t.portal)issues.push('Encontrar Portal exige um espaço com perdição.')
+  if(!issues.length)issues.push('O destino está fora das opções deste efeito.')
+ }
  const p=g.players[i]
  if(['guided','action'].includes(m.a))name=m.name
  if(m.a==='trade'&&p.used.at(-1)!=='Trocar')name='Trocar'
  if(m.a==='exchange')name='Amigo de Verdade'
+ if(m.a==='chapter'){
+  const chapterActions={reveal:4,ritual:6,protect:7,enterFuture:8,transfer:9}
+  if(Object.hasOwn(chapterActions,m.step))name='Carta '+chapterActions[m.step]
+ }
  if(m.a==='activate'){
   const r=[...kit.list(g,i),...kit.talent(g,i)].find(r=>r.id===m.id)
   if(['action','attack','evade'].includes(r?.when)){name=powers.actionName(r);allowEngaged=r.op==='wither'}
  }
- if(name){
+ if(name&&!special){
   check(!p.defeated,'Substitua o investigador derrotado.')
   issues=restrictions(g,i,name,allowEngaged)
   if(name==='Mover'&&m.a==='guided'){
@@ -288,7 +305,7 @@ function review(g,i,m){
  const cost=move?Math.min(move.cost,funds(p)):0
  if(m.confirmRule!==true||m.expected!==g.revision){
   const e=Error(issues.join(' ')||'Confirme o pagamento do movimento.')
-  e.review={issues,cost,name,spot:m.spot,path:move?.path,revision:g.revision}
+  e.review={issues,cost,name,spot:special?m.value:m.spot,path:move?.path,revision:g.revision}
   throw e
  }
  if(issues.length)g.house=issues.join(' ')
@@ -562,6 +579,13 @@ export function view(g,i){
  visible.rumor=g.rumor?{id:g.rumor.id,name:g.rumor.name,kind:g.rumor.kind,count:g.rumor.count,effect:g.rumor.effect,surcharge:surcharge(g,i)}:null
  visible.resources=powers.view(g,i)
  visible.talents=powers.talents(g,i)
+ if(g.auto&&!g.test&&!g.question&&!g.story&&!g.bonusAction){
+  for(const r of [...visible.resources,...visible.talents]){
+   if(r.available||!['action','attack','evade'].includes(r.when))continue
+   const reasons=restrictions(g,i,powers.actionName(r),r.op==='wither')
+   if(reasons.length&&powers.canUse({...g,house:true},i,r))r.review=reasons.join(' ')
+  }
+ }
  visible.skills=Object.fromEntries(Object.keys(people[g.players[i].hero].skills).map(k=>[k,kit.skill(g,i,k)]))
  visible.moveLimit=kit.mod(g,i,'move',2)
  visible.wardEngaged=!!kit.mod(g,i,'wardEngaged')

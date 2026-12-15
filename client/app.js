@@ -208,7 +208,7 @@ const listCards=cards=>`<div class="cardgrid">${cards.map(cardButton).join('')}<
 const locations=selected=>`<select id="place">${options(Object.keys(C.spots).filter(s=>!C.tiles.slice(5).some(t=>t.tag===s)).map(s=>[s,C.labels[s]||s]),selected)}</select>`
 function move(key,place,adjust=false){
  const player=/^p\d+$/.test(key)
- if(player&&place===g.players[+key.slice(1)].spot)return
+ if(player&&place===g.players[+key.slice(1)].spot&&!g.question?.destinations)return
  if(!adjust&&player&&g.auto&&key==='p'+me){
   if(g.question?.destinations)return send('answer',{nonce:g.question.nonce,value:place})
   return send('guided',{name:'Mover',spot:place,expected:g.revision})

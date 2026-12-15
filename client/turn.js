@@ -90,7 +90,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const actions=`<div class="actionGrid">
    ${state('Mover','Mover · arraste no mapa','showMoves','',`<small>${g.moveLimit} grátis · até +2 por $1 cada</small>`)}
    ${state('Coletar recursos','Coletar $1','action')}
-   ${state('Concentrar','Concentrar',focus.length?'guided':'action','Concentrar',select('focusKey',focus)+(p.focus.length>=g.focusLimit&&p.focus.length?select('drop',p.focus.map(k=>[k,'Trocar '+k])):''))}
+   ${state('Concentrar','Concentrar',focus.length&&g.focusLimit?'guided':'action','Concentrar',select('focusKey',focus)+(p.focus.length>=g.focusLimit&&p.focus.length?select('drop',p.focus.map(k=>[k,'Trocar '+k])):''))}
    ${state('Defender',g.wardEngaged?'Defender · Melodia':'Defender · Conhecimento')}
    ${state('Analisar','Analisar · Observação')}
    ${state('Evadir','Evadir · Observação',here.some(c=>c.engaged===i)?'guided':'action')}

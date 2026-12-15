@@ -392,8 +392,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     }
    }
   }else if(op==='travel'||op==='portal'){
-   const spaces=op==='travel'?creatures.moves(g,i,hits+2).map(x=>x.spot):hits?[...new Set(g.tokens.filter(x=>x.type==='Perdição').map(x=>x.spot))]:[]
-   if(spaces.length)creatures.queue(g,{type:'pickMove',i,title:r.name+' · destino',spaces:[...new Set([p.spot,...spaces])]})
+   const spaces=op==='travel'?creatures.moves(g,i,hits+2).map(x=>x.spot):hits?[...new Set(g.tokens.filter(x=>x.type==='Perdição'&&x.spot!==creatures.closedSpot(g)).map(x=>x.spot))]:[]
+   if(spaces.length)creatures.queue(g,{type:'pickMove',i,range:op==='travel'?hits+2:null,portal:op==='portal',title:r.name+' · destino',spaces:[...new Set([p.spot,...spaces])]})
    if(op==='travel')trigger(g,i,'moved')
   }else if(hits){
    if(op==='bind'){check(enemy);creatures.setState(enemy,null,true)}
@@ -517,5 +517,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   pay(g.players[i],price)
   return price
  }
- return {actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
 }

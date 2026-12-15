@@ -219,6 +219,13 @@ test('A carona oferece até três espaços sem cobrar nem gastar ação',()=>{
  let g=pick(setup(966200,'Armazém'),'skip')
  const q=g.question
  assert.ok(q.destinations.includes('Armazém'))
+ const far='Estação Ferroviária'
+ const cmd={a:'answer',nonce:q.nonce,value:far}
+ assert.throws(()=>apply(g,0,cmd),e=>e.review.issues.some(s=>s.includes('alcance')))
+ assert.throws(()=>apply(g,1,{...cmd,expected:g.revision,confirmRule:true}),/decisão/)
+ const override=apply(g,0,{...cmd,expected:g.revision,confirmRule:true})
+ assert.equal(override.players[0].spot,far)
+ assert.match(override.log.at(-1).text,/Regra da mesa/)
  g=play(g,'answer',{nonce:q.nonce,value:q.destinations[1]})
  assert.equal(g.players[0].spot,q.destinations[1])
  assert.equal(g.players[0].stats.Dinheiro,12)
