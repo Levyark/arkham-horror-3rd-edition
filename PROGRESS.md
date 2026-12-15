@@ -43,8 +43,13 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 
 - Após os ajustes os oito cenários passaram novamente no Chrome e a regressão `npm.cmd run browser` passou no Edge. As capturas revisadas confirmaram seis retratos visíveis a 1280 × 800 e o trecho correto da carta 9 a 1280 × 720. Próxima etapa, concluir a revisão dos documentos.
 
+## Documentação de continuidade
+
+- O commit `b538ba0` registrou as telas de resultado e a verificação simultânea. Atualizados README, inventário, decisões, limitações, relatório e roteiro. O inventário físico confirma seis PDFs e 559 imagens WebP em `private/cards/`. Conferidos os links locais dos documentos, sem destino ausente.
+- Documentadas as consultas ao Context7, GitHub, Blender Bridge e Playwright MCP e as versões instaladas. Os artefatos locais continuam fora dos commits.
+
 ## Pendências e próximas etapas
 
-1. Atualizar os números antigos dos documentos de continuidade e manter as referências de pesquisa junto às decisões técnicas.
+1. Implementar as escolhas de concentração da Bonnie e dos instrumentos de Patrice e Peter, conferindo a ordem e o sigilo das decisões.
 2. Ampliar os efeitos de cartas que ainda dependem da mesa. Não considerar uma ficha concluída apenas pela seleção.
 3. Percorrer uma campanha integral e testar reconexões em decisões complexas.

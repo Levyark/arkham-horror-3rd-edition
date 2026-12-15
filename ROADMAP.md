@@ -31,8 +31,10 @@
 - [x] Ativação dos monstros, patrulha, engajamento, combate, evasão, derrota e substituição do investigador.
 - [x] Leitor de encontro com dados e descarte, desfechos #5 e #9, entrada e encontro no Futuro, acerto de contas dos cultistas.
 - [x] Decisões de ordem, presa, rota, aparição e perdição. Distribuição de perdas, descarte por limite e cura de aliados.
-- [x] Registro dos 110 recursos de Azathoth, avisos de ativação, testes de feitiços, efeitos de equipamentos, condições de uso e descontos na vitrine.
-- [ ] Automatizar textos condicionais de encontros, exceções de monstros, talentos de investigador e combinações restantes de cartas.
+- [x] Preparação de 32 fichas, 99 bens e 76 cartas de itens, aliados, feitiços e especiais. Avisos, prévia com mãos, efeitos temporários e descontos.
+- [x] Quatro rumores, elite conforme o grupo inicial e reações cooperativas.
+- [x] Roteiros de evento de Azathoth nos 72 trechos das 24 cartas, com alternativas manuais e resumo privado.
+- [ ] Automatizar textos condicionais de encontros comuns e anomalias, exceções de monstros, talentos de investigador e combinações restantes de cartas.
 - [ ] Variantes, modos de dificuldade e expansão gradual dos outros cenários.
 
 ## Marco 5 — UX e recursos · base entregue
@@ -40,19 +42,24 @@
 - [x] Tema inspirado no caso fornecido, arquivo, área de jogador, vitrine, chat e histórico.
 - [x] Carga sob demanda dos PDFs, cartas e faces; qualidade baixa e tela cheia.
 - [x] Descarte de eventos visível, indicação de espaço instável, WASD, atalhos, animações de cartas, perdição, pistas, anomalias, explosão de portais e sons opcionais.
-- [ ] Desfazer seguro, remapeamento de teclas e escolha de trajetos equivalentes do investigador.
+- [x] Reversão sincronizada das últimas 12 operações, alerta sobre revelações, cronômetro, histórico de partida, dados animados e painel final.
+- [x] Agnes em GLB com respiração local e opção de peão ilustrado.
+- [ ] Adaptar as animações do Avatar e verificar as demais miniaturas do acervo.
+- [ ] Remapeamento de teclas e escolha de trajetos equivalentes do investigador.
 
 ## Marco 6 — Verificação · base entregue
-- [x] 34 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
+- [x] 62 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
 - [x] Playwright com dois perfis em Chrome e Edge, três resoluções, salvamento, reconexão, privacidade e cartas 4, 6 e 7.
 - [x] Capturas para auditoria de layout, OCR do códice e registro visual local.
-- [ ] Aparelho móvel físico, rede LAN com firewall, queda brusca/crash do processo e carga com seis navegadores.
-- [ ] Checklist de conformidade por referência/edição e jornadas completas de vitória e derrota no navegador.
+- [x] Playwright Test com oito casos, incluindo seis contextos Chrome, compras, reinício da aba e telas de desfecho em estados preparados.
+- [ ] Aparelho móvel físico, rede LAN com firewall, queda brusca do processo e desempenho em seis dispositivos independentes.
+- [x] Matriz de implementação com fontes, fichas, limitações e testes em [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md).
+- [ ] Jornadas completas de vitória e derrota no navegador.
 
 ## Próximos passos prioritários
 
-1. Implementar os textos de eventos de Azathoth por espaço, com custos e escolhas conectados à fila de decisões.
+1. Usar a matriz para ampliar os bens e reações de investigadores e resolver os encontros comuns por espaço nas cinco vizinhanças.
 2. Completar as exceções de monstros, poderes dos investigadores, efeitos de pactos e condições.
-3. Cobrir decisões e desfechos de ponta a ponta em navegador, testar aparelho real e seis lugares simultâneos.
+3. Cobrir jornadas completas de ponta a ponta em navegador, testar aparelho real e dispositivos independentes.
 4. Prover exportação e restauração privadas com snapshot consistente e migração versionada.
 5. Avaliar LAN em rede controlada antes de considerar hospedagem.

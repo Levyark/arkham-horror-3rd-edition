@@ -3,7 +3,7 @@
 ## Fontes locais — originais não alterados
 
 - Save `AH BR com IA/Release/Versão 1.1 v8.json`: SHA-256 `42bba63919b7d61815e9402cb61d811d689214dacb4b5b1ec368f5654a16eb4e`; 10,056,425 bytes.
-- Cache TTS local (`Mods/Images`, `Mods/Models`), Acervo-do-Projeto-Arkham (site `dist/acervo`, inventário, documentos e banco/índices locais).
+- Cache TTS local (`Mods/Images`, `Mods/Models`, `Mods/Assetbundles`), Acervo-do-Projeto-Arkham (site `dist/acervo`, inventário, documentos e banco/índices locais).
 - Projeto externo Acervo apenas lido. Não usei requisições às URLs de Steam/UGC ou aos links da planilha; cache do próprio TTS e cópias do acervo locais.
 
 ## Extração principal
@@ -15,18 +15,19 @@
 | URLs UGC identificadas | 1.492 | Inclui recursos não utilizados; **não quer dizer que foram baixados**. |
 | URLs necessárias indisponíveis | 0 | Dentro do recorte de componentes importados, fonte encontrada no cache local. |
 | Peças do cenário | 12 | Cinco bairros e sete segmentos de rua; OBJ, diffuse, ângulo e posição. |
-| Cartas/fichas selecionadas | 384 | Códice, evento, monstro, bairros, ruas, anomalia, manchete, bens, especiais e condições. Faces extraídas para WebP, carregadas sob demanda. |
-| Investigadores usados | 11 | Jogo-base do acervo (variant=false); retrato, ficha e textos. |
-| Bens iniciais | 34 | Informações e faces disponíveis no acervo do investigador. |
-| Páginas indexadas | 43 | Aprenda a Jogar, Guia de Referência e FAQ; PDFs copiados localmente. |
+| Cartas/fichas selecionadas | 385 | Inclui O Observador. Códice, evento, monstro, bairros, ruas, anomalia, manchete, bens, especiais e condições. Faces extraídas para WebP, carregadas sob demanda. |
+| Fichas de investigador | 32 | 28 identidades e quatro variantes Recursive Echoes. Frente, verso, retratos, texto e preparação. |
+| Bens do acervo | 99 | Informações e faces disponíveis no acervo do investigador. |
+| Páginas indexadas | 65 | Aprenda a Jogar, Guia de Referência, FAQ, Calada da Noite, Sob Ondas Tenebrosas e Segredos da Ordem. |
+| Miniatura animada | 1 | Agnes Baker em GLB, 10.022 triângulos, 78 ossos e 3.603.496 bytes. [Procedimento](MINIATURAS.md). |
 | Repositório do Mito | 14 fichas | 3 perdição, 2 monstro, 2 pista, 2 manchete, 1 explosão, 1 acerto e 3 em branco (normal). |
 
 ## Arquivos privados gerados
 
 - `private/inventory.json`: lista de instâncias GUID/nome/tipo e sumário de recursos, hash do save e contadores.
-- `private/catalog.json`, `game.json`, `rules.json`: dados normalizados do recorte. `private/art/`: duas malhas OBJ e 12 texturas de mapa, ícones, retratos, pedestais e três PDFs indexados. `private/cards/`: 187,368,932 bytes em 557 arquivos WebP conforme a primeira importação (tamanho varia após recaptura), cobrindo faces frente/verso sem copiar o catálogo inteiro indiscriminadamente.
-- `private/rooms.sqlite` contém as salas reais. O Playwright usa exclusivamente `artifacts/browser.sqlite`.
-- `artifacts/*.png`: capturas sintéticas do Chrome a partir dos recursos locais. Não publicar.
+- `private/catalog.json`, `game.json`, `rules.json`: dados normalizados do recorte. `private/art/`: duas malhas OBJ e 12 texturas de mapa, ícones, retratos, pedestais e seis PDFs indexados. O arquivo `private/art/agnes-baker.glb` é opcional. A pasta `private/cards/` contém 559 imagens WebP, num total de 187.549.828 bytes na medição de 14/12/2026.
+- `private/rooms.sqlite` contém as salas reais. As suítes Playwright usam `artifacts/browser.sqlite` e `artifacts/playwright.sqlite`.
+- As capturas PNG e JPG de `artifacts/` foram produzidas com os recursos locais. Não publicar.
 
 ## Atualização de 13/12/2026
 

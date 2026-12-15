@@ -1,25 +1,29 @@
 # Arkham Horror Experimental
 
-Cliente 3D jogável em modo assistido/manual, criado a partir da cópia local do save **Versão 1.1 v8** e do Acervo do Projeto Arkham. Cenário piloto: **Azathoth se Aproxima**. A mesa é um aplicativo independente. Não usa Tabletop Simulator, Steam, Unity nem serviço de nuvem durante a partida. O servidor mantém o estado e os dados persistidos em SQLite. Até seis jogadores entram por código/link de convite.
+Cliente 3D jogável em modo assistido/manual, criado a partir da cópia local do save **Versão 1.1 v8** e do Acervo do Projeto Arkham. O cenário piloto é **Azathoth se Aproxima**. O cliente usa JavaScript, Three.js e WebGL. O servidor usa Node.js e WebSocket. A mesa é um aplicativo independente. Não usa Tabletop Simulator, Steam, Unity nem serviço de nuvem durante a partida. O servidor mantém o estado e os dados persistidos em SQLite. Até seis jogadores entram por código/link de convite.
 
 > Projeto experimental, privado, não oficial e não comercial. Arkham Horror, seus textos, imagens, nomes e componentes são de seus respectivos titulares. A associação atual com o mod de Levyark e o acervo local não implica licença para redistribuição. Os recursos protegidos estão intencionalmente fora dos commits do motor.
 
-## Iniciar (Windows)
+## Jogar nesta máquina
+
+Abra [INICIAR_JOGO.cmd](INICIAR_JOGO.cmd). A importação e a conversão de Agnes já foram feitas. Se uma versão anterior estiver rodando, encerre aquele servidor e reabra o iniciador. Para retomar uma sala use o mesmo perfil de navegador e endereço.
+
+## Primeira instalação em outra máquina Windows
 
 1. Instale Node.js 22.13 ou superior (testado no Node 26.14) e Python 3 com Pillow (`python -m pip install Pillow`), caso necessário.
 2. Na primeira configuração, rode `npm install` uma vez no diretório deste projeto.
 3. Coloque o save e o acervo local nos diretórios indicados em `tools/importar.py` e execute `python tools/importar.py`. O importador imprime o SHA-256 do save. Para outros caminhos, configure `AH_SAVE`, `AH_ACERVO` e `AH_TTS`.
 4. Abra `INICIAR_JOGO.cmd`. Ele inicia o servidor local e abre `http://127.0.0.1:4173`. O processo fica numa janela minimizada. Feche essa janela para parar.
-5. Em cada navegador, um jogador escolhe **Criar partida privada** ou usa **Entrar em partida** e informa o código da sala. Copie o convite pelo botão do lobby. No lobby, cada jogador seleciona investigador e bem opcional. O criador inicia.
+5. Em cada navegador, um jogador escolhe **Criar partida** ou usa **Entrar em partida** e informa o código da sala. Copie o convite pelo botão do lobby. No lobby, escolha entre 32 fichas, com 28 identidades e quatro variantes Recursive Echoes. Escolha os bens da preparação. Uma identidade só pode estar em jogo uma vez. O criador inicia.
 
 Também é possível usar `npm.cmd start`. A mesa requer os dados privados importados, incluindo as adjacências e os ícones desta versão. Se estiver atualizando uma instalação antiga, rode `python tools/importar.py` uma vez com o servidor parado. O importador preserva o banco de salas. Nesta cópia os arquivos já estão prontos. Não é preciso configurar a MiraiAPI.
 
 ## Primeira rodada
 
 1. Use **Escolher ação** no rodapé. O painel mostra os caminhos a partir da Estação Ferroviária. Mover até dois espaços é gratuito. O terceiro e o quarto custam $1 cada. Uma opção inicial é ir à Gazeta de Arkham e usar **Defender** para remover perdição. O arrasto livre continua disponível para posicionar peças sem registrar ação.
-2. Abra **Recursos** para consultar as cartas disponíveis. Os testes guiados já incluem os bônus compatíveis. Em **Equipamento**, desmarque do teste o que não pretende usar. Preencha o modificador somente com efeitos adicionais. Para a Cigarreira da Sorte, selecione um dado e clique em **+1 ao dado**. Confira os sucessos antes de **Aplicar resultado**.
+2. Abra **Recursos** para consultar as cartas disponíveis. Na prévia do teste, veja os bônus automáticos, escolha os opcionais e confira o limite de mãos. Os dados só são lançados após a confirmação. Preencha o modificador somente com efeitos adicionais. Para a Cigarreira da Sorte, selecione um dado e clique em **+1 ao dado**. Confira os sucessos antes de **Aplicar resultado**.
 3. Em **Monstros**, escolha **Resolver fase dos monstros**. O líder ou anfitrião confirma a ordem e os empates. Cada jogador distribui as perdas entre os próprios recursos e a ficha. O que ficar sem alocação vai para o investigador. O jogo aguarda as respostas antes de resolver o próximo ataque.
-4. Em **Encontros**, use **Resolver encontro** e leia o trecho do seu local. O leitor permite rolar os dados sem fechar a carta. Encerre pelo botão da própria carta. Ao obter uma pista de evento, selecione **Recebi a pista**. Um investigador engajado normalmente perde o encontro.
+4. Em **Encontros**, use **Resolver encontro** e leia o trecho do seu local. Para as 24 cartas de evento, escolha **Resolver o evento**. O jogo conduz custos, testes, compras, cura, pista e destino da carta. Dá para reabrir pelo rodapé ou retomar após recarregar. **Continuar manualmente** mantém o que já foi pago ou recebido. Nos encontros comuns, leia o trecho, use os dados do leitor e conclua pela carta. Use **Recebi a pista** apenas ao resolver um evento manualmente. Um investigador engajado normalmente perde o encontro.
 5. No **Mito**, cada jogador retira duas fichas, uma por vez. Resolva o texto adicional da carta antes da retirada seguinte. Se houver um investigador derrotado, abra sua ficha pelo avatar e selecione o sucessor durante esta fase.
 6. Na próxima fase de ação, use **Analisar** para passar pistas à ficha do cenário. Acompanhe o objetivo no rodapé e abra **Códice** para confirmar as transições. Os textos e desfechos continuam acessíveis nas cartas ampliadas.
 
@@ -27,22 +31,27 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 
 - Arraste o fundo para orbitar, use o botão direito para deslocar e a roda para aproximar ou afastar. Câmeras superior e isométrica e botão de centralização estão na mesa.
 - Selecione uma peça, escolha um destino pelo nome ou arraste-a para outro espaço. O menu **Peças** cria e retira marcadores. Cartas se revelam, viram, compram, são descartadas, retornam ao baralho e podem ser ampliadas.
-- **Ações** oferece movimento, concentração, defesa, análise, combate e troca de recursos. **Dados** usa CSPRNG e a regra comum de sucesso em 5 ou 6. Os rerrolamentos são controles assistidos; verifique custos de concentração, bênçãos/maldições e texto da carta.
-- **Encontro** compra em segredo. O leitor inspeciona a carta localmente. Depois use **Revelar**, **Recebi a pista**, **Sem pista · reinserir** ou entregue ou descarte conforme o texto. O conteúdo da mão só é enviado ao proprietário.
+- **Ações** oferece movimento, concentração, defesa, análise, combate e troca de recursos. **Dados** usa CSPRNG e a regra comum de sucesso em 5 ou 6. O estado Abençoado ou Amaldiçoado muda o limiar para 4 ou 6. Confira os custos de rerrolagens manuais e conclua o teste.
+- **Encontro** compra em segredo. Na resolução manual use **Revelar**, **Recebi a pista**, **Sem pista · reinserir** ou entregue ou descarte conforme o texto. O conteúdo da mão só é enviado ao proprietário.
 - **Mito** retira fichas pelo servidor. O anfitrião pode alternar entre automação parcial e manual, avançar fases, corrigir fichas, turno e vitória/derrota. Consulte **Códice** e o Compêndio, que contém texto indexado e acesso às páginas dos manuais.
 - **WASD** desloca a câmera na direção da vista. **1** e **2** alternam entre superior e isométrica. **Espaço** centraliza o seu investigador. **H** ou **?** abre a aba **Atalhos**. Use **R** para dados, **F** para ações, **E** para recursos, **V** para dano e horror e **I** para o descarte de eventos. O teclado respeita campos de texto e janelas abertas.
 - A carta pública ao lado do códice é a última do descarte de eventos. Clique nela ou no painel **Espaço instável** para ler e centralizar o espaço assinalado no mapa. Sem descarte, o local é a Estação Ferroviária.
 - Use **Dano e horror** para perdas simultâneas. Nos feitiços, escolha se quer pagar parte do custo com espólios. Os aliados e itens que atingem o limite de dano ou horror são descartados. A janela de decisão pode ser reaberta pelo aviso na mesa.
-- **Sala → Configurações** controla sons e animações neste navegador. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
+- Clique na **rodada** para ver tempo de jogo, jogadores, ações, registro e o resumo privado do seu último evento. O anfitrião pode desfazer até 12 comandos. Todos recebem o novo estado. Informações reveladas já podem ter sido vistas.
+- Selecione Agnes e clique em **Miniatura** para aproximar a câmera. **Sala → Configurações** permite usar o modelo local ou o peão ilustrado, escolher a qualidade e ajustar áudio, velocidade e movimento. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
 
-## Validação de 13/12/2026
+## Validação de 14/12/2026
 
-- `npm.cmd test` executa 34 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
+- `npm.cmd test` executa 62 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
 - `npm.cmd run browser` usa duas sessões para a partida e outra sala isolada para as cartas. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Chrome e Edge passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
+- `npm.cmd run e2e` executa oito cenários do Playwright Test, incluindo miniatura, dados, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
 - Os testes usam banco separado e guardam capturas em `artifacts/`. Os PDFs são acessíveis pelo Compêndio em `/art/` a quem tiver acesso ao servidor. As imagens de cartas da mão são servidas pelo WebSocket após verificação do jogador.
 
 ## Documentos
 
+- [PROGRESS.md](PROGRESS.md) ponto de retomada, decisões e últimas validações.
+- [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) matriz de regras, fontes, investigadores e lacunas.
+- [MINIATURAS.md](MINIATURAS.md) conversão local, conferência e alternativas gráficas.
 - [HANDOFF.md](HANDOFF.md) trabalho concluído e próximo ponto seguro de continuidade.
 - [ROADMAP.md](ROADMAP.md) etapas, progresso e ordem recomendada de evolução.
 - [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) fontes, quantitativos, cópias locais e limites de distribuição.
