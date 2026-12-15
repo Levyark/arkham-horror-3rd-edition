@@ -30,13 +30,13 @@ A ordem dos nomes já era 2 e 3, mas a captura da mesa mostrava a imagem 3 sob a
 
 - Node 26.14.0. Importação local com SHA-256 `42bba63919b7d61815e9402cb61d811d689214dacb4b5b1ec368f5654a16eb4e`, 385 cartas, 32 fichas de investigador, 99 bens, 12 peças, 65 páginas e nenhum recurso ausente. Não é preciso repetir a importação nesta cópia. Os originais e o Lua permanecem intactos.
 - `npm.cmd test` passou nos 62 casos. O teste de desfechos prepara estados e controla sucessos para cobrir as ramificações. O conjunto inclui os custos dos dez feitiços do baralho, alocação e retomada do ataque.
-- `npm.cmd run e2e` passou em quatro cenários no Chrome, incluindo recarga da Botica e da Estação.
-- `npm.cmd run browser` passou no Chrome nesta etapa e em revisão anterior com `$env:BROWSER='msedge'` no Edge, em perfis temporários. O Edge precisou rodar fora da sandbox local porque o processo encerrava ao iniciar. Os testes usam servidor efêmero em loopback e `artifacts/browser.sqlite`.
+- `npm.cmd run e2e` passou em oito cenários no Chrome. Inclui recarga da Botica e da Estação, seis contextos simultâneos, confirmação da seleção mesmo com chat e reconexão, sigilo dos ganhos e as três telas finais a partir de partidas preparadas.
+- `npm.cmd run browser` passou no Chrome e com `$env:BROWSER='msedge'` no Edge, em perfis temporários. O Edge precisou rodar fora da sandbox local porque o processo encerrava ao iniciar. Os testes usam servidor efêmero em loopback e `artifacts/browser.sqlite`.
 - Além das telas da partida, as capturas em `artifacts/` incluem `cigarreira.png`, `allocation.png`, `resources.png`, `anomaly.png` e `burst.png`.
 
 ## Retomada
 
-Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md). Priorize a cobertura de desfechos e seis lugares no navegador e os encontros comuns de Azathoth. Rode os testes de motor e de navegador após mudanças. Preserve `private/`, os bancos, os arquivos originais e as capturas fora do Git. Para instalar em outro ambiente, consulte [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) e as variáveis `AH_SAVE`, `AH_TTS` e `AH_ACERVO`.
+Leia [ROADMAP.md](ROADMAP.md) e [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md). Priorize as lacunas de poderes e os encontros comuns de Azathoth. O navegador já cobre seis lugares e os três finais, mas ainda falta a jornada integral. Rode os testes de motor e de navegador após mudanças. Preserve `private/`, os bancos, os arquivos originais e as capturas fora do Git. Para instalar em outro ambiente, consulte [INVENTARIO-RECURSOS.md](INVENTARIO-RECURSOS.md) e as variáveis `AH_SAVE`, `AH_TTS` e `AH_ACERVO`.
 
 ## 14/12/2026 · Fundação, preparação e testes
 

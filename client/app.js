@@ -25,7 +25,7 @@ function timeline(){
  const rows=g.players.map((p,j)=>`<section class="seat ${j===g.turn?'now':''}">${img(C.people[p.hero].portrait)}<div><b>${esc(p.name)} · ${esc(C.people[p.hero].name)}</b>
  <small>${p.defeated?'Derrotado':g.done.includes(j)?'Concluiu':g.turn===j?'Vez atual':'Aguarda'} · ${g.online.includes(j)?'online':'ausente'}</small></div><b>${g.phase===0?Math.max(0,(p.actionLimit??p.limit)-p.used.length)+' ações':g.phase===3?(p.myth||0)+'/2 fichas':''}</b></section>`).join('')
  const undo=g.undo?`<section class="rumor"><small>ÚLTIMA AÇÃO · ${g.undo.count}/12</small><p>${esc(g.undo.label)}</p>${g.undo.sensitive?'<p>Já houve uma revelação ou decisão sensível. Desfazer não apaga o que os jogadores viram.</p>':''}${btn('undo','Desfazer última ação')}</section>`:''
- return ['Partida · '+phases[g.phase],`<div class="pool">Rodada ${g.round}<strong data-clock></strong></div>${rows}
+ return ['Partida · '+phases[g.phase],`<div class="pool">Rodada ${g.round}<strong data-clock></strong></div><div class="${g.players.length>3?'fullParty':'partyRows'}">${rows}</div>
  <p>${g.pending+(g.story?1:0)} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):g.story?'Encontro de '+esc(g.players[g.story.i].name):'Sem decisão pendente'}</p>
  ${g.receipt?`<section class="rumor"><small>SEU ÚLTIMO EVENTO · RODADA ${g.receipt.round}</small><h3>${esc(g.receipt.spot)}</h3><p>${esc(g.receipt.notes.join(' · ')||'Sem ganhos ou custos')}${g.receipt.manual?' · Continuação manual':''}</p></section>`:''}
  ${g.question?btn('open','Ver decisão','decision'):''}${undo}${rumorPanel()}<h3>Linha do tempo</h3><div class="timeline">${events(g.log)}</div>`]
@@ -243,7 +243,28 @@ function encounterControls(){
  <div class="row dice">${dice(last,g.rolling)}</div><small>Desconte os custos das rerrolagens na ficha.</small>`:''}
  ${fx.inline(g,me)}${btn('open','Dano e horror','injury')}</section>`
 }
+function lastChapter(){
+ if(g.status==='game'||!g.ending)return
+ const number=g.ending==='Caos Cego'||g.ending==='Perdido no Tempo'?'9':g.ending.startsWith('Proteção sobre Arkham')?'5':null
+ return g.table.find(c=>c.zone==='Códice'&&c.name===number&&c.side==='back')
+}
+function finale(c){
+ const loss=g.status==='Derrota'
+ const passage=c.name==='5'?'Leia o verso da carta 5.':loss?'Leia o trecho inferior da carta 9.':'Leia o trecho superior da carta 9.'
+ const detail=c.name==='5'?'A barreira caiu e o epicentro foi protegido.':loss?'A perdição no cenário chegou a 13.':'O ritual reuniu as cinco pistas no Futuro.'
+ return `<div class="reader finale ${loss?'lost':''}">${cardImage(c,'read')}<div>
+ <small>AZATHOTH SE APROXIMA · ${esc(g.status).toUpperCase()}</small>
+ <h3>${esc(g.ending.split(' · ')[0])}</h3>
+ <p>${detail} ${passage}</p>
+ <div class="finalStats"><span>Rodada <b>${g.round}</b></span><span>Tempo <b data-clock></b></span><span>Perdição <b>${g.track.Perdição}</b></span></div>
+ <div class="row">${btn('zoom','Ampliar carta','','primary')}${btn('open','Ver histórico','timeline')}</div>
+ ${btn('open','Voltar ao códice','codex')}</div></div>`
+}
 function cardBody(c){
+ if(g.status!=='game'){
+  if(c.id===lastChapter()?.id)return finale(c)
+  return `<div class="reader">${cardImage(c,'read')}<div>${btn('zoom','Ampliar')}${btn('open','Ver histórico','timeline')}</div></div>`
+ }
  const use=(op,label)=>btn('use',label,op),monster=c.deck==='monstros'
  return `<div class="reader">${cardImage(c,'read')}<div>${c.encounter?'<h3>'+esc(c.encounter)+'</h3><p>Resolva o trecho do seu local antes de devolver a carta.</p>'+(g.guidedEvent===c.id?btn('story','Resolver o evento',c.id,'primary wide'):g.story?.id===c.id?btn('open','Continuar o evento','story','primary wide'):''):''}<small>${esc(C.labels[c.nb]||C.labels[c.deck]||c.zone)}</small>${fx.shop(g,c)}<div class="row">${use('flip','Virar')}${btn('zoom','Ampliar')}</div>${c.deck!=='cenario'?`<div class="row">${c.owner==null?use('hand','Minha mão'):use('public','Revelar')}${use('discard',c.encounter&&g.auto?(c.deck==='eventos'?'Sem pista · reinserir':'Concluir encontro'):'Descartar')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>${c.deck==='eventos'?`<h3>Encontro de evento</h3>${use('gain','Recebi a pista')}${c.encounter&&g.auto?'':use('retry','Reinserir entre três')}`:''}${monster?`<h3>Dano ${c.damage}</h3>${use('less','−')}${use('more','+')}${c.spot?btn('piece','Posicionar',c.id):use('map','No mapa')}<p>Vida ${c.monster.hp} · Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>${c.spot?`<strong>${ui.state(g,c)}</strong><div class="row">${btn('monsterState','Preparar','ready')}${btn('monsterState','Esgotar','exhausted')}${btn('monsterState','Engajar ao jogador abaixo','engaged')}</div>`:''}<p>Para derrotar manualmente, devolva ao topo e confira o espólio.</p>`:''}<div class="row"><select id="give">${players()}</select>${use('give','Entregar')}</div>${c.encounter&&c.owner===me&&!g.test?encounterControls():''}`:''}</div></div>`
 }
@@ -290,6 +311,12 @@ function content(){
  case 'sheet':{const h=C.people[arg];return [h.name,h.faces.map(f=>img(f.image,'wide')).join('')+h.assets.filter(n=>C.assets[n]).map(n=>btn('asset',esc(n),n)).join(' ')]}
  case 'asset':{const b=C.assets[arg],r=g.resources?.find(r=>r.id==='base:'+arg);return [esc(b.name),`<div class="reader">${img(b.image,'read')}<div><p class="prose">${esc(b.text)}</p>${b.reverse?'<details><summary>Outra face</summary>'+img(b.reverse.image,'wide')+'</details>':''}${r?btn('open',r.available?'Usar recurso':'Ver recursos','resources')+'<div class="row">'+btn('counter','−','-1')+'Contador · '+(own().counters?.[arg]||0)+btn('counter','+','1')+'</div>':''}</div></div>`]}
  case 'scenario':case 'codex':{
+  if(g.table&&g.status!=='game'){
+   const last=lastChapter()
+   return [esc(g.status)+' · Azathoth se Aproxima',`<div class="objective"><h3>${esc(g.ending||g.status)}</h3>
+   <div class="row">${last?btn('card','Ler desfecho · Arquivo #'+esc(last.name),last.id,'primary'):''}${btn('open','Ver histórico','timeline')}</div></div>
+   ${listCards(g.table.filter(c=>c.zone==='Códice'&&c.id!==last?.id))}`]
+  }
   const active=g.table?.filter(c=>['Códice','Cenário'].includes(c.zone));return ['Azathoth se Aproxima',active?`${rumorPanel()}${listCards(active)}${chapterPanel()}<div class="row">${btn('archive','Buscar no arquivo')}${btn('open','Diário','notes')}</div><p>Espaço instável · ${g.unstable.join(' e ')||'confira o descarte'}</p><p>Consulte o texto das cartas antes de aplicar cada efeito.</p>${eventsTools()}`:`<h3>Jogo base · 1 a 6 jogadores</h3><p>${C.tiles.slice(0,5).map(t=>t.label).join(' · ')}</p><p>Início na Estação Ferroviária. Preparação automática no modo normal. Encontros, combate e desfecho assistidos pelas cartas.</p>${btn('open','Investigar as regras','library')}`]
  }
  case 'chat':return ['Conversa',chatForm+events(g.chat)]

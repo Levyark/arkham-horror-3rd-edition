@@ -34,8 +34,17 @@ Atualização de 14/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - `npm.cmd test` passou nos 62 casos. `npm.cmd run e2e` passou em quatro cenários no Chrome. A Botica retomou a oferta ao recarregar e aplicou $1 e uma pista pela Lupa. O teste de Influência da Estação preservou o resultado ao recarregar. A captura `artifacts/evento-botica.jpg` confirmou o acesso à alternativa manual sem rolagem a 1280 × 720 após ajuste visual.
 - O painel de partida mostra o último evento privadamente. Uma mensagem de outro jogador não desmarca os itens escolhidos. A matriz foi atualizada. A regressão completa com `npm.cmd run browser` passou com código 0 no Chrome, inclusive reconexão e encerramento. Próximo passo técnico, cobrir no navegador seis assentos e as resoluções do códice.
 
+## Seis jogadores e desfechos
+
+- O commit local `e946192` contém a resolução de eventos. A suíte Playwright Test passou de quatro para oito cenários. Os oito passaram no Chrome.
+- Seis contextos simultâneos, com o modo econômico, confirmaram privacidade da carta, chat, recarga de um convidado com escolha pendente, persistência da seleção, descarte público idêntico e resumo restrito ao dono.
+- Os desfechos Proteção sobre Arkham, Caos Cego e Perdido no Tempo foram salvos, lidos e recarregados pelo navegador. Cada caso parte de uma sala preparada perto do desfecho. Nenhuma campanha completa foi simulada nesta etapa.
+- A inspeção de `artifacts/seis-assentos.jpg` e `artifacts/desfecho-future.jpg` levou à decisão de compactar a lista e destacar o trecho correto da carta final. A lista de quatro a seis jogadores agora usa duas colunas em telas amplas. O leitor final apresenta o resultado, a seção correta, rodada, tempo e perdição. Os comandos de mover ou descartar cartas ficam ocultos ao encerrar.
+
+- Após os ajustes os oito cenários passaram novamente no Chrome e a regressão `npm.cmd run browser` passou no Edge. As capturas revisadas confirmaram seis retratos visíveis a 1280 × 800 e o trecho correto da carta 9 a 1280 × 720. Próxima etapa, concluir a revisão dos documentos.
+
 ## Pendências e próximas etapas
 
 1. Atualizar os números antigos dos documentos de continuidade e manter as referências de pesquisa junto às decisões técnicas.
 2. Ampliar os efeitos de cartas que ainda dependem da mesa. Não considerar uma ficha concluída apenas pela seleção.
-3. Cobrir desfechos no navegador, seis perfis simultâneos e reconexões em decisões complexas.
+3. Percorrer uma campanha integral e testar reconexões em decisões complexas.

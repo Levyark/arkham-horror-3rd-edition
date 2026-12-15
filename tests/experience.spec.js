@@ -1,7 +1,7 @@
 import {test,expect} from 'playwright/test'
 import {existsSync,readFileSync} from 'node:fs'
 import {store} from '../server/store.js'
-import {apply} from '../server/engine.js'
+import {apply,view} from '../server/engine.js'
 const button=(p,cmd,value)=>p.locator('[data-cmd="'+cmd+'"]'+(value?'[data-v="'+value+'"]':'')).first()
 const click=(...args)=>button(...args).click()
 async function create(p,hero){
@@ -13,13 +13,28 @@ async function create(p,hero){
 }
 const shot=(p,name)=>p.screenshot({path:'artifacts/'+name+'.jpg',quality:90})
 // Só a preparação é semeada. Cada interação subsequente usa a sala via WebSocket.
-async function startEvent(p,tts,spot){
- const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+function seededRoom(setup,count=1){
  const db=store('artifacts/playwright.sqlite')
- let session
  try{
   const {room,seat,token}=db.enter({a:'create',name:'Aurora'})
-  const g=apply(room.game,0,{a:'start'})
+  const code=room.game.code,sessions=[{code,seat,token}]
+  for(let i=1;i<count;i++){
+   const {seat,token}=db.enter({a:'join',code,name:'Convidado '+i})
+   sessions.push({code,seat,token})
+  }
+  db.save(room,setup(apply(room.game,0,{a:'start'})))
+  return sessions
+ }finally{db.close()}
+}
+async function resume(p,session){
+ await p.goto('/')
+ await p.evaluate(s=>localStorage.rooms=JSON.stringify({[s.code]:s}),session)
+ await p.goto('/?e2e#'+session.code)
+ await expect(p.locator('#side')).toBeVisible()
+}
+async function startEvent(p,tts,spot,count=1){
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const [owner,...others]=seededRoom(g=>{
   const key=decks.eventos.find(k=>cards[k].tts===tts),nb=cards[key].nb
   g.phase=2;g.players[0].spot=spot;g.players[0].stats.Dinheiro=9
   g.tokens=[{type:'Pista',spot:nb,id:'pista'}]
@@ -28,14 +43,12 @@ async function startEvent(p,tts,spot){
   const slot=g.table.find(c=>c.zone==='Vitrine')
   const index=g.piles.itens.indexOf(decks.itens[0])
   if(index>=0)[slot.key,g.piles.itens[index]]=[g.piles.itens[index],slot.key]
-  db.save(room,g)
-  session={code:g.code,seat,token}
- }finally{db.close()}
- await p.goto('/')
- await p.evaluate(s=>localStorage.rooms=JSON.stringify({[s.code]:s}),session)
- await p.goto('/?e2e#'+session.code)
+  return g
+ },count)
+ await resume(p,owner)
  await click(p,'encounter')
  await click(p,'story')
+ return others
 }
 async function errors(p,list){
  p.on('pageerror',e=>list.push(e.message))
@@ -148,5 +161,110 @@ test('Estação · preparar os dados e concluir o evento após recarregar o test
  await click(p,'resolve')
  await expect(p.locator('#feed')).toContainText(/pista recebida|evento reinserido/)
  await expect(p.locator('#modal')).not.toBeVisible()
+ expect(log).toEqual([])
+})
+
+test('Seis assentos · sigilo, seleção durante o chat e descarte sincronizado',async({browser,baseURL})=>{
+ test.setTimeout(140000)
+ const log=[],contexts=[]
+ try{
+  const pages=[]
+  for(let i=0;i<6;i++){
+   const context=await browser.newContext({baseURL,viewport:{width:1280,height:800}})
+   contexts.push(context)
+   await context.addInitScript(()=>{localStorage.quality='low';localStorage.motion='off';localStorage.figures='off'})
+   const p=await context.newPage();await errors(p,log);pages.push(p)
+  }
+  const [a,...guests]=pages
+  const sessions=await startEvent(a,1915,'Botica de Curiosidades',6)
+  const lupa=a.locator('.storyReader label').filter({hasText:'Lupa'}).locator('input[name=acquire]')
+  await lupa.check()
+  const id=await a.locator('.storyReader img').getAttribute('data-card')
+  await Promise.all(guests.map((p,j)=>resume(p,sessions[j])))
+  for(const p of pages)await expect(p.locator('#top .avatar .live')).toHaveCount(6)
+  for(const p of guests){
+   await expect(p.locator('#tray')).toContainText('Aguardando resolução')
+   await expect(p.locator('[data-card="'+id+'"]')).toHaveCount(0)
+  }
+  const [b]=guests
+  await click(b,'feed','chat');await b.fill('#message','Prontos para a compra');await b.press('#message','Enter')
+  await expect(b.locator('#feed')).toContainText('Prontos para a compra')
+  await click(b,'feed','log');await b.reload()
+  await expect(b.locator('#tray')).toContainText('Aguardando resolução')
+  await expect(lupa).toBeChecked()
+  await click(a,'storyShop')
+  for(const p of pages){
+   await expect(p.locator('#feed')).toContainText('pista recebida')
+   await expect(p.locator('#unstable')).toContainText('Zona Norte')
+   await expect(p.locator('#unstable img')).toHaveAttribute('src',/^data:/)
+  }
+  const discard=await a.locator('#unstable img').getAttribute('data-card')
+  for(const p of guests)await expect(p.locator('#unstable img')).toHaveAttribute('data-card',discard)
+  await click(b,'open','timeline')
+  await expect(b.locator('#modal .seat')).toHaveCount(6)
+  await expect(b.locator('#modal')).not.toContainText('Lupa · −$1')
+  await expect(b.locator('#modal .seat').last()).toBeInViewport({ratio:1})
+  await shot(b,'seis-assentos')
+  expect(log).toEqual([])
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
+})
+
+function prepareEnding(g,key){
+ const act=(a,data={})=>g=apply(g,0,{a,...data})
+ const chapter=(step,data={})=>act('chapter',{step,...data})
+ const clearMonsters=()=>{
+  for(const c of view(g,0).table)if(c.monster)act('card',{id:c.id,op:'top'})
+ }
+ g.track.Perdição=key==='protect'?3:7
+ g.track.Pistas=8
+ chapter('early',{spot:view(g,0).leaderStreets[0]})
+ clearMonsters()
+ if(key==='protect'){
+  chapter('markers')
+  for(const secret of ['Vermelho','Azul']){
+   const t=g.tokens.find(t=>t.secret===secret)
+   g.players[0].spot=t.spot;act('clear')
+   chapter('reveal',{id:t.id})
+  }
+  clearMonsters()
+  chapter('ritual')
+  act('clear');g.players[0].spot=g.epicenter
+ }else{
+  chapter('future')
+  if(key==='loss')g.track.Perdição=12
+  else{
+   g.players[0].spot=g.epicenter
+   chapter('enterFuture')
+   g.futureClues=4;g.track.Pistas=1
+   chapter('transfer')
+   // Partida salva após rolar. A última reação e o resultado são confirmados na tela.
+   g.roll.dice.fill(6);g.roll.hits=g.roll.dice.length
+  }
+ }
+ return g
+}
+for(const [key,result,title,number] of [
+ ['protect','Vitória','Proteção sobre Arkham',5],
+ ['loss','Derrota','Caos Cego',9],
+ ['future','Vitória','Perdido no Tempo',9]
+])test('Desfecho · '+title,async({page:p})=>{
+ const log=[];await errors(p,log)
+ const [session]=seededRoom(g=>prepareEnding(g,key))
+ await resume(p,session)
+ if(key==='protect'){await click(p,'open','codex');await click(p,'chapter','protect')}
+ else if(key==='loss')await click(p,'stat','board|Perdição|1')
+ else await click(p,'resolve')
+ await expect(p.locator('#top .round')).toContainText(result)
+ await expect(p.locator('#modal .objective')).toContainText(title)
+ const card=p.locator('#modal [data-cmd=card]').filter({hasText:'Arquivo #'+number})
+ await card.click()
+ await expect(p.locator('.finale h3')).toHaveText(title)
+ await expect(p.locator('.finale')).toContainText(key==='protect'?'verso da carta 5':key==='loss'?'inferior da carta 9':'superior da carta 9')
+ await expect(p.locator('#modal [data-cmd=use]')).toHaveCount(0)
+ await expect(p.locator('#modal .reader img').first()).toHaveAttribute('src',/^data:/)
+ await shot(p,'desfecho-'+key)
+ await p.reload()
+ await expect(p.locator('#top .round')).toContainText(result)
+ await expect(p.locator('#tray')).toContainText(title)
  expect(log).toEqual([])
 })
