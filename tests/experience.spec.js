@@ -497,3 +497,49 @@ test('A ficha vermelha alerta, cancela e registra a exceção só na confirmaç�
  await expect(p.locator('#feed')).toContainText('Regra da mesa')
  expect(log).toEqual([])
 })
+test('Observador permite coletar e o Ritualista só engaja depois do ataque',async({page:p})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const log=[];await errors(p,log)
+ function monster(tts,engaged){
+  return seededRoom(g=>{
+   const c=g.table.find(c=>c.zone==='Mapa')
+   c.key=decks.monstros.find(k=>cards[k].tts===tts)
+   c.spot=engaged?g.players[0].spot:'Gazeta de Arkham'
+   c.engaged=engaged?0:null;c.side=engaged?'front':'back'
+   return g
+  })[0]
+ }
+ await resume(p,monster(953600,true))
+ await p.keyboard.press('f')
+ await expect(p.locator('#modal')).toContainText('não restringe suas ações')
+ await click(p,'action','Coletar recursos')
+ await expect(p.locator('#modal h2')).toContainText('1/2')
+ await resume(p,monster(954500,false))
+ await dragPlayer(p,'p0','Gazeta de Arkham')
+ await expect(p.locator('#side small').first()).toHaveText('Gazeta de Arkham')
+ await p.keyboard.press('f')
+ await expect(p.locator('#modal')).toContainText('Elusivo')
+ await expect(p.locator('.restricted').filter({hasText:'Coletar'})).toHaveCount(0)
+ await click(p,'guided','Atacar');await click(p,'throw')
+ await expect(p.locator('#cost')).toBeVisible()
+ await p.keyboard.press('Escape');await click(p,'open','monsters')
+ await expect(p.locator('.monsterList section').filter({hasText:'Ritualista do Oculto'})).toContainText('Engajado a Aurora')
+ expect(log).toEqual([])
+})
+test('O crédito de Charlie paga o arrasto sem dinheiro na ficha',async({page:p})=>{
+ const [s]=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'charlie-kane',choice:1})
+  g.players[0].stats.Dinheiro=0
+  g.players[0].counters['Cobrando Favores']=2
+  g.table=g.table.filter(c=>c.zone!=='Mapa')
+  return g
+ })
+ await resume(p,s)
+ await expect(p.locator('#side')).toContainText('Cobrando Favores · 2')
+ await dragPlayer(p,'p0','La Bella Luna')
+ await expect(p.locator('.rulePanel')).toContainText('gastará $1')
+ await expect(p.locator('.rulePanel')).not.toContainText('Falta dinheiro')
+ await click(p,'acceptRule')
+ await expect(p.locator('#side')).toContainText('Cobrando Favores · 1')
+ await expect(p.locator('#side small').first()).toHaveText('La Bella Luna')
+})

@@ -1,4 +1,4 @@
-# Matriz de regras · 14/12/2026
+# Matriz de regras · 15/12/2026
 
 Escopo de jogo verificado em **Azathoth se Aproxima** com save privado 1.1 v8. A presença de uma carta no catálogo significa que ela pode ser lida. A coluna de estado delimita a automação efetivamente testada. O compêndio reúne os seis documentos do acervo, com 65 páginas indexadas. As faces das cartas e a FAQ complementam o Guia de Referência da terceira edição. As regras de expansões são aplicadas somente às peças presentes.
 
@@ -31,7 +31,7 @@ Os nomes de arquivos de regras abaixo são relativos a `server/`, salvo indicaç
 | Vários testes na mesma ação | Guia §491.2c | Implementado parcialmente | abilities.js | R, X | Perda de Vigor carrega reserva no ataque. A mesa ainda controla mãos em cadeias de testes manuais. |
 | Testes, mínimo de um dado, bônus e rerrolagens | Guia §§433, 483 e 491 | Implementado parcialmente | actions.js, abilities.js, client/turn.js | J, R, X, B, P | Prévia nas ações guiadas, feitiços e testes do leitor. Algumas interrupções e rumores iniciam o teste diretamente. Custos livres dependem do jogador. |
 | Dano, horror, aliados, prevenção e derrota | Guia §§434, 451, 460, 461, 481 | Implementado parcialmente | decisions.js, engine.js | R, J, X, B | Alocação e substituição testadas. Faltam combinações de múltiplas prevenções e efeitos que substituem derrota. |
-| Movimento, perseguição, alvo e engajamento | Guia §§409, 422, 441, 445, 473 e 478 | Implementado parcialmente | monsters.js, partners.js | J, X, B | Um caminho guiado por destino do investigador. Transferências específicas e algumas recompensas são manuais. |
+| Movimento, perseguição, alvo e engajamento | Guia §§409, 422, 441, 445, 473 e 478 | Implementado parcialmente | monsters.js, partners.js | J, X, B | Arrasto com custo e confirmação em caso de restrição. Testes em guard.test.js e Playwright cobrem a barreira, Melodia, o Observador e elusivos. Gabriel e Motocicleta aceitam dois passos pagos por regra da mesa. Transferências específicas e algumas recompensas são manuais. |
 | Elite | Guia §440 p. 12 e Calada da Noite p. 2 | Implementado e validado | monsters.js, tools/importar.py | X | Tíndalos Alfa tem base 2 e elite 1. Função testada também com elite 2 e 1, 2, 4 ou 6 investigadores. Outras faces exigem cadastro. |
 | Condição Abençoado ou Amaldiçoado | Guia §432 e duas faces 589700 | Implementado parcialmente | effects.js, abilities.js, engine.js | X | Controle em Recursos, limiar 4 ou 6 e descarte por falha ou sucesso. Encerrar o teste pelo botão. Transferir a carta livremente não altera o marcador. |
 | Pacto obscuro e condições de expansão | Faces e FAQ locais | Resolução manual disponível | engine.js, client/app.js | X, R para recebimento | O grupo consulta o verso, paga os custos e resolve a consequência. |
@@ -40,7 +40,8 @@ Os nomes de arquivos de regras abaixo são relativos a `server/`, salvo indicaç
 | Terror de outros cenários | Manuais das expansões e fichas específicas | Não implementado | engine.js | Sem teste de cenário | Somente ficha e contador manuais em Azathoth. |
 | Encontros de evento de Azathoth | 24 faces do mod, Guia §§412, 420, 450.6–7, 475 e 494, Aprenda a Jogar p. 15 e Sob Ondas Tenebrosas p. 10 | Implementado parcialmente | encounters.js, engine.js, abilities.js, client/app.js | C, P | 72 trechos, 144 percursos com sucesso ou falha e aceitação ou recusa conforme o texto. Recarga testada na compra e na rolagem. Restam combinações com expansões e a conferência manual dos baralhos vazios. |
 | Compra e recebimento de item | Guia §§412 e 494, faces do Armazém, Botica e Docas | Implementado parcialmente | encounters.js, resources.js, abilities.js | C, P | Atributos independentes, desconto, Greve, seleção simultânea e reposição. Conferir acúmulo de descontos por outras fontes. |
-| Encontros, anomalias e manchetes comuns | Texto do local e face sorteada | Resolução manual disponível | engine.js, client/app.js | J, B para leitura | Automatizar textos e alternativas por espaço. |
+| Encontros comuns de vizinhança | 40 faces do mod, guia §§400, 412, 417, 419, 432, 450 e 494 | Implementado parcialmente | sections.js, encounters.js, engine.js | C, P | 120 trechos em três rotas, 360 execuções. Um caso por vizinhança no navegador. Verificar combinações incomuns de cartas e esgotamento. |
+| Ruas, anomalias e manchetes comuns | Texto do local e face sorteada | Resolução manual disponível | engine.js, client/app.js | J, B para leitura | Automatizar textos e alternativas por espaço. |
 | Greve, nº 29 | 589907 e Guia §464 | Implementado parcialmente | rumors.js, abilities.js, encounters.js, client/effects.js | X, C | Sobretaxa de $2 e teste de Influência −1 com dispensa na rodada. Aquisição livre e equivalência de múltiplas compras dependem da mesa. |
 | Lua Cheia, nº 30 | 589906 | Implementado e validado | rumors.js, decisions.js | X | Teste por investigador, falha causa dois horrores. Descarte por gasto posterior de uma pista ou substituição. |
 | Astrônomos, nº 31 | 589911 | Implementado e validado | rumors.js, decisions.js | X | Teste por investigador, falha gera perdição local. Mesmo momento posterior para a pista. |
@@ -48,7 +49,7 @@ Os nomes de arquivos de regras abaixo são relativos a `server/`, salvo indicaç
 | Desfazer, relógio e privacidade | Recurso cooperativo solicitado | Implementado e validado | history.js, main.js, store.js | X, P | 12 estados no servidor. Confirmação conservadora. O tempo em sala vazia não conta. Queda abrupta perde o intervalo desde a última gravação. |
 | Apresentação de dados, efeitos e câmera | Pedido de experiência e save local | Implementado parcialmente | client/presentation.js, client/board.js, client/app.js | B, P | Trajetórias e realces são visuais. Falta verificar todas as combinações e aparelhos móveis reais. |
 | Geometria, materiais, rig e respiração de Agnes | Bundle do usuário, manifesto local | Implementado e validado | tools/miniatura.py, tools/glb.py, client/board.js | P e Playwright MCP | Ciclo criado localmente. Consulte MINIATURAS.md. |
-| Conversão dos clipes originais do Avatar | Cinco clipes musculares do bundle | Não implementado | tools/miniatura.py | Inspeção da estrutura | Converter as curvas e retargeting dos ossos. |
+| Conversão dos clipes originais do Avatar | Cinco clipes musculares do bundle | Implementado e validado | tools/amostrar.py, tools/SampleAvatar.cs, tools/clipes.py, client/board.js | P | Unity amostra o Avatar a 30 Hz. Derrota na inspeção. Atraso é pose fixa. |
 | Interações inéditas de expansões em Azathoth | Fichas e regras de cada expansão | Dependente de confirmação documental | Revisão caso a caso | Sem teste geral | Não extrapolar efeitos para mapas, símbolos ou monstros ausentes. |
 
 ## Matriz dos investigadores
@@ -61,10 +62,10 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Agnes Baker | Implementado parcialmente | Sangue, lançamento, Herança, proteção e tempestade | R, B, P. Conferir todos os casos de prevenção e interrupção simultâneas. |
 | Calvin Wright | Implementado parcialmente | Troca bidirecional, Punhal, pacto opcional e talento resistente | X. Falta cobrir transferência letal para aliado e rerrolagem de pacto. |
 | Carson Sinclair | Implementado parcialmente | Auxílio, Antecipação, prevenção e cópia | X. Faltam ações de componente e múltiplos alvos simultâneos. |
-| Charlie Kane | Implementado parcialmente | Custo e foco por aliados, recrutamento, Voz | X, P. Bonnie e Voz da Autoridade testadas em conjunto. Faltam caixa de Cobrando Favores e descarte livre de aliados. |
+| Charlie Kane | Implementado parcialmente | Custo e foco por aliados, recrutamento, Voz | X, P. Bonnie e Voz da Autoridade testadas em conjunto. Cobrando Favores testa Influência, renova o saldo e permite gastar sem trocar. Falta descarte livre de aliados. |
 | Daniela Reyes | Implementado parcialmente | Gabriel, coleta, Chave Inglesa e Ás de Espadas | X, R. Verificar troca e repetição na mesma rodada. |
 | Dexter Drake | Implementado parcialmente | Limite por feitiços, Dom da Magia, movimento e evasão mágicos | X, R. Auditar perda do feitiço durante o teste. |
-| Dexter Drake RE | Implementado parcialmente | Substituição ou rerrolagem, Coragem de Veterano | X. Molly e Luz Ofuscante pendentes. |
+| Dexter Drake RE | Implementado parcialmente | Substituição ou rerrolagem, Coragem de Veterano | X, P. Molly Maxwell revela duas cartas após o descarte, persiste a escolha e recebe uma. Luz Ofuscante pendente. |
 | Diana Stanley | Implementado parcialmente | Horror direto, Amuleto, Conhecimento Obscuro e tempestade | X, P. Verificar área da tempestade com múltiplas reações. |
 | Jenny Barnes | Implementado parcialmente | Fundo, Isabelle, Gêmeas e rerrolagem por concentração | R, B. Falta validar todas as combinações de dano com Isabelle. |
 | Kate Winthrop | Implementado parcialmente | Foco após análise, Anotações, Descobertas e ordem de efeitos | X. Estabilizador pendente. |
@@ -76,7 +77,7 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Norman Withers | Implementado parcialmente | Defesa, análise com horror, portal, Manual e Souvenir | R. Verificar remoção de perdição fora da defesa. |
 | Padre Mateo | Implementado parcialmente | Espólio inicial, dano e rerrolagem paga | X. Signum, Água Benta e bloqueio do acerto pendentes. |
 | Patrice Hathaway | Implementado parcialmente | Perdição do cenário, Melodia, Violino, Sonhos e condição do Observador | X, P. Faltam trajetórias excepcionais do Observador. |
-| Peter “Chaminé” | Implementado parcialmente | Pechincha com Greve, Violão e Duque | X, P. Falta Andarilho e a resolução de encontros em outro espaço. |
+| Peter “Chaminé” | Implementado parcialmente | Pechincha com Greve, Violão e Duque | X, P. Andarilho aplica o local adjacente e o modificador de −1 dado. Verificar efeitos que deslocam o investigador durante a resolução. |
 | Preston Fairmont | Implementado parcialmente | Conforto, Herança, dinheiro por rerrolagem e foco pago | X. Validar excesso de foco e transferências. |
 | Rex Murphy | Implementado parcialmente | Limiar 6, imunidade, foco por falha, Busca e escolhas | R, X. Verificar encerramento assistido fora de ações. |
 | Rex Murphy RE | Implementado parcialmente | Maldição, ganho por pista e Madrugar | Falta Persiga o Furo e efeitos simultâneos de condição. |

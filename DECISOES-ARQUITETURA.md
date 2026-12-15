@@ -29,7 +29,7 @@ Cliente conecta a `/mesa`; primeira mensagem `create`, `join` ou `resume`. Receb
 
 ## Turnos, mapa e compatibilidade
 
-- O comando `move` posiciona livremente uma peça. O movimento em `guided` verifica o trajeto com busca em largura no grafo de 22 espaços, o custo, a barreira e o engajamento. A lista `moves` é calculada por jogador.
+- O comando `move` ajusta peças. Reposicionar um investigador no modo assistido pede confirmação. O movimento em `guided` verifica o trajeto com busca em largura no grafo de 22 espaços, o custo, a barreira e o engajamento. A lista `moves` é calculada por jogador.
 - Testes de ação usam `guided`, `reroll` e `resolve`. O servidor conserva a rolagem e o alvo enquanto aguarda a aplicação dos sucessos. Uma segunda rolagem não pode sobrescrever esse teste. O anfitrião pode encerrar a pendência por resolução manual.
 - O estado de engajamento e exaustão é independente da face visível de um monstro. `monsters` percorre ativação, ataque e preparação uma vez por rodada. Os perfis das dez cartas distintas são vinculados ao CardID original. `monsterState` permite ajustes.
 - A vista 3D usa as mesmas cartas públicas autorizadas pela mesa para renderizar o cenário, a vitrine e o códice. Os marcadores ocultos compartilham a mesma textura.
@@ -50,3 +50,8 @@ Cliente conecta a `/mesa`; primeira mensagem `create`, `join` ou `resume`. Receb
 - Evitar que evento `create` volte a nomear posições se autenticação externa entrar. Usar convite com nonce/TTL e tokens revogáveis por seat.
 - Persistir recursos da partida fora do `private/`, para que engine comercializável fique desacoplada dos materiais autorais.
 - DB com purge, snapshots consistentes, quotas, rate limiting por IP e backup operacional para servidor de rede.
+## Atualização de 15/12/2026
+
+O servidor calcula o alcance por jogador e valida a revisão ao confirmar uma cobrança ou exceção. A propriedade das cartas, o assento e a decisão pendente são verificados em todos os casos. A exceção vale por um comando e entra no histórico. O cliente destaca os destinos do efeito em andamento antes de mostrar movimentos comuns.
+
+As descrições de eventos e encontros comuns ficam em `server/sections.js`. A execução de `server/encounters.js` trabalha sobre uma cópia do trecho e a sala guarda custos, testes, notas e a posição da decisão. `server/funds.js` separa saldo gastável de saldo pessoal. O [caderno de regras](REGRAS_BOT.md) documenta o estado observável para uso futuro.

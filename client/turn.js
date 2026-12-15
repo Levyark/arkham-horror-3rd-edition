@@ -45,7 +45,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    return ['Encontro · '+esc(p.spot),g.blocked?'Engajado · sem encontro.':p.encounter?'Conclua o texto e devolva a carta.':p.spot==='O Futuro'?'Sofra dois horrores.':'Leia o trecho correspondente ao seu local.',done?btn('next','Encerrar turno'):btn('encounter','Resolver encontro','','primary')]
   }
   const limit=g.actionLimit
-  return ['Ações · '+p.used.length+'/'+limit,g.blocked?'Engajado · ataque, evada ou concentre-se.':objective(g),
+  return ['Ações · '+p.used.length+'/'+limit,g.blocked?(g.wardEngaged?'Engajado · pode também defender com Melodia.':'Engajado · ataque, evada ou concentre-se.'):objective(g),
    p.used.length>=limit?btn('next','Encerrar turno','','primary'):open('actions','Escolher ação')]
  }
  function tray(g,i){
@@ -102,6 +102,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
    <div class="actionInfo"><span>${esc(p.spot)} · ${esc(p.used.join(' · ')||'Nenhuma ação registrada')}</span><label>Modificador <input id="bonus" type="number" value="0" min="-30" max="30"></label></div>
    ${g.blocked?'<p class="ruleHelp">Engajado · ações marcadas pedem confirmação.</p>':here.some(c=>c.engaged===i&&c.monster.observer)?'<p>Observador Sem Olhos · não restringe suas ações.</p>':''}
+   ${here.some(c=>c.monster.elusive&&c.engaged==null&&!c.exhausted)?'<p>Elusivo · só se engaja quando você o ataca.</p>':''}
    ${b?`<div class="rumor">${esc(b.source)} · ${esc(b.name)} ${btn('passBonus','Passar')}</div>`:''}
    ${actions}
    ${fx.inline(g,i)}
@@ -119,7 +120,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <div class="row">${control}${g.phase===1&&turn&&!done?btn('next','Já resolvi manualmente'):''}${btn('spawn','Comprar do fundo')}</div>
    <p>Espaço instável · ${esc(g.unstable.join(' e '))}</p>
    ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
-   <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}
+   <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}${c.monster.elusive?' · Elusivo':c.monster.observer?' · Sem restrição de ações':''}
     <p>Vida ${c.monster.remaining}/${c.monster.hp} · Base ${c.monster.base}${c.monster.elite?' + Elite '+c.monster.elite+' × '+c.monster.count:''}${c.monster.other?' + '+c.monster.other:''} · Sofreu ${c.damage}</p><p>Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]
  }

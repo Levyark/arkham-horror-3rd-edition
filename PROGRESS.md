@@ -62,8 +62,8 @@ Atualização de 15/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 ## 15/12/2026 · Retomada de 795778a
 
 - Conferido o estado limpo dos cinco commits anteriores. O cenário e os recursos permanecem locais. A regra solicitada para transporte permite três espaços grátis mais dois pagos. O texto de Gabriel e Motocicleta indica apenas um pago.
-- O Unity 6000.3.10f1 em modo de lote leu o Avatar humanoide com 78 ossos. `tools/amostrar.py` e `tools/SampleAvatar.cs` geraram em `artifacts/unity-clips/` os dados de idle (349 amostras), insanity (517), delayed (2), trigger (96) e death (104). Ainda falta verificar as transformações e integrar ao GLB.
-- Em andamento a revisão de ações e arrasto. A prévia de regras e o pagamento devem usar a revisão da sala e nunca contornar permissões ou decisões pendentes.
+- O Unity 6000.3.10f1 em modo de lote leu o Avatar humanoide com 78 ossos. `tools/amostrar.py` e `tools/SampleAvatar.cs` geraram em `artifacts/unity-clips/` os dados de idle (349 amostras), insanity (517), delayed (2), trigger (96) e death (104). A conversão final está registrada na etapa Clipes de Agnes.
+- A revisão de ações e arrasto foi concluída na etapa seguinte, com proteção das permissões e decisões pendentes.
 
 ## Ações e movimento por arrasto
 
@@ -107,8 +107,14 @@ Atualização de 15/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Passaram 76 casos em `npm.cmd test`, a regressão isolada `npm.cmd run browser` com mouse, toque e reconexão e os 18 cenários de `npm.cmd run e2e` em Chrome, incluindo seis contextos, os cinco clipes e três finais preparados. Conferido o contraste nas Docas após correção e o alerta no teste de arrasto sobre a ficha vermelha. Capturas em `artifacts/docas-venda.jpg` e `artifacts/barreira.jpg`.
 - A verificação de ações abrange fase, turno, repetição, limite, engajamento, alvo, alcance e custo conforme o comando. A exceção vale para aquela revisão. Decisões privadas e pré-requisitos estruturais continuam protegidos.
 
+## Cobertura complementar e caderno do investigador
+
+- A bateria ampliada passou em todos os 20 cenários do Playwright Test no Chrome. Os dois últimos confirmam o comportamento do Observador e do elusivo antes e depois do ataque, além do pagamento de movimento com o crédito de Charlie quando o dinheiro pessoal está zerado. A regressão `npm.cmd run browser` também passou com Edge. O menu indica a presença do elusivo e a exceção de Patrice.
+- Criado [REGRAS_BOT.md](REGRAS_BOT.md) com o estado permitido, regras, custos e efeitos, sequência do códice, exceções e hipóteses a medir. Ainda não há bot treinado. A futura avaliação deve separar o perfil da mesa, em que Gabriel e Motocicleta admitem dois passos pagos, do adicional único impresso.
+- Atualizados README, HANDOFF, ROADMAP, matriz, arquitetura, inventário, relatório e limitações. Conferidos os links internos. O conteúdo privado e os bancos de teste permanecem locais e excluídos dos commits.
+
 ## Pendências e próximas etapas
 
-1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados.
+1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.
 2. Ampliar ruas, anomalias, manchetes, interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
 3. Percorrer uma campanha integral e testar dispositivos físicos. Manter bancos e arte privada fora do Git.

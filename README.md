@@ -20,17 +20,19 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 
 ## Primeira rodada
 
-1. Use **Escolher ação** no rodapé. O painel mostra os caminhos a partir da Estação Ferroviária. Mover até dois espaços é gratuito. O terceiro e o quarto custam $1 cada. Uma opção inicial é ir à Gazeta de Arkham e usar **Defender** para remover perdição. O arrasto livre continua disponível para posicionar peças sem registrar ação.
+1. Use **F** para ver todas as ações e o motivo de cada restrição. Arraste o investigador no mapa. Dois espaços são grátis e até dois adicionais custam $1 cada. Gabriel e a Motocicleta concedem três gratuitos e, pela regra escolhida para esta mesa, até dois pagos. Confira o custo antes de confirmar. Uma abertura possível é ir da Estação Ferroviária à Gazeta de Arkham e usar **Defender**.
 2. Abra **Recursos** para consultar as cartas disponíveis. Na prévia do teste, veja os bônus automáticos, escolha os opcionais e confira o limite de mãos. Os dados só são lançados após a confirmação. Preencha o modificador somente com efeitos adicionais. Para a Cigarreira da Sorte, selecione um dado e clique em **+1 ao dado**. Confira os sucessos antes de **Aplicar resultado**.
 3. Em **Monstros**, escolha **Resolver fase dos monstros**. O líder ou anfitrião confirma a ordem e os empates. Cada jogador distribui as perdas entre os próprios recursos e a ficha. O que ficar sem alocação vai para o investigador. O jogo aguarda as respostas antes de resolver o próximo ataque.
-4. Em **Encontros**, use **Resolver encontro** e leia o trecho do seu local. Para as 24 cartas de evento, escolha **Resolver o evento**. O jogo conduz custos, testes, compras, cura, pista e destino da carta. Dá para reabrir pelo rodapé ou retomar após recarregar. **Continuar manualmente** mantém o que já foi pago ou recebido. Nos encontros comuns, leia o trecho, use os dados do leitor e conclua pela carta. Use **Recebi a pista** apenas ao resolver um evento manualmente. Um investigador engajado normalmente perde o encontro.
+4. Em **Encontros**, use **Resolver encontro** e leia o trecho do seu local. O leitor oferece **Resolver o encontro** nas 40 cartas comuns das cinco vizinhanças e **Resolver o evento** nas 24 cartas de evento. O servidor conduz as escolhas, custos, testes e o destino da carta. **Continuar manualmente** mantém o que já foi pago ou recebido. Para ruas e anomalias, use os controles do leitor. Um investigador engajado normalmente perde o encontro.
 5. No **Mito**, cada jogador retira duas fichas, uma por vez. Resolva o texto adicional da carta antes da retirada seguinte. Se houver um investigador derrotado, abra sua ficha pelo avatar e selecione o sucessor durante esta fase.
 6. Na próxima fase de ação, use **Analisar** para passar pistas à ficha do cenário. Acompanhe o objetivo no rodapé e abra **Códice** para confirmar as transições. Os textos e desfechos continuam acessíveis nas cartas ampliadas.
 
 ## Controles
 
 - Arraste o fundo para orbitar, use o botão direito para deslocar e a roda para aproximar ou afastar. Câmeras superior e isométrica e botão de centralização estão na mesa.
-- Selecione uma peça, escolha um destino pelo nome ou arraste-a para outro espaço. O menu **Peças** cria e retira marcadores. Cartas se revelam, viram, compram, são descartadas, retornam ao baralho e podem ser ampliadas.
+- Movimente seu investigador arrastando a miniatura. O mapa mostra destinos gratuitos em verde e pagos em dourado. Em efeitos como Viagem Astral, arraste para um destino iluminado ou abra **Decisão pendente**. Marcadores e monstros também têm um seletor de posição.
+- Se o jogo detectar uma restrição, leia o motivo e use **Cancelar** ou **Executar mesmo assim**. A exceção fica no histórico. As permissões e as decisões em andamento continuam protegidas. Use **Alt + arrastar** para corrigir a posição sem gastar uma ação ou dinheiro.
+- O menu **Peças** cria e retira marcadores. Cartas se revelam, viram, compram, são descartadas, retornam ao baralho e podem ser ampliadas.
 - **Ações** oferece movimento, concentração, defesa, análise, combate e troca de recursos. **Dados** usa CSPRNG e a regra comum de sucesso em 5 ou 6. O estado Abençoado ou Amaldiçoado muda o limiar para 4 ou 6. Confira os custos de rerrolagens manuais e conclua o teste.
 - **Encontro** compra em segredo. Na resolução manual use **Revelar**, **Recebi a pista**, **Sem pista · reinserir** ou entregue ou descarte conforme o texto. O conteúdo da mão só é enviado ao proprietário.
 - **Mito** retira fichas pelo servidor. O anfitrião pode alternar entre automação parcial e manual, avançar fases, corrigir fichas, turno e vitória/derrota. Consulte **Códice** e o Compêndio, que contém texto indexado e acesso às páginas dos manuais.
@@ -38,17 +40,20 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 - A carta pública ao lado do códice é a última do descarte de eventos. Clique nela ou no painel **Espaço instável** para ler e centralizar o espaço assinalado no mapa. Sem descarte, o local é a Estação Ferroviária.
 - Use **Dano e horror** para perdas simultâneas. Nos feitiços, escolha se quer pagar parte do custo com espólios. Os aliados e itens que atingem o limite de dano ou horror são descartados. A janela de decisão pode ser reaberta pelo aviso na mesa.
 - Com Charlie e Bonnie Walsh, selecione a concentração antes de lançar. A prévia permite combinar a concentração com **Voz da Autoridade**. Voltar sem lançar preserva os usos da rodada. Com Patrice ou Peter, use **Coletar $1** em uma vizinhança. O jogo oferece os efeitos do instrumento e aguarda cada participante.
-- Clique na **rodada** para ver tempo de jogo, jogadores, ações, registro e o resumo privado do seu último evento. O anfitrião pode desfazer até 12 comandos. Todos recebem o novo estado. Informações reveladas já podem ter sido vistas.
-- Selecione Agnes e clique em **Miniatura** para aproximar a câmera. **Sala → Configurações** permite usar o modelo local ou o peão ilustrado, escolher a qualidade e ajustar áudio, velocidade e movimento. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
+- Com Molly Maxwell, escolha se descarta um item ou feitiço e, em caso afirmativo, qual dos dois feitiços revelados deseja guardar. Cobrando Favores testa Influência ao iniciar o turno e o dinheiro da carta é gasto primeiro. Ao resolver um encontro com Andarilho, selecione o local adjacente. O peão permanece na origem e o teste já inclui a penalidade.
+- Clique na **rodada** para ver tempo de jogo, jogadores, ações, registro e o resumo privado do seu último encontro. O anfitrião pode desfazer até 12 comandos. Todos recebem o novo estado. Informações reveladas já podem ter sido vistas.
+- Selecione Agnes e clique em **Miniatura** para aproximar a câmera e testar os cinco clipes do mod em qualidade alta. **Sala → Configurações** permite usar o modelo local ou o peão ilustrado, escolher a qualidade e ajustar áudio, velocidade e movimento. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
 
-## Validação de 14/12/2026
+## Validação de 15/12/2026
 
-- `npm.cmd test` executa 67 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
+- `npm.cmd test` executa 76 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
 - `npm.cmd run browser` usa duas sessões para a partida e outra sala isolada para as cartas. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Chrome e Edge passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
-- `npm.cmd run e2e` executa dez cenários do Playwright Test, incluindo miniatura, dados, reações de Patrice e Peter, Bonnie e Voz da Autoridade, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
+- `npm.cmd run e2e` executa 20 cenários do Playwright Test, incluindo miniatura, dados, reações de Patrice e Peter, Bonnie e Voz da Autoridade, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
 - Os testes usam banco separado e guardam capturas em `artifacts/`. Os PDFs são acessíveis pelo Compêndio em `/art/` a quem tiver acesso ao servidor. As imagens de cartas da mão são servidas pelo WebSocket após verificação do jogador.
 
 ## Documentos
+
+- [REGRAS_BOT.md](REGRAS_BOT.md) decisões do investigador, estado visível, regras de mesa e hipóteses estratégicas.
 
 - [PROGRESS.md](PROGRESS.md) ponto de retomada, decisões e últimas validações.
 - [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) matriz de regras, fontes, investigadores e lacunas.

@@ -9,7 +9,7 @@
 ## Marco 2 — Mesa jogável · concluído, visual em refinamento
 - [x] Três vias locais de câmera, zoom, mapa modular Three.js/OBJ, peças e fichas selecionáveis.
 - [x] Peões ilustrados com pedestal 3D, ficha individual, zoom de cartas e pilhas.
-- [x] Encaixe em localidades, posição pelo painel e arrasto no canvas.
+- [x] Encaixe em localidades, arrasto de investigadores e ajuste de marcadores pelo painel.
 - [x] Interface inicial, lobby e painéis de partida, com alternativa de baixo custo gráfico.
 - [x] Arrasto por coordenadas projetadas com mouse e toque emulado. Conferência das capturas do tabuleiro, da vitrine e das faces #2 e #3.
 - [ ] Comparação lado a lado com uma partida real no TTS em outras proporções de tela.
@@ -34,7 +34,9 @@
 - [x] Preparação de 32 fichas, 99 bens e 76 cartas de itens, aliados, feitiços e especiais. Avisos, prévia com mãos, efeitos temporários e descontos.
 - [x] Quatro rumores, elite conforme o grupo inicial, instrumentos de Patrice e Peter e concentração da Bonnie antes da substituição de proficiência.
 - [x] Roteiros de evento de Azathoth nos 72 trechos das 24 cartas, com alternativas manuais e resumo privado.
-- [ ] Automatizar textos condicionais de encontros comuns e anomalias, exceções de monstros, talentos de investigador e combinações restantes de cartas.
+- [x] 120 trechos de encontros comuns, Andarilho, Molly Maxwell e Cobrando Favores.
+- [x] Ações visíveis, arrasto pago com aviso, restrições de engajamento e confirmações de exceções.
+- [ ] Automatizar textos condicionais de ruas e anomalias, exceções de monstros, talentos de investigador e combinações restantes de cartas.
 - [ ] Variantes, modos de dificuldade e expansão gradual dos outros cenários.
 
 ## Marco 5 — UX e recursos · base entregue
@@ -44,21 +46,22 @@
 - [x] Descarte de eventos visível, indicação de espaço instável, WASD, atalhos, animações de cartas, perdição, pistas, anomalias, explosão de portais e sons opcionais.
 - [x] Reversão sincronizada das últimas 12 operações, alerta sobre revelações, cronômetro, histórico de partida, dados animados e painel final.
 - [x] Agnes em GLB com respiração local e opção de peão ilustrado.
-- [ ] Adaptar as animações do Avatar e verificar as demais miniaturas do acervo.
+- [x] Converter o Avatar da Agnes com Unity, exportar os cinco clipes e validá-los no Chrome.
+- [ ] Verificar as demais miniaturas do acervo.
 - [ ] Remapeamento de teclas e escolha de trajetos equivalentes do investigador.
 
 ## Marco 6 — Verificação · base entregue
-- [x] 67 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
+- [x] 76 testes do motor incluindo reações de cartas, decisões, custos, alocação, privacidade e desfechos.
 - [x] Playwright com dois perfis em Chrome e Edge, três resoluções, salvamento, reconexão, privacidade e cartas 4, 6 e 7.
 - [x] Capturas para auditoria de layout, OCR do códice e registro visual local.
-- [x] Playwright Test com dez casos, incluindo seis contextos Chrome, compras, reinício da aba e telas de desfecho em estados preparados.
+- [x] Playwright Test com 20 casos, incluindo seis contextos Chrome, compras, reinício da aba e telas de desfecho em estados preparados.
 - [ ] Aparelho móvel físico, rede LAN com firewall, queda brusca do processo e desempenho em seis dispositivos independentes.
 - [x] Matriz de implementação com fontes, fichas, limitações e testes em [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md).
 - [ ] Jornadas completas de vitória e derrota no navegador.
 
 ## Próximos passos prioritários
 
-1. Usar a matriz para ampliar os bens e reações de investigadores e resolver os encontros comuns por espaço nas cinco vizinhanças.
+1. Usar a matriz para ampliar os bens e reações de investigadores e resolver os encontros de rua e anomalia. Atualizar [REGRAS_BOT.md](REGRAS_BOT.md) com os novos casos.
 2. Completar as exceções de monstros, poderes dos investigadores, efeitos de pactos e condições.
 3. Cobrir jornadas completas de ponta a ponta em navegador, testar aparelho real e dispositivos independentes.
 4. Prover exportação e restauração privadas com snapshot consistente e migração versionada.

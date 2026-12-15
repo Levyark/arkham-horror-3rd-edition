@@ -19,7 +19,7 @@
 | Fichas de investigador | 32 | 28 identidades e quatro variantes Recursive Echoes. Frente, verso, retratos, texto e preparação. |
 | Bens do acervo | 99 | Informações e faces disponíveis no acervo do investigador. |
 | Páginas indexadas | 65 | Aprenda a Jogar, Guia de Referência, FAQ, Calada da Noite, Sob Ondas Tenebrosas e Segredos da Ordem. |
-| Miniatura animada | 1 | Agnes Baker em GLB, 10.022 triângulos, 78 ossos e 3.603.496 bytes. [Procedimento](MINIATURAS.md). |
+| Miniatura animada | 1 | Agnes Baker em GLB, 10.022 triângulos, 78 ossos, 3.603.496 bytes no GLB base e 4.592.004 bytes no GLB com cinco clipes. [Procedimento](MINIATURAS.md). |
 | Repositório do Mito | 14 fichas | 3 perdição, 2 monstro, 2 pista, 2 manchete, 1 explosão, 1 acerto e 3 em branco (normal). |
 
 ## Arquivos privados gerados
