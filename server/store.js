@@ -5,6 +5,8 @@ import {join,lobby,check,migrate} from './engine.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
 export function store(path){
  const db=new DatabaseSync(path)
+ // Tolerar uma transação curta de outra conexão sem travar a mesa por segundos.
+ db.exec('PRAGMA busy_timeout=200')
  db.exec('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER)')
  const find=db.prepare('SELECT data FROM rooms WHERE code=?'),write=db.prepare('INSERT OR REPLACE INTO rooms VALUES(?,?,?)')
  const active=new Map()
@@ -26,8 +28,32 @@ export function store(path){
    check(['join','create'].includes(a));const copy=structuredClone(room.game);seat=join(copy,name);token=randomBytes(32).toString('hex');room.keys.push(digest(token));try{save(room,copy)}catch(e){room.keys.pop();throw e}
   }
   active.set(code,room);room.clients??=new Set()
+  if(room.retry){clearTimeout(room.retry);delete room.retry}
   if(!room.clients.size)tick(room,room.game,true)
   return {room,seat,token}
  }
- return {save,enter,drop(room){if(!room.clients.size){save(room);active.delete(room.game.code)}},close(){db.close()}}
+ function drop(room,attempt=0){
+  const code=room.game.code
+  if(room.clients.size||active.get(code)!==room||room.retry)return
+  try{
+   save(room)
+   active.delete(code)
+  }catch(error){
+   // A última conexão já fechou. Conservar o relógio pausado e o estado
+   // em memória até conseguir gravar, sem derrubar as outras salas.
+   if([5,6].includes(error.errcode)&&attempt<4){
+    room.retry=setTimeout(()=>{
+     delete room.retry
+     drop(room,attempt+1)
+    },150*(attempt+1))
+    room.retry.unref()
+   }else console.error('Não foi possível persistir o fechamento da sala.',error.message)
+  }
+ }
+ function close(){
+  for(const room of active.values())if(room.retry)clearTimeout(room.retry)
+  active.clear()
+  db.close()
+ }
+ return {save,enter,drop,close}
 }

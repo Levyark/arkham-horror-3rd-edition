@@ -183,6 +183,11 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Revistos os Guias 418.5f, 432, 464, 467 e 484. Aparecimento de monstro por texto usa o fundo e aceita local e estado indicados. Corrigida também a carta de rua 964100. Decisões e interpretações registradas no caderno, incluindo o agrupamento das perdas por bem mantido. Consulta manual de efeitos de Pacto e combinações de prevenção continua necessária.
 - 102 testes Node, oito testes de base e teste Lua passaram. Duas asserções antigas de privacidade acharam um campo vazio adicional. Foi restaurado o formato original. Inspecionadas capturas de resultado graduado e Pacto. A validação do segundo navegador foi ajustada para conferir o contador do próprio assento e o repositório compartilhado, usando M para Mito. Passaram os dois casos novos no Chrome e o roteiro completo npm.cmd run browser. Na primeira regressão conjunta, o servidor ficou indisponível após o caso 22. Reproduzido separadamente um erro de banco bloqueado no fechamento da sala. Proteger essa operação e repetir a regressão com log completo.
 
+## Retomada · Fechamento de sala e duas conexões SQLite
+
+- Commit anterior b9f5680. Uma conexão mantendo BEGIN IMMEDIATE reproduziu a exceção ERR_SQLITE_ERROR 5 em drop. A queda anterior da suíte não teve causa confirmada no log incompleto. A conexão agora espera até 200 ms por uma escrita breve. Ao fechar a sala, o relógio pausa e até quatro novas tentativas de gravação mantêm a partida em memória. Reconexão cancela a tentativa antiga. Falha persistente gera registro no servidor.
+- Os 104 testes Node, incluindo dois de contenção e retomada, e os 28 casos completos no Chrome passaram. Log em artifacts/e2e-regressao.log. O roteiro longo voltou a encontrar um problema intermitente com acceptRule após a revelação azul na Lanchonete. A captura e a última ação no banco descartável mostram um cultista arrastado no lugar de Jenny. Reproduzir a geometria com duas criaturas e apenas uma ficha, sem alterar os dados reais.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
