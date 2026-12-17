@@ -39,6 +39,7 @@ export function board(root,C,select,move,loadCard,warn){
  function quality(){const low=localStorage.quality==='low';renderer.shadowMap.enabled=!low;renderer.setPixelRatio(low?1:Math.min(1.65,devicePixelRatio));resize()}
  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
  function view(mode){
+  root.dataset.view=mode
   const clip=root.querySelector("#motionClip");if(clip)clip.hidden=true
   preset=mode;resize();const iso=mode==='iso',distance=Math.max(39,66/camera.aspect)*(iso?1.13:1)
   controls.target.copy(target);camera.position.copy(target).add(new T.Vector3(iso?.105:0,iso?.86:1,iso?.52:.001).normalize().multiplyScalar(distance));controls.update();render()

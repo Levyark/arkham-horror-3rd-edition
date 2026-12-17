@@ -91,6 +91,8 @@ async function exerciseResources(){
  await close(p)
  await p.keyboard.press('x')
  await click(p,'event','burst')
+ await p.waitForSelector('#unstable .emptyStack:visible, #modal:has-text("Ordem da perdição") [data-cmd=pick]:visible')
+ if(await p.locator('#modal:has-text("Ordem da perdição") [data-cmd=pick]').first().isVisible())await click(p,'pick','0')
  await p.waitForSelector('#unstable:has-text("Estação Ferroviária") .emptyStack')
  await p.waitForTimeout(270)
  await shot(p,'burst')

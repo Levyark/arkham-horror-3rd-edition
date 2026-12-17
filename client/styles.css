@@ -66,6 +66,17 @@ button[disabled]{opacity:.65;cursor:default}
 .emptyStack{display:grid;place-content:center;border:1px dashed #af9062;font-size:29px}
 #unstable strong{display:block;font-family:Georgia,serif;color:#fce6bc;font-size:17px;line-height:1.12;margin:6px 0}
 #unstable small,.resource small{letter-spacing:.09em;font-size:11px}
+/* Na vista superior, deixe livre a faixa das peças da Zona Leste. */
+#world[data-view=top] #unstable{width:min(16%,234px);right:5px;top:6px}
+#world[data-view=top] #unstable button{width:100%;min-width:0;gap:6px;padding:5px;font-size:11px}
+#world[data-view=top] #unstable strong{font-size:14px;margin:3px 0;overflow-wrap:anywhere}
+#world[data-view=top] #unstable small{font-size:9px}
+#world[data-view=top] #unstable :is(img,.emptyStack){width:28%;height:auto;aspect-ratio:54/83}
+#world[data-view=top] #unstable span{min-width:0}
+@media(max-width:800px){
+ #world[data-view=top] #unstable{top:46px;width:156px}
+ #world[data-view=top] #unstable strong{font-size:12px}
+}
 #last{max-width:85%;display:flex;gap:8px;flex-wrap:wrap}
 .ready,.lit{background:#143633;border-color:#61b7a5;color:#b9f4dc}
 .resource{display:grid;grid-template-columns:82px 1fr;gap:16px;align-items:center;padding:12px;margin:12px 0;border:1px solid #9f855769;border-radius:5px}

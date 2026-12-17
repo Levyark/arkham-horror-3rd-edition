@@ -26,7 +26,7 @@ const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,chec
 const rumor=rumors({cards,check,event,doom,...powers})
 const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend})
-const flow=decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -89,14 +89,54 @@ function remove(g,t){
  if(g.auto&&t.type==='Perdição'&&a&&!count(g,nb))remove(g,a)
 }
 function mix(g,k){const d=g.piles[cards[k].nb];d.unshift(...shuffle([k,...d.splice(0,2)]))}
+// FAQ · Perdição. A anomalia é conferida entre fichas. Simular só as
+// posições públicas e conservar uma ordem por resultado distinto em Azathoth.
+function doomOrders(g,nb,places){
+ if(!g.auto||places.length<2||anomaly(g,nb)||new Set(places).size===1)return []
+ const outcomes=new Map()
+ function visit(order,left){
+  if(left.length){
+   for(const spot of new Set(left)){
+    const rest=left.slice()
+    rest.splice(rest.indexOf(spot),1)
+    visit([...order,spot],rest)
+   }
+   return
+  }
+  const preview={auto:true,tokens:g.tokens.slice(),track:{Perdição:0}}
+  for(const spot of order)doom(preview,spot)
+  const placed=preview.tokens.slice(g.tokens.length).filter(t=>t.type==='Perdição').map(t=>t.spot)
+  const diverted=preview.track.Perdição
+  const key=JSON.stringify([placed.sort(),diverted])
+  if(!outcomes.has(key))outcomes.set(key,{order,diverted})
+ }
+ visit([],places)
+ return [...outcomes.values()]
+}
+function finishEvent(g,key,kind,order){
+ for(const spot of order)doom(g,spot)
+ if(kind==='burst'){
+  g.burst={nb:cards[key].nb,revision:g.revision+1}
+  g.piles.eventos.push(...shuffle([key,...g.discards.eventos.splice(0)]))
+ }
+}
 function event(g,kind){
  const d=g.piles.eventos
  if(!d.length){g.track.Perdição++;d.push(...shuffle(g.discards.eventos.splice(0)));return 'Eventos esgotados. +1 perdição no cenário.'}
  const k=kind==='doom'?d.pop():d.shift(),c=cards[k],nb=c.nb
  if(kind==='camera'){marker(g,'Pista',nb);g.piles[nb].unshift(k);return 'Pista no topo · '+labels[nb]}
  if(kind==='clue'){marker(g,'Pista',nb);mix(g,k);return `Pista em ${labels[nb]}`}
- if(kind==='burst'){g.burst={nb,revision:g.revision+1};locs[nb].forEach(s=>doom(g,s));d.push(...shuffle([k,...g.discards.eventos.splice(0)]));return `Explosão de portais em ${labels[nb]}`}
- g.discards.eventos.push(k);c.doom.forEach(s=>doom(g,s));return `Perdição em ${c.doom.join(', ')}`
+ const places=kind==='burst'?locs[nb]:c.doom
+ if(kind!=='burst')g.discards.eventos.push(k)
+ const orders=doomOrders(g,nb,places)
+ const text=kind==='burst'?'Explosão de portais em '+labels[nb]:'Perdição em '+places.join(', ')
+ if(orders.length>1){
+  g.steps??=[]
+  g.steps.unshift({type:'doomOrder',key:k,kind,orders,area:labels[nb]})
+  return text+' · aguardando ordem da mesa'
+ }
+ finishEvent(g,k,kind,places)
+ return text
 }
 function setup(g){
  Object.assign(g,{status:'game',turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0})

@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -79,6 +79,11 @@ export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEf
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='doomOrder'){
+    const options=t.orders.map(({order,diverted},j)=>[j,order.join(' → ')+' · '+diverted+' para a ficha do cenário'])
+    ask(g,t,{type:'pick',seat:g.leader,options,title:'Ordem da perdição em '+t.area+' · a anomalia desvia as fichas seguintes'})
+    break
+   }
    if(t.type==='molly'){
     const i=t.i,choice={seat:i,personal:true,type:'pick'}
     if(!t.revealed){
@@ -187,6 +192,14 @@ export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEf
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)||(g.house&&t.type==='pickMove'?[m.value,m.value]:null)
    check(option,'Selecione uma opção disponível.')
+   if(t.type==='doomOrder'){
+    g.steps.shift()
+    finishEvent(g,t.key,t.kind,t.orders[option[0]].order)
+    if(g.mythDetail?.endsWith(' · aguardando ordem da mesa')){
+     g.mythDetail=g.mythDetail.replace('aguardando ordem da mesa',option[1])
+    }
+    return q.title+' · '+option[1]
+   }
    if([...social,'molly','mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true

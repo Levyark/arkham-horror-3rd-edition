@@ -577,3 +577,67 @@ test('Erratas · Agnes e dez bens no navegador, Stella decide sem ver a ficha',a
  await expect(p.locator('#tray')).toContainText('1 no repositório')
  expect(log).toEqual([])
 })
+test('Explosão na Ribeira · decidir a ordem após recarga e sincronizar o descarte',async({browser,baseURL})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const sessions=seededRoom(g=>{
+  const key=decks.eventos.find(k=>cards[k].nb==='ribeira')
+  g.tokens=['Caverna Negra','Caverna Negra','Cemitério'].map((spot,j)=>({id:'ordem'+j,type:'Perdição',spot,angle:0}))
+  g.piles.eventos=[key]
+  g.discards.eventos=[decks.eventos.find(k=>cards[k].nb!=='ribeira')]
+  return g
+ },2)
+ const contexts=await Promise.all(sessions.map(()=>browser.newContext({baseURL,viewport:{width:1360,height:840}})))
+ try{
+  const log=[],[a,b]=await Promise.all(contexts.map(c=>c.newPage()))
+  for(const [j,p] of [a,b].entries()){
+   await errors(p,log)
+   await resume(p,sessions[j])
+  }
+  await a.keyboard.press('x')
+  await click(a,'event','burst')
+  await expect(a.locator('#modal')).toContainText('Ordem da perdição em Ribeira')
+  await expect(b.locator('#last')).toContainText('Aguardando')
+  await a.reload()
+  const choices=a.locator('#modal [data-cmd=pick]')
+  await expect(choices).toHaveCount(4)
+  await shot(a,'ordem-perdicao')
+  await choices.filter({hasText:'Cemitério → Caverna Negra'}).click()
+  for(const p of [a,b]){
+   await expect(p.locator('#unstable .emptyStack')).toBeVisible()
+   await expect(p.locator('#unstable')).toContainText('Estação Ferroviária')
+   await expect(p.locator('#feed')).toContainText('1 para a ficha do cenário')
+  }
+  expect(log).toEqual([])
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
+})
+test('Vista superior · descarte não intercepta o arrasto na Lanchonete da Velma',async({page:p})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const place='Lanchonete da Velma'
+ const [owner]=seededRoom(g=>{
+  g.players[0].spot=place
+  g.tokens=[{type:'Azul',spot:place,id:'blue',angle:0},{type:'Perdição',spot:place,id:'doom',angle:0}]
+  for(const c of g.table.filter(t=>t.zone==='Mapa')){
+   c.spot=place
+   c.engaged=0
+  }
+  g.discards.eventos=[decks.eventos.find(k=>cards[k].doom.includes('Botica de Curiosidades'))]
+  return g
+ })
+ await resume(p,owner)
+ await click(p,'view','top')
+ await expect(p.locator('#unstable')).toContainText('Botica de Curiosidades')
+ for(const [width,height] of [[1280,768],[1440,900]]){
+  await p.setViewportSize({width,height})
+  await click(p,'view','top')
+  await p.waitForFunction(()=>window.__arkhamTest.settled())
+  const hit=await p.evaluate(()=>{
+   const {x,y}=window.__arkhamTest.piece('p0')
+   const node=document.elementFromPoint(x,y)
+   return {tag:node.tagName,x,y,blocked:!!node.closest('#unstable')}
+  })
+  expect(hit).toMatchObject({tag:'CANVAS',blocked:false})
+ }
+ await shot(p,'lanchonete-descarte')
+ await dragPlayer(p,'p0','Caverna Negra',true)
+ await expect(p.locator('#side small').first()).toHaveText('Caverna Negra')
+})

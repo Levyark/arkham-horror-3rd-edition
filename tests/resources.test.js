@@ -158,6 +158,7 @@ test('Descarte público acompanha a perdição, some após explosão e volta ao 
  assert.deepEqual(v.unstable,cards[g.discards.eventos.at(-1)].doom)
  assert.equal(v.unstableArea,catalog.labels[v.eventTop.nb])
  g=play(g,'event',{kind:'burst'})
+ if(g.steps?.[0]?.type==='doomOrder')g=answer(g,{value:0})
  assert.equal(g.burst.revision,g.revision)
  assert.equal(view(g,0).eventTop,null)
  assert.deepEqual(view(g,0).unstable,['Estação Ferroviária'])
@@ -303,4 +304,61 @@ test('Soro restaura a ficha, Olhar oferece custo e a Bagagem não vaza o conteú
  assert.match(g.question.title,/Innsmouth/)
  g=answer(g,{value:'Força'})
  assert.equal(g.players[0].focus.length,2)
+})
+test('FAQ de perdição · comparar ordens da explosão, retomar e aplicar apenas uma',()=>{
+ let g=game(2)
+ const spots=['Caverna Negra','Caverna Negra','Cemitério']
+ g.tokens=spots.map((spot,id)=>({id:'f'+id,type:'Perdição',spot,angle:0}))
+ const key=decks.eventos.find(k=>cards[k].nb==='ribeira')
+ g.piles.eventos=[key]
+ g.discards.eventos=[decks.eventos.find(k=>cards[k].nb!=='ribeira')]
+ g=play(g,'event',{kind:'burst'})
+ assert.equal(g.tokens.length,3)
+ assert.equal(g.question.options.length,4)
+ assert.equal(view(g,1).question.type,'waiting')
+ assert.equal(g.burst,undefined)
+ assert.equal(g.discards.eventos.length,1)
+ const nonce=g.question.nonce
+ assert.throws(()=>answer(g,{value:100}))
+ assert.throws(()=>answer(g,{value:0},1))
+ const select=prefix=>g.question.options.find(([,label])=>label.startsWith(prefix))[0]
+ const early=answer(g,{value:select('Caverna Negra')})
+ assert.equal(early.track.Perdição,2)
+ assert.equal(early.tokens.filter(t=>t.type==='Anomalia').length,1)
+ assert.equal(early.tokens.filter(t=>t.type==='Perdição').length,4)
+ assert.equal(early.piles.eventos.length,2)
+ assert.equal(early.burst.revision,early.revision)
+ assert.throws(()=>play(early,'answer',{nonce,value:0}))
+ const later=answer(JSON.parse(JSON.stringify(g)),{value:select('Cemitério → Caverna Negra')})
+ assert.equal(later.track.Perdição,1)
+ assert.equal(later.tokens.filter(t=>t.type==='Perdição'&&t.spot==='Cemitério').length,2)
+ assert.equal(later.tokens.filter(t=>t.type==='Perdição'&&t.spot==='Armazém').length,0)
+ assert.equal(later.discards.eventos.length,0)
+ assert.deepEqual(view(later,0).unstable,['Estação Ferroviária'])
+ assert.ok(!later.question)
+})
+test('Explosão com resultado único não exige desempate, inclusive se já houver anomalia',()=>{
+ for(const active of [false,true]){
+  let g=game()
+  const key=g.piles.eventos[0],spot=cards[key].nb
+  g.tokens=active?[{type:'Anomalia',spot}]:[]
+  g=play(g,'event',{kind:'burst'})
+  assert.ok(!g.question)
+  assert.equal(g.track.Perdição,active?3:0)
+  assert.equal(g.tokens.filter(t=>t.type==='Perdição').length,active?0:3)
+ }
+})
+test('Explosão pelo mito · uma compra, um resultado e nenhum aviso de espera após a decisão',()=>{
+ let g=game()
+ g.phase=3;g.bag=[4]
+ g.tokens=['Caverna Negra','Caverna Negra'].map((spot,id)=>({id:'d'+id,type:'Perdição',spot}))
+ g.piles.eventos=[decks.eventos.find(k=>cards[k].nb==='ribeira')]
+ g=play(g,'myth')
+ assert.match(g.mythDetail,/aguardando ordem/)
+ g=answer(g,{value:0})
+ assert.doesNotMatch(g.mythDetail,/aguardando ordem/)
+ assert.match(g.mythDetail,/para a ficha/)
+ assert.equal(g.players[0].myth,1)
+ assert.equal(g.bag.length,0)
+ assert.deepEqual(g.drawn,[4])
 })

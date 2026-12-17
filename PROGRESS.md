@@ -147,6 +147,18 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Playwright Test passou em Chrome, inclusive busca #3, troca de face, menções, ampliação, 24 eventos de Azathoth, privacidade sem rede, verificação de rotas e largura 390. Capturas inspecionadas em artifacts/biblioteca-*.jpg. Playwright MCP abriu Investigadores e a Agnes no servidor local com banco isolado. Captura em artifacts/agnes-mcp.png.
 - A leitura da FAQ revelou que a ordem de colocação de várias perdições pode mudar o resultado. Corrigir a ordem fixa na explosão e na colocação por evento quando a escolha for relevante. Continuar revisão das leituras e do significado de cada efeito.
 
+## 17/12/2026 · Ordem de colocação da perdição
+
+- Aplicada a FAQ ao motor de Azathoth. A explosão e a colocação de várias perdições por evento simulam as ordens possíveis e consultam a mesa apenas para resultados distintos. Fica registrada a quantidade desviada pela anomalia. A pergunta salva sobrevive à recarga. A explosão recompõe a pilha no fim da escolha.
+- 79 testes Node passaram. A partida com dois contextos no Chrome reproduziu o exemplo da Ribeira com quatro resultados distintos, recarga, confirmação pelo líder, sincronização, histórico e Estação Ferroviária após esvaziar o descarte. Conferida a captura `artifacts/ordem-perdicao.jpg`. Em execução a regressão completa.
+- FAQ e regra 448 acrescentadas a REGRAS_BOT.md. Próximo passo, revisar os efeitos restantes por família e testar as exceções na matriz.
+
+## Retomada · Bloqueio no arrasto da Lanchonete
+
+- Os 23 casos Playwright da etapa anterior passaram. O roteiro longo falhou em acceptRule ao tentar arrastar a investigadora com dois monstros na Lanchonete da Velma. Novo teste reproduziu a colisão e confirmou que quem recebia o clique era a imagem do descarte.
+- Reduzida a largura do painel na vista superior. Teste validado a 1280×768 e 1440×900, captura inspecionada em artifacts/lanchonete-descarte.jpg. O roteiro completo `npm.cmd run browser` passou, inclusive reconexão e encerramento. O iniciador preexistente foi preservado.
+- Revisão dos recortes de todas as 98 cartas de anomalia e terror encontrou faixas que variam por CardID. Corrigir o índice e programar os 36 trechos de Fissura Temporal.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.
