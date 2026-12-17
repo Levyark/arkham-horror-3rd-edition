@@ -1,0 +1,87 @@
+"""Indexa as três faixas impressas. Metadados de OCR não executam ações."""
+from difflib import SequenceMatcher
+from itertools import permutations
+import re
+
+from fontes import norm
+
+LOCATIONS = {
+    'As Ruas': ['Residencial','Ponte','Arborizada'],
+    'Rotas de Viagem': ['Estrada Rural','Terminal de Balsas','Plataforma de Trem'],
+    'Umbrais': ['Portal Decrépito','Caminho Oculto','Passagem Selvagem'],
+}
+KINDS = {'evento','encontro','terror','anomalia'}
+BANDS = {'terror':['0–1','2–3','4+'], 'anomalia':['0','1','2–3']}
+HINTS = {
+    'opcional': r'\bpode(?:m)?\b', 'custo': r'\b(?:gast\w+|pag\w+)\b',
+    'escolha': r'\b(?:escolh\w+|opção|opções|decid\w+)\b',
+    'sucesso':r'\b(?:passar|sucesso\w*)\b', 'falha':r'\b(?:falhar|falha\w*)\b',
+    'perdição':r'\bperdiç', 'pista':r'\bpistas?\b', 'dano':r'\bdanos?\b',
+    'horror':r'\bhorror', 'atraso':r'\batrasad', 'monstro':r'\bmonstro',
+    'movimento':r'\b(?:mov[ae]|mover|mova|desloque|viajar)',
+    'virar':r'\b(?:vire|virar|virem)\b', 'acerto de contas':r'acerto de contas',
+    'limite por rodada':r'por rodada', 'antes':r'\bantes\b', 'depois':r'\b(?:após|depois)\b',
+    'ação':r'\bação\b', 'gatilho':r'\b(?:quando|sempre que)\b',
+}
+
+def hints(text):
+    return [k for k,p in HINTS.items() if re.search(p,text,re.I)]
+
+def match(titles, locations):
+    def sim(a,b):
+        return SequenceMatcher(None,norm(a),norm(b)).ratio()
+    scores = sorted(((sum(sim(a,b) for a,b in zip(titles,p)),p) for p in permutations(locations)), reverse=True)
+    best,order = scores[0]
+    return list(order),round(best-scores[1][0],3),[round(sim(a,b),3) for a,b in zip(titles,order)]
+
+def split(info, image, areas):
+    kind = info['kind']
+    if kind not in KINDS:
+        return []
+    is_band = kind in BANDS
+    scale = 406/image['size'][0]
+    parts = [dict(index=i+1, lines=[], heading=[], skills=[]) for i in range(3)]
+    def bucket(y):
+        return sum(y>=v for v in ((234,425) if is_band else (205,405)))
+    for x,y,r,b,t in sorted(image['lines'],key=lambda a:(a[1],a[0])):
+        pos = y*scale
+        i = bucket(pos)
+        if pos>610 or (pos>562 and re.fullmatch(r'\W*\d{1,2}/\d{1,2}\W*',t)):
+            continue
+        if pos < ((88,280,471) if is_band else (59,246,446))[i]:
+            parts[i]['heading'].append(t)
+        else:
+            parts[i]['lines'].append(t)
+    for x,y,name,score in image['symbols']:
+        if score>=.82:
+            parts[bucket(y)]['skills'].append(dict(name=name,x=x,y=y,score=score))
+    titles = [' '.join(p.pop('heading')) for p in parts]
+    margin = None
+    scores = [None]*3
+    if is_band:
+        names = BANDS[kind]
+        mode = 'perdição no espaço' if kind=='anomalia' else 'terror na vizinhança'
+    else:
+        group = LOCATIONS.get(info['name']) or areas[info['area']]['spaces']
+        if len(group)==3:
+            names,margin,scores = match(titles,group)
+            mode = 'espaço'
+        else:
+            names = [group[0],titles[1] or 'Opção 1',titles[2] or 'Opção 2']
+            mode = 'escolha'
+    for p,title,name,score in zip(parts,titles,names,scores):
+        text = ' '.join(p.pop('lines'))
+        p.update(label=name, printed=title, mode=mode, text=text, hints=hints(text), margin=margin, similarity=score)
+    return parts
+
+def test_skills(obj):
+    if isinstance(obj,list):
+        for v in obj:
+            yield from test_skills(v)
+    if isinstance(obj,dict):
+        if obj.get('op')=='test':
+            yield obj['skill']
+        if obj.get('op')=='pay' and obj.get('alternative'):
+            yield obj['alternative']
+        for v in obj.values():
+            yield from test_skills(v)

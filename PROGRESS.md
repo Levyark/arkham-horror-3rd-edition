@@ -127,6 +127,14 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - `tools/simbolos.py` processou toda a coleção. As proficiências reconhecidas corresponderam aos programas das 64 cartas de encontro/evento de Azathoth por carta. Falta conferir os locais separadamente. `node tools/exportar_regras.mjs` exportou os 192 trechos do motor.
 - `tools/fontes.py` classificou todos os CardIDs em 15 tipos, incluindo 24 fichas físicas de 13 cenários, 165 cartas de códice, 270 encontros comuns, 328 eventos, 74 anomalias, 24 terrores e 92 monstros. Conferidos os 328 totais do Lua e seus espaços. Próxima etapa, persistir as transcrições, distinguir os lados do save dos rótulos do acervo e revisar as regras.
 
+## 17/12/2026 · Base consultável e trechos de encontro
+
+- `python -X utf8 tools/compilar.py` gerou `private/biblioteca/arkham.sqlite` e `biblioteca.json`. As consultas à base original são somente leitura, com tabelas permitidas explicitamente. O servidor de jogo não utiliza o índice de spoilers.
+- 2.686 lados físicos indexados por CardID. Os dois OCRs com coordenadas ficam preservados na tabela images. A transcrição selecionada indica a fonte. 1.059 lados ainda têm o OCR como texto principal, sujeitos a correção. As ilustrações sem texto não viram frases inventadas. Páginas de seis documentos, 158 verbetes e dados de preparo foram integrados.
+- 2.088 trechos em 696 cartas. Conferidos contra o motor o local e as proficiências dos 192 trechos de Azathoth, inclusive 22 alternativas de pagamento. Esse teste não valida modificadores, narrativa, gatilhos ou consequências. Marcas de palavras são sugestões de revisão.
+- Wendy RE 712800 usa no save o mesmo verso de 704600. Preservado na transcrição física e assinalado, com a versão do catálogo em person. O Observador tem a condição na Face física. Monstros preservam as faces reveladas e as de aparecimento do save.
+- Passaram os seis testes de `python -X utf8 tools/test_biblioteca.py`, incluindo equivalência das faces nas v9, integridade, 11 erratas, condições, 328 eventos, sequência do arquivo e as proficiências por local. Próxima etapa, revisar arquivo e cenários, ligar regras e expor o índice local para conferência visual.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.

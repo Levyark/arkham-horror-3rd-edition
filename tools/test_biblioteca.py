@@ -1,0 +1,96 @@
+"""Validação local, sem abrir o banco de partidas."""
+from collections import Counter
+import json
+import sqlite3
+import unittest
+
+from biblioteca import DIR, IMAGES, ROOT, SOURCE, collect, read
+from erratas import IDS
+from trechos import test_skills
+
+class Library(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.book = read(DIR/'biblioteca.json')
+        cls.db = sqlite3.connect((DIR/'arkham.sqlite').as_uri()+'?mode=ro',uri=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+
+    def test_inventory(self):
+        sql = self.db.execute
+        self.assertEqual(sql('PRAGMA integrity_check').fetchone(),('ok',))
+        self.assertFalse(sql('PRAGMA foreign_key_check').fetchall())
+        self.assertEqual(sql('select count(*) from instances').fetchone(),(2467,))
+        self.assertEqual(len(self.book['cards']),1343)
+        self.assertEqual(sql('select count(*) from sides').fetchone(),(2686,))
+        self.assertEqual(sql('select count(*) from images').fetchone(),(1685,))
+        self.assertEqual(sql('select count(distinct image) from sides').fetchone(),(1685,))
+        self.assertEqual(sql("select count(*) from sides where text='' and source!='ilustração'").fetchone(),(0,))
+        self.assertFalse(sql('select image from sides group by image having count(distinct text)>1').fetchall())
+        for key,a,b in sql('select id,winocr,tesseract from images'):
+            self.assertTrue((IMAGES/(key+'.png')).is_file())
+            self.assertIsInstance(json.loads(a),list)
+            self.assertIsInstance(json.loads(b),list)
+
+    def test_versions(self):
+        def faces(path):
+            return Counter((r['tts'],r['source']['FaceURL'],r['source']['BackURL'],r['source'].get('UniqueBack',False),
+                            r['source']['NumWidth'],r['source']['NumHeight']) for r in collect(read(path)))
+        base = faces(SOURCE)
+        for newer in SOURCE.parent.glob('*v9*.json'):
+            with self.subTest(save=newer.name):
+                self.assertEqual(faces(newer),base)
+
+    def test_errata(self):
+        cards = self.book['cards']
+        fixes = read(ROOT/'erratas.json')
+        self.assertEqual(sorted(IDS),sorted(int(k) for k,v in cards.items() if v['sides']['Face']['source']=='errata'))
+        for n in IDS:
+            face = cards[str(n)]['sides']['Face']
+            self.assertEqual(face['image'],'errata-'+fixes[str(n)]['sha256'])
+            self.assertIn(fixes[str(n)]['name'],face['text'])
+        self.assertEqual(cards['700100']['person']['skills']['Observação'],2)
+        self.assertIn('Custo de horror: 1',cards['706500']['sides']['Face']['text'])
+
+    def test_physical_sides(self):
+        cards = self.book['cards']
+        for n,front,back in [(707100,'Condição','Caçador'),(710100,'Princípio','Método'),
+                             (91700,'Aliado','Morto Assombroso'),(24000,'horror','Aparece'),
+                             (589700,'Amaldiçoado','Abençoado'),(103200,'Motivado','Fatigado')]:
+            self.assertIn(front,cards[str(n)]['sides']['Face']['text'])
+            self.assertIn(back,cards[str(n)]['sides']['Back']['text'])
+        self.assertIn('warning',cards['712800'])
+        self.assertIn('Prevenida',cards['712800']['person']['assets'])
+        self.assertIn('Patavinas',cards['712800']['sides']['Back']['text'])
+
+    def test_scenarios(self):
+        cards = self.book['cards']
+        self.assertEqual(len(self.book['scenarios']),13)
+        self.assertEqual(len(self.book['rules']['pages']),65)
+        self.assertEqual(len(self.book['rules']['glossary']),158)
+        codex = {c['number']:c for c in cards.values() if c['kind']=='códice'}
+        self.assertEqual(set(codex),set(range(1,166)))
+        self.assertEqual([codex[i]['tts'] for i in (2,3)],[590901,590902])
+        events = [c['event'] for c in cards.values() if c['kind']=='evento']
+        self.assertEqual(len({x['key'] for x in events}),328)
+        for event in events:
+            self.assertEqual(event['total'],sum(n for _,n in event['doom']))
+            self.assertTrue(all(spot in self.book['areas'][event['area']]['spaces'] for spot,_ in event['doom']))
+        for s in self.book['scenarios'].values():
+            self.assertIn(s['space'],self.book['areas'][s['area']]['spaces'])
+            self.assertTrue(set(s['codex'])<=set(codex))
+
+    def test_sections(self):
+        sql = self.db.execute
+        self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,192))
+        for n,label,body,skills,ops in sql('select tts,label,body,skills,program from sections'):
+            self.assertTrue(body.strip(),(n,label))
+            if ops:
+                self.assertEqual(sorted(test_skills(json.loads(ops))),sorted(h['name'] for h in json.loads(skills)),(n,label))
+        self.assertEqual(sql('select count(distinct tts) from sections where program is not null').fetchone(),(64,))
+        self.assertIn((590902,),sql("select tts from search where search match 'deja'").fetchall())
+
+if __name__=='__main__':
+    unittest.main()
