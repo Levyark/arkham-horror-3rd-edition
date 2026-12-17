@@ -543,3 +543,37 @@ test('O crédito de Charlie paga o arrasto sem dinheiro na ficha',async({page:p}
  await expect(p.locator('#side')).toContainText('Cobrando Favores · 1')
  await expect(p.locator('#side small').first()).toHaveText('La Bella Luna')
 })
+test('Erratas · Agnes e dez bens no navegador, Stella decide sem ver a ficha',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await create(p,'agnes-baker')
+ await expect(p.locator('.heroSheet')).toHaveAttribute('src',/errata-700100-/)
+ await p.waitForFunction(()=>document.querySelector('.heroSheet').naturalWidth===1500)
+ await click(p,'sheet','agnes-baker')
+ await expect(p.locator('#modal img').first()).toHaveAttribute('src',/errata-700100-/)
+ await shot(p,'agnes-corrigida')
+ await p.keyboard.press('Escape')
+ const data=await p.evaluate(async()=>{
+  const c=await (await fetch('/catalog.json')).json()
+  const assets=Object.values(c.assets).filter(a=>a.image.startsWith('errata-'))
+  return {eye:c.people['agnes-baker'].skills.Observação,ids:await Promise.all(assets.map(async a=>{
+   const img=new Image();img.src='/art/'+a.image;await img.decode()
+   return img.naturalWidth===484&&img.naturalHeight===756?a.tts:null
+  }))}
+ })
+ expect(data.eye).toBe(2)
+ expect(data.ids.sort()).toEqual([700800,705800,706200,706400,706500,707900,710600,710700,710900,712100])
+ const [s]=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'stella-clark',choice:1})
+  g.phase=3;g.bag=[4]
+  return g
+ })
+ await resume(p,s)
+ await click(p,'open','myth');await click(p,'myth')
+ await expect(p.locator('#modal')).toContainText('antes da compra')
+ await expect(p.locator('#modal')).not.toContainText('Explosão')
+ await p.reload()
+ await click(p,'pick','0')
+ await expect(p.locator('#tray')).toContainText('1/2 fichas')
+ await expect(p.locator('#tray')).toContainText('1 no repositório')
+ expect(log).toEqual([])
+})

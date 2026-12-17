@@ -78,3 +78,20 @@ Cada jogador compra duas fichas do repositório na fase do Mito. Repor as retira
 Avaliar probabilidade de vitória cooperativa, custo em ações, risco de derrota e consumo de pistas. Comparar defender antes de um limiar de anomalia com acelerar o ritual. Estimar se um passo pago economiza outra ação. Comparar o encontro adjacente com a penalidade de Andarilho. Medir o custo de sacrificar um aliado que ainda fornece habilidades. Essas prioridades são hipóteses estratégicas. Nenhuma política foi treinada.
 
 Ao descobrir uma regra, registrar aqui a fonte, o momento de aplicação, o estado visível, as opções permitidas, o custo, a consequência e a exceção. Vincular um teste da [pasta de testes](tests/) e atualizar a matriz. Separar comportamento comprovado, interpretação a verificar e regra personalizada. Cobertura pendente em [LIMITACOES.md](LIMITACOES.md), especialmente ruas, anomalias, manchetes comuns, condições, reações cruzadas e campanhas completas.
+## Erratas recebidas em 17/12/2026
+
+Prevalecem as 11 imagens do proprietário sobre a impressão anterior do mod. Os números abaixo são CardIDs do TTS. A atualização de uma face e de seu texto não implica automação integral. Conferir a matriz antes de delegar um efeito ao motor.
+
+| ID | Carta | Regra a considerar |
+| --- | --- | --- |
+| 700100 | Agnes Baker | Observação 2, Conhecimento 4, Influência 2, Força 2, Determinação 3. Vida 6, sanidade 6, foco 2. |
+| 707900 | Atraída pelas Brumas | Antes de comprar, escolher entre retirar normalmente ou consumir a oportunidade sofrendo um horror direto e colocando perdição local. Na substituição, não olhar, sortear ou descartar ficha. |
+| 706500 | Manter a Escuridão Afastada | Uma mão e um horror. Uma vez por rodada, antes de um efeito de acerto, testar Conhecimento −1 para cancelar somente o efeito escolhido naquela fase. |
+| 710700 | Guerra de Desgaste | No fim do turno, escolher dano direto D até a vida atual. Cada engajado sofre D−1. O número de monstros não determina a intensidade. |
+| 705800 | Preparado para Qualquer Coisa | Uma vez por rodada, gastar uma concentração para prevenir a perda indicada de um investigador em qualquer espaço. |
+| 706400 | Signum Crucis | Encontro de Determinação −1. Cada sucesso permite escolher um investigador em qualquer espaço e remover uma condição, recuperar uma vida ou recuperar uma sanidade. |
+| 700800 | A Voz do Mensageiro | Uma vez por rolagem, sofrer um horror para rerrolar dados à escolha, inclusive o dado de pacto obscuro. |
+| 706200 | Cobrando Favores | Estoque pessoal temporário, inacessível à troca. Ver regras de turno. |
+| 710900 | Herança de Família | Coletar acrescenta $2 à reserva bloqueada. Acerto de Contas concede $1 mais a reserva, que é esvaziada. |
+| 710600 | Retrato de Sophie | Curiosidade, zero vida e duas sanidades. Uma vez por rodada, um dano para rerrolar um dado ou todos. Obstinado restaura uma sanidade ao item. |
+| 712100 | Mais Fortes Juntos | Uma vez por rodada, rerrolar até um dado por investigador ou aliado no espaço, incluindo a própria Minh. |

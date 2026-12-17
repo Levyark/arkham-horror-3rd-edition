@@ -1,6 +1,6 @@
 # Progresso · Arkham Experimental
 
-Atualização de 15/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
+Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
 
 ## Etapas concluídas
 
@@ -112,6 +112,13 @@ Atualização de 15/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - A bateria ampliada passou em todos os 20 cenários do Playwright Test no Chrome. Os dois últimos confirmam o comportamento do Observador e do elusivo antes e depois do ataque, além do pagamento de movimento com o crédito de Charlie quando o dinheiro pessoal está zerado. A regressão `npm.cmd run browser` também passou com Edge. O menu indica a presença do elusivo e a exceção de Patrice.
 - Criado [REGRAS_BOT.md](REGRAS_BOT.md) com o estado permitido, regras, custos e efeitos, sequência do códice, exceções e hipóteses a medir. Ainda não há bot treinado. A futura avaliação deve separar o perfil da mesa, em que Gabriel e Motocicleta admitem dois passos pagos, do adicional único impresso.
 - Atualizados README, HANDOFF, ROADMAP, matriz, arquitetura, inventário, relatório e limitações. Conferidos os links internos. O conteúdo privado e os bancos de teste permanecem locais e excluídos dos commits.
+
+## 17/12/2026 · Erratas do proprietário
+
+- Recebidos 11 JPEGs. A frente da Agnes e os dez bens foram comparados com o catálogo e as imagens físicas do save. Três imagens já coincidiam com o catálogo. Usar `tools/erratas.py` e `private/erratas.json` para preservar as substituições. O importador reaplica as correções. Save e acervo originais preservados.
+- Observação da Agnes passa de 3 para 2. Stella decide antes da compra. Uma escolha salva na antiga versão continua resolvendo a ficha já sorteada. Conferir [REGRAS_BOT.md](REGRAS_BOT.md) para as demais diferenças de texto, atributos e limites.
+- 76 testes do motor e o novo caso do Chrome passaram, incluindo a leitura das onze imagens, recarga e decisão da Stella sem retirada. Captura inspecionada em artifacts/agnes-corrigida.jpg. A alteração preexistente no iniciador fica fora dos commits.
+- OCR iniciado em pasta privada com retomada por imagem e coordenadas das linhas. Próxima etapa, conferir o resultado e ligar cartas, cenários e referências.
 
 ## Pendências e próximas etapas
 

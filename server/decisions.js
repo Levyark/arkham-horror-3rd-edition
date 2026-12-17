@@ -99,10 +99,15 @@ export function decisions({draw,cards,useCard,resolveMyth,partner,rumor,handleEf
     continue
    }
    if(t.type==='mist'){
-    if(t.answer===undefined){ask(g,t,{seat:t.i,personal:true,type:'pick',title:'Atraída pelas Brumas · '+g.lastMythName,
-     options:[['replace','Sofrer 1 horror direto e colocar 1 perdição'],['normal','Resolver a ficha']]});break}
+    if(t.answer===undefined){ask(g,t,{seat:t.i,personal:true,type:'pick',title:t.token==null?'Atraída pelas Brumas · antes da compra':'Atraída pelas Brumas · '+g.lastMythName,
+     options:[['replace','Sofrer 1 horror direto e colocar 1 perdição'],['normal',t.token==null?'Comprar e resolver a ficha':'Resolver a ficha']]});break}
     if(t.answer==='normal')g.log.push({i:t.i,text:resolveMyth(g,t.i,t.token)})
-    else{doom(g,g.players[t.i].spot);harm(g,t.i,0,1,'Atraída pelas Brumas',{direct:true});g.mythDetail='Efeito substituído'}
+    else{
+     const p=g.players[t.i]
+     if(t.token==null)p.myth=(p.myth||0)+1
+     else g.mythDetail='Efeito substituído'
+     doom(g,p.spot);harm(g,t.i,0,1,'Atraída pelas Brumas',{direct:true})
+    }
     continue
    }
    if(social.includes(t.type)){partner.step(g,t,ask);continue}

@@ -133,7 +133,7 @@ dice('Conhecimento Obscuro','doomPlus','Some 1 a um dado por perdição aqui.')
 dice('O Dinheiro Fala Mais Alto','pay','Pague $1 por dado rerrolado.',{once:false})
 dice('A Voz do Mensageiro','voice','Sofra um horror para rerrolar dados.',{once:false})
 dice('Retrato de Sophie','portrait','Sofra um dano para rerrolar um dado ou todos.')
-dice('Mais Fortes Juntos','team','Rerrole um dado por investigador ou aliado aqui.')
+dice('Mais Fortes Juntos','team','Rerrole até um dado por investigador ou aliado aqui.')
 dice('Faça Chuva ou Faça Sol','rain','Se falhar, descarte Determinação para somar um sucesso.',{once:false,period:'turn'})
 dice('Camisa de Flanela','shirt','Cause um dano à camisa para somar dois sucessos aqui.',{once:false,period:'turn'})
 dice('Determinação Imprudente','reckless','Atrase-se para lançar um dado extra por falha.',{once:false})
@@ -157,7 +157,7 @@ export function inventory(catalog,cards,decks){
  for(const [name,a] of Object.entries(assets)){
   if(a.reverse&&name==='Princípio Esotérico')entries.set(a.reverse.name,{type:'Talento',hp:0,san:0,hands:0,hint:a.reverse.text})
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
-  entries.set(name,{type:name==='O Observador'?'Condição':a.type,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
+  entries.set(name,{type:name==='O Observador'?'Condição':a.type,traits:a.traits,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]

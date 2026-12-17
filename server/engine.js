@@ -167,15 +167,19 @@ function draw(g,d,p,zone,bottom=false){
 }
 function mythos(g,p){
  if(g.auto)check(g.phase===3&&(g.players[p].myth||0)<2,'Retire duas fichas por investigador na fase do Mito.')
- if(!g.bag.length)g.bag=shuffle(g.drawn.splice(0))
- const i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.lastMythName=myth[i].name;g.players[p].myth=(g.players[p].myth||0)+1
  if(g.auto&&g.players[p].assets.includes('Atraída pelas Brumas')){
-  creatures.queue(g,{type:'mist',i:p,token:i})
-  return myth[i].name+' · Atraída pelas Brumas'
+  creatures.queue(g,{type:'mist',i:p})
+  return 'Atraída pelas Brumas · antes de comprar a ficha'
  }
- return resolveMyth(g,p,i)
+ return resolveMyth(g,p)
 }
 function resolveMyth(g,p,i){
+ // Salas antigas podem estar aguardando uma escolha com ficha já sorteada.
+ if(i==null){
+  if(!g.bag.length)g.bag=shuffle(g.drawn.splice(0))
+  i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.lastMythName=myth[i].name
+  g.players[p].myth=(g.players[p].myth||0)+1
+ }
  let detail=''
  if(g.auto){
   if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])

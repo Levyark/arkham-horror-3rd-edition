@@ -289,7 +289,7 @@ test('Prevenção de Carson e Rede de Pesca mantêm decisões e exaustão',()=>{
  assert.equal(g.table[0].exhausted,true)
  assert.equal(g.table[0].net,0)
 })
-test('Câmera substitui a retirada e Stella pode rejeitar uma explosão',()=>{
+test('Câmera substitui a retirada e Stella decide antes de conhecer a ficha do Mito',()=>{
  let g=game('agatha-crane',1)
  g.phase=3;g.players[0].stats.Espólios=2
  const k=g.piles.eventos[0],n=g.bag.length
@@ -299,7 +299,16 @@ test('Câmera substitui a retirada e Stella pode rejeitar uma explosão',()=>{
  assert.equal(g.players[0].stats.Espólios,0)
  g=choose(game('stella-clark',1),'')
  g.phase=3;g.bag=[4]
- g=choose(play(g,'myth'),'replace')
+ g=play(g,'myth')
+ assert.equal(g.lastMyth,undefined)
+ assert.deepEqual(g.bag,[4])
+ assert.ok(!JSON.stringify(view(g,0).question).includes('Explosão'))
+ const normal=choose(g,'normal')
+ assert.ok(normal.burst);assert.equal(normal.bag.length,0)
+ assert.equal(normal.players[0].myth,1)
+ g=choose(g,'replace')
+ assert.deepEqual(g.bag,[4]);assert.deepEqual(g.drawn,[])
+ assert.equal(g.players[0].myth,1)
  assert.ok(!g.burst);assert.equal(g.players[0].stats.Sanidade,catalog.people['stella-clark'].sanity-1)
 })
 test('Anotações substituem uma rerrolagem paga e Siga as Pistas troca o espólio',()=>{

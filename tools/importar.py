@@ -143,7 +143,8 @@ rules=read(root/'acervo/regras/index.json');refs=[]
 for doc in rules['documents'][:]:
  copy(doc['pdf'],doc['id']+'.pdf');refs.extend(dict(name=page['title'],text=page['text'],book=doc['title'],page=page['number'],pdf=doc['id']) for page in doc['pages'])
 write(out/'rules.json',dict(pages=refs,glossary=rules['glossary']))
-write(out/'catalog.json',dict(tiles=tiles,spots=spots,locs=locs,adjacent=adjacent,icons=icons,people=people,assets=assets,labels=labels,myth=myth))
+from erratas import apply as apply_errata
+write(out/'catalog.json',apply_errata(dict(tiles=tiles,spots=spots,locs=locs,adjacent=adjacent,icons=icons,people=people,assets=assets,labels=labels,myth=myth)))
 write(out/'game.json',dict(cards=cards,decks=decks))
 urls=Counter(re.findall(r'https://steamusercontent[^" ]+/([0-9A-F]{40})/',json.dumps(s)));guids=Counter(o.get('GUID') for o in objs)
 report=dict(sha256=hashlib.sha256(source.read_bytes()).hexdigest(),objects=len(objs),types=Counter(o['Name'] for o in objs),repeatedGUIDs=sum(v>1 for v in guids.values()),ugc=len(urls),usedMissing=sorted(missing),decks={k:len(v) for k,v in decks.items()},cards=len(cards),people=len(people),assets=len(assets),pages=len(refs),tiles=len(tiles))
