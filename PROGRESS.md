@@ -120,6 +120,13 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - 76 testes do motor e o novo caso do Chrome passaram, incluindo a leitura das onze imagens, recarga e decisão da Stella sem retirada. Captura inspecionada em artifacts/agnes-corrigida.jpg. A alteração preexistente no iniciador fica fora dos commits.
 - OCR iniciado em pasta privada com retomada por imagem e coordenadas das linhas. Próxima etapa, conferir o resultado e ligar cartas, cenários e referências.
 
+## 17/12/2026 · Inventário e leituras locais
+
+- `tools/biblioteca.py` percorreu também sacos, estados, objetos filhos e versos variáveis. 2.467 ocorrências, 1.343 CardIDs, 1.330 pares visuais, 1.685 imagens distintas. A comparação das três cópias v9 locais com o v8 deu o mesmo conjunto com multiplicidades. As 11 substituições valem na biblioteca. Os códigos de origem e as posições continuam recuperáveis.
+- WinOCR e Tesseract nativo em português concluíram as 1.685 imagens cada. Todas as frentes têm algum texto detectado. Há ruído, especialmente em títulos, ilustrações e símbolos. A leitura secundária serve para comparação. A experiência com Tesseract.js foi substituída pelo leitor nativo.
+- `tools/simbolos.py` processou toda a coleção. As proficiências reconhecidas corresponderam aos programas das 64 cartas de encontro/evento de Azathoth por carta. Falta conferir os locais separadamente. `node tools/exportar_regras.mjs` exportou os 192 trechos do motor.
+- `tools/fontes.py` classificou todos os CardIDs em 15 tipos, incluindo 24 fichas físicas de 13 cenários, 165 cartas de códice, 270 encontros comuns, 328 eventos, 74 anomalias, 24 terrores e 92 monstros. Conferidos os 328 totais do Lua e seus espaços. Próxima etapa, persistir as transcrições, distinguir os lados do save dos rótulos do acervo e revisar as regras.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.
