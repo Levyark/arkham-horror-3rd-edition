@@ -97,6 +97,15 @@ class Library(unittest.TestCase):
                     self.assertEqual(side['source'],'revisão visual')
             self.assertIn('[Conhecimento]−2',cards[9]['sides']['Face']['text'])
 
+    def test_headlines(self):
+        headlines = {n:c for n,c in self.book['cards'].items() if c['kind']=='manchete'}
+        self.assertEqual(read(ROOT/'manchetes.json'),{n:c['name'] for n,c in headlines.items()})
+        self.assertEqual(len(headlines),47)
+        self.assertEqual(len([c for c in headlines.values() if c.get('ops')]),28)
+        self.assertEqual(headlines['589927']['ops'][0]['skill'],'Influência')
+        self.assertEqual(headlines['589930']['ops'][0]['tiers'][2],[{'op':'item','trait':'curiosity'}])
+        self.assertNotIn('ops',headlines['589906'])
+
     def test_sections(self):
         sql = self.db.execute
         self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,252))

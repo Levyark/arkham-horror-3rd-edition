@@ -155,3 +155,23 @@ Associar cada uma das sete ruas ao tipo impresso Residencial, Ponte ou Arborizad
 ### Consulta do Tabletop e conhecimento público
 
 Os testes em [Lua](tools/test_tabletop.lua) usam apenas CardID e estado que a mesa já revelou. Ao encontrar uma pilha de eventos conhecida como vazia, passar `nil`. Se a carta existe mas o identificador está ilegível, interromper a decisão e pedir conferência. Consultar [a API local](BIBLIOTECA.md#consulta-em-lua) antes de programar novas leituras de imagens. Não inferir ativação do códice por referência cruzada. Em um encontro com abertura e duas opções, resolver a abertura uma vez e deixar a escolha com o investigador antes de consultar consequências. A revisão visual de uma transcrição é independente de haver código para seu efeito.
+### Manchetes de Azathoth
+
+O sorteio monta uma pilha com 13 das 32 cartas do baralho base. A ficha de manchete retira a carta do topo uma vez. O Guia 464 atribui o texto ao investigador que comprou, salvo indicação específica. O texto jornalístico é decorativo. Uma comum vai ao descarte após a resolução, inclusive se a perda derrotar o investigador. Um rumor substitui o anterior no códice. Se o baralho acabar, uma tentativa de compra coloca uma perdição na ficha de cenário. O sorteio das fichas continua para um investigador já derrotado, mas, sem uma ficha de investigador ativa, a notícia comum fica para conferência manual.
+
+As chaves abaixo abreviam os dois dígitos finais dos CardIDs 589900–589931. Para consultar todos os efeitos em Lua use `r.carta(589927).programa`. A execução durante a partida fica no [motor](server/headlines.js) e os exemplos de estado ficam em [testes](tests/manchetes.test.js).
+
+| Cartas | Decisão e consequência |
+| --- | --- |
+| 00, 21 e 22 | Desengajar antes do movimento para espaço instável, sem exaurir os monstros. Verificar o engajamento na origem e no destino. Na 21, escolher outro investigador ativo. Sem outro investigador, não há alvo. Na 22, escolher entre perdição e monstro no espaço atual. |
+| 01, 02, 03 | Ter pista na ficha pode causar maldição. A 02 e a 03 admitem Pacto Obscuro como custo alternativo. A condição de mesmo nome já presente inviabiliza esse custo segundo 432.5. Preservar o verso oculto. |
+| 04, 05, 12 | Consultar ambas as opções impressas antes de alterar as fichas. Em uma rua, escolher um espaço de vizinhança adjacente para a perdição. Na instrução de duas no mesmo espaço, resolver uma de cada vez para verificar anomalia entre fichas. |
+| 06, 07, 10, 11 | Rumores. Os efeitos persistem enquanto a carta estiver no códice. Aplicar a janela de acerto ou a regra de compra conforme o título. |
+| 08, 15 | A 08 rola um dado avulso, sem proficiência, sucessos ou rerrolagem de teste. A 15 conta pistas no centro da vizinhança. Definir a divisão entre dano e horror e então abrir prevenção e alocação. |
+| 09, 23, 24, 25 | Decidir sobre cada feitiço, um item específico, cada item ou cada pista pessoal, respectivamente. Não expor mão ou nomes descartados aos outros jogadores. A mesa soma as perdas da mesma carta antes da alocação. Reavaliar a interpretação quando um efeito de prevenção distinguir instâncias. |
+| 13, 26, 29 | Cada sucesso em Determinação evita uma unidade de três horrores ou três danos. Na 29, Determinação −1 e uma perdição só em falha. |
+| 14 | Vida restante de qualquer monstro não épico determina o dano. Resolver a alocação antes de derrotá-lo. Guia 418.5f distingue um monstro épico de arquivo de uma elite de carta comum. Derrota direta não é ataque e não rende espólio de ataque. |
+| 16, 17, 18, 20 | Contar perdição no próprio espaço ou monstros na própria vizinhança. Uma rua não pertence à vizinhança, nem as ruas formam um bairro. |
+| 19, 27, 28, 30, 31 | Em zero sucessos, penalidade. Com um ou dois, receber o benefício antes da penalidade. Com três ou mais, só o benefício. A 27 usa Influência, as demais Determinação. Benefícios respectivos de espólio, aliado, bênção, curiosidade e dinheiro. |
+
+Guia 467.5–6 determina usar o fundo do baralho de monstros. Um destino ou estado explícito substitui o texto de aparecimento. Esta leitura também corrige o atalho da rua 964100. Para manter o sigilo, a consulta da notícia expõe ao dono apenas a escolha atual. A continuação manual deixa na mesa a face pendente e conserva as operações já resolvidas.

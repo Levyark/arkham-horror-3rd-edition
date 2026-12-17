@@ -164,6 +164,7 @@ function cardView(c){
   if(c.warning && c.person && side==='Back'){
     make(fold(copy,'Comparar com o verso do catálogo'),'p',c.person.faces.find(f=>f.side==='back').text,'prose')
   }
+  if(side==='Face' && c.ops)make(fold(copy,'Operações do motor'),'div',JSON.stringify(c.ops,null,2),'code')
   if(side==='Face' && c.sections.length){
     make(copy,'h3','Trechos da carta')
     for(const p of c.sections){

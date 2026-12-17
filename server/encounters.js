@@ -1,6 +1,7 @@
 import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
 import {focusChoices,condition} from './effects.js'
+import {headlineResult} from './headlines.js'
 import {randomInt} from 'node:crypto'
 import {section,clue,bandFor} from './sections.js'
 export {section}
@@ -8,6 +9,10 @@ const traits={common:'Comum',curiosity:'Curiosidade'}
 const costs={Atraso:'Ficar atrasado',Dinheiro:'Gastar $1',Espólios:'Gastar 1 espólio',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro'}
 function describe(e){
  switch(e.op){
+ case 'news':
+  if(e.action==='doom')return e.n+' de perdição'
+  if(e.action==='spawn')return e.place==='unstable'?'Monstro no espaço instável':'Monstro no seu espaço'
+  break
  case 'condition':case 'special':return e.name
  case 'late':return 'Ficar atrasado'
  case 'exhaustedSpawn':return 'Aparece um monstro exausto no local'
@@ -30,7 +35,7 @@ function describe(e){
  }
 }
 const benefit=steps=>steps.map(describe).join(' + ')
-export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire}){
+export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire}){
  const card=g=>g.table.find(c=>c.id===g.story.id)
  function amount(g,c){
   if(cards[c.key].deck!=='anomalias')return
@@ -67,6 +72,15 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
  function prompt(g){
   const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
+  if(g.story.headline)view.headline=g.story.headline
+  if(e.op==='read'){
+   view.title=g.story.headline
+   view.options=[['read','Resolver manchete']]
+  }
+  if(e.op==='newsPick'){
+   view.title=e.title
+   view.options=e.routes.map(([key,label])=>[key,label])
+  }
   if(e.op==='pay'){
    view.title=benefit(e.then)||'Pagar a conta ou passar no teste'
    view.failure=benefit(e.fail||[])
@@ -100,6 +114,8 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    view.title='Teste de '+e.skill+(e.mod?(e.mod<0?' −':' +')+Math.abs(e.mod):'')
    view.success=benefit(e.pass)
    view.failure=benefit(e.fail)
+   if(e.tiers)view.outcomes=e.tiers.map(benefit)
+   if(e.avoid)view.explanation='Sofra '+(e.avoid==='damage'?'3 danos':'3 horrores')+'. Evite 1 por sucesso.'
    view.options.push(['test','Preparar teste'])
   }
   if(e.op==='heal'){
@@ -135,16 +151,27 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   }
   // O histórico público nunca revela a recompensa de uma mão privada.
   g.receipts??={}
-  g.receipts[s.i]={id:s.id,spot:s.spot,round:g.round,notes:s.notes,manual}
+  g.receipts[s.i]={id:s.id,headline:s.headline,spot:s.spot,round:g.round,notes:s.notes,manual}
   g.story=null
-  g.log.push({i:s.i,text:manual?'Continuação manual · efeitos já pagos mantidos':s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas'})
+  g.log.push({i:s.i,text:manual?'Continuação manual · efeitos já pagos mantidos':s.headline?'Manchete concluída · '+s.headline:s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas'})
  }
  function advance(g){
   const s=g.story,p=g.players[s.i]
-  if(p.defeated||!card(g)){g.story=null;return}
+  if(!card(g)){g.story=null;return}
+  if(p.defeated){
+   if(s.headline){
+    if(s.steps[0]?.action==='defeat')paper.step(g,s.steps.shift())
+    finish(g)
+   }else g.story=null
+   return
+  }
   while(s.steps.length){
    const e=s.steps[0]
    switch(e.op){
+   case 'news':
+    s.steps.shift();paper.step(g,e)
+    if(g.steps?.length)return
+    continue
    case 'focus':case 'drop':case 'ward':case 'item':
     if(prompt(g).options.length)return
     s.notes.push(describe(e)+' · nenhuma opção disponível')
@@ -159,7 +186,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
     e.n=Math.min(e.n,p.stats.Dinheiro);p.stats.Dinheiro-=e.n;break
    case 'late':p.stats.Atraso=1;break
    case 'harm':
-    creatures.queue(g,{type:'harm',i:s.i,source:'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
+    creatures.queue(g,{type:'harm',i:s.i,source:s.headline||'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
     break
    case 'condition':
     condition(p,e.name);s.notes.push(p.condition||'Sem condição')
@@ -174,7 +201,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    case 'retire':
     finish(g);g.log.push({i:s.i,text:retire(g,s.i)});return
    case 'exhaustedSpawn':
-    s.notes.push(g.piles.monstros.length?draw(g,'monstros',s.i,'Mapa',false,s.spot):'Baralho de monstros vazio')
+    s.notes.push(g.piles.monstros.length?draw(g,'monstros',s.i,'Mapa',true,{spot:s.spot,exhausted:true}):'Baralho de monstros vazio')
     s.steps.shift();continue
    case 'ride':{
     const range=e.range??3
@@ -245,7 +272,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   const s=g.story
   check(s?.i===i&&!g.test&&!g.question,'Aguarde a resolução do encontro.')
   if(m.a==='storyManual'){finish(g,true);return}
-  const p=g.players[i],e=s.steps[0],key=m.value
+  const p=g.players[i],e=s.steps[0],key=m.value,context=s.headline?'Manchete':'Encontro'
   check(e&&m.expected===g.revision,'A mesa mudou. Confira as opções atualizadas.')
   if(e.op==='shop'){
    s.steps.shift();shop(g,i,e,m);return 'Encontro · oferta resolvida'
@@ -253,9 +280,9 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   check(prompt(g).options.some(([k])=>k===key),'Escolha indisponível.')
   if(key==='test'){
    const skill=e.skill||e.alternative
-   g.test={i,story:true,name:'Encontro',spot:s.spot}
-   powers.roll(g,i,skill,e.mod||0,'Encontro',m)
-   return 'Encontro · teste de '+skill
+   g.test={i,story:true,name:context,spot:s.spot}
+   powers.roll(g,i,skill,e.mod||0,context,m)
+   return context+' · teste de '+skill
   }
   s.steps.shift()
   if(e.op==='pay'&&key!=='skip'){
@@ -273,6 +300,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    if(key==='pay'){spendCash(p,1);s.notes.push('−$1')}
    else s.steps.unshift({op:'condition',name:'Amaldiçoado'})
   }
+  if(e.op==='newsPick')s.steps.unshift(...e.routes.find(([id])=>id===key)[2])
   if(e.op==='either')s.steps.unshift(...e[key])
   if(e.op==='focus'){
    const [skill,drop]=key.split('|')
@@ -309,7 +337,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
     receive(g,i,item);refill(g);s.notes.push(cards[item.key].name)
    }
   }
-  return 'Encontro · decisão confirmada'
+  return context+' · decisão confirmada'
  }
  function resolve(g,i,m){
   const s=g.story
@@ -319,9 +347,10 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   if(m.manual){finish(g,true);return 'Teste assumido pela mesa'}
   const e=s.steps.shift()
   s.hits=g.roll.hits
-  s.steps.unshift(...(s.hits?e.pass||e.then:e.fail||[]))
+  const effects=e.tiers||e.avoid?headlineResult(e,s.hits):s.hits?e.pass||e.then:e.fail||[]
+  s.steps.unshift(...effects)
   s.notes.push(g.roll.skill+' · '+s.hits+' sucesso(s)')
-  return 'Encontro · '+s.notes.at(-1)
+  return (s.headline?'Manchete':'Encontro')+' · '+s.notes.at(-1)
  }
  return {start,advance,choose,resolve,prompt,program}
 }

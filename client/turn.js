@@ -31,7 +31,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    const b=g.bonusAction
    return [b.source,esc(g.players[b.seat].name)+' · '+b.name,b.seat===i?open('actions','Realizar ação extra'):i===0?btn('passBonus','Dispensar'):'Aguardando']
   }
-  if(g.story)return ['Encontro de '+esc(g.players[g.story.i].name),g.story.i===i?esc(g.story.spot):'Aguardando resolução',g.story.i===i?open('story','Continuar o encontro'):'']
+  if(g.story)return [(g.story.headline?'Manchete de ':'Encontro de ')+esc(g.players[g.story.i].name),g.story.i===i?esc(g.story.headline||g.story.spot):'Aguardando resolução',g.story.i===i?open('story',g.story.headline?'Continuar a manchete':'Continuar o encontro'):'']
   if(g.phase===1)return ['Fase dos monstros',g.monsterRound===g.round?'Efeitos aplicados. Confira o histórico.':'Ative os monstros, resolva os ataques e prepare os exaustos.',open('monsters','Ver monstros')]
   if(g.phase===3&&g.players.some(q=>q.defeated)){
    const n=g.players.findIndex(q=>q.defeated)

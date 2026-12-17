@@ -67,6 +67,8 @@ assert(regras.trecho(964400,"Rua Arborizada 2").programa[1].op=="fruit")
 assert(regras.trecho(964300,"Rua com Ponte 1").programa[1].op=="either")
 assert(regras.carta(700100).errata:find("Observação: 2",1,true))
 assert(regras.carta(712800).aviso)
+assert(regras.carta(589927).programa[1].tiers[2][1].name=="aliados")
+assert(not regras.carta(589906).programa)
 local t = regras.trecho(963700,"Rua Residencial 1")
 t.programa[1].half = false
 assert(regras.trecho(963700,"Residencial").programa[1].half)

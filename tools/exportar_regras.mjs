@@ -1,6 +1,7 @@
 // Extrai apenas programas de regras. Nunca abre uma sala ou o banco de partidas.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { section, bandFor } from '../server/sections.js'
+import { headlines } from '../server/headlines.js'
 
 const dir = new URL('../private/', import.meta.url)
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', dir), 'utf8'))
@@ -32,5 +33,10 @@ for (const key of game.decks.anomalias) {
     if (ops) programs.push({tts,spot,ops})
   }
 }
-writeFileSync(new URL('biblioteca/programas.json', dir), JSON.stringify(programs))
 console.log(programs.length, 'trechos com operações do motor')
+for (const key of game.decks.manchetes) {
+  const {tts} = game.cards[key]
+  if (headlines[tts]) programs.push({tts,spot:null,ops:[headlines[tts]]})
+}
+writeFileSync(new URL('biblioteca/programas.json', dir), JSON.stringify(programs))
+console.log(Object.keys(headlines).length, 'manchetes comuns com operações')

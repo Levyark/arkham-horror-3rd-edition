@@ -118,6 +118,8 @@ def load_image(key, origin, db):
 def add_card(db, row, keys, src, images, programs, prior, revisions):
     n = row['tts']
     a = src.classify(row,keys)
+    if a['kind']=='manchete' and (n,None) in programs:
+        a['ops'] = programs.pop((n,None))
     sides = {}
     for side,key in keys.items():
         shared = SHARED.get((n,side))
@@ -230,6 +232,7 @@ def compile_library():
         portable = dict(version=1,sha256=inv['sha256'],cards=cards,scenarios=src.scenarios,areas=src.areas,
                         instances=inv['instances'],rules=rules)
         save(DIR/'biblioteca.json',portable)
+        save(ROOT/'manchetes.json',{n:c['name'] for n,c in cards.items() if c['kind']=='manchete'})
         offline_view(portable,db)
         export_tabletop(portable)
     finally:

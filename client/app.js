@@ -26,8 +26,8 @@ function timeline(){
  <small>${p.retired?'Aposentado':p.defeated?'Derrotado':g.done.includes(j)?'Concluiu':g.turn===j?'Vez atual':'Aguarda'} · ${g.online.includes(j)?'online':'ausente'}</small></div><b>${g.phase===0?Math.max(0,(p.actionLimit??p.limit)-p.used.length)+' ações':g.phase===3?(p.myth||0)+'/2 fichas':''}</b></section>`).join('')
  const undo=g.undo?`<section class="rumor"><small>ÚLTIMA AÇÃO · ${g.undo.count}/12</small><p>${esc(g.undo.label)}</p>${g.undo.sensitive?'<p>Já houve uma revelação ou decisão sensível. Desfazer não apaga o que os jogadores viram.</p>':''}${btn('undo','Desfazer última ação')}</section>`:''
  return ['Partida · '+phases[g.phase],`<div class="pool">Rodada ${g.round}<strong data-clock></strong></div><div class="${g.players.length>3?'fullParty':'partyRows'}">${rows}</div>
- <p>${g.pending+(g.story?1:0)} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):g.story?'Encontro de '+esc(g.players[g.story.i].name):'Sem decisão pendente'}</p>
- ${g.receipt?`<section class="rumor"><small>SEU ÚLTIMO ENCONTRO · RODADA ${g.receipt.round}</small><h3>${esc(g.receipt.spot)}</h3><p>${esc(g.receipt.notes.join(' · ')||'Sem ganhos ou custos')}${g.receipt.manual?' · Continuação manual':''}</p></section>`:''}
+ <p>${g.pending+(g.story?1:0)} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):g.story?(g.story.headline?'Manchete de ':'Encontro de ')+esc(g.players[g.story.i].name):'Sem decisão pendente'}</p>
+ ${g.receipt?`<section class="rumor"><small>${g.receipt.headline?'SUA ÚLTIMA MANCHETE':'SEU ÚLTIMO ENCONTRO'} · RODADA ${g.receipt.round}</small><h3>${esc(g.receipt.headline||g.receipt.spot)}</h3><p>${esc(g.receipt.notes.join(' · ')||'Sem ganhos ou custos')}${g.receipt.manual?' · Continuação manual':''}</p></section>`:''}
  ${g.question?btn('open','Ver decisão','decision'):''}${undo}${rumorPanel()}<h3>Linha do tempo</h3><div class="timeline">${events(g.log)}</div>`]
 }
 function dashboard(p,h){
@@ -126,7 +126,9 @@ function connect(data){
   if(g.story?.i===me&&g.story.op&&!g.question&&!g.test&&(!prev.story?.op||prev.story.op!==g.story.op||m.patch.story&&panel==='card'))open('story')
   if((prev.story?.i===me||prev.table&&g.receipt?.id&&g.receipt.id!==prev.receipt?.id)&&!g.story&&!g.question&&!g.test){
    if(['actions','story','card'].includes(panel))close()
-   const end=g.log.slice(-4).findLast(x=>/Encontro concluído|Sem pista|Continuação manual/.test(x.text))?.text||'Encontro encerrado'
+   const end=g.receipt?.headline?(g.receipt.manual?'Continuação manual':'Manchete concluída')+' · '+g.receipt.headline:
+    g.log.slice(-4).findLast(x=>/Encontro concluído|Sem pista|Continuação manual/.test(x.text))?.text||'Encontro encerrado'
+   if(g.receipt?.headline&&g.phase===3&&g.status==='game'&&!g.bonusAction)open('myth')
    warn([end,...(g.receipt?.notes||[]).filter(x=>x!=='1 pista')].join(' · '))
   }
   if(g.bonusAction?.seat===me&&!g.question&&!prev.bonusAction)open('actions')
@@ -236,8 +238,10 @@ function encounterPanel(){
   <details><summary>Sem compra · descartar até dois</summary><div class="market">${all.map(c=>`<label><input type="checkbox" name="refreshStock" value="${c.id}">${esc(c.name)}</label>`).join('')}</div></details>
   <div class="row">${btn('storyShop','Confirmar seleção','','primary')}${btn('storyChoice','Passar','skip')}</div>`
  }
- return ['Encontro · '+esc(s.spot),`<div class="reader storyReader">${card?cardImage(card,'read'):''}<div>
+ return [(s.headline?'Manchete':'Encontro')+' · '+esc(s.spot),`<div class="reader storyReader">${card?cardImage(card,'read'):''}<div>
  <small>${esc(s.notes.join(' · '))}</small><h3>${esc(s.title)}</h3>
+ ${s.explanation?'<p>'+esc(s.explanation)+'</p>':''}
+ ${s.outcomes?'<dl class="newsOutcomes">'+s.outcomes.map((label,i)=>'<dt>'+['0','1–2','3+'][i]+'</dt><dd>'+esc(label)+'</dd>').join('')+'</dl>':''}
  ${s.success?'<p>Sucesso · '+esc(s.success)+'</p>':''}${s.failure?'<p>Falha · '+esc(s.failure)+'</p>':''}
  ${form}<div class="divider"></div>${btn('storyManual','Continuar manualmente')}</div></div>`]
 }

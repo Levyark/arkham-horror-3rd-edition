@@ -107,6 +107,15 @@ async function decide(pages,owner,expected){
   if(await owner.locator(expected).count()&&!await owner.locator('.guide button[data-v="decision"]').count())return
   let found=false
   for(const p of pages){
+   // O roteiro longo ensaia a saída manual para que uma manchete aleatória não
+   // troque o investigador usado no códice. Os dois fluxos guiados têm salas próprias.
+   if(await p.locator('#modal [data-cmd=storyChoice][data-v=read]').isVisible()){
+    p.once('dialog',dialog=>dialog.accept())
+    await click(p,'storyManual')
+    await p.waitForSelector('#modal [data-cmd=myth]')
+    found=true
+    break
+   }
    const button=p.locator('#modal [data-cmd=pick],#modal [data-cmd=shield][data-v=no],#modal [data-cmd=allocate][data-v=""]').first()
    if(!await button.count())continue
    const nonce=await p.locator('#modal').getAttribute('data-nonce')

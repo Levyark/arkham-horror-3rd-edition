@@ -67,6 +67,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else restore(g,target,mind?'Sanidade':'Vida',amount)
  }
  const losses=(i,damage,horror,source,extra={})=>({type:'harm',i,damage,horror,source,...extra})
+ function defeatMonster(g,i,c){
+  const info=creatures.info(g,c)
+  g.table.splice(g.table.indexOf(c),1);g.piles.monstros.unshift(c.key)
+  emit(g,i,'defeat')
+  if(info.elite)emit(g,i,'elite')
+ }
  function damageMonster(g,i,c,n,attack=false){
   if(n<=0)return false
   const info=creatures.info(g,c)
@@ -77,9 +83,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(c.engaged==null&&!c.exhausted&&!info.elusive&&c.spot===g.players[i].spot)creatures.setState(c,i)
    return false
   }
-  g.table.splice(g.table.indexOf(c),1);g.piles.monstros.unshift(c.key)
-  emit(g,i,'defeat')
-  if(info.elite)emit(g,i,'elite')
+  defeatMonster(g,i,c)
   if(attack){
    g.players[i].stats.Espólios+=info.loot
    if(info.loot)emit(g,i,'loot')
@@ -517,5 +521,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   pay(g.players[i],price)
   return price
  }
- return {canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
 }

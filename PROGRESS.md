@@ -177,8 +177,14 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - A compilação local gera private/biblioteca/tabletop.lua com informações de 1.343 CardIDs, onze erratas, 13 cenários, 328 eventos, 165 cartas do arquivo, 2.088 trechos e 252 programas. O módulo consulta cópias e preserva erros de entrada, múltiplos espaços instáveis e faixas impressas. O arquivo privado permanece ignorado pelo Git. Uso descrito em BIBLIOTECA.md.
 - Sete testes da base passaram. luac -p e lua tools/test_tabletop.lua passaram no Lua 5.4.6. Integração dentro do simulador ainda pendente. O mod original continua inalterado. Próximo passo, ampliar a resolução das manchetes com alternativas e testes.
 
+## Retomada · Manchetes comuns no Mito
+
+- Consulta Lua em 8e8db57. As 28 manchetes comuns do baralho base têm agora resolução guiada na ficha de Mito. Mantidos os quatro rumores e a saída manual. As 15 manchetes de expansão continuam consultáveis fora da partida. Os programas das 28 estão também no SQLite, JSON, HTML e módulo Lua. Títulos restaurados do acervo, com alternativa para instalações sem biblioteca. Nenhuma carta de mão fica disponível aos demais assentos.
+- Revistos os Guias 418.5f, 432, 464, 467 e 484. Aparecimento de monstro por texto usa o fundo e aceita local e estado indicados. Corrigida também a carta de rua 964100. Decisões e interpretações registradas no caderno, incluindo o agrupamento das perdas por bem mantido. Consulta manual de efeitos de Pacto e combinações de prevenção continua necessária.
+- 102 testes Node, oito testes de base e teste Lua passaram. Duas asserções antigas de privacidade acharam um campo vazio adicional. Foi restaurado o formato original. Inspecionadas capturas de resultado graduado e Pacto. A validação do segundo navegador foi ajustada para conferir o contador do próprio assento e o repositório compartilhado, usando M para Mito. Passaram os dois casos novos no Chrome e o roteiro completo npm.cmd run browser. Na primeira regressão conjunta, o servidor ficou indisponível após o caso 22. Reproduzido separadamente um erro de banco bloqueado no fechamento da sala. Proteger essa operação e repetir a regressão com log completo.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
-2. Ampliar manchetes, interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
+2. Ampliar interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
 3. Percorrer uma campanha integral e testar dispositivos físicos. Manter bancos e arte privada fora do Git.

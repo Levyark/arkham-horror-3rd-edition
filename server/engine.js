@@ -1,4 +1,5 @@
 import {funds,favors} from './funds.js'
+import {newspapers} from './headlines.js'
 import {encounters} from './encounters.js'
 import {bandFor} from './sections.js'
 import {partners} from './partners.js'
@@ -12,11 +13,16 @@ import {creatures as createCreatures} from './monsters.js'
 import {actions} from './actions.js'
 import {chapter,ending} from './scenario.js'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(`private/${name}.json`,'utf8'))
 export const catalog=read('catalog')
 const {people,spots,locs,labels,myth,adjacent}=catalog
 const {cards,decks}=read('game')
+// A mesa continua utilizável em uma instalação sem a biblioteca de estudo.
+if(existsSync('private/manchetes.json')){
+ const titles=read('manchetes')
+ for(const key of decks.manchetes)cards[key].name=titles[cards[key].tts]||cards[key].name
+}
 if(!adjacent)throw new Error('Atualize o catálogo local com python tools/importar.py')
 const initial='Estação Ferroviária'
 const kit=inventory(catalog,cards,decks)
@@ -25,7 +31,8 @@ const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatur
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
-const story=encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
+const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
+const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend})
 const flow=decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
@@ -186,7 +193,7 @@ function advance(g){
  startTurn(g)
  return `Rodada ${g.round} · ${phases[g.phase]}`
 }
-function draw(g,d,p,zone,bottom=false,exhaustedAt=null){
+function draw(g,d,p,zone,bottom=false,options={}){
  check(Object.hasOwn(decks,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
  if(!pile.length&&d==='manchetes'){g.track.Perdição++;return 'Manchetes esgotadas. +1 perdição no cenário.'}
  check(pile.length,'Baralho vazio');const k=bottom?pile.pop():pile.shift()
@@ -195,6 +202,7 @@ function draw(g,d,p,zone,bottom=false,exhaustedAt=null){
  if(d==='manchetes'&&zone!=='Mão'){
   const message=rumor.reveal(g,c)
   if(message)return message
+  if(options.myth&&g.auto)paper.start(g,p,c)
  }
  if(monster&&g.auto&&k==='observador'){
   const target=g.players.find(x=>!x.defeated&&x.hero==='patrice-hathaway')
@@ -202,9 +210,10 @@ function draw(g,d,p,zone,bottom=false,exhaustedAt=null){
   if(target&&!target.assets.includes('O Observador'))target.assets.push('O Observador')
   return 'O Observador · condição de Patrice'
  }
- if(monster&&g.auto&&exhaustedAt){
-  c.spot=exhaustedAt;creatures.setState(c,null,true)
-  return 'Monstro exausto · '+cards[k].name+' em '+exhaustedAt
+ if(monster&&g.auto&&options.spot){
+  c.spot=options.spot;creatures.setState(c,null,!!options.exhausted)
+  if(!options.exhausted)creatures.engage(g,c)
+  return (options.exhausted?'Monstro exausto':'Aparecimento')+' · '+cards[k].name+' em '+c.spot
  }
  if(monster&&g.auto){creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
  if(zone==='Mão')powers.received(g,c)
@@ -229,7 +238,7 @@ function resolveMyth(g,p,i){
  if(g.auto){
   if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
   if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);if(g.steps?.at(-1)?.type==='spawn')g.steps.at(-1).myth=true}
-  if(i===3)detail=draw(g,'manchetes',p,'Mesa')
+  if(i===3)detail=draw(g,'manchetes',p,'Mesa',false,{myth:true})
   if(i===5){
    detail=creatures.reckon(g)
    g.steps??=[];rumor.reckon(g)
@@ -367,7 +376,7 @@ function act(g,i,m){
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
- if(g.story&&!['storyChoice','storyManual','resolve','activate','reroll','strike','notes'].includes(a))check(false,'Conclua o encontro guiado antes de continuar.')
+ if(g.story&&!['storyChoice','storyManual','resolve','activate','reroll','strike','notes'].includes(a))check(false,g.story.headline?'Conclua a manchete antes de continuar.':'Conclua o encontro guiado antes de continuar.')
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
   if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
@@ -389,6 +398,7 @@ function act(g,i,m){
  if(a==='finish'){admin();check(g.status!=='lobby');g.ending=null;g.status=m.result==='Vitória'?'Vitória':m.result==='Derrota'?'Derrota':'game';return g.status==='game'?'Retomou a partida':g.status}
  check(g.status==='game','A partida não está ativa')
  if(g.suspended)check(['resolve','reroll','activate','notes'].includes(a),'Finalize o teste do feitiço em andamento.')
+ if(g.test&&a==='myth')check(false,'Conclua o teste antes de comprar uma ficha.')
  if(g.test&&a==='move'&&m.id==='player')check(false,'Conclua o teste antes de mover.')
  if(g.test&&['next','phase','turn','leader','roll','action','guided','clear'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
  if(a==='next'||a==='turn'){g.liveRoll=null;g.triggers={}}
@@ -590,11 +600,16 @@ export function apply(g,i,m){
   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.name)
  }
  if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
- if(g.track&&next.track.Perdição>g.track.Perdição)for(let n=g.track.Perdição;n<next.track.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
+ const notifyDoom=before=>{
+  for(let n=before;n<next.track?.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
+ }
+ notifyDoom(g.track?.Perdição)
  if(next.steps?.length&&!next.question&&!next.test?.rumor)flow.advance(next)
  if(next.story&&!next.question&&!next.test&&!next.bonusAction){
   do{
+   const before=next.track.Perdição
    story.advance(next)
+   notifyDoom(before)
    if(!next.steps?.length)break
    flow.advance(next)
   }while(next.story&&!next.question&&!next.test&&!next.bonusAction&&next.status==='game')
@@ -617,7 +632,7 @@ export function view(g,i){
  const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
- visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):{i:encounter.i}):null
+ visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null
  visible.walk=walk(g,i)
  visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot)&&!c.manualTest&&story.program(g,c))?.id??null:null
  visible.bonusAction=g.bonusAction||null

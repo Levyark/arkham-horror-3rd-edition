@@ -54,6 +54,8 @@ def extract(book):
                          for x in c['citations']])
         if 'event' in c:
             entry['perdicao'] = [dict(espaco=spot,quantidade=num) for spot,num in c['event']['doom']]
+        if 'ops' in c:
+            entry['programa'] = c['ops']
         if c['sections']:
             entry.update(modo=c['sections'][0]['mode'],trechos=[section(s) for s in c['sections']])
         if c['sides']['Face']['source'] == 'errata':
