@@ -188,6 +188,11 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Commit anterior b9f5680. Uma conexão mantendo BEGIN IMMEDIATE reproduziu a exceção ERR_SQLITE_ERROR 5 em drop. A queda anterior da suíte não teve causa confirmada no log incompleto. A conexão agora espera até 200 ms por uma escrita breve. Ao fechar a sala, o relógio pausa e até quatro novas tentativas de gravação mantêm a partida em memória. Reconexão cancela a tentativa antiga. Falha persistente gera registro no servidor.
 - Os 104 testes Node, incluindo dois de contenção e retomada, e os 28 casos completos no Chrome passaram. Log em artifacts/e2e-regressao.log. O roteiro longo voltou a encontrar um problema intermitente com acceptRule após a revelação azul na Lanchonete. A captura e a última ação no banco descartável mostram um cultista arrastado no lugar de Jenny. Reproduzir a geometria com duas criaturas e apenas uma ficha, sem alterar os dados reais.
 
+## Retomada · Seleção de Jenny na Lanchonete
+
+- Fechamento de sala protegido em 1b27954. Reproduzida no Chrome a posição da falha de acceptRule com Jenny, dois cultistas e o marcador azul. A passagem do ponteiro pelo centro da base mostrava o nome do cultista. Na vista superior, a área central de cada base agora tem prioridade sobre a parte alta de um standee vizinho. O restante da silhueta preserva a seleção por malha.
+- Passaram os três casos específicos de arrasto no Chrome e o roteiro longo npm.cmd run browser até o encerramento e a reconexão. Inspecionada a captura artifacts/jenny-cultistas.jpg. Regressão de 29 casos iniciada. Próxima etapa, conferir os Acertos de Contas das treze fichas de cenário e preparar planos em Lua para a consulta futura, sem escrever no save.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

@@ -786,3 +786,25 @@ test('Manchetes · sigilo dos bens, recarga entre descartes e escolha de Pacto',
   expect(log).toEqual([])
  }finally{for(const c of contexts)await c.close()}
 })
+test('Jenny · arrastar pelo centro da base entre dois cultistas e o marcador azul',async({page:p})=>{
+ await p.setViewportSize({width:1440,height:900})
+ const place='Lanchonete da Velma'
+ const [owner]=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'jenny-barnes',choice:0})
+  g.players[0].spot=place
+  g.tokens=[{type:'Azul',spot:place,id:'blue',angle:0}]
+  for(const c of g.table.filter(t=>t.zone==='Mapa')){
+   c.spot=place;c.engaged=0;c.side='front'
+  }
+  return g
+ })
+ await resume(p,owner)
+ await click(p,'view','top')
+ await p.waitForFunction(()=>window.__arkhamTest.settled())
+ const base=await p.evaluate(()=>window.__arkhamTest.piece('p0'))
+ await p.mouse.move(base.x,base.y)
+ await expect(p.locator('#world .hint')).toHaveText('Jenny Barnes',{timeout:2000})
+ await shot(p,'jenny-cultistas')
+ await dragPlayer(p,'p0','Gazeta de Arkham',true)
+ await expect(p.locator('#side small').first()).toHaveText('Gazeta de Arkham')
+})

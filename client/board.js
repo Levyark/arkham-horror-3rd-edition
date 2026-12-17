@@ -328,6 +328,18 @@ export function board(root,C,select,move,loadCard,warn){
  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.22),cursor=new T.Vector3()
  function hit(event){
   const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((event.clientX-b.left)/b.width*2-1,1-(event.clientY-b.top)/b.height*2),camera);ray.ray.intersectPlane(plane,cursor)
+  // Em vista superior, a parte alta de uma carta em pé pode encobrir a base
+  // vizinha. Reservar o centro de cada base para selecionar sua própria peça.
+  if(!drag&&ray.ray.direction.y<-.88){
+   let nearestBase=null,best=Infinity
+   for(const piece of pieces.children){
+    const distance=Math.hypot(cursor.x-piece.position.x,cursor.z-piece.position.z)
+    if(distance<best&&distance<(piece.userData.type ? .42 : .60)*piece.scale.x){
+     best=distance;nearestBase=piece
+    }
+   }
+   if(nearestBase)return nearestBase
+  }
   let node=ray.intersectObjects([pieces,spread],true)[0]?.object
   while(node&&node.parent!==pieces&&node.parent!==spread)node=node.parent
   return node
