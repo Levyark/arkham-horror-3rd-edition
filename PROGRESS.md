@@ -135,6 +135,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Wendy RE 712800 usa no save o mesmo verso de 704600. Preservado na transcrição física e assinalado, com a versão do catálogo em person. O Observador tem a condição na Face física. Monstros preservam as faces reveladas e as de aparecimento do save.
 - Passaram os seis testes de `python -X utf8 tools/test_biblioteca.py`, incluindo equivalência das faces nas v9, integridade, 11 erratas, condições, 328 eventos, sequência do arquivo e as proficiências por local. Próxima etapa, revisar arquivo e cenários, ligar regras e expor o índice local para conferência visual.
 
+## 17/12/2026 · Arquivo e estudo de regras
+
+- Revisados visualmente os 18 lados de #1 a #9. O texto corrigido fica em `private/biblioteca/revisoes.json`, separado das leituras brutas e vinculado à imagem. Preservar esse arquivo nas cópias locais. Conferidos os ícones de #8 e o teste de Conhecimento −2 de #9.
+- `tools/arquivo.py` indexa os 165 números, inclusive frentes sem título. Encontradas 259 menções numéricas, com contexto e lado de origem. O número de menções não representa transições executáveis. Conferidas visualmente as referências de #95, #121 e #134. A relação de #134 com #25 é real. O verso de #155 permite vitória individual.
+- Atualizado REGRAS_BOT.md com precedência, testes, substituições de encontro, regras de expansão, baralho vazio e códice de Azathoth. Sete testes locais passaram. Permanecem 1.016 imagens cujo texto principal depende do OCR. Próximo passo, navegador de estudo offline, busca por carta e conferência dos dois lados.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.

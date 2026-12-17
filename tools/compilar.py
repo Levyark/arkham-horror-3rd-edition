@@ -4,7 +4,8 @@ import json
 import sqlite3
 
 from biblioteca import DIR, ROOT, SOURCE, read, save
-from fontes import Sources
+from arquivo import TITLES, NOTES, citations
+from fontes import Sources, SHEETS
 from trechos import split, hints, test_skills
 
 SCHEMA = """
@@ -22,6 +23,8 @@ CREATE TABLE sides(tts INT REFERENCES cards, side TEXT CHECK(side IN ('Face','Ba
 CREATE TABLE sections(tts INT REFERENCES cards, position INT, label TEXT, mode TEXT, body TEXT, skills TEXT,
                       hints TEXT, program TEXT, details TEXT, PRIMARY KEY(tts,position));
 CREATE TABLE events(tts INT REFERENCES cards, space TEXT, doom INT CHECK(doom>0), PRIMARY KEY(tts,space));
+CREATE TABLE citations(number INT REFERENCES cards(number), side TEXT, target INT REFERENCES cards(number), context TEXT);
+CREATE INDEX by_target ON citations(target);
 CREATE TABLE startup(scenario TEXT REFERENCES scenarios, number INT REFERENCES cards(number), PRIMARY KEY(scenario,number));
 CREATE TABLE rules(book TEXT, page INTEGER, title TEXT, text TEXT, PRIMARY KEY(book,page));
 CREATE TABLE glossary(id TEXT PRIMARY KEY, term TEXT, definition TEXT);
@@ -110,13 +113,15 @@ def load_image(key, origin, db):
                (key,encode(origin),*raw['size'],encode(raw['lines']),encode(other),encode(raw['symbols'])))
     return raw
 
-def add_card(db, row, keys, src, images, programs, prior):
+def add_card(db, row, keys, src, images, programs, prior, revisions):
     n = row['tts']
     a = src.classify(row,keys)
     sides = {}
     for side,key in keys.items():
         shared = SHARED.get((n,side))
-        if shared:
+        if key in revisions:
+            text,origin = revisions[key], 'revisão visual'
+        elif shared:
             same = prior[str(shared)]['sides'][side]
             assert same['image']==key
             text,origin = same['text'],same['source']
@@ -128,8 +133,11 @@ def add_card(db, row, keys, src, images, programs, prior):
             raise ValueError((n,side,origin))
         sides[side] = dict(image=key,text=text,source=origin,hints=hints(text))
     if 'number' in a:
-        first = sides['Face']['text'].splitlines()
-        a['name'] = ' '.join(first[:2] if len(first[0])<5 else first[:1])[:80]
+        number = a['number']
+        sheet,title = TITLES[number]
+        a.update(name=title or f'Arquivo {number} · sem título', group=SHEETS[sheet][1] if sheet else None,
+                 notes=NOTES.get(number,[]),citations=[link for side,d in sides.items()
+                 for link in citations(number,side,d['text'])])
     parts = split(a,images[keys['Face']],src.areas)
     for p in parts:
         ops = programs.pop((n,p['label']),None)
@@ -155,6 +163,10 @@ def compile_library():
     if hashlib.sha256(SOURCE.read_bytes()).hexdigest()!=inv['sha256']:
         raise ValueError('O save mudou. Atualize o inventário antes de compilar.')
     src = Sources(inv)
+    file = DIR/'revisoes.json'
+    revisions = read(file) if file.exists() else {}
+    for key,text in revisions.items():
+        assert isinstance(text,str) and text.strip() and key in inv['faces'] and not key.startswith('errata-'),key
     programs = {(r['tts'],r['spot']):r['ops'] for r in read(DIR/'programas.json')}
     temp = DIR/'compilando.sqlite'
     if temp.exists():
@@ -172,12 +184,15 @@ def compile_library():
             occurrences.setdefault(row['tts'],[]).append(row)
         cards = {}
         for n,rows in sorted(occurrences.items()):
-            card = add_card(db,rows[0],inv['cards'][str(n)],src,images,programs,cards)
+            card = add_card(db,rows[0],inv['cards'][str(n)],src,images,programs,cards,revisions)
             cards[str(n)] = card
             for row in rows:
                 db.execute('INSERT INTO instances VALUES(?,?,?,?,?,?,?)',
                     (row['path'],n,row['guid'],row['name'],encode(row['parents']),row['notes'],row['description']))
         assert not programs, list(programs)
+        db.executemany('INSERT INTO citations VALUES(?,?,?,?)',
+            [(card['number'],c['side'],c['target'],c['context']) for card in cards.values()
+             for c in card.get('citations',[])])
         for k,scene in src.scenarios.items():
             db.executemany('INSERT INTO startup VALUES(?,?)',[(k,v) for v in scene['codex']])
         rules = read(ROOT/'rules.json')

@@ -82,6 +82,21 @@ class Library(unittest.TestCase):
             self.assertIn(s['space'],self.book['areas'][s['area']]['spaces'])
             self.assertTrue(set(s['codex'])<=set(codex))
 
+    def test_archive(self):
+        cards = {c['number']:c for c in self.book['cards'].values() if 'number' in c}
+        self.assertEqual(cards[2]['name'],'Anomalias')
+        self.assertEqual(cards[3]['name'],'Déjà Vu')
+        self.assertEqual({c['target'] for c in cards[8]['citations']},{4,6,7,9})
+        self.assertEqual({c['target'] for c in cards[134]['citations']},{25,128,129,130})
+        self.assertEqual({c['target'] for c in cards[121]['citations']},{122,124,131,132,133,134})
+        self.assertIn(98,[c['target'] for c in cards[95]['citations']])
+        self.assertTrue(all(c['notes'] for i,c in cards.items() if 1<=i<=9))
+        if (DIR/'revisoes.json').exists():
+            for i in range(1,10):
+                for side in cards[i]['sides'].values():
+                    self.assertEqual(side['source'],'revisão visual')
+            self.assertIn('[Conhecimento]−2',cards[9]['sides']['Face']['text'])
+
     def test_sections(self):
         sql = self.db.execute
         self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,192))
