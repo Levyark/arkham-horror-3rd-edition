@@ -53,3 +53,26 @@ npm.cmd run e2e -- -g Biblioteca
 4. Ao corrigir uma leitura, guarde o texto em revisoes.json com a chave de imagem, preservando os registros existentes. Uma mesma imagem corrigida vale para todas as cópias. As onze erratas do proprietário têm origem própria e não aceitam esse tipo de substituição. Para corrigir um encontro, o valor também pode ser um objeto com `text` integral e `sections` com três pares `label` e `text` na ordem impressa. Cada trecho deve constar integralmente no texto. A compilação confere os nomes das faixas e preserva os leitores originais. Sem esse objeto o índice de trechos continua extraído das coordenadas do OCR. A alteração de um efeito do jogo requer testes específicos do motor.
 
 O commit contém os procedimentos e a interface, sem imagens e transcrições privadas. Mantenha uma cópia local dos dados privados ao trocar de máquina.
+## Consulta em Lua
+
+A compilação também escreve [tabletop.lua](private/biblioteca/tabletop.lua). Para gerar apenas o módulo com os dados já compilados, rode `python -X utf8 tools/tabletop.py`. Verifique com `luac -p private/biblioteca/tabletop.lua` e `lua tools/test_tabletop.lua`. Estes exemplos rodam no interpretador local a partir da raiz do projeto.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local az = "approach_of_azathoth"
+local inicio = r.instaveis(az)
+local atuais, erro = r.instaveis(az, 1706)
+local quantidade = r.carta(1706).perdicao[1].quantidade
+local nome = r.arquivo(3).nome
+local teste = r.trecho(960100, nil, 2)
+local rua = r.trecho(964400, "Rua Arborizada 2")
+local abertura, opcoes = r.trecho(61900, "Recife do Diabo")
+```
+
+O gerador cria um módulo sem acesso a disco, rede ou objetos da mesa. O carregador `dofile` fica somente no teste externo. Para uma futura integração local no Tabletop, incorporar o corpo gerado dentro de uma função local chamada uma vez e conservar o valor retornado. Nenhum script do save foi alterado. Ainda falta testar dentro do simulador.
+
+- `ids()` devolve CardIDs numéricos em ordem crescente. `carta(id)` aceita também dígitos em texto. Inclui as onze erratas, a advertência da Wendy RE e os dados de consulta necessários, sem as imagens, os GUIDs das instâncias, posições de pilhas ou textos brutos dos leitores.
+- `cenario(chave)` usa a chave Lua do próprio mod. `instaveis(chave, topo)` recebe apenas o último descarte. Descarte vazio é `nil`. Cenário inválido ou carta incompatível devolve `nil` e um motivo. A quantidade de perdição continua em `carta(id).perdicao`.
+- `arquivo(numero)` identifica a carta e as referências por face. A ligação não implica revelar a carta de destino.
+- `trecho(id, espaco, quantidade)` entende o local impresso, os três tipos de rua e as faixas de perdição ou terror. O segundo retorno em local de escolha contém as duas opções. Quando a seleção falha, retorna `nil` e o motivo. `revisado` marca revisão manual da transcrição por seção. `programa` traz os dados do motor quando houver automação. Ler esses dados não executa ações.
+- As consultas retornam cópias. A integração futura deve limitar as informações devolvidas a cada pessoa. O índice inteiro contém spoilers e não deve ser distribuído aos jogadores.

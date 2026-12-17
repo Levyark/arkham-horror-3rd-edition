@@ -171,8 +171,14 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Movimentos de encontro usam a origem do encontro e respeitam a barreira. O atalho ignora monstros no caminho e verifica engajamento ao concluir. A origem escolhida para Andarilho e o fim do atalho estão registrados como decisões de interpretação em REGRAS_BOT.md.
 - Passaram 92 testes Node, 7 da biblioteca e o caso novo no Chrome com oferta, mercadoria, cesta, recarga e deslocamento. Inspecionada a captura artifacts/rua-frutas.jpg. Próximo passo, preparar consulta em Lua para o Tabletop e fazer regressão conjunta.
 
+## Retomada · Consulta para o Tabletop e regressão de Azathoth
+
+- Último ponto preservado em 8d3563d. Passaram os 26 testes Playwright e o roteiro completo npm.cmd run browser, incluindo reconexão, Mito e encerramento. Nenhum banco real foi aberto pelos testes.
+- A compilação local gera private/biblioteca/tabletop.lua com informações de 1.343 CardIDs, onze erratas, 13 cenários, 328 eventos, 165 cartas do arquivo, 2.088 trechos e 252 programas. O módulo consulta cópias e preserva erros de entrada, múltiplos espaços instáveis e faixas impressas. O arquivo privado permanece ignorado pelo Git. Uso descrito em BIBLIOTECA.md.
+- Sete testes da base passaram. luac -p e lua tools/test_tabletop.lua passaram no Lua 5.4.6. Integração dentro do simulador ainda pendente. O mod original continua inalterado. Próximo passo, ampliar a resolução das manchetes com alternativas e testes.
+
 ## Pendências e próximas etapas
 
-1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.
-2. Ampliar ruas, anomalias, manchetes, interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
+1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
+2. Ampliar manchetes, interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
 3. Percorrer uma campanha integral e testar dispositivos físicos. Manter bancos e arte privada fora do Git.

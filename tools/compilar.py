@@ -8,6 +8,7 @@ from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, citations
 from fontes import Sources, SHEETS
 from trechos import split, hints, test_skills
+from tabletop import export as export_tabletop
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -230,6 +231,7 @@ def compile_library():
                         instances=inv['instances'],rules=rules)
         save(DIR/'biblioteca.json',portable)
         offline_view(portable,db)
+        export_tabletop(portable)
     finally:
         db.close()
     temp.replace(DIR/'arkham.sqlite')
