@@ -141,6 +141,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - `tools/arquivo.py` indexa os 165 números, inclusive frentes sem título. Encontradas 259 menções numéricas, com contexto e lado de origem. O número de menções não representa transições executáveis. Conferidas visualmente as referências de #95, #121 e #134. A relação de #134 com #25 é real. O verso de #155 permite vitória individual.
 - Atualizado REGRAS_BOT.md com precedência, testes, substituições de encontro, regras de expansão, baralho vazio e códice de Azathoth. Sete testes locais passaram. Permanecem 1.016 imagens cujo texto principal depende do OCR. Próximo passo, navegador de estudo offline, busca por carta e conferência dos dois lados.
 
+## 17/12/2026 · Navegador de estudo
+
+- [BIBLIOTECA.md](BIBLIOTECA.md) documenta uso, restauração e relação com Lua. Página estática local em `private/biblioteca/index.html`. Busca de 1.343 CardIDs, 13 cenários, 65 páginas, 158 verbetes e 6 referências. Totais iniciais conferidos nos 13 cenários. JSON inclui mapa, rotas, monstros iniciais e marcadores.
+- Playwright Test passou em Chrome, inclusive busca #3, troca de face, menções, ampliação, 24 eventos de Azathoth, privacidade sem rede, verificação de rotas e largura 390. Capturas inspecionadas em artifacts/biblioteca-*.jpg. Playwright MCP abriu Investigadores e a Agnes no servidor local com banco isolado. Captura em artifacts/agnes-mcp.png.
+- A leitura da FAQ revelou que a ordem de colocação de várias perdições pode mudar o resultado. Corrigir a ordem fixa na explosão e na colocação por evento quando a escolha for relevante. Continuar revisão das leituras e do significado de cada efeito.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.

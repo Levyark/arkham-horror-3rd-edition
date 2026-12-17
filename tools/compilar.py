@@ -1,6 +1,7 @@
 """Gera uma base de estudo isolada do servidor, com índice e exportação portátil."""
 import hashlib
 import json
+from pathlib import Path
 import sqlite3
 
 from biblioteca import DIR, ROOT, SOURCE, read, save
@@ -135,7 +136,7 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     if 'number' in a:
         number = a['number']
         sheet,title = TITLES[number]
-        a.update(name=title or f'Arquivo {number} · sem título', group=SHEETS[sheet][1] if sheet else None,
+        a.update(name=title or 'Sem título na frente', group=SHEETS[sheet][1] if sheet else None,
                  notes=NOTES.get(number,[]),citations=[link for side,d in sides.items()
                  for link in citations(number,side,d['text'])])
     parts = split(a,images[keys['Face']],src.areas)
@@ -157,6 +158,17 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     if 'event' in a:
         db.executemany('INSERT INTO events VALUES(?,?,?)',[(n,spot,count) for spot,count in a['event']['doom']])
     return dict(a,sides=sides,sections=parts)
+
+def offline_view(portable, db):
+    # Uma página estática local também funciona via file://, sem servidor HTTP.
+    raw = {key:['\n'.join(line[4] for line in json.loads(block)) for block in (win,tes)]
+           for key,win,tes in db.execute('SELECT id,winocr,tesseract FROM images')}
+    js = 'const biblioteca = '+encode(dict(portable,raw=raw))+';\n'
+    for name,content in [('dados.js',js),('index.html',Path(__file__).with_name('consulta.html').read_text('utf8'))]:
+        out = DIR/name
+        tmp = out.with_suffix('.tmp')
+        tmp.write_text(content,encoding='utf8')
+        tmp.replace(out)
 
 def compile_library():
     inv = read(DIR/'origens.json')
@@ -196,6 +208,7 @@ def compile_library():
         for k,scene in src.scenarios.items():
             db.executemany('INSERT INTO startup VALUES(?,?)',[(k,v) for v in scene['codex']])
         rules = read(ROOT/'rules.json')
+        rules['references'] = src.db['reference_cards']
         db.executemany('INSERT INTO rules VALUES(:book,:page,:name,:text)',rules['pages'])
         db.executemany('INSERT INTO glossary VALUES(:id,:term,:definition)',rules['glossary'])
         for dataset,records in src.db.items():
@@ -208,6 +221,7 @@ def compile_library():
         portable = dict(version=1,sha256=inv['sha256'],cards=cards,scenarios=src.scenarios,areas=src.areas,
                         instances=inv['instances'],rules=rules)
         save(DIR/'biblioteca.json',portable)
+        offline_view(portable,db)
     finally:
         db.close()
     temp.replace(DIR/'arkham.sqlite')

@@ -73,7 +73,11 @@ def read_lua(data):
             r'(\w+) = \{\s+rule = "(.*?)",\s+initial_nb = "(.*?)",\s+initial_space = "(.*?)",\s+sheet_guid = "(.*?)"',lua):
         n, sid = next((n,sid) for n,(slug,sid) in SHEETS.items() if slug==key)
         row = info[sid]
-        scenarios[sid] = dict(name=row['name'].replace('Azatoth','Azathoth'), lua=key,
+        location = {name.removeprefix('scenario_'):[r for r in data[name] if r['scenario_id']==sid]
+                    for name in TABLES if name.startswith('scenario_')}
+        assert sum(r['starting_doom'] for r in location['map_nodes'])==row['total_starting_doom']
+        assert sum(v for k,v in row.items() if k.startswith('mythos_') and k!='mythos_total')==row['mythos_total']
+        scenarios[sid] = dict(name=row['name'].replace('Azatoth','Azathoth'), lua=key, board=location,
             rule=rule, area=nb, space=space, guid=guid, tts=n,
             codex=json.loads(row['codex_cards_json']), setup=row)
     assert len(scenarios)==len(SHEETS) and len(events)==328 and len(areas)==18

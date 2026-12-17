@@ -66,3 +66,6 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 - [LIMITACOES.md](LIMITACOES.md) regras ainda assistidas, permissões e hospedagem.
 
 Não abra o serviço na Internet nem redirecione o roteador sem antes adicionar TLS, autenticação adequada, cópia de segurança e avaliação de direitos das imagens. A configuração inicial escuta apenas em `127.0.0.1`. Os dados de sessão de reconexão ficam no armazenamento local do navegador. O banco fica em `private/rooms.sqlite` e backups exigem parar o servidor ou obter um snapshot SQLite consistente.
+## Consulta privada de cartas e regras
+
+A [biblioteca de estudo](BIBLIOTECA.md) explica como abrir o índice offline, conferir as imagens e transcrições, consultar o SQLite e aproveitar o JSON com os identificadores do Tabletop. A biblioteca inclui spoilers. O servidor da partida não a distribui.
