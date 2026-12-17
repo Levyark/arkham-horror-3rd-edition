@@ -43,14 +43,14 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   return paths
  }
  const closedSpot=g=>g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='7'&&c.side==='front')&&g.epicenter
- function travelMap(g,i,range){
+ function travelMap(g,i,range,{origin,ignoreMonsters}={}){
   const p=g.players[i],free=range??kit.mod(g,i,'move',2),limit=range??free+2
   const barrier=closedSpot(g)
-  const unobserved=kit.has(g,i,'Manto Esfarrapado')||kit.has(g,i,'Discreta')||kit.mod(g,i,'hidden')
+  const unobserved=ignoreMonsters||kit.has(g,i,'Manto Esfarrapado')||kit.has(g,i,'Discreta')||kit.mod(g,i,'hidden')
   const stop=s=>s===barrier||!unobserved&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive&&!info(g,c).observer)
-  return {free,limit,barrier,safe:routes(p.spot,stop),all:routes(p.spot)}
+  return {free,limit,barrier,safe:routes(origin??p.spot,stop),all:routes(origin??p.spot)}
  }
- function journey(g,i,spot,range,map=travelMap(g,i,range)){
+ function journey(g,i,spot,range,options,map=travelMap(g,i,range,options)){
   const p=g.players[i],{free,limit,barrier}=map
   const safe=map.safe.get(spot)
   const path=safe||map.all.get(spot)||[]
@@ -63,11 +63,11 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   if(cost>funds(p))issues.push('Falta dinheiro. O percurso custa $'+cost+' e você tem $'+funds(p)+'.')
   return {spot,path,cost,issues}
  }
- function moves(g,i,range){
+ function moves(g,i,range,options){
   const p=g.players[i]
   if(p.defeated||blocks(g,i)||!adjacent[p.spot])return []
-  const map=travelMap(g,i,range)
-  return [...map.safe.keys()].slice(1).map(spot=>journey(g,i,spot,range,map)).filter(m=>!m.issues.length)
+  const map=travelMap(g,i,range,options)
+  return [...map.safe.keys()].slice(1).map(spot=>journey(g,i,spot,range,options,map)).filter(m=>!m.issues.length)
  }
  const ready=c=>c.engaged==null&&!c.exhausted
  function targets(g,c,at){

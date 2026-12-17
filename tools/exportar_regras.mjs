@@ -14,6 +14,13 @@ for (const key of [...game.decks.eventos, ...Object.keys(catalog.locs).flatMap(n
     if (ops) programs.push({tts:card.tts, spot, ops})
   }
 }
+for (const key of game.decks.ruas) {
+  const {tts} = game.cards[key]
+  for (const spot of ['Residencial','Ponte','Arborizada']) {
+    const ops = section(tts,spot)
+    if (ops) programs.push({tts,spot,ops})
+  }
+}
 for (const key of game.decks.anomalias) {
   const {tts} = game.cards[key]
   const seen = new Set()

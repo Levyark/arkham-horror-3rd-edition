@@ -219,7 +219,10 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
     const focus=g.players[i].focus
     if(option[0])focus.splice(focus.indexOf(option[0]),1)
     else g.steps.unshift({type:'harm',i,damage:0,horror:1,source:'Olhar de Innsmouth'})
-   }else if(q.personal){g.steps.shift();creatures.relocate(g,i,option[0])}
+   }else if(q.personal){
+    g.steps.shift()
+    if(option[0]!==g.players[i].spot)creatures.relocate(g,i,option[0])
+   }
    else t.answer=m.value
    if(t.type==='molly')return 'Molly Maxwell · '+(t.revealed?'recebeu um feitiço':m.value?'revelou dois feitiços':'passou')
    return q.title+' · '+option[1]

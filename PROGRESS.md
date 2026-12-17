@@ -165,6 +165,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Programadas as três seções de cada uma das 12 cartas. O motor cobre 228 trechos com programas no índice. Testados benefícios, penalidades, cura da anomalia, pagamento opcional, dois alvos, pacto, atraso e alocação antes da recompensa. Captura inspecionada em `artifacts/fissura-temporal.jpg`.
 - 86 testes Node, 25 Playwright no Chrome e 7 testes de biblioteca passaram. O teste de remoção no navegador inicialmente contava a própria Agnes como ficha. Corrigida a asserção para verificar que apenas a miniatura permanece. Próximas 8 cartas de ruas, depois manchetes e revisão das leituras pendentes.
 
+## Retomada · Oito cartas de ruas de Azathoth
+
+- Os 24 trechos conferidos visualmente entraram em revisoes.json e na lógica de encontros. Os 252 trechos programados em 84 cartas de Azathoth incluem 120 comuns, 72 de evento, 36 de Fissura Temporal e 24 de rua. Mantida a continuação manual. Permanecem 996 imagens distintas cujo texto principal vem diretamente do OCR.
+- Movimentos de encontro usam a origem do encontro e respeitam a barreira. O atalho ignora monstros no caminho e verifica engajamento ao concluir. A origem escolhida para Andarilho e o fim do atalho estão registrados como decisões de interpretação em REGRAS_BOT.md.
+- Passaram 92 testes Node, 7 da biblioteca e o caso novo no Chrome com oferta, mercadoria, cesta, recarga e deslocamento. Inspecionada a captura artifacts/rua-frutas.jpg. Próximo passo, preparar consulta em Lua para o Tabletop e fazer regressão conjunta.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.

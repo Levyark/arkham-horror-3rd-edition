@@ -10,6 +10,8 @@ function describe(e){
  switch(e.op){
  case 'condition':case 'special':return e.name
  case 'late':return 'Ficar atrasado'
+ case 'exhaustedSpawn':return 'Aparece um monstro exausto no local'
+ case 'ride':return e.title||'Carona · até três espaços'
  case 'ward':return e.other?'Remover uma perdição em outro espaço da vizinhança':'Remover uma perdição na vizinhança'
  case 'cleanse':return 'Remover até '+e.n+(e.n===1?' perdição':' perdições')+' no local'
  case 'focus':return 'Concentração'+(e.over?' acima do limite':'')
@@ -81,6 +83,11 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   }
   if(e.op==='ward'){
    view.title=describe(e);view.options=wardOptions(g,spot).filter(k=>!e.other||k!==spot).map(k=>[k,k])
+  }
+  if(e.op==='fruit'){
+   view.title='Cesta de frutas · recuperar 2 de vida'
+   if(funds(p)>=1)view.options.push(['pay','Comer e pagar $1'])
+   view.options.push(['free','Comer sem pagar e ficar amaldiçoado'],['skip','Não comer'])
   }
   if(e.op==='either'){
    view.title='Escolha como continuar';view.options=[['left',e.a],['right',e.b]]
@@ -166,9 +173,14 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    }
    case 'retire':
     finish(g);g.log.push({i:s.i,text:retire(g,s.i)});return
+   case 'exhaustedSpawn':
+    s.notes.push(g.piles.monstros.length?draw(g,'monstros',s.i,'Mapa',false,s.spot):'Baralho de monstros vazio')
+    s.steps.shift();continue
    case 'ride':{
-    const spaces=creatures.moves(g,s.i,3).map(m=>m.spot)
-    if(spaces.length)creatures.queue(g,{type:'pickMove',i:s.i,range:3,title:'Carona · até três espaços ou permaneça onde está',spaces:[p.spot,...spaces]})
+    const range=e.range??3
+    const route={origin:s.spot,ignoreMonsters:!!e.ignoreMonsters}
+    const spaces=creatures.moves(g,s.i,range,route).map(m=>m.spot).filter(x=>x!==p.spot)
+    if(spaces.length)creatures.queue(g,{type:'pickMove',i:s.i,range,route,title:describe(e)+' ou permaneça onde está',spaces:[p.spot,...spaces]})
     s.steps.shift();if(g.steps?.length)return
     continue
    }
@@ -254,6 +266,12 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    if(cost==='Pistas')p.stats.Pistas--
    if(cost==='Pacto')draw(g,'pactos',i,'Mão')
    s.notes.push(label(cost,e.n));s.steps.unshift(...e.then)
+  }
+  if(e.op==='fruit'&&key!=='skip'){
+   powers.restore(g,i,'Vida',2)
+   s.notes.push('Fruta · recuperar 2 de vida')
+   if(key==='pay'){spendCash(p,1);s.notes.push('−$1')}
+   else s.steps.unshift({op:'condition',name:'Amaldiçoado'})
   }
   if(e.op==='either')s.steps.unshift(...e[key])
   if(e.op==='focus'){

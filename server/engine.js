@@ -186,7 +186,7 @@ function advance(g){
  startTurn(g)
  return `Rodada ${g.round} · ${phases[g.phase]}`
 }
-function draw(g,d,p,zone,bottom=false){
+function draw(g,d,p,zone,bottom=false,exhaustedAt=null){
  check(Object.hasOwn(decks,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
  if(!pile.length&&d==='manchetes'){g.track.Perdição++;return 'Manchetes esgotadas. +1 perdição no cenário.'}
  check(pile.length,'Baralho vazio');const k=bottom?pile.pop():pile.shift()
@@ -201,6 +201,10 @@ function draw(g,d,p,zone,bottom=false){
   g.table.pop()
   if(target&&!target.assets.includes('O Observador'))target.assets.push('O Observador')
   return 'O Observador · condição de Patrice'
+ }
+ if(monster&&g.auto&&exhaustedAt){
+  c.spot=exhaustedAt;creatures.setState(c,null,true)
+  return 'Monstro exausto · '+cards[k].name+' em '+exhaustedAt
  }
  if(monster&&g.auto){creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
  if(zone==='Mão')powers.received(g,c)
@@ -303,7 +307,7 @@ function review(g,i,m){
   check(creatures.isSpace(m.value)||m.value==='O Futuro','Destino inválido.')
   name=q.title
   if(t.range){
-   move=creatures.journey(g,i,m.value,t.range)
+   move=creatures.journey(g,i,m.value,t.range,t.route)
    issues.push(...move.issues)
   }else if(m.value===creatures.closedSpot(g))issues.push('A ficha vermelha está protegida pela barreira da carta 7.')
   else if(t.portal)issues.push('Encontrar Portal exige um espaço com perdição.')

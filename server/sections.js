@@ -70,7 +70,11 @@ export function bandFor(tts,amount){
   return amount>=min&&amount<=max
  })
 }
-export const section=(tts,spot,amount)=>paths.get(tts)?.get(bands.has(tts)?bandFor(tts,amount):spot)
+function streetTitle(spot){
+ const hit=/^Rua (Residencial|com Ponte|Arborizada) \d+$/.exec(spot)
+ return hit?hit[1].replace('com ',''):spot
+}
+export const section=(tts,spot,amount)=>paths.get(tts)?.get(bands.has(tts)?bandFor(tts,amount):streetTitle(spot))
 
 // Cartas comuns, nas três seções impressas de cada carta.
 const bless={op:'condition',name:'Abençoado'},curse={op:'condition',name:'Amaldiçoado'}
@@ -159,3 +163,17 @@ const temporal={
  961200:[first(lore,fright(1)),[harm(2),...clear(2)],last(will,-1,2)]
 }
 for(const [id,programs] of Object.entries(temporal))district(bands.get(Number(id)),{[id]:programs})
+// As três fileiras de cada carta de rua são tipos de espaço, não bairros.
+const fruit={op:'fruit'}
+const shortcut={op:'ride',range:2,ignoreMonsters:true,title:'Atalho · até dois espaços, ignorando monstros no caminho'}
+const stroll={op:'ride',range:1,title:'Passeio · um espaço'}
+district(['Residencial','Ponte','Arborizada'],{
+ 963700:[[shop(common,true,true)],[delay(heal(0,2))],[test(will,[heal(0,3)])]],
+ 963800:[[test(talk,[money(2)],[lose(2)])],[test(talk,[common])],[test(eye,[money(2)])]],
+ 963900:[[money(1)],[shop(common,true,true)],[test(strength,[ally])]],
+ 964000:[[heal(0,1),focus],[test(eye,[loot])],[heal(2,0)]],
+ 964100:[[test(eye,[shortcut],[{op:'exhaustedSpawn'}])],[test(eye,[spawnClue])],[test(lore,[heal(0,2)])]],
+ 964200:[[test(eye,[common],[late])],[cash(heal(3,0))],[stroll]],
+ 964300:[[delay(curiosity)],[either('Devolver a mercadoria · $1 e recuperar 1 de vida e 1 de sanidade',[money(1),self(1,1)],'Receber um item comum',[common])],[heal(1,1)]],
+ 964400:[[test(lore,[spell])],[money(2)],[fruit]]
+})
