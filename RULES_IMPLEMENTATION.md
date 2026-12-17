@@ -1,4 +1,4 @@
-# Matriz de regras · 15/12/2026
+# Matriz de regras · revisão de dezembro de 2026
 
 Escopo de jogo verificado em **Azathoth se Aproxima** com save privado 1.1 v8. A presença de uma carta no catálogo significa que ela pode ser lida. A coluna de estado delimita a automação efetivamente testada. O compêndio reúne os seis documentos do acervo, com 65 páginas indexadas. As faces das cartas e a FAQ complementam o Guia de Referência da terceira edição. As regras de expansões são aplicadas somente às peças presentes.
 
@@ -35,13 +35,14 @@ Os nomes de arquivos de regras abaixo são relativos a `server/`, salvo indicaç
 | Elite | Guia §440 p. 12 e Calada da Noite p. 2 | Implementado e validado | monsters.js, tools/importar.py | X | Tíndalos Alfa tem base 2 e elite 1. Função testada também com elite 2 e 1, 2, 4 ou 6 investigadores. Outras faces exigem cadastro. |
 | Condição Abençoado ou Amaldiçoado | Guia §432 e duas faces 589700 | Implementado parcialmente | effects.js, abilities.js, engine.js | X | Controle em Recursos, limiar 4 ou 6 e descarte por falha ou sucesso. Encerrar o teste pelo botão. Transferir a carta livremente não altera o marcador. |
 | Pacto obscuro e condições de expansão | Faces e FAQ locais | Resolução manual disponível | engine.js, client/app.js | X, R para recebimento | O grupo consulta o verso, paga os custos e resolve a consequência. |
-| Eventos, espaço instável, explosão e anomalias | Guia §§416, 448, 450 e 474, arquivo 2 | Implementado e validado | engine.js, monsters.js, client/board.js | E, J, R, B, X | Verificados o descarte, retorno ao início, limiares e efeitos de mapa. |
+| Eventos, espaço instável, explosão e anomalias | Guia §§416, 448, 450 e 474, arquivo 2 | Implementado e validado | engine.js, monsters.js, client/board.js | E, J, R, B, X | Verificados descarte, retorno ao início, limiares, efeitos de mapa e escolha da ordem da perdição quando a anomalia altera os resultados. |
 | Códice 2 a 9 e desfechos | Ficha de Azathoth, arquivo físico e Lua | Implementado parcialmente | scenario.js, engine.js | E, J, B, P | Transições assistidas. As telas dos três desfechos e a persistência foram verificadas em estados preparados. Falta campanha completa de ponta a ponta em navegador. |
 | Terror de outros cenários | Manuais das expansões e fichas específicas | Não implementado | engine.js | Sem teste de cenário | Somente ficha e contador manuais em Azathoth. |
 | Encontros de evento de Azathoth | 24 faces do mod, Guia §§412, 420, 450.6–7, 475 e 494, Aprenda a Jogar p. 15 e Sob Ondas Tenebrosas p. 10 | Implementado parcialmente | encounters.js, engine.js, abilities.js, client/app.js | C, P | 72 trechos, 144 percursos com sucesso ou falha e aceitação ou recusa conforme o texto. Recarga testada na compra e na rolagem. Restam combinações com expansões e a conferência manual dos baralhos vazios. |
 | Compra e recebimento de item | Guia §§412 e 494, faces do Armazém, Botica e Docas | Implementado parcialmente | encounters.js, resources.js, abilities.js | C, P | Atributos independentes, desconto, Greve, seleção simultânea e reposição. Conferir acúmulo de descontos por outras fontes. |
 | Encontros comuns de vizinhança | 40 faces do mod, guia §§400, 412, 417, 419, 432, 450 e 494 | Implementado parcialmente | sections.js, encounters.js, engine.js | C, P | 120 trechos em três rotas, 360 execuções. Um caso por vizinhança no navegador. Verificar combinações incomuns de cartas e esgotamento. |
-| Ruas, anomalias e manchetes comuns | Texto do local e face sorteada | Resolução manual disponível | engine.js, client/app.js | J, B para leitura | Automatizar textos e alternativas por espaço. |
+| Fissura Temporal | Guia 416.3d, 12 frentes, 36 trechos | Implementado e validado nas rotas descritas | faixas.json, sections.js, encounters.js | fissura.test.js, P | Quantidade no espaço do encontro. Testes com Andarilho, alocação, espólios, custos, escolhas e retomada. Outras 62 cartas de anomalia só no índice. |
+| Ruas e manchetes comuns | Texto do local e face sorteada | Resolução manual disponível | engine.js, client/app.js | J, B para leitura | Automatizar textos e alternativas por espaço. |
 | Greve, nº 29 | 589907 e Guia §464 | Implementado parcialmente | rumors.js, abilities.js, encounters.js, client/effects.js | X, C | Sobretaxa de $2 e teste de Influência −1 com dispensa na rodada. Aquisição livre e equivalência de múltiplas compras dependem da mesa. |
 | Lua Cheia, nº 30 | 589906 | Implementado e validado | rumors.js, decisions.js | X | Teste por investigador, falha causa dois horrores. Descarte por gasto posterior de uma pista ou substituição. |
 | Astrônomos, nº 31 | 589911 | Implementado e validado | rumors.js, decisions.js | X | Teste por investigador, falha gera perdição local. Mesmo momento posterior para a pista. |
@@ -59,7 +60,7 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Ficha | Estado | Comportamento presente | Evidência adicional e pendência |
 |---|---|---|---|
 | Agatha Crane | Implementado parcialmente | Horror, espólio, concentração, duas faces, Invocar os Mortos, Câmera | X. Verificar caminhos de rua e eventos no topo. |
-| Agnes Baker | Implementado parcialmente | Sangue, lançamento, Herança, proteção e tempestade | R, B, P. Conferir todos os casos de prevenção e interrupção simultâneas. |
+| Agnes Baker | Implementado parcialmente | Observação 2 conforme errata, sangue, lançamento, Herança, proteção e tempestade | R, B, P. Conferir todos os casos de prevenção e interrupção simultâneas. |
 | Calvin Wright | Implementado parcialmente | Troca bidirecional, Punhal, pacto opcional e talento resistente | X. Falta cobrir transferência letal para aliado e rerrolagem de pacto. |
 | Carson Sinclair | Implementado parcialmente | Auxílio, Antecipação, prevenção e cópia | X. Faltam ações de componente e múltiplos alvos simultâneos. |
 | Charlie Kane | Implementado parcialmente | Custo e foco por aliados, recrutamento, Voz | X, P. Bonnie e Voz da Autoridade testadas em conjunto. Cobrando Favores testa Influência, renova o saldo e permite gastar sem trocar. Falta descarte livre de aliados. |
@@ -84,7 +85,7 @@ A fonte de cada linha é a frente e o verso da respectiva ficha e dos bens assoc
 | Roland Banks | Implementado parcialmente | Ajuste de dados no ataque, .38 e substituição de espólio | X. Verificar fontes externas de espólio. |
 | Silas Marsh | Implementado parcialmente | Presa alternativa, Rede, Camisa e Espírito | X. Testar retorno da rede em remoção excepcional. |
 | Skids O’Toole | Implementado parcialmente | Foco acima do limite com 1, Em Fuga | Faltam Canivete e Dedos Leves. |
-| Stella Clark | Implementado parcialmente | Movimento inicial, distância, substituição do Mito e Determinação | X. Caminhão e movimento em vários efeitos pendentes. |
+| Stella Clark | Implementado parcialmente | Movimento inicial, distância, substituição antes de ver a ficha do Mito e Determinação | X. Caminhão e movimento em vários efeitos pendentes. |
 | Tommy Muldoon | Implementado parcialmente | Interceptação, Becky, Algemas e Motocicleta | X, R. Verificar troca de alvo após ataque voluntário. |
 | Wendy Adams | Implementado parcialmente | Atalho antes da ação, amuleto, Patavinas e Foto | R. Falta janela de Atalho depois da ação adicional. |
 | Wendy Adams RE | Implementado parcialmente | Movimento após Observação, Prevenida e Discreta | C. Movimento adiado até receber a pista e concluir o encontro. Falta Amuleto de Proteção. |

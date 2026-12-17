@@ -99,12 +99,15 @@ class Library(unittest.TestCase):
 
     def test_sections(self):
         sql = self.db.execute
-        self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,192))
+        self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,228))
         for n,label,body,skills,ops in sql('select tts,label,body,skills,program from sections'):
             self.assertTrue(body.strip(),(n,label))
             if ops:
                 self.assertEqual(sorted(test_skills(json.loads(ops))),sorted(h['name'] for h in json.loads(skills)),(n,label))
-        self.assertEqual(sql('select count(distinct tts) from sections where program is not null').fetchone(),(64,))
+        self.assertEqual(sql('select count(distinct tts) from sections where program is not null').fetchone(),(76,))
+        for tts,expected in [(960100,['0–1','2','3']), (960800,['0','1–2','3']),
+                             (970000,['0–2','3–5','6+']), (970600,['0–1','2–4','5+'])]:
+            self.assertEqual([p['label'] for p in self.book['cards'][str(tts)]['sections']],expected)
         self.assertIn((590902,),sql("select tts from search where search match 'deja'").fetchall())
 
 if __name__=='__main__':

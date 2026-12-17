@@ -2,7 +2,7 @@ import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
 import {focusChoices,condition} from './effects.js'
 import {randomInt} from 'node:crypto'
-import {section,clue} from './sections.js'
+import {section,clue,bandFor} from './sections.js'
 export {section}
 const traits={common:'Comum',curiosity:'Curiosidade'}
 const costs={Atraso:'Ficar atrasado',Dinheiro:'Gastar $1',Espólios:'Gastar 1 espólio',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro'}
@@ -10,12 +10,13 @@ function describe(e){
  switch(e.op){
  case 'condition':case 'special':return e.name
  case 'late':return 'Ficar atrasado'
- case 'ward':return 'Remover uma perdição na vizinhança'
+ case 'ward':return e.other?'Remover uma perdição em outro espaço da vizinhança':'Remover uma perdição na vizinhança'
+ case 'cleanse':return 'Remover até '+e.n+(e.n===1?' perdição':' perdições')+' no local'
  case 'focus':return 'Concentração'+(e.over?' acima do limite':'')
  case 'spawnClue':return 'Aparecer uma pista'
  case 'drop':return 'Descartar uma concentração'
  case 'lose':return 'Descartar $'+e.n
- case 'harm':return [e.damage&&e.damage+' dano',e.horror&&e.horror+' horror'].filter(Boolean).join(' e ')
+ case 'harm':return [e.damage&&e.damage+(e.damage===1?' dano':' danos'),e.horror&&e.horror+(e.horror===1?' horror':' horrores')].filter(Boolean).join(' e ')
  case 'pay':return 'Opção de pagar por '+benefit(e.then)
  case 'clue':return '1 pista'
  case 'money':return e.n==='hits'?'$1 por sucesso':'$'+e.n
@@ -29,13 +30,20 @@ function describe(e){
 const benefit=steps=>steps.map(describe).join(' + ')
 export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire}){
  const card=g=>g.table.find(c=>c.id===g.story.id)
+ function amount(g,c){
+  if(cards[c.key].deck!=='anomalias')return
+  return c.encounterDoom??g.tokens.filter(t=>t.type==='Perdição'&&t.spot===c.encounter).length
+ }
+ const program=(g,c)=>section(cards[c.key].tts,c.encounter,amount(g,c))
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
-  const steps=c&&section(cards[c.key].tts,c.encounter)
+  const steps=c&&program(g,c)
   check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
   check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
   g.liveRoll=null
-  g.story={i,id,common:cards[c.key].deck!=='eventos',spot:c.encounter,steps:structuredClone(steps),notes:[],got:false}
+  const n=amount(g,c)
+  const notes=n==null?[]:['Fissura Temporal · '+n+(n===1?' perdição':' perdições')+' no espaço · faixa '+bandFor(cards[c.key].tts,n)]
+  g.story={i,id,common:cards[c.key].deck!=='eventos',spot:c.encounter,steps:structuredClone(steps),notes,got:false}
   return 'Encontro · '+c.encounter
  }
  function eligible(k,e){
@@ -72,7 +80,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    view.options=[...new Set(p.focus)].map(k=>[k,k])
   }
   if(e.op==='ward'){
-   view.title=describe(e);view.options=wardOptions(g,spot).map(k=>[k,k])
+   view.title=describe(e);view.options=wardOptions(g,spot).filter(k=>!e.other||k!==spot).map(k=>[k,k])
   }
   if(e.op==='either'){
    view.title='Escolha como continuar';view.options=[['left',e.a],['right',e.b]]
@@ -82,7 +90,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
    view.options=Array.from({length:p.stats.Espólios+1},(_,n)=>[String(n),n?n+' por $'+2*n:'Passar'])
   }
   if(e.op==='test'){
-   view.title='Teste de '+e.skill
+   view.title='Teste de '+e.skill+(e.mod?(e.mod<0?' −':' +')+Math.abs(e.mod):'')
    view.success=benefit(e.pass)
    view.failure=benefit(e.fail)
    view.options.push(['test','Preparar teste'])
@@ -134,6 +142,12 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
     if(prompt(g).options.length)return
     s.notes.push(describe(e)+' · nenhuma opção disponível')
     s.steps.shift();continue
+   case 'cleanse':{
+    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).slice(0,e.n)
+    for(const token of tokens)remove(g,token)
+    s.notes.push('−'+tokens.length+' de perdição · '+s.spot)
+    s.steps.shift();continue
+   }
    case 'lose':
     e.n=Math.min(e.n,p.stats.Dinheiro);p.stats.Dinheiro-=e.n;break
    case 'late':p.stats.Atraso=1;break
@@ -228,7 +242,7 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   if(key==='test'){
    const skill=e.skill||e.alternative
    g.test={i,story:true,name:'Encontro',spot:s.spot}
-   powers.roll(g,i,skill,0,'Encontro',m)
+   powers.roll(g,i,skill,e.mod||0,'Encontro',m)
    return 'Encontro · teste de '+skill
   }
   s.steps.shift()
@@ -291,5 +305,5 @@ export function encounters({cards,kit,powers,check,draw,shuffle,put,useCard,gain
   s.notes.push(g.roll.skill+' · '+s.hits+' sucesso(s)')
   return 'Encontro · '+s.notes.at(-1)
  }
- return {start,advance,choose,resolve,prompt}
+ return {start,advance,choose,resolve,prompt,program}
 }

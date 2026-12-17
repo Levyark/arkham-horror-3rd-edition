@@ -50,6 +50,6 @@ python -X utf8 tools/test_biblioteca.py
 npm.cmd run e2e -- -g Biblioteca
 ```
 
-4. Ao corrigir uma leitura, guarde o texto em revisoes.json com a chave de imagem, preservando os registros existentes. Uma mesma imagem corrigida vale para todas as cópias. As onze erratas do proprietário têm origem própria e não aceitam esse tipo de substituição. Os trechos de encontros continuam extraídos das coordenadas do OCR, independentes das correções do texto integral. A alteração de um efeito do jogo requer testes específicos do motor.
+4. Ao corrigir uma leitura, guarde o texto em revisoes.json com a chave de imagem, preservando os registros existentes. Uma mesma imagem corrigida vale para todas as cópias. As onze erratas do proprietário têm origem própria e não aceitam esse tipo de substituição. Para corrigir um encontro, o valor também pode ser um objeto com `text` integral e `sections` com três pares `label` e `text` na ordem impressa. Cada trecho deve constar integralmente no texto. A compilação confere os nomes das faixas e preserva os leitores originais. Sem esse objeto o índice de trechos continua extraído das coordenadas do OCR. A alteração de um efeito do jogo requer testes específicos do motor.
 
 O commit contém os procedimentos e a interface, sem imagens e transcrições privadas. Mantenha uma cópia local dos dados privados ao trocar de máquina.

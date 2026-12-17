@@ -641,3 +641,47 @@ test('Vista superior · descarte não intercepta o arrasto na Lanchonete da Velm
  await dragPlayer(p,'p0','Caverna Negra',true)
  await expect(p.locator('#side small').first()).toHaveText('Caverna Negra')
 })
+test('Fissura Temporal · faixa impressa, teste modificado e custo que persiste',async({page:p})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const spot='Estação Ferroviária',other='Gazeta de Arkham'
+ const log=[];await errors(p,log)
+ async function deal(tts,doom){
+  const [session]=seededRoom(g=>{
+   const key=decks.anomalias.find(k=>cards[k].tts===tts)
+   g.phase=2
+   g.players[0].spot=spot
+   g.players[0].assets=[]
+   g.players[0].stats.Espólios=1
+   g.piles.anomalias=[key,...g.piles.anomalias.filter(k=>k!==key)]
+   g.tokens=[{type:'Anomalia',id:'aa',angle:0,spot:'zona_norte'},{type:'Perdição',id:'bb',angle:0,spot:other}]
+   for(let j=0;j<doom;j++)g.tokens.push({type:'Perdição',id:'f'+j,angle:0,spot})
+   return g
+  })
+  await resume(p,session)
+  await click(p,'encounter')
+ }
+ await deal(960100,2)
+ await expect(p.locator('.anomalyBand')).toContainText('Leia a faixa 2')
+ await click(p,'story')
+ await expect(p.locator('#modal')).toContainText('Conhecimento −1')
+ await expect(p.locator('.storyReader img').first()).toHaveAttribute('src',/^data:/)
+ await shot(p,'fissura-temporal')
+ await click(p,'storyChoice','test')
+ await click(p,'throw')
+ await expect(p.locator('#cost')).toBeVisible()
+ await p.reload()
+ await click(p,'resolve')
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ await deal(960900,1)
+ await expect(p.locator('.anomalyBand')).toContainText('Leia a faixa 1')
+ await click(p,'story')
+ await click(p,'storyChoice','pay')
+ await expect(button(p,'storyChoice',other)).toBeVisible()
+ await p.reload()
+ await expect(button(p,'storyChoice','pay')).toHaveCount(0)
+ await click(p,'storyChoice',other)
+ await expect(p.locator('#feed')).toContainText('carta ao fundo')
+ await click(p,'open','tokens')
+ await expect(p.locator('#modal [data-cmd=piece]')).toHaveText(['Agnes Baker · Estação Ferroviária'])
+ expect(log).toEqual([])
+})

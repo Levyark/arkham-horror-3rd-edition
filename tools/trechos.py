@@ -4,6 +4,7 @@ from itertools import permutations
 import re
 
 from fontes import norm
+from biblioteca import ROOT, read
 
 LOCATIONS = {
     'As Ruas': ['Residencial','Ponte','Arborizada'],
@@ -11,7 +12,7 @@ LOCATIONS = {
     'Umbrais': ['Portal Decrépito','Caminho Oculto','Passagem Selvagem'],
 }
 KINDS = {'evento','encontro','terror','anomalia'}
-BANDS = {'terror':['0–1','2–3','4+'], 'anomalia':['0','1','2–3']}
+BANDS = {n:group for group in read(ROOT.parent/'server/faixas.json') for n in group['cards']}
 HINTS = {
     'opcional': r'\bpode(?:m)?\b', 'custo': r'\b(?:gast\w+|pag\w+)\b',
     'escolha': r'\b(?:escolh\w+|opção|opções|decid\w+)\b',
@@ -38,7 +39,7 @@ def split(info, image, areas):
     kind = info['kind']
     if kind not in KINDS:
         return []
-    is_band = kind in BANDS
+    is_band = kind in ('terror','anomalia')
     scale = 406/image['size'][0]
     parts = [dict(index=i+1, lines=[], heading=[], skills=[]) for i in range(3)]
     def bucket(y):
@@ -59,7 +60,9 @@ def split(info, image, areas):
     margin = None
     scores = [None]*3
     if is_band:
-        names = BANDS[kind]
+        band = BANDS[info['tts']]
+        assert band['kind']==kind
+        names = band['labels']
         mode = 'perdição no espaço' if kind=='anomalia' else 'terror na vizinhança'
     else:
         group = LOCATIONS.get(info['name']) or areas[info['area']]['spaces']

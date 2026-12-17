@@ -1,5 +1,6 @@
 import {funds,favors} from './funds.js'
-import {encounters,section} from './encounters.js'
+import {encounters} from './encounters.js'
+import {bandFor} from './sections.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
@@ -530,6 +531,7 @@ function act(g,i,m){
   const d=anomaly(g,nb)?'anomalias':nb
   const result=draw(g,d,i,m.hand?'Mão':'Mesa')
   const c=g.table.at(-1);c.encounter=spot
+  if(d==='anomalias')c.encounterDoom=count(g,nb,spot)
   if(spot!==p.spot){c.walkFrom=p.spot;c.walkTurn=g.turnId}
   return result
  }
@@ -613,7 +615,7 @@ export function view(g,i){
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):{i:encounter.i}):null
  visible.walk=walk(g,i)
- visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot)&&!c.manualTest&&section(cards[c.key].tts,c.encounter))?.id??null:null
+ visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot)&&!c.manualTest&&story.program(g,c))?.id??null:null
  visible.bonusAction=g.bonusAction||null
  visible.undo=historyView(g,i);visible.pending=steps?.length||0
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))
@@ -648,7 +650,7 @@ export function view(g,i){
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,monster:cards[key].deck==='monstros'?creatures.info(g,{key,...c}):undefined}))
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,band:bandFor(cards[key].tts,c.encounterDoom),monster:cards[key].deck==='monstros'?creatures.info(g,{key,...c}):undefined}))
  return visible
 }
 export function image(g,i,msg){

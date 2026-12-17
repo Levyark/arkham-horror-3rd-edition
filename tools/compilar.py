@@ -121,7 +121,8 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     for side,key in keys.items():
         shared = SHARED.get((n,side))
         if key in revisions:
-            text,origin = revisions[key], 'revisão visual'
+            review = revisions[key]
+            text,origin = review['text'] if isinstance(review,dict) else review, 'revisão visual'
         elif shared:
             same = prior[str(shared)]['sides'][side]
             assert same['image']==key
@@ -140,6 +141,12 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
                  notes=NOTES.get(number,[]),citations=[link for side,d in sides.items()
                  for link in citations(number,side,d['text'])])
     parts = split(a,images[keys['Face']],src.areas)
+    revised = revisions.get(keys['Face'])
+    if isinstance(revised,dict):
+        assert parts and len(parts)==len(revised['sections']),n
+        for p,r in zip(parts,revised['sections']):
+            assert p['label']==r['label'] and r['text'].strip() and r['text'] in revised['text'],n
+            p.update(text=r['text'],hints=hints(r['text']),reviewed=True)
     for p in parts:
         ops = programs.pop((n,p['label']),None)
         if ops is not None:
@@ -177,7 +184,8 @@ def compile_library():
     src = Sources(inv)
     file = DIR/'revisoes.json'
     revisions = read(file) if file.exists() else {}
-    for key,text in revisions.items():
+    for key,value in revisions.items():
+        text = value['text'] if isinstance(value,dict) else value
         assert isinstance(text,str) and text.strip() and key in inv['faces'] and not key.startswith('errata-'),key
     programs = {(r['tts'],r['spot']):r['ops'] for r in read(DIR/'programas.json')}
     temp = DIR/'compilando.sqlite'

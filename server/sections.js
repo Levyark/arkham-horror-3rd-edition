@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+
 // Os números são IDs físicos do save. O local é o título impresso da seção,
 // sem depender da ordem dos espaços do mapa ou da ordem das cartas na pilha.
 export const clue={op:'clue'},loot={op:'loot'},horror={op:'horror'}
@@ -55,7 +57,20 @@ district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
  39712:[[heal(0,2),test(eye,[clue])],[test(eye,[clue])],[heal(2,0),cash(heal(2,0),clue)]],
  39716:[[clue,cash(heal(0,3))],[clue,pay('Espólios',[common],talk)],[cash(heal(3,0)),test(eye,[clue])]]
 })
-export const section=(tts,spot)=>paths.get(tts)?.get(spot)
+// Os limiares impressos variam mesmo entre cartas da mesma pilha.
+const bands=new Map()
+for(const {labels,cards} of JSON.parse(readFileSync(new URL('./faixas.json',import.meta.url)))){
+ for(const id of cards)bands.set(id,labels)
+}
+export function bandFor(tts,amount){
+ if(!Number.isInteger(amount)||amount<0)return
+ return bands.get(tts)?.find(label=>{
+  if(label.endsWith('+'))return amount>=Number(label.slice(0,-1))
+  const [min,max=min]=label.split('–').map(Number)
+  return amount>=min&&amount<=max
+ })
+}
+export const section=(tts,spot,amount)=>paths.get(tts)?.get(bands.has(tts)?bandFor(tts,amount):spot)
 
 // Cartas comuns, nas três seções impressas de cada carta.
 const bless={op:'condition',name:'Abençoado'},curse={op:'condition',name:'Amaldiçoado'}
@@ -120,3 +135,27 @@ district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
  962000:[[delay(common)],[test(eye,[heal(3,0)],[cash(heal(3,0))])],[test(will,[bless],[horror])]],
  961600:[[{op:'sell'}],[cash(heal(2,2))],[pay('Pacto',[curiosity,focusOver,focusOver])]]
 })
+// Fissura Temporal. O limite de cada linha vem de faixas.json.
+// Uma remoção local de encontro não equivale a realizar a ação Defender.
+const local=n=>({op:'cleanse',n})
+const clear=(n,extra=true)=>[local(n),...(extra?[loot]:[])]
+const trial=(skill,mod,pass,fail=[])=>[{...test(skill,pass,fail),mod}]
+const first=(skill,fail=[])=>trial(skill,0,[ward],fail)
+const second=(skill,fail=[])=>trial(skill,0,clear(1,false),fail)
+const last=(skill,mod,n,fail=[])=>trial(skill,mod,clear(n),fail)
+const fright=n=>[harm(0,n)]
+const temporal={
+ 960100:[first(will,fright(2)),last(lore,-1,2,fright(2)),last(will,-1,2,fright(3))],
+ 960200:[first(lore,fright(2)),second(will,fright(1)),last(will,-2,3,[curse])],
+ 960300:[first(will,fright(2)),second(lore),last(lore,-1,2,[harm(3)])],
+ 960400:[first(lore,fright(1)),last(will,-1,2,[late]),[pay('Pacto',clear(3))]],
+ 960500:[[price(2,[ward])],second(will,fright(1)),last(lore,-2,3,[curse])],
+ 960600:[first(will,fright(1)),second(lore),last(lore,-2,3,[harm(2)])],
+ 960700:[first(lore,[curse]),second(lore),[delay(...clear(2))]],
+ 960800:[first(will,fright(2)),[harm(0,2),...clear(2)],last(will,-2,3)],
+ 960900:[first(will),[spoils(local(1),{op:'ward',other:true})],last(lore,-1,2,[harm(1,1)])],
+ 961000:[first(lore,[harm(2)]),second(lore),last(will,-2,3,fright(2))],
+ 961100:[first(will),second(lore),last(will,-1,2)],
+ 961200:[first(lore,fright(1)),[harm(2),...clear(2)],last(will,-1,2)]
+}
+for(const [id,programs] of Object.entries(temporal))district(bands.get(Number(id)),{[id]:programs})

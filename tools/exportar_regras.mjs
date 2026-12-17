@@ -1,6 +1,6 @@
 // Extrai apenas programas de regras. Nunca abre uma sala ou o banco de partidas.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { section } from '../server/sections.js'
+import { section, bandFor } from '../server/sections.js'
 
 const dir = new URL('../private/', import.meta.url)
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', dir), 'utf8'))
@@ -12,6 +12,17 @@ for (const key of [...game.decks.eventos, ...Object.keys(catalog.locs).flatMap(n
   for (const spot of catalog.locs[card.nb || card.deck]) {
     const ops = section(card.tts, spot)
     if (ops) programs.push({tts:card.tts, spot, ops})
+  }
+}
+for (const key of game.decks.anomalias) {
+  const {tts} = game.cards[key]
+  const seen = new Set()
+  for (let n=0;n<=3;n++) {
+    const spot = bandFor(tts,n)
+    if (seen.has(spot)) continue
+    seen.add(spot)
+    const ops = section(tts,null,n)
+    if (ops) programs.push({tts,spot,ops})
   }
 }
 writeFileSync(new URL('biblioteca/programas.json', dir), JSON.stringify(programs))

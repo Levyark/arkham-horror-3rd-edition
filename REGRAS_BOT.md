@@ -136,3 +136,11 @@ As demais relações em `citations` registram a menção e seu contexto. Exemplo
 - **Criaturas**. O destino ou a presa segue o caminho mais curto. Entre destinos ou alvos admissíveis, preferir o mais próximo e apresentar empates à mesa, conforme 202.2d e 202.2g.
 
 O registro da FAQ é referência para implementação e testes. Para saber quais efeitos já funcionam, consulte a matriz e os testes, além das notas de progresso.
+### Fissura Temporal · 36 trechos
+
+Guia 416.3d e cartas físicas 960100 a 961200. Contar a perdição no espaço de encontro no momento da compra. Guardar esse número antes de qualquer remoção ou recarga. Uma carta pode agrupar 0 e 1, outra agrupa 1 e 2 ou 2 e 3. Consultar [faixas.json](server/faixas.json) pela carta. A mesma precaução vale para as 24 cartas de terror, que contam as fichas de terror da vizinhança e podem ter a faixa superior começando em 4, 5 ou 6.
+
+- São 30 testes e seis efeitos sem teste nas doze cartas de Fissura Temporal. Aplicar a penalidade impressa e a do Andarilho separadamente. O local visitado determina remoções, a miniatura permanece na origem salvo efeito de movimento.
+- Escolha na vizinhança e remoção local têm alvos diferentes. A 960900 na faixa 1 permite pagar um espólio, limpar o espaço local e escolher uma segunda remoção em outro espaço. A 960500 pode exigir dois dólares. A 960400 oferece pacto e a 960700 atraso. Apresentar recusa. Impedir pagamentos indisponíveis.
+- Resolver os dois horrores de 960800 e os dois danos de 961200 antes do benefício. Permitir alocação. O ganho de espólio vem da impressão, mesmo se há menos perdições que a quantidade indicada para remover. Limpar durante o encontro não dispara automaticamente a ação de defender. Devolver a carta ao fundo ao terminar.
+- Em mesa personalizada, se a quantidade exceder as faixas impressas, resolver manualmente. Os demais baralhos de anomalia e terror têm seus intervalos registrados na base, ainda sem automação de efeitos.

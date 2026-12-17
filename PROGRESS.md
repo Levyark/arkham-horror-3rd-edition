@@ -159,6 +159,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Reduzida a largura do painel na vista superior. Teste validado a 1280×768 e 1440×900, captura inspecionada em artifacts/lanchonete-descarte.jpg. O roteiro completo `npm.cmd run browser` passou, inclusive reconexão e encerramento. O iniciador preexistente foi preservado.
 - Revisão dos recortes de todas as 98 cartas de anomalia e terror encontrou faixas que variam por CardID. Corrigir o índice e programar os 36 trechos de Fissura Temporal.
 
+## Retomada · Fissura Temporal e intervalos reais
+
+- Conferidos os 294 intervalos das 74 anomalias e 24 terrores. A tabela única `server/faixas.json` substitui a classificação uniforme que estava incorreta. Guia 416.3d aplicado à quantidade local antes da resolução. No modo de estudo, preservados os OCRs e revistas as 12 frentes e os 36 trechos de Fissura Temporal. São agora 30 revisões vinculadas a imagem, além das erratas e da leitura de #60.
+- Programadas as três seções de cada uma das 12 cartas. O motor cobre 228 trechos com programas no índice. Testados benefícios, penalidades, cura da anomalia, pagamento opcional, dois alvos, pacto, atraso e alocação antes da recompensa. Captura inspecionada em `artifacts/fissura-temporal.jpg`.
+- 86 testes Node, 25 Playwright no Chrome e 7 testes de biblioteca passaram. O teste de remoção no navegador inicialmente contava a própria Agnes como ficha. Corrigida a asserção para verificar que apenas a miniatura permanece. Próximas 8 cartas de ruas, depois manchetes e revisão das leituras pendentes.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. O último commit de regras até aqui é 1f6b6e1.
