@@ -38,12 +38,17 @@ def section(s):
 
 def extract(book):
     scenarios, cards, archive = {}, {}, {}
+    areas = {area['name']:area['spaces'] for area in book['areas'].values()}
+    locations = {spot:name for name,spots in areas.items() for spot in spots}
+    if len(locations)!=sum(map(len,areas.values())):
+        raise ValueError('Nome de espaço ambíguo')
     keys = {k:s['lua'] for k,s in book['scenarios'].items()}
     if len(set(keys.values())) != len(keys):
         raise ValueError('Chaves de cenário ambíguas')
     for k,s in book['scenarios'].items():
         scenarios[keys[k]] = dict(nome=s['name'],inicio=s['space'],regra=s['rule'],codice=s['codex'],
-                                  acerto=s['setup']['reckoning_text'],id=s['tts'])
+                                  acerto=s['setup']['reckoning_text'],id=s['tts'],
+                                  mapa_inicial=[n['node_name'] for n in s['board']['map_nodes']])
     for k,c in book['cards'].items():
         n = int(k)
         entry = dict(id=n,nome=c['name'],tipo=c['kind'],cenario=keys.get(c.get('scenario')),
@@ -61,11 +66,13 @@ def extract(book):
         if c['sides']['Face']['source'] == 'errata':
             entry['errata'] = c['sides']['Face']['text']
         cards[n] = entry
-    return dict(versao=1,origem=book['sha256'],cenarios=scenarios,cartas=cards,arquivo=archive)
+    return dict(versao=2,origem=book['sha256'],cenarios=scenarios,cartas=cards,arquivo=archive,
+                vizinhancas=areas,locais=locations)
 
 
 def export(book):
     template = Path(__file__).with_suffix('.lua').read_text('utf8')
+    template = template.replace('-- ACERTOS',Path(__file__).with_name('acertos.lua').read_text('utf8'))
     values = extract(book)
     rows = []
     for key,val in values.items():

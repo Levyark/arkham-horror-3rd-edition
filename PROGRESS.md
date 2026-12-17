@@ -193,6 +193,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Fechamento de sala protegido em 1b27954. Reproduzida no Chrome a posição da falha de acceptRule com Jenny, dois cultistas e o marcador azul. A passagem do ponteiro pelo centro da base mostrava o nome do cultista. Na vista superior, a área central de cada base agora tem prioridade sobre a parte alta de um standee vizinho. O restante da silhueta preserva a seleção por malha.
 - Passaram os três casos específicos de arrasto no Chrome e o roteiro longo npm.cmd run browser até o encerramento e a reconexão. Inspecionada a captura artifacts/jenny-cultistas.jpg. Regressão de 29 casos iniciada. Próxima etapa, conferir os Acertos de Contas das treze fichas de cenário e preparar planos em Lua para a consulta futura, sem escrever no save.
 
+## Retomada · Acertos de Contas para consulta em Lua
+
+- Após a correção 1b0a214, passaram os 29 testes do Chrome. Captura de conferência dos quadros impressos em artifacts/acertos-leitura.jpg. As treze instruções correspondem à fonte do acervo. O restante das fichas conserva a indicação de OCR.
+- A versão 2 de tabletop.lua gera planos de Acerto de Contas para os 13 cenários. Usa estado público, não altera a entrada e não adivinha o topo do descarte. O mapa de preparação não inclui todas as peças que podem entrar pelo códice. Ver BIBLIOTECA.md e REGRAS_BOT.md.
+- Passaram luac -p e lua tools/test_tabletop.lua, inclusive os treze acertos. Execução externa ao Tabletop. Só Azathoth continua jogável na mesa web. Na revisão seguinte, conferir o lado inicial dos Pactos Obscuros e as oito imagens de condição, bem e investigador que ainda dependem exclusivamente de OCR.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

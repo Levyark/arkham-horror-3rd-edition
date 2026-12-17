@@ -175,3 +175,24 @@ As chaves abaixo abreviam os dois dígitos finais dos CardIDs 589900–589931. P
 | 19, 27, 28, 30, 31 | Em zero sucessos, penalidade. Com um ou dois, receber o benefício antes da penalidade. Com três ou mais, só o benefício. A 27 usa Influência, as demais Determinação. Benefícios respectivos de espólio, aliado, bênção, curiosidade e dinheiro. |
 
 Guia 467.5–6 determina usar o fundo do baralho de monstros. Um destino ou estado explícito substitui o texto de aparecimento. Esta leitura também corrige o atalho da rua 964100. Para manter o sigilo, a consulta da notícia expõe ao dono apenas a escolha atual. A continuação manual deixa na mesa a face pendente e conserva as operações já resolvidas.
+### Acerto de Contas nas treze fichas
+
+Conferi nas frentes indicadas o quadro do Acerto de Contas. A verificação é desse quadro e não se estende à transcrição das outras partes da ficha. [O planejador em Lua](tools/acertos.lua) separa o efeito impresso das escolhas que a mesa ainda deve resolver. Os testes verificam também alvos ausentes, locais de rua e quantidades repetidas.
+
+| CardID de referência | Cenário | Efeito impresso a planejar |
+| --- | --- | --- |
+| 40403 | Azathoth | Uma perdição por cultista, mesmo com mais de um no mesmo espaço. Na rua, escolher espaço de vizinhança adjacente. |
+| 40402 | Véu | Uma perdição por espaço com cicatriz. |
+| 40401 | Banquete | Uma perdição na ficha. |
+| 40400 | Ecos | Cada investigador sofre horror igual à perdição local. |
+| 59200 | Sonhos | Cada investigador coloca uma perdição no próprio espaço ou sofre um horror. |
+| 59400 | Lanterna | Com perdição local, sofrer um único horror ou descartar uma concentração disponível. |
+| 59300 | Ithaqua | Uma perdição em espaço escolhido em Innsmouth e uma em Kingsport. |
+| 59500 | Tiranos | Espalhar terror uma vez em cada vizinhança com pelo menos um abissal. |
+| 27300 | Tiros | Sem gangue hostil, fazer aparecer um cultista. |
+| 27400 | Silêncio | Se alguma vizinhança chega a duas pistas, colocar uma única perdição na ficha. Não somar pistas entre bairros. |
+| 93200 | Obrigados | Uma perdição por espírito no espaço dele. Se não houver espírito no tabuleiro, fazer aparecer um. |
+| 991400 | A Chave | Quem não estiver engajado move um espaço em direção a um instável, salvo se sofrer um horror. |
+| 560000 | Lamento | Colocar um aliado voltado para baixo na rua mais próxima de um instável, depois fazer aparecer um monstro em um instável. |
+
+A distância e a legalidade das rotas dependem do mapa vivo. Conservar as opções de empate e a ordem impressa. No Lamento, não consultar a identidade do aliado colocado como espectador. Em Sonhos e na Chave, o mapa inicial não esgota as peças que podem entrar. O índice contém todos os eventos, incluindo os separados na preparação.

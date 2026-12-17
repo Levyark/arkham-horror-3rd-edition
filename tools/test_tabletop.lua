@@ -73,3 +73,67 @@ local t = regras.trecho(963700,"Rua Residencial 1")
 t.programa[1].half = false
 assert(regras.trecho(963700,"Residencial").programa[1].half)
 print("Lua OK",#ids,"cartas",total,"cenários",eventos,"eventos",refs,"referências",trechos,"trechos",programas,"programas")
+-- Acerto impresso nas fichas. Nenhum comando altera a mesa de entrada.
+local contados={}
+local function acerto(chave,mesa)
+    local plano,erro = regras.acerto(chave,mesa)
+    assert(plano,erro)
+    contados[chave]=true
+    return plano
+end
+local estacao = "Estação Ferroviária"
+local rua = "Rua Arborizada 1"
+local ruas = {[rua]={estacao,"Praça da Independência"}}
+local function monstro(id,espaco,atributo)
+    return {id=id,espaco=espaco,atributos={atributo}}
+end
+local g={ruas=ruas,monstros={monstro(1,estacao,"cultista"),monstro(2,estacao,"cultista"),
+    monstro(3,rua,"cultista"),monstro(4,estacao,"humano")}}
+local a=acerto(az,g)
+assert(#a==3 and a[1].espaco==estacao and a[2].monstro==2 and #a[3].escolher==2)
+a[3].escolher[1]="Alterado"
+assert(g.ruas[rua][1]==estacao and not g.monstros[1].quantidade)
+assert(not regras.acerto(az,{monstros=g.monstros}))
+assert(not regras.acerto(az,{monstros={["1"]=g.monstros[1]}}))
+assert(#acerto(az,{monstros={}})==0)
+assert(#acerto("veil_of_twilight",{cicatrizes={estacao,estacao,"Pensão da Ma"}})==2)
+assert(acerto("feast_for_umordhoth",{})[1].tipo=="perdicao_cenario")
+local eco={investigadores={{id=0,espaco=estacao},{id=1,espaco="Observatório"}},perdicao={[estacao]=2}}
+local h=acerto(ecos,eco)
+assert(#h==1 and h[1].quantidade==2 and h[1].investigador==0)
+local d=acerto("dreams_of_rlyeh",{investigadores={{id=1,espaco="Hospital de Sta. Maria"}}})
+assert(d[1].tipo=="perdicao" and d[1].alternativa.tipo=="horror")
+local lanterna={investigadores={{id=1,espaco="Docas do Rio",concentracao=1},
+    {id=2,espaco="Docas do Rio",concentracao=0}},perdicao={["Docas do Rio"]=3}}
+local l=acerto("the_pale_lantern",lanterna)
+assert(#l==2 and l[1].quantidade==1 and l[1].alternativa.tipo=="descartar_concentracao" and not l[2].alternativa)
+local cidades=acerto("ithaquas_children",{})
+assert(#cidades==2 and #cidades[1].escolher==3 and #cidades[2].escolher==3)
+assert(cidades[1].cidade=="Innsmouth" and cidades[2].cidade=="Kingsport")
+local terror=acerto("tyrants_of_ruin",{ruas=ruas,monstros={
+    monstro(1,estacao,"abissal"),monstro(2,"Gazeta de Arkham","abissal"),
+    monstro(3,"Armazém","abissal"),monstro(4,rua,"abissal")}})
+assert(#terror==2 and terror[1].vizinhanca=="Zona Norte" and terror[2].vizinhanca=="Ribeira")
+assert(#acerto("shots_in_the_dark",{gangue_hostil=true})==0)
+assert(acerto("shots_in_the_dark",{gangue_hostil=false})[1].atributo=="cultista")
+assert(not regras.acerto("shots_in_the_dark",{}))
+assert(#acerto("silence_of_tsathoggua",{pistas={["Zona Norte"]=1,Ribeira=1}})==0)
+assert(#acerto("silence_of_tsathoggua",{pistas={["Zona Norte"]=2,Ribeira=3}})==1)
+assert(acerto("bound_to_serve",{monstros={}})[1].atributo=="espírito")
+assert(not regras.acerto("bound_to_serve",{}))
+local espiritos=acerto("bound_to_serve",{monstros={monstro(1,"Armazém","espírito"),monstro(2,"Armazém","espírito")}})
+assert(#espiritos==2 and espiritos[2].espaco=="Armazém")
+local chave="key_and_the_gate"
+local grupo={investigadores={{id=1,engajado=false,espaco="Docas do Rio"},{id=2,engajado=true,espaco="Docas do Rio"}}}
+assert(not regras.acerto(chave,grupo))
+grupo.descarte=false
+local caminho=acerto(chave,grupo)
+assert(#caminho==1 and caminho[1].passos==1 and caminho[1].alternativa.tipo=="horror")
+assert(caminho[1].destinos[1]==regras.cenario(chave).inicio)
+local mortos="dead_cry_out"
+assert(not regras.acerto(mortos,{descarte=1706}))
+local etapas=acerto(mortos,{descarte=false})
+assert(#etapas==2 and etapas[1].tipo=="aliado_virado_para_baixo" and etapas[2].tipo=="aparecer_monstro")
+assert(etapas[1].rua_mais_proxima_de[1]==estacao and etapas[2].escolher[1]==estacao)
+for chave in pairs(cenarios) do assert(contados[chave],chave) end
+print("Acertos de Contas OK",total,"cenários")

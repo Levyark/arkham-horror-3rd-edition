@@ -76,3 +76,24 @@ O gerador cria um módulo sem acesso a disco, rede ou objetos da mesa. O carrega
 - `arquivo(numero)` identifica a carta e as referências por face. A ligação não implica revelar a carta de destino.
 - `trecho(id, espaco, quantidade)` entende o local impresso, os três tipos de rua e as faixas de perdição ou terror. O segundo retorno em local de escolha contém as duas opções. Quando a seleção falha, retorna `nil` e o motivo. `revisado` marca revisão manual da transcrição por seção. `programa` traz os dados do motor quando houver automação. Ler esses dados não executa ações.
 - As consultas retornam cópias. A integração futura deve limitar as informações devolvidas a cada pessoa. O índice inteiro contém spoilers e não deve ser distribuído aos jogadores.
+## Acerto de Contas em Lua
+
+Na versão 2, `r.acerto(chave, mesa)` lê apenas os campos públicos necessários para a regra daquela ficha. Retorna um plano ordenado ou `nil` com um motivo. Uma lista vazia significa que a regra não exige nada neste estado. O plano não toca nos objetos nem resolve reações do códice, condições ou rumores. `alternativa` representa uma saída opcional, `escolher` uma lista de destinos para decisão. Se o mapa ou os alvos mudarem durante a resolução, confira o estado antes do passo seguinte. O planejador não executa o turno do jogador.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local plano, motivo = r.acerto("approach_of_azathoth", {
+    monstros = {
+        {id=1, atributos={"humano","cultista"}, espaco="Estação Ferroviária"},
+        {id=2, atributos={"cultista"}, espaco="Rua atual"}
+    },
+    ruas = {["Rua atual"]={"Gazeta de Arkham","Praça da Independência"}}
+})
+assert(plano, motivo)
+assert(plano[1].espaco == "Estação Ferroviária")
+assert(#plano[2].escolher == 2)
+```
+
+Os exemplos completos de entrada dos 13 cenários estão em [test_tabletop.lua](tools/test_tabletop.lua). Usar os nomes dos espaços conforme o índice. Informar apenas investigadores ativos, com `id` e `espaco`, e todos os monstros em jogo. Os atributos devem estar em português e minúsculas. Informar listas vazias explicitamente. Nos mapas de contagem fornecidos, locais omitidos têm zero fichas. Para o acerto, `descarte=false` significa que a pilha está vazia. Omissão significa que o topo é desconhecido. A consulta isolada `instaveis` conserva a convenção de `nil` para pilha vazia.
+
+O mapa de preparação pode ser diferente do mapa atual. Em Sonhos de R’lyeh e A Chave e o Portal há eventos separados para entrar em jogo depois. Não formar o baralho inicial simplesmente enumerando todas as cartas associadas a um cenário. Consulte a preparação e o códice.

@@ -71,4 +71,5 @@ function M.trecho(id, espaco, quantidade)
     return nil, "Quantidade fora das faixas impressas"
 end
 
+-- ACERTOS
 return M
