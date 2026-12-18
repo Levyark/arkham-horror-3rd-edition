@@ -7,7 +7,7 @@ import sqlite3
 from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, citations
 from fontes import Sources, SHEETS
-from trechos import split, hints, test_skills
+from trechos import split, hints, test_skills, validate_review
 from tabletop import export as export_tabletop
 
 SCHEMA = """
@@ -157,6 +157,11 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
         ops = programs.pop((n,p['label']),None)
         if ops is not None:
             assert sorted(test_skills(ops))==sorted(x['name'] for x in p['skills']), (n,p)
+            if p.get('reviewed'):
+                try:
+                    validate_review(p['text'],ops,a['kind']=='evento')
+                except ValueError as exc:
+                    raise ValueError((n,p['label'],str(exc))) from exc
             p['ops'] = ops
     db.execute('INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?)',
         (n,a['kind'],a['name'],a['deck'],a.get('number'),a.get('scenario'),a.get('area'),a.get('ref'),encode(a)))

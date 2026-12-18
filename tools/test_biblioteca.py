@@ -6,7 +6,7 @@ import unittest
 
 from biblioteca import DIR, IMAGES, ROOT, SOURCE, collect, read
 from erratas import IDS
-from trechos import test_skills
+from trechos import test_skills, validate_review
 
 class Library(unittest.TestCase):
     @classmethod
@@ -116,6 +116,27 @@ class Library(unittest.TestCase):
         self.assertEqual(headlines['589927']['ops'][0]['skill'],'Influência')
         self.assertEqual(headlines['589930']['ops'][0]['tiers'][2],[{'op':'item','trait':'curiosity'}])
         self.assertNotIn('ops',headlines['589906'])
+
+    def test_review(self):
+        with self.assertRaisesRegex(ValueError,'modificador'):
+            validate_review('([Conhecimento]−2)',[dict(op='test',skill='Conhecimento',mod=-1)])
+        with self.assertRaisesRegex(ValueError,'Preço'):
+            validate_review('Você pode gastar $5.',[dict(op='pay',cost='Dinheiro')],True)
+        with self.assertRaisesRegex(ValueError,'alvo'):
+            validate_review('Recupere sanidade.',[dict(op='heal',mind=2)],True)
+        cards = self.book['cards']
+        events = [c for c in cards.values() if c['kind']=='evento' and c['scenario']=='azatoth-se-aproxima']
+        self.assertEqual(len(events),24)
+        if (DIR/'revisoes.json').exists():
+            numbers = []
+            for c in events:
+                text = c['sides']['Face']['text']
+                numbers.append(int(text.split()[-1].split('/')[0]))
+                self.assertIn('[Perdição] '+c['event']['doom'][0][0]+'\n',text)
+                for s in c['sections']:
+                    self.assertTrue(s['reviewed'])
+                    validate_review(s['text'],s['ops'],True)
+            self.assertEqual(sorted(numbers),list(range(1,25)))
 
     def test_sections(self):
         sql = self.db.execute

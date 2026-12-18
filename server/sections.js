@@ -12,6 +12,8 @@ const heal=(life,mind)=>({op:'heal',life,mind})
 const test=(skill,pass,fail=[])=>({op:'test',skill,pass,fail})
 const pay=(cost,then,alternative=null)=>({op:'pay',cost,then,alternative})
 const cash=(...then)=>pay('Dinheiro',then)
+const price=(n,then,alternative)=>({...pay('Dinheiro',then,alternative),n})
+const self=(life,mind)=>({...heal(life,mind),self:true})
 const spoils=(...then)=>pay('Espólios',then)
 const delay=(...then)=>pay('Atraso',then)
 const lore='Conhecimento',will='Determinação',eye='Observação',talk='Influência',strength='Força'
@@ -24,7 +26,7 @@ function district(locations,entries){
  }
 }
 district(['Manicômio de Arkham','Praça da Independência','La Bella Luna'],{
- 39610:[[cash(heal(0,2),clue)],[cash(curiosity,clue)],[clue,test(eye,[money(3)])]],
+ 39610:[[cash(self(0,2),clue)],[cash(curiosity,clue)],[clue,test(eye,[money(3)])]],
  39608:[[heal(0,2),test(eye,[clue])],[clue,test(will,[curiosity])],[test(talk,payment)]],
  39605:[[clue,cash(heal(0,3))],[shop(curiosity),test(eye,[clue])],[test(eye,payment)]],
  39606:[[cash(heal(0,3),clue)],[clue,shop(common,true)],[money(2),test(eye,[clue])]]
@@ -53,7 +55,7 @@ district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
 })
 district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
  39713:[[cash(heal(0,3),clue)],[pay('Espólios',[common,clue],talk)],[clue,cash(heal(3,0))]],
- 39715:[[cash(heal(0,3)),test(eye,[clue])],[test(eye,[common,clue])],[clue,cash(heal(3,0))]],
+ 39715:[[cash(heal(0,3)),test(eye,[clue])],[test(eye,[common,clue])],[clue,price(5,[heal(3,0)])]],
  39712:[[heal(0,2),test(eye,[clue])],[test(eye,[clue])],[heal(2,0),cash(heal(2,0),clue)]],
  39716:[[clue,cash(heal(0,3))],[clue,pay('Espólios',[common],talk)],[cash(heal(3,0)),test(eye,[clue])]]
 })
@@ -82,10 +84,8 @@ const late={op:'late'},ward={op:'ward'},spawnClue={op:'spawnClue'}
 const focus={op:'focus'},focusOver={op:'focus',over:true}
 const cheap={...common,max:3},costly={...common,min:4}
 const special=name=>({op:'special',name})
-const self=(life,mind)=>({...heal(life,mind),self:true})
 const harm=(damage,horror=0)=>({op:'harm',damage,horror})
 const lose=n=>({op:'lose',n})
-const price=(n,then,alternative)=>({...pay('Dinheiro',then,alternative),n})
 const tradeFor=gift=>({...pay(['Dinheiro','Espólios'],[gift]),n:3})
 const instead=(skill,...then)=>pay('Espólios',then,skill)
 const either=(a,left,b,right)=>({op:'either',a,left,b,right})

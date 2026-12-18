@@ -919,6 +919,21 @@ test('Conhecimento Proibido · escolha de pistas e devolução do Pacto',async({
  await expect(p.locator('#feed')).toContainText('3 pista(s) descartada(s)')
  expect(log).toEqual([])
 })
+test('Evento 7/24 · Lanchonete cobra $5 depois da pista e mantém a cobrança após recarga',async({page:p})=>{
+ const log=[];await errors(p,log)
+ await startEvent(p,39715,'Lanchonete da Velma')
+ const balance=p.locator('#side .stat').filter({hasText:'Dinheiro'}).locator('b')
+ await expect(button(p,'storyChoice','pay')).toHaveText('Gastar $5')
+ await expect(balance).toHaveText('9')
+ await shot(p,'lanchonete-precos')
+ await click(p,'storyChoice','pay')
+ await expect(balance).toHaveText('4')
+ await p.reload()
+ await click(p,'storyChoice','self')
+ await expect(p.locator('#feed')).toContainText('pista recebida')
+ await expect(balance).toHaveText('4')
+ expect(log).toEqual([])
+})
 test('Padre Mateo · reação com espólio, recarga no teste e limite da rodada',async({page:p})=>{
  const log=[];await errors(p,log)
  const [s]=seededRoom(g=>{

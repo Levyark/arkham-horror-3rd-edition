@@ -216,6 +216,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Passaram 116 testes Node, 37 Playwright no Chrome e npm.cmd run browser com dois tamanhos de tela, reconexão e encerramento. Os seis Pactos têm casos no navegador. Captura conferida em artifacts/mateo-acerto.jpg. O banco de partidas foi mantido separado.
 - Em seguida, conferir diretamente nas imagens os 24 eventos e os 40 encontros de bairro do cenário. Já guardadas em revisoes.json as primeiras doze correções, IDs 1706–1711 e 1910–1915. Recompilar a base após o lote.
 
+## Retomada · Eventos revisados pela imagem
+
+- Reação do Padre Mateo em 787a09f. Revisão de 24/24 eventos de Azathoth, 72/72 trechos. Corrigidos símbolos, custos, pontuação, posições de perdição e numeração física na biblioteca. Restam 964 imagens com OCR como fonte principal. Novo verificador de testes e modificadores nos trechos revisados. Para eventos compara também preços e alvos de cura.
+- Ajustado o programa 39715 na Lanchonete ($5 após a pista) e 39610 no Manicômio (cura pessoal). Base e módulo Lua recompilados. Passaram 13 testes de encontros, nove da biblioteca, o teste Lua e dois testes Chrome incluindo pagamento após recarga, captura artifacts/lanchonete-precos.jpg.
+- Próximo lote, 40 cartas comuns dos cinco bairros em Azathoth. Conservar o arquivo privado de revisões por imagem e registrar divergências de efeitos no motor.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

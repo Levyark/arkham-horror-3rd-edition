@@ -77,14 +77,38 @@ def split(info, image, areas):
         p.update(label=name, printed=title, mode=mode, text=text, hints=hints(text), margin=margin, similarity=score)
     return parts
 
-def test_skills(obj):
+def actions(obj):
+    """Inclui ramos opcionais e desfechos aninhados sem simular uma jogada."""
     if isinstance(obj,list):
         for v in obj:
-            yield from test_skills(v)
-    if isinstance(obj,dict):
-        if obj.get('op')=='test':
-            yield obj['skill']
-        if obj.get('op')=='pay' and obj.get('alternative'):
-            yield obj['alternative']
+            yield from actions(v)
+    elif isinstance(obj,dict):
+        if 'op' in obj:
+            yield obj
         for v in obj.values():
-            yield from test_skills(v)
+            yield from actions(v)
+
+def test_specs(ops):
+    for action in actions(ops):
+        if action['op']=='test':
+            yield action['skill'],action.get('mod',0)
+        if action['op']=='pay' and action.get('alternative'):
+            yield action['alternative'],action.get('mod',0)
+
+def test_skills(ops):
+    return (name for name,_ in test_specs(ops))
+
+def validate_review(text,ops,event=False):
+    """Só compara texto já conferido. Não transforma uma hipótese de OCR em regra."""
+    symbols = re.findall(r'\[(Conhecimento|Influência|Observação|Força|Determinação)\](?:\s*([−+\-]\d+))?',text)
+    printed = [(name,int((mod or '0').replace('−','-'))) for name,mod in symbols]
+    if sorted(printed)!=sorted(test_specs(ops)):
+        raise ValueError(('Teste ou modificador divergente',printed,list(test_specs(ops))))
+    if event:
+        costs = [int(x) for x in re.findall(r'\bgast(?:ar|e) \$(\d+)',text,re.I)]
+        expected = [a.get('n',1) for a in actions(ops) if a['op']=='pay' and a['cost']=='Dinheiro']
+        if sorted(expected)!=sorted(costs):
+            raise ValueError(('Preço divergente',costs,expected))
+        targets = [a.get('self',False) for a in actions(ops) if a['op']=='heal']
+        if len(re.findall(r'\bvocê ou um aliado\b',text,re.I))!=targets.count(False):
+            raise ValueError('Conferir o alvo da recuperação')

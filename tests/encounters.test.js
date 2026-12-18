@@ -130,6 +130,33 @@ test('O horror da Ilha entra na fila, a cura respeita o aliado escolhido e os cu
  assert.equal(g.players[0].gear.Duque.horror,0)
  assert.equal(g.players[0].stats.Pistas,1)
 })
+test('Lanchonete 7/24 · pista antes da compra de $5, inclusive sem dinheiro',()=>{
+ const place='Lanchonete da Velma'
+ let g=setup(39715,place)
+ assert.equal(g.players[0].stats.Pistas,1)
+ assert.deepEqual(view(g,0).story.options[0],['pay','Gastar $5'])
+ g.players[0].stats.Dinheiro=4
+ assert.deepEqual(view(g,0).story.options,[['skip','Recusar']])
+ assert.throws(()=>pick(g,'pay'),/indisponível/)
+ assert.equal(pick(g,'skip').players[0].stats.Pistas,1)
+ g.players[0].stats.Dinheiro=5
+ g=pick(pick(g,'pay'),'self')
+ assert.equal(g.players[0].stats.Dinheiro,0)
+ assert.equal(g.players[0].stats.Pistas,1)
+})
+test('Manicômio 23/24 · apenas o investigador que aceitou o tratamento recupera sanidade',()=>{
+ let g=setup(39610,'Manicômio de Arkham')
+ const p=g.players[0]
+ p.assets.push('Duque');p.gear.Duque={horror:2}
+ const initial=p.stats.Sanidade
+ p.stats.Sanidade-=3
+ g=pick(g,'pay')
+ assert.throws(()=>pick(g,'base:Duque'),/indisponível/)
+ g=pick(g,'self')
+ assert.equal(g.players[0].gear.Duque.horror,2)
+ assert.equal(g.players[0].stats.Sanidade,initial-1)
+ assert.equal(g.players[0].stats.Pistas,1)
+})
 test('Wendy RE só se move depois de receber o item e a pista na Delegacia',()=>{
  let g=setup(39715,'Delegacia de Polícia','wendy-adams-re')
  g=resolve(pick(g,'test'),1)
