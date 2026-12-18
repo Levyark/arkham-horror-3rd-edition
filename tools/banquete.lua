@@ -15,13 +15,7 @@ local function avaliarBanquete(mesa)
     exigir(marcas<=6 and (ativas[12] or marcas==0),"Confira os marcadores de adoradores derrotados")
     local resultado={reacoes={}}
     local function gatilho(n,motivo)
-        local passos={}
-        table.insert(resultado.reacoes,{carta=n,motivo=motivo,passos=passos})
-        return function(tipo,dados)
-            local passo=dados or {}
-            passo.tipo=tipo
-            table.insert(passos,passo)
-        end
+        return novaReacao(resultado,n,motivo)
     end
     local function versoDez(passo)
         passo("virar",{numero=10})

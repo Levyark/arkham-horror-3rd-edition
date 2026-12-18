@@ -245,6 +245,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Passaram 119 testes do motor, npm.cmd run browser e os 39 testes Playwright do Chrome em dois minutos. Na partida em dois contextos, o primeiro foi da Gazeta à Estação e o segundo à Botica após recarregar. Captura local em artifacts/barreira-recuo.jpg.
 - A revisão privada já inclui os lados de #20 a #25. Prosseguir com #26 a #28 e documentar as ramificações de Véu do Crepúsculo antes de recompilar.
 
+## Retomada · Véu do Crepúsculo
+
+- Recuo individual em 567c58e. Revisadas as 18 faces de #20 a #28 e mais seis cartas de encontro e evento. Agora são 176 revisões privadas. Sete trechos confirmados mencionam Carl Sanford. A biblioteca mostra o aviso de #27 apenas no trecho afetado e oferece um link para a carta. A imagem 40317 tem duas perdições na Botica e um só espaço instável.
+- Em tools/veu.lua estão as consultas para progressão, custo e destino das ações, escolhas da Loja, empate da anomalia, marcas curadas, interrupção do encontro e cálculo de vida do Serviçal. O acerto aceita o mesmo estado de marcas. Instruções em BIBLIOTECA.md e REGRAS_BOT.md. São planos consultáveis em Lua, ainda fora da execução do mod e da mesa web.
+- Passaram os 11 testes de biblioteca, o compilador Lua, a suíte Lua com as duas rotas e o Chrome da biblioteca. Captura conferida em artifacts/biblioteca-sanford.jpg. O filtro pendente conta 858 imagens únicas, das quais 254 de códice. Próximo grupo, #29 a #40 de Ecos das Profundezas.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

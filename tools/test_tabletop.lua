@@ -135,6 +135,97 @@ assert(regras.banquete(estado).reacoes[1].passos[2].tipo=="derrota")
 estado.marcadores=-1
 assert(not regras.banquete(estado))
 print("Banquete OK",planos,"encontros de arquivo")
+do
+    local chave="veil_of_twilight"
+    local caverna,botica="Caverna Negra","A Vedra Botica de Magia"
+    local primeira={espaco=caverna,curada=false}
+    local v={codice=regras.cenario(chave).codice,pistas=1,perdicao=0,cicatrizes={primeira},espaco=caverna}
+    local function consultar() return assert(regras.veu(v)) end
+    local function passosDe(i) return consultar().reacoes[i or 1].passos end
+    assert(#consultar().reacoes==0)
+    v.perdicao=1
+    local p=passosDe()
+    assert(p[1].numero==20 and p[2].numero==21 and p[4].tipo=="arquivar")
+    assert(p[3].alguma[2].numero==25 and p[3].nenhuma[2].explosao==1 and p[3].nenhuma[3].numero==22)
+    v.evento={tipo="anomalia",bairro="Zona Sul",perdicao={["Pensão da Ma"]=2,["Igreja Sul"]=2,["Sociedade Histórica"]=1}}
+    local empate=passosDe()[1].escolher
+    assert(#empate==2 and empate[1]=="Pensão da Ma" and empate[2]=="Igreja Sul")
+    v.evento.perdicao["Igreja Sul"]=3
+    assert(#passosDe()[1].escolher==1 and passosDe()[1].escolher[1]=="Igreja Sul")
+    v.codice={2,21,22}
+    v.evento={tipo="anomalia",bairro="Ribeira"}
+    assert(#consultar().reacoes==0 and #consultar().acoes==0)
+    v.pistas=2
+    assert(consultar().acoes[1].pistas_da_ficha==2 and v.pistas==2)
+    primeira.curada=true
+    assert(#consultar().acoes==0 and #consultar().reacoes==1)
+    local livres=passosDe()[2]
+    assert(livres.quantidade==2 and #livres.opcoes==4 and passosDe()[3].numero==23)
+    for _,b in ipairs(livres.opcoes) do assert(b.bairro~="Ribeira") end
+    livres.opcoes[1].espacos[1]="Alteração local"
+    assert(passosDe()[2].opcoes[1].espacos[1]~="Alteração local")
+    v.evento=nil
+    v.perdicao=6
+    assert(#consultar().reacoes==2 and passosDe(2)[2].quantidade==1 and passosDe(2)[4].numero==28)
+    v.codice={2,21,24,25}
+    v.anomalias={}
+    assert(passosDe()[2].permanecer[1].evento=="acrescentar_26" and passosDe()[2].trair[2].numero==28)
+    assert(passosDe(2)[2].quantidade==1 and passosDe(2)[4].espaco=="Sociedade Histórica")
+    v.codice={2,21,25,26}
+    v.evento={tipo="acrescentar_26"}
+    assert(passosDe()[1].quantidade==2)
+    v.evento=nil
+    assert(#consultar().reacoes==0)
+    v.anomalias={"Ribeira","Cidade Alta"}
+    assert(not regras.veu(v))
+    v.descarte=false
+    local acao=consultar().acoes[1]
+    assert(acao.carta==25 and acao.modificador==-1 and #acao.sucesso[1].escolher==6)
+    assert(acao.falha[1].escolher[1]=="Pensão da Ma" and acao.falha[2].tipo=="horror")
+    v.descarte=40317
+    assert(consultar().acoes[1].falha[1].escolher[1]==botica)
+    v.descarte=1706
+    assert(not regras.veu(v))
+    v.espaco=nil
+    v.cicatrizes={primeira,{espaco=botica,curada=true},{espaco="Igreja Sul",curada=true},"Observatório"}
+    v.perdicao=9
+    assert(passosDe()[1].numero==25 and passosDe()[2].vencedores=="leais_a_loja")
+    assert(passosDe(2)[1].numero==26 and passosDe(2)[2].numero==28)
+    v.codice={2,21,23}
+    v.perdicao=8
+    assert(passosDe()[2].vencedores=="investigadores" and passosDe(2)[3].numero==28)
+    v.codice={2,21,27}
+    v.iniciais,v.derrotado=2,false
+    assert(consultar().epico.vida==9 and consultar().curadas==3)
+    local a=assert(regras.acerto(chave,v))
+    assert(#a==1 and a[1].espaco=="Observatório")
+    primeira.curada=false
+    assert(consultar().epico.vida==12 and #regras.acerto(chave,v)==2)
+    v.evento={tipo="encontro",trecho=regras.trecho(964400,"Rua Residencial 1")}
+    assert(#consultar().reacoes==0)
+    v.evento.trecho=regras.trecho(964400,"Rua com Ponte 1")
+    p=passosDe()
+    assert(p[1].tipo=="interromper_encontro" and p[2].tipo=="mover_epico" and p[3].tipo=="engajar")
+    assert(p[4].dano==2 and p[4].horror==2)
+    v.evento.trecho=regras.trecho(40317,botica)
+    assert(passosDe()[1].tipo=="interromper_encontro")
+    v.evento={tipo="desengajar",espaco=caverna}
+    assert(passosDe()[1].espaco==caverna)
+    v.evento={tipo="espreitador",espaco=botica}
+    assert(passosDe()[1].espaco==botica)
+    v.evento=nil
+    v.perdicao=13
+    assert(passosDe()[2].tipo=="derrota")
+    v.derrotado=true
+    assert(not consultar().epico and passosDe()[2].tipo=="vitoria" and #consultar().reacoes==2)
+    table.insert(v.cicatrizes,"Cemitério")
+    assert(not regras.veu(v))
+    v.cicatrizes={primeira}
+    v.codice={2,21,26}
+    assert(not regras.veu(v))
+    assert(not regras.acerto(chave,{cicatrizes={{espaco=caverna}}}))
+    print("Véu OK", "cicatrizes, escolhas, Loja, Serviçal e desfechos")
+end
 assert(regras.arquivo(2).nome=="Anomalias" and regras.arquivo(3).nome=="Déjà Vu")
 assert(regras.instaveis(az)[1] == "Estação Ferroviária")
 assert(regras.instaveis(az,"1706")[1] == "Clube do Tique-Taque")

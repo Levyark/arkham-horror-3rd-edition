@@ -107,6 +107,26 @@ assert(encontro.plano[2].spot=="Delegacia de Polícia")
 
 As cinco cartas #13 a #17 são do arquivo e entram em baralhos de vizinhança. Em seus 15 trechos, `plano` descreve a operação local, o aparecimento obrigatório e o retorno ao arquivo. Esses planos estão em `sections.details` no SQLite. O campo `programa` permanece reservado para automação da partida web.
 
+## Véu do Crepúsculo em Lua
+
+`r.veu(mesa)` recebe o códice ativo, pistas e perdições da ficha, e a lista completa de cicatrizes. Se uma cicatriz já foi curada, mantenha-a na lista com o campo `curada=true`. O acerto aceita o mesmo formato. Um nome de espaço como texto representa uma cicatriz aberta por compatibilidade. A consulta devolve `reacoes`, `acoes`, totais de cicatrizes e, quando aplicável, `epico`. As ações ainda dependem das restrições gerais do turno e do investigador.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local mesa = {codice={2,21,25,27}, pistas=2, perdicao=8, iniciais=2, derrotado=false,
+    cicatrizes={{espaco="Caverna Negra",curada=true},"Observatório"},
+    espaco="Observatório", anomalias={"Universidade do Miskatonic"}, descarte=false}
+local plano = assert(r.veu(mesa))
+assert(plano.epico.vida==9 and #plano.acoes==2)
+mesa.evento = {tipo="encontro", trecho=r.trecho(964400,"Rua com Ponte 1")}
+assert(r.veu(mesa).reacoes[1].passos[1].tipo=="interromper_encontro")
+```
+
+- Só forneça `espaco` para consultar as ações locais. Com #25 ativa, informe as vizinhanças com anomalias em `anomalias` e o topo em `descarte` (false quando vazio). Para #27, informe a quantidade inicial de investigadores e se o Serviçal foi derrotado.
+- Envie `evento` uma única vez por ocorrência. Use `{tipo="anomalia",bairro="Ribeira",perdicao={["Cemitério"]=3}}` depois do aparecimento da anomalia. Use `{tipo="acrescentar_26"}` apenas na entrada da frente de #26. Ler o verso diretamente dispensa esse evento. As opções de colocação vêm agrupadas por vizinhança. Se faltarem alvos, o plano sinaliza `insuficientes` para decisão da mesa.
+- Para #27, passe o trecho retornado por `trecho` quando a leitura alcançar a menção a Carl Sanford. Para #28, passe `tipo="desengajar"` e o espaço do investigador em `espaco`, ou `tipo="espreitador"` e o espaço do monstro.
+- Resolva uma reação por vez. A adesão é individual e a decisão posterior de trair é do grupo. O plano devolve a condição de vitória e preserva a decisão de quem é realmente leal à Loja.
+
 ## Acerto de Contas em Lua
 
 Na versão 2, `r.acerto(chave, mesa)` lê apenas os campos públicos necessários para a regra daquela ficha. Retorna um plano ordenado ou `nil` com um motivo. Uma lista vazia significa que a regra não exige nada neste estado. O plano não toca nos objetos nem resolve reações do códice, condições ou rumores. `alternativa` representa uma saída opcional, `escolher` uma lista de destinos para decisão. Se o mapa ou os alvos mudarem durante a resolução, confira o estado antes do passo seguinte. O planejador não executa o turno do jogador.

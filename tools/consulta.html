@@ -187,6 +187,11 @@ function cardView(c){
     make(copy,'h3','Trechos da carta')
     for(const p of c.sections){
       const details=fold(copy,p.label+' · '+p.mode,p.index===1)
+      if(p.mentionsSanford){
+        const notice=make(details,'div',null,'note')
+        make(notice,'p','Se #27 estiver ativa em Véu do Crepúsculo, interrompa este trecho ao ler o nome de Carl Sanford e resolva o efeito do Serviçal.')
+        link(notice,27)
+      }
       make(details,'p',p.text,'prose')
       if(p.skills.length)make(details,'p','Símbolos detectados · '+p.skills.map(x=>x.name).join(', '),'note')
       if(p.ops)make(fold(details,'Operações do motor'),'div',JSON.stringify(p.ops,null,2),'code')

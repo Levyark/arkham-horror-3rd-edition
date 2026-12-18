@@ -1,6 +1,7 @@
 """Gera uma base de estudo isolada do servidor, com índice e exportação portátil."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import sqlite3
 
@@ -161,6 +162,8 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
             assert p['label']==r['label'] and r['text'].strip() and r['text'] in revised['text'],n
             p.update(text=r['text'],hints=hints(r['text']),reviewed=True)
     for p in parts:
+        if re.search(r'\bCarl\s+Sanford\b',p['text'],re.I):
+            p['mentionsSanford']=True
         if number in ARCHIVE_AREAS:
             p['plan'] = encounter(number,p['label'])
             if p.get('reviewed'):

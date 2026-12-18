@@ -79,5 +79,18 @@ function M.trecho(id, espaco, quantidade)
 end
 
 -- ACERTOS
+-- Cada reação tem uma sequência de passos. O chamador decide entre
+-- reações simultâneas e atualiza o estado antes da próxima consulta.
+local function novaReacao(resultado,n,motivo)
+    local passos={}
+    table.insert(resultado.reacoes,{carta=n,motivo=motivo,passos=passos})
+    return function(tipo,dados)
+        local passo=dados or {}
+        passo.tipo=tipo
+        table.insert(passos,passo)
+    end
+end
+
 -- BANQUETE
+-- VEU
 return M

@@ -20,6 +20,14 @@ local function quantidade(n)
     return n
 end
 
+-- Nomes simples continuam representando cicatrizes abertas nas mesas antigas.
+local function lerCicatriz(c)
+    if type(c)=="string" then return c,false end
+    exigir(type(c)=="table" and type(c.espaco)=="string" and type(c.curada)=="boolean",
+           "Informe o espaço e se a cicatriz está curada")
+    return c.espaco,c.curada
+end
+
 local function planejar(chave, mesa)
     local ficha = base.cenarios[chave]
     exigir(ficha, "Cenário desconhecido")
@@ -63,9 +71,12 @@ local function planejar(chave, mesa)
         if not mesa.gangue_hostil then propor({tipo="aparecer_monstro", atributo="cultista"}) end
     elseif chave=="veil_of_twilight" then
         local vistos = {}
-        for _,espaco in ipairs(lista(mesa.cicatrizes,"cicatrizes")) do
-            if not vistos[espaco] then propor(perdicao(espaco)) end
-            vistos[espaco]=true
+        for _,c in ipairs(lista(mesa.cicatrizes,"cicatrizes")) do
+            local espaco,curada=lerCicatriz(c)
+            exigir(base.locais[espaco],"Cicatriz fora de uma vizinhança")
+            exigir(vistos[espaco]==nil or vistos[espaco]==curada,"Estado contraditório da cicatriz")
+            if not curada and vistos[espaco]==nil then propor(perdicao(espaco)) end
+            vistos[espaco]=curada
         end
     elseif chave=="ithaquas_children" then
         for _,cidade in ipairs({"Innsmouth","Kingsport"}) do

@@ -155,6 +155,26 @@ class Library(unittest.TestCase):
                     self.assertEqual(side['source'],'revisão visual')
             self.assertIn('[Conhecimento]−2',cards[9]['sides']['Face']['text'])
 
+    def test_veil(self):
+        cards = self.book['cards']
+        archive = {c['number']:c for c in cards.values() if 'number' in c}
+        self.assertEqual(self.book['scenarios']['veu-do-crepusculo']['codex'],[2,20,21])
+        self.assertEqual([r['target'] for r in archive[20]['citations']],[21,24,25,22])
+        self.assertEqual([r['target'] for r in archive[26]['citations']],[25,28,27])
+        affected = {(int(n),s['label']) for n,c in cards.items() for s in c['sections'] if s.get('mentionsSanford')}
+        self.assertEqual(affected,{(40316,'A Vedra Botica de Magia'),(40317,'A Vedra Botica de Magia'),
+            (964400,'Ponte'),(967300,'Sociedade Histórica'),
+            *((n,'Loja do Crepúsculo Prateado') for n in [96100,96200,98900])})
+        if (DIR/'revisoes.json').exists():
+            for i in range(20,29):
+                self.assertTrue(archive[i]['notes'])
+                for side in archive[i]['sides'].values():
+                    self.assertEqual(side['source'],'revisão visual')
+            for n,_ in affected:
+                self.assertTrue(all(s.get('reviewed') for s in cards[str(n)]['sections']))
+            self.assertIn('[Perdição] [Perdição] A Vedra',cards['40317']['sides']['Face']['text'])
+            self.assertIn('[Conhecimento]−1',archive[25]['sides']['Face']['text'])
+
     def test_headlines(self):
         headlines = {n:c for n,c in self.book['cards'].items() if c['kind']=='manchete'}
         self.assertEqual(read(ROOT/'manchetes.json'),{n:c['name'] for n,c in headlines.items()})
