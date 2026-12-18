@@ -79,4 +79,5 @@ function M.trecho(id, espaco, quantidade)
 end
 
 -- ACERTOS
+-- BANQUETE
 return M

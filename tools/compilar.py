@@ -8,6 +8,7 @@ from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, citations
 from fontes import Sources, SHEETS
 from preparo import event_groups
+from banquete import ARCHIVE_AREAS, encounter
 from trechos import split, hints, test_skills, validate_review
 from tabletop import export as export_tabletop
 
@@ -147,7 +148,12 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
         a.update(name=title or 'Sem título na frente', group=SHEETS[sheet][1] if sheet else None,
                  notes=NOTES.get(number,[]),citations=[link for side,d in sides.items()
                  for link in citations(number,side,d['text'])])
-    parts = split(a,images[keys['Face']],src.areas)
+    number = a.get('number')
+    if number in ARCHIVE_AREAS:
+        a['area'] = ARCHIVE_AREAS[number]
+        parts = split(dict(a,kind='encontro'),images[keys['Face']],src.areas)
+    else:
+        parts = split(a,images[keys['Face']],src.areas)
     revised = revisions.get(keys['Face'])
     if isinstance(revised,dict):
         assert parts and len(parts)==len(revised['sections']),n
@@ -155,6 +161,11 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
             assert p['label']==r['label'] and r['text'].strip() and r['text'] in revised['text'],n
             p.update(text=r['text'],hints=hints(r['text']),reviewed=True)
     for p in parts:
+        if number in ARCHIVE_AREAS:
+            p['plan'] = encounter(number,p['label'])
+            if p.get('reviewed'):
+                validate_review(p['text'],p['plan'])
+            assert sorted(test_skills(p['plan']))==sorted(x['name'] for x in p['skills'])
         ops = programs.pop((n,p['label']),None)
         if ops is not None:
             assert sorted(test_skills(ops))==sorted(x['name'] for x in p['skills']), (n,p)

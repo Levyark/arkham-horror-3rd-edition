@@ -92,6 +92,21 @@ assert(p.repositorio.branco==1)
 
 O código de [preparo](tools/preparo.py) usa as imagens das fichas do mod em caso de divergência e mantém os dados anteriores em `sources` no SQLite. A correção não modifica os scripts do Tabletop. A consulta `instaveis` aceita eventos associados ao cenário mesmo quando pertencem à reserva inicial, pois podem já ter entrado em jogo.
 
+## Banquete para Umôrdhoth em Lua
+
+`r.banquete(mesa)` recebe a lista de números do códice ativo e os totais da ficha. Chamar entre resoluções. Após o aparecimento do épico, incluir `iniciais` e o booleano `derrotado`. O retorno contém reações possíveis e os atributos do épico quando aplicáveis. Escolher uma reação por vez e consultar novamente com o estado atualizado. O plano não resolve empates, nem detecta derrotas ou movimenta marcadores na mesa.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local estado = {codice={1,10,11},pistas=2,perdicao=8,marcadores=0}
+local consulta = assert(r.banquete(estado))
+assert(consulta.reacoes[1].carta==11)
+local encontro = r.trecho(r.arquivo(14).id,"Bar do Hibb")
+assert(encontro.plano[2].spot=="Delegacia de Polícia")
+```
+
+As cinco cartas #13 a #17 são do arquivo e entram em baralhos de vizinhança. Em seus 15 trechos, `plano` descreve a operação local, o aparecimento obrigatório e o retorno ao arquivo. Esses planos estão em `sections.details` no SQLite. O campo `programa` permanece reservado para automação da partida web.
+
 ## Acerto de Contas em Lua
 
 Na versão 2, `r.acerto(chave, mesa)` lê apenas os campos públicos necessários para a regra daquela ficha. Retorna um plano ordenado ou `nil` com um motivo. Uma lista vazia significa que a regra não exige nada neste estado. O plano não toca nos objetos nem resolve reações do códice, condições ou rumores. `alternativa` representa uma saída opcional, `escolher` uma lista de destinos para decisão. Se o mapa ou os alvos mudarem durante a resolução, confira o estado antes do passo seguinte. O planejador não executa o turno do jogador.

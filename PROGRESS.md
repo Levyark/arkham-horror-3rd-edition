@@ -234,6 +234,11 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Versão 3 de tabletop.lua com preparo(chave). 308 eventos iniciais e 20 separados. Filtros na consulta de estudo para distinguir os dois grupos, revisão visual, OCR pendente e trechos guiados. Restaram 898 imagens distintas após a revisão dos cenários. Captura verificada em artifacts/biblioteca-preparo.jpg.
 - Passaram 118 testes do motor, dez da biblioteca, Lua com os 13 preparos e 38 Playwright no Chrome, inclusive o novo teste da Lanchonete. Durante a regressão, revisão de #10–12, #18–19 e #61 já anotada em revisoes.json. Próxima ação, conferir #13–17 e recompilar a biblioteca. Não confundir preparação portátil com cenário completo no servidor web.
 
+## Retomada · Banquete para Umôrdhoth
+
+- Preparação em be9f8c3. Revisão pela imagem das cartas #10 a #19 e #61. As cinco cartas #13–17 conservam o tipo códice e agora também têm trechos locais. São 2.103 trechos em 701 cartas, incluindo 252 programas da mesa de Azathoth e 15 planos de arquivo para o Tabletop. Testes de reações, troca de cartas, marcadores e vida de elite em Lua. Interpretação da virada direta de #10 documentada em REGRAS_BOT.md.
+- Dez testes de biblioteca, Lua, Chrome da biblioteca com #14 e npm.cmd run browser passaram. 152 revisões de imagens em revisoes.json. Ainda dependem diretamente do OCR 882 imagens únicas, incluindo 272 de códice. Próximo grupo editorial de arquivo, #20–28. A mesa web continua no cenário de Azathoth. Verificar a escolha de recuo em grupo na barreira de #7.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

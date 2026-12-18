@@ -25,7 +25,7 @@ def lua(value):
 
 def section(s):
     result = dict(indice=s['index'],rotulo=s['label'],habilidades=[x['name'] for x in s['skills']],
-                  revisado=s.get('reviewed',False),programa=s.get('ops'))
+                  revisado=s.get('reviewed',False),programa=s.get('ops'),plano=s.get('plan'))
     if s['mode'] in ('perdição no espaço','terror na vizinhança'):
         label = s['label']
         match = re.fullmatch(r'(\d+)(?:–(\d+)|\+)?', label)
@@ -74,6 +74,7 @@ def extract(book):
 def export(book):
     template = Path(__file__).with_suffix('.lua').read_text('utf8')
     template = template.replace('-- ACERTOS',Path(__file__).with_name('acertos.lua').read_text('utf8'))
+    template = template.replace('-- BANQUETE',Path(__file__).with_name('banquete.lua').read_text('utf8'))
     values = extract(book)
     rows = []
     for key,val in values.items():

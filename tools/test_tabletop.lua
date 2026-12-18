@@ -77,7 +77,64 @@ assert(regras.preparo("ithaquas_children").perdicao.Centro==1)
 assert(regras.preparo("ithaquas_children").perdicao["Zona Sul"]==1)
 assert(#regras.preparo(az).conexoes==7 and #regras.preparo(az).pecas==2)
 print("Preparação OK",ativos,"eventos iniciais",reservados,"separados")
-assert(trechos==2088 and programas==252 and refs==259)
+assert(trechos==2103 and programas==252 and refs==259)
+local planos = 0
+for numero=13,17 do
+    local arquivo = regras.arquivo(numero)
+    for _,t in ipairs(arquivo.trechos) do
+        local trecho = regras.trecho(arquivo.id,t.rotulo)
+        assert(trecho.plano and not trecho.programa)
+        local localidade,monstro,retorno = trecho.plano[1],trecho.plano[2],trecho.plano[3]
+        assert(monstro.op=="spawnReserved" and monstro.engaged==(numero==13))
+        assert(retorno.op=="archive" and retorno.number==numero)
+        if numero==14 then assert(monstro.spot=="Delegacia de Polícia") end
+        if t.rotulo=="A Vedra Botica de Magia" then
+            assert(localidade.op=="look" and localidade.private and localidade.n==3)
+            assert(localidade.choice.n==3 and localidade.remainder=="bottom")
+        end
+        planos = planos + 1
+    end
+end
+assert(planos==15)
+local estado={codice={1,10,11},pistas=2,perdicao=7,marcadores=0}
+assert(#regras.banquete(estado).reacoes==0)
+estado.perdicao=8
+local passos = regras.banquete(estado).reacoes[1].passos
+assert(passos[1].numero==11 and passos[2].numero==10)
+assert(passos[3].nome=="Lita Chantler" and passos[4].engajado=="lider")
+for _,passo in ipairs(passos) do assert(passo.tipo~="descartar_pistas_da_ficha") end
+assert(passos[#passos-2].numero==19 and passos[#passos-2].espaco=="Morro do Carrasco")
+assert(estado.pistas==2 and estado.codice[2]==10)
+estado.pistas=4
+local ambos=regras.banquete(estado).reacoes
+assert(#ambos==2 and ambos[1].passos[1].quantidade==4)
+local zonas={}
+for _,etapa in ipairs(ambos[1].passos) do
+    if etapa.tipo=="embaralhar_no_topo" then
+        assert(not zonas[etapa.zona] and etapa.cartas_do_topo==2)
+        zonas[etapa.zona]=etapa.numero
+    end
+end
+assert(zonas.Centro==13 and zonas["Zona Leste"]==14 and zonas.Ribeira==15)
+assert(zonas["Cidade Alta"]==16 and zonas["Zona Sul"]==17)
+estado.codice={1,12,11}
+estado.marcadores=5
+estado.perdicao=4
+passos = regras.banquete(estado).reacoes[1].passos
+assert(passos[1].numero==11 and passos[2].numero==19)
+estado.codice={1,12,18}
+assert(not regras.banquete(estado))
+estado.iniciais=3
+estado.derrotado=false
+assert(regras.banquete(estado).epico.vida==10 and regras.banquete(estado).epico.pistas_para_dano_extra==4)
+estado.derrotado=true
+assert(regras.banquete(estado).reacoes[1].passos[2].tipo=="vitoria")
+estado.derrotado=false
+estado.perdicao=15
+assert(regras.banquete(estado).reacoes[1].passos[2].tipo=="derrota")
+estado.marcadores=-1
+assert(not regras.banquete(estado))
+print("Banquete OK",planos,"encontros de arquivo")
 assert(regras.arquivo(2).nome=="Anomalias" and regras.arquivo(3).nome=="Déjà Vu")
 assert(regras.instaveis(az)[1] == "Estação Ferroviária")
 assert(regras.instaveis(az,"1706")[1] == "Clube do Tique-Taque")

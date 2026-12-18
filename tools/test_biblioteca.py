@@ -137,6 +137,18 @@ class Library(unittest.TestCase):
         self.assertEqual({c['target'] for c in cards[121]['citations']},{122,124,131,132,133,134})
         self.assertIn(98,[c['target'] for c in cards[95]['citations']])
         self.assertTrue(all(c['notes'] for i,c in cards.items() if 1<=i<=9))
+        self.assertEqual({c['target'] for c in cards[10]['citations']},set(range(12,18)))
+        self.assertEqual({c['target'] for c in cards[11]['citations']},{10,18,19})
+        for i in range(13,18):
+            c = cards[i]
+            self.assertEqual({s['label'] for s in c['sections']},set(self.book['areas'][c['area']]['spaces']))
+            for s in c['sections']:
+                self.assertNotIn('ops',s)
+                self.assertEqual(s['plan'][-1],{'op':'archive','number':i})
+                self.assertEqual(s['plan'][1]['engaged'],i==13)
+                if s.get('reviewed'):
+                    self.assertIn(s['plan'][1]['name'],s['text'])
+                    validate_review(s['text'],s['plan'])
         if (DIR/'revisoes.json').exists():
             for i in range(1,10):
                 for side in cards[i]['sides'].values():
@@ -181,7 +193,7 @@ class Library(unittest.TestCase):
 
     def test_sections(self):
         sql = self.db.execute
-        self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2088,252))
+        self.assertEqual(sql('select count(*),count(program) from sections').fetchone(),(2103,252))
         for n,label,body,skills,ops in sql('select tts,label,body,skills,program from sections'):
             self.assertTrue(body.strip(),(n,label))
             if ops:

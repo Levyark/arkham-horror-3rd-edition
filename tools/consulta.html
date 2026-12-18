@@ -190,6 +190,7 @@ function cardView(c){
       make(details,'p',p.text,'prose')
       if(p.skills.length)make(details,'p','Símbolos detectados · '+p.skills.map(x=>x.name).join(', '),'note')
       if(p.ops)make(fold(details,'Operações do motor'),'div',JSON.stringify(p.ops,null,2),'code')
+      if(p.plan)make(fold(details,'Plano para o Tabletop'),'div',JSON.stringify(p.plan,null,2),'code')
     }
   }
   if(c.notes?.length){
