@@ -290,3 +290,54 @@ Comparação das 26 imagens físicas distintas com os registros em Lua e no acer
 - Veludo Esfumaçado (702100) ocorre após a ação de Marie e pode oferecer a mesma ação em qualquer espaço uma vez por rodada. Verificar as restrições e os bens de quem vai agir. A oferta dispensa estar na vez e ter uma ação normal sobrando. Não dispensa o limite de repetição na rodada (401.4), engajamento, alvo ou custo. Não encadear uma nova cópia por ter recebido a ação.
 - Melodia Cativante (706900) permite a Patrice defender mesmo engajada. Um monstro no espaço que possa ficar exausto basta como alvo mesmo sem perdição ali. Cada sucesso usado para esgotar um alvo deixa de poder remover uma perdição. Aplicar a mesma regra na oferta de ação adicional, prévia e resolução. Com todos os monstros exaustos e sem perdição não há alvo.
 - O verso do CardID 706700 na imagem identifica Patrice Hathaway. O cabeçalho Wendy Adams veio da transcrição do catálogo. A biblioteca corrige a linha e conserva o dado de origem.
+
+### Tiros na Escuridão · arquivo #41 a #52
+
+**Preparação e três linhas simultâneas**. Começar na Delegacia de Polícia com #1, #41, #42 e #43. A fortaleza Sheldon é azul e fica nas Docas do Rio. A O’Bannion é vermelha e fica em La Bella Luna. Reservar os membros das gangues que sobrarem após a preparação, incluindo os exemplares excedentes de tipos já no baralho. O Acerto da ficha faz aparecer um cultista se nenhuma gangue estiver **hostil**. Uma gangue agressiva não satisfaz a palavra hostil. Esta condição só governa a ficha. Ainda há os Acertos próprios das cartas ativas.
+
+| Situação do códice | Sheldon | O’Bannion | Acerto da ficha |
+|---|---|---|---|
+| #42 e #43 | Agressiva | Agressiva | Cultista |
+| #44 e #45 com a face Sheldon | Cautelosa | Hostil | Sem efeito |
+| #44 e #45 com a face O’Bannion | Hostil | Cautelosa | Sem efeito |
+| #46 | Cautelosa | Cautelosa | Cultista |
+| #47 | Hostil | Hostil | Sem efeito |
+| #48 | Hostil | Amigável | Sem efeito |
+| #49 | Amigável | Hostil | Sem efeito |
+
+**Pressão sobre a cidade**. Em #41, contar qualquer tipo de ficha na ficha do cenário para o limiar de três, inclusive dano e horror. A quantidade de perdas vem apenas da perdição na ficha. Com uma pista, um dano e uma perdição, cada investigador escolhe um dano ou um horror. Com três pistas e zero perdição, a virada ocorre sem perdas. Após resolver, acrescentar #51 e virar #41. Com seis perdições, trocar #41 por #52 e acrescentar uma ficha de Explosão ao repositório. Doze perdições com #52 causam derrota.
+
+- Acerto do verso de #41 por espaço com humanos. Na frente de #52, por monstro humano. Dois humanos no mesmo espaço produzem uma perdição no primeiro caso. No segundo, produzem duas e causam dois horrores a cada investigador e a cada aliado na vizinhança. Resolver as duas fontes sucessivamente, reavaliando o estado.
+- Uma rua não pertence à vizinhança de destino da perdição. Pela regra 484.3, escolher um espaço de vizinhança adjacente para a perdição da rua. O texto de #52 toma a vizinhança do monstro como referência para o horror. Pela leitura conjunta com 495.1, não transferir automaticamente esse horror à vizinhança escolhida. Registrar essa leitura como interpretação.
+- Os humanos Sheldon são Assassinos Brutais (23600), Falastrão (24600) e Falsificador Violento (24700). Os humanos O’Bannion são Agitador Ineficaz (24100), Sicários (24300) e Executor da Máfia (24400). Corben Bouchard (23900) e Siobhan Riley (24800) são Serviçais, respectivamente Sheldon e O’Bannion. Contam para suas gangues, mas não para os efeitos que exigem Humano. Conferidos os dois lados físicos dos oito tipos. O filtro Humano também alcança cartas de outros tipos de grupo que tenham esse atributo.
+
+**Escolha entre gangues**. O inimigo morto determina qual gangue propõe aliança. Derrotar um O’Bannion leva a #42. Derrotar um Sheldon leva a #43. Na recusa, misturar ao baralho um monstro reservado da gangue do morto e mandar o líder sacar e resolver uma ficha do mito. Na aceitação, misturar todos os reservados da gangue do morto e escolher um investigador para o talento. Colocar #44 e #45 do lado da aliança e arquivar #42 e #43. Não presumir que a morte que originou a aliança já pontuou em #44.
+
+| Aliança | Adição ao repositório | Reputação | #44 na fortaleza aliada | Derrotas na ficha |
+|---|---|---|---|---|
+| Sheldon | Perdição | Aleijador (43800) | Influência para dois danos a O’Bannion em qualquer espaço e $1 | Um dano por O’Bannion. Quatro levam a #49 |
+| O’Bannion | Monstro | Limpador (44600) | Influência para dois danos a Sheldon em qualquer espaço e uma concentração | Um horror por Sheldon. Quatro levam a #48 |
+
+- Ao atingir quatro, retirar as fichas correspondentes e arquivar #44 e #45. Aleijador pode curar um de vida ou receber $1 quando quem o possui derrota um O’Bannion. Limpador pode curar um de sanidade ou concentrar uma proficiência ao derrotar um Sheldon. O marcador do cenário e o benefício pessoal têm destinatários diferentes.
+- Em #45 a ação é na fortaleza **hostil**. Influência −1 para acrescentar #46. No Acerto aparece um membro da gangue hostil, a menos que se coloque uma perdição na fortaleza dela.
+
+**Jogo duplo**. Ao entrar #46, arquivar #44 e #45 e misturar os reservados. Sheldon derrotado acrescenta horror e O’Bannion derrotado acrescenta dano. Uma ação de Influência pode descartar até o resultado em perdições ou humanos locais. Um humano descartado dessa forma não dispara uma derrota, não ativa a reputação e não alimenta contadores por derrota.
+
+- No Acerto de #46, um investigador testa Influência. Retirar até o resultado em fichas de dano ou de horror. Para equilibrar três danos e um horror são necessários dois sucessos e a remoção de dois danos. Com igualdade, inclusive zero a zero, limpar as fichas e voltar à frente. A instrução de virar encerra este ramo. Com desequilíbrio, cada investigador e aliado sofre um dano e um horror. Limpar as fichas. Na primeira falha, colocar um branco na ficha e voltar à frente. Se já havia um, acrescentar #47 e arquivar #46.
+- #47 traz um Serviçal e trata todos os marcadores brancos na ficha como vítimas. O marcador anterior permanece, pois não há instrução de removê-lo. Somar um por investigador ou aliado derrotado. No Acerto o aliado do topo é derrotado, somando uma vítima. Quatro vítimas encerram com derrota. Distinguir uma derrota de um simples descarte.
+
+**Objetivos das alianças**. Retirar do jogo os monstros da gangue amigável e embaralhar o baralho. As estruturas só são tratadas como enormes para atacar, causar dano e derrotar, conforme os verbos impressos. Não inferir deslocamento, ataque próprio ou espólio. A vitória é da gangue indicada e dos seus aliados leais.
+
+- #48. Uma Base Sheldon em cada rua não arborizada. No mapa impresso, duas residenciais (Centro–Zona Leste e Zona Norte–Zona Leste) e duas pontes (Zona Leste–Distrito Comercial e Zona Leste–Ribeira). Uma vida por investigador em cada base, vitória O’Bannion ao derrotar todas. Acerto cura todo o dano de Corben se presente, senão o faz aparecer.
+- #49. Fortaleza O’Bannion com quatro de vida por investigador e modificador de ataque −1. Vitória Sheldon ao derrotá-la. Acerto faz um investigador no espaço de Siobhan sofrer um dano e um horror. Só fazê-la aparecer se estiver fora de jogo. Corben e Siobhan são Elite 1, vida impressa dois. Se derrotados como parte de atacar, quem os derrotou sofre respectivamente um dano ou um horror. O dano da ação de Influência de #44 não transforma a ação em atacar.
+
+**Vitória pela investigação**. #51 vira com quatro pistas na ficha e adiciona uma ficha em branco. Com seis, trocar por #50 sem consumir as pistas. Ação em cada fortaleza de Determinação −1. Gangue amigável dá dois dados extras. Caso contrário, cautelosa ou recurso com a gangue no título ou nos atributos dá um único dado extra. Os bônus não se acumulam. Transferir até um por sucesso entre as pistas existentes na ficha e a fortaleza local. Quatro pistas em cada dão vitória aos investigadores. Seis bastam para abrir a tarefa, porém a meta combina pelo menos oito.
+
+- Recursos conferidos com nome Sheldon nos atributos são Amos Blythe (36700), Contrabandistas (42800), Aleijador (43800) e Capanga (44100). Com O’Bannion nos atributos são Chuck Fergus (36800), Estoque do Joey Vigil (43900), Limpador (44600) e Reforço Armado (44900). Membro da Gangue O’Bannion (702700) satisfaz pelo **título** mesmo com atributo Ganha-Pão. Normalizar apóstrofos apenas para busca. Menção no texto narrativo não basta.
+- O verso de #50 imprime “Croben”. O nome do monstro na imagem 23900 e em #48 é Corben Bouchard. Preservar a grafia de cada transcrição e vincular o personagem pelo identificador.
+
+### Bens iniciais · conferência dos símbolos
+
+- Os 100 cabeçalhos do mod estão em [tools/bens.py](tools/bens.py). Manter o atributo composto conforme a linha impressa. A presença de uma palavra no efeito não a transforma em atributo. O Punhal Espiritual tem uma mão e traz Curiosidade Mágica. Becky ocupa duas mãos e traz Arma. Gabriel, Motocicleta e Caldeira Velha são Veículo. O Caminhão de Entrega também é Comum.
+- Vinte cartas mostram custo de mãos, quinze de uma mão e cinco de duas. Onze feitiços têm custo impresso de horror, oito de um e três de dois. Distinguir esse custo de uma perda no texto ou de sanidade para absorver horror.
+- Dezenove recursos mostram vida e sanidade. Ausência de um valor é diferente de zero impresso. A Caldeira Velha tem vida cinco e sanidade zero. Souvenir Precioso tem vida zero e sanidade três. Um valor zero não permite alocar aquela perda (481.7). Um recurso pode deixar o jogo ao atingir uma só das capacidades positivas. Não contar um zero impresso como derrota automática.

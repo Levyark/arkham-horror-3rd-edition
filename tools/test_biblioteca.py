@@ -191,6 +191,66 @@ class Library(unittest.TestCase):
                     self.assertEqual(side['source'],'revisão visual')
             self.assertIn('[Conhecimento]−2',archive[36]['sides']['Face']['text'])
 
+    def test_shots_gangs(self):
+        cards = self.book['cards']
+        scene = self.book['scenarios']['tiros-na-escuridao']
+        self.assertEqual(scene['codex'],[1,41,42,43])
+        streets = Counter(edge['street_type'] for edge in scene['board']['map_edges'])
+        self.assertEqual(streets,{'Rua residencial':2,'Rua com ponte':2,'Rua arborizada':2})
+        archive = {c['number']:c for c in cards.values() if 'number' in c}
+        for n in range(41,53):
+            self.assertTrue(archive[n]['notes'])
+        for n,trait in [(23600,'Humano Sheldon'),(23900,'Serviçal Sheldon'),(24600,'Humano Sheldon'),
+                        (24700,'Humano Sheldon'),(24100,"Humano O'Bannion"),(24300,"Humano O'Bannion"),
+                        (24400,"Humano O'Bannion"),(24800,"Serviçal O'Bannion")]:
+            self.assertEqual(cards[str(n)]['monster']['subtype'],trait)
+        expected = {'Sheldon':{36700,42800,43800,44100},"O'Bannion":{36800,43900,44600,44900,702700}}
+        for gang,ids in expected.items():
+            for n in ids:
+                lines=cards[str(n)]['sides']['Face']['text'].replace('’',"'").splitlines()
+                self.assertIn(gang,' '.join(lines[:2]))
+        if not (DIR/'revisoes.json').exists():
+            self.skipTest('Requer a revisão visual das cartas de arquivo')
+        for n in range(41,53):
+            for side in archive[n]['sides'].values():
+                self.assertEqual(side['source'],'revisão visual')
+        for side,ally,enemy,fortress,target in [('Face','Sheldon',"O'Bannion",'La Bella Luna',49),
+                                                ('Back',"O'Bannion",'Sheldon','Docas do Rio',48)]:
+            a,b = (archive[n]['sides'][side]['text'] for n in (44,45))
+            self.assertIn('Aliança '+ally,a)
+            self.assertIn('Aliança '+ally,b)
+            self.assertIn('Fortaleza '+ally,a)
+            self.assertIn('Fortaleza '+enemy,b)
+            self.assertIn(fortress,b)
+            self.assertIn('carta '+str(target),a)
+            self.assertIn('[Influência]−1',b)
+        self.assertIn('[Perdição]',archive[42]['sides']['Back']['text'])
+        self.assertIn('[Monstro]',archive[43]['sides']['Back']['text'])
+        self.assertIn('cada espaço',archive[41]['sides']['Back']['text'])
+        self.assertIn('cada monstro',archive[52]['sides']['Face']['text'])
+        self.assertIn('[Determinação]−1',archive[50]['sides']['Face']['text'])
+
+    def test_starting_asset_headers(self):
+        from bens import TYPES,verify_header
+        assets={int(n):c for n,c in self.book['cards'].items() if c['kind']=='bem inicial'}
+        self.assertEqual(set(assets),set(TYPES))
+        self.assertEqual(len(assets),100)
+        headers={n:c['verifiedHeader'] for n,c in assets.items()}
+        self.assertEqual(Counter(v['hands'] for v in headers.values()),{0:80,1:15,2:5})
+        self.assertEqual(Counter(v['horrorCost'] for v in headers.values()),{0:89,1:8,2:3})
+        self.assertEqual(sum(v['health'] is not None for v in headers.values()),19)
+        self.assertEqual(headers[702800]['sanity'],0)
+        self.assertEqual(headers[703600]['health'],0)
+        self.assertIsNone(headers[702700]['health'])
+        self.assertEqual(headers[702700]['typeLine'],'Talento — Ganha-Pão')
+        self.assertEqual(headers[706900]['typeLine'],'Talento — Inato')
+        self.assertEqual(headers[711700]['typeLine'],'Aliado — A Morgana Exótica')
+        for n,c in assets.items():
+            text = c['sides']['Face']['text']
+            self.assertEqual(verify_header(n,text),(text,headers[n]))
+        with self.assertRaises(ValueError):
+            verify_header(702000,assets[702000]['sides']['Face']['text'].replace('Mãos: 2','Mãos: 1'))
+
     def test_headlines(self):
         headlines = {n:c for n,c in self.book['cards'].items() if c['kind']=='manchete'}
         self.assertEqual(read(ROOT/'manchetes.json'),{n:c['name'] for n,c in headlines.items()})

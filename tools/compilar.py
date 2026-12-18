@@ -7,6 +7,7 @@ import sqlite3
 
 from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, ECHO_TESTS, citations
+from bens import verify_header
 from fontes import Sources, SHEETS
 from preparo import event_groups
 from banquete import ARCHIVE_AREAS, encounter
@@ -145,6 +146,8 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
             text,origin = transcription(a,side,key,src,images[key])
         if not text and origin!='ilustração':
             raise ValueError((n,side,origin))
+        if a['kind']=='bem inicial' and side=='Face':
+            text,a['verifiedHeader']=verify_header(n,text)
         sides[side] = dict(image=key,text=text,source=origin,hints=hints(text))
     if 'number' in a:
         number = a['number']

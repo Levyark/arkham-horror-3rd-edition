@@ -2,7 +2,7 @@
 
 Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
 
-**Prioridade definida pelo proprietário em 18/12.** Entender e documentar o jogo inteiro antes de qualquer outra evolução do projeto. Concentrar o trabalho na leitura do mod, manuais, transcrições, regras, interações, casos de teste e lacunas. Separar a cobertura do inventário da revisão das imagens e da compreensão das regras. Adiar novas funcionalidades da partida e mudanças visuais.
+**Prioridade definida pelo proprietário em 18/12.** Entender e documentar o jogo inteiro antes de qualquer outra evolução do projeto. Concentrar o trabalho na leitura do mod, manuais, transcrições, regras, interações, casos de estudo e lacunas. Separar a cobertura do inventário da revisão das imagens e da compreensão das regras. Enquanto isso, suspender alterações na mesa, simulações de partida e testes de navegador. Verificar apenas os dados e a coerência do conhecimento.
 
 ## Etapas concluídas
 
@@ -266,8 +266,14 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - A revisão automática voltou a funcionar após o horário de renovação. A regressão completa no Chrome passou nos 40 testes em 2,2 minutos. Captura atual da ação em artifacts/marie-patrice.jpg. A apresentação e as permissões da partida ficam congeladas durante a etapa de estudo solicitada pelo proprietário.
 - #41 a #52 conferidas em revisoes.json. Os lados de #44 e #45 têm os mesmos títulos, mas efeitos e alvos distintos. Prosseguir pelo estudo das gangues antes de recompilar.
 
+## Retomada · Tiros na Escuridão e atributos dos bens iniciais
+
+- Último trabalho na mesa web em 461afc8. A partir da orientação do proprietário a continuidade é exclusivamente de conhecimento. Estudo de #41 a #52 concluído com vínculos entre os dois lados das alianças, grupos de monstros, reputações e fortalezas. Conferidos frente e verso dos oito tipos de monstro das gangues e as faces de nove recursos ligados a #50. Texto e interpretações em REGRAS_BOT.md.
+- Conferidos nas imagens os tipos, atributos e ícones de mãos, horror, vida e sanidade das 100 frentes de bens iniciais. Faltavam atributos em 87 transcrições do catálogo. tools/bens.py registra a leitura e a compilação preserva asset original e anota verifiedHeader. São 20 bens com mãos, 11 com horror e 19 com capacidades impressas. O corpo dos efeitos ainda demanda verificação separada.
+- Base recompilada, 14 testes de consistência de dados passaram. 224 imagens em revisoes.json e 810 imagens únicas ainda com OCR como fonte principal. Dessas, 206 de códice. Estudar #53–60 a seguir. #61 já foi conferida.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
-2. Ampliar interações de talentos, monstros e condições pela matriz. Conferir efeitos que mudam o local durante um encontro de Andarilho.
-3. Percorrer uma campanha integral e testar dispositivos físicos. Manter bancos e arte privada fora do Git.
+2. Completar o estudo dos arquivos, das fichas de investigador, bens, demais cartas, regras e exceções. Registrar as evidências e as lacunas antes de inferir qualquer comportamento. Manter bancos e arte privada fora do Git.
+3. Após a compilação do conhecimento, retomar os itens anteriores da mesa, inclusive interações de Andarilho e validação em dispositivos físicos.
