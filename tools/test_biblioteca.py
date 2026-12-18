@@ -295,6 +295,36 @@ class Library(unittest.TestCase):
             where c.tts=26800 and s.scenario='o-silencio-de-tsathoggua' and k.status='duvida'
               and k.body like '%491.3b%'""").fetchone())
 
+    def test_tyrants(self):
+        scene=self.book['scenarios']['tiranos-da-ruina']
+        self.assertEqual(scene['codex'],[61,62,63])
+        self.assertEqual(scene['setup']['terror_deck'],'Fartura Frenética')
+        archive={c['number']:c for c in self.book['cards'].values() if 'number' in c}
+        for i in range(62,76):
+            self.assertTrue(archive[i]['notes'])
+            self.assertEqual(archive[i]['group'],'tiranos-da-ruina')
+        if not (DIR/'revisoes.json').exists():
+            return
+        def side(i,s='Face'):
+            return archive[i]['sides'][s]['text']
+        self.assertEqual(sum(d['source']=='revisão visual' for n in range(62,76)
+                             for d in archive[n]['sides'].values()),24)
+        for n,refs in [(62,{73}),(63,{64,68,69,70,71}),(64,{65}),(65,{66,67,74,75}),
+                       (66,{74,75,65}),(67,{74,75,65}),(73,{61,72,74,75})]:
+            self.assertEqual({r['target'] for r in archive[n]['citations']},refs,n)
+        self.assertIn('exceto a 61',side(73))
+        self.assertIn('[Monstro]',side(64,'Back'))
+        self.assertEqual([n for n in range(68,72) if 'Artefato — Relíquia Abissal' in side(n)],[68,69,70])
+        self.assertIn('Vitória Sangrenta',side(72,'Back'))
+        self.assertIn('Eles se Alimentam; Eles se Erguem',side(72,'Back'))
+        self.assertIn('doze ou mais',side(73,'Back'))
+        for n in (74,75):
+            self.assertIn('[Vida 4+] [Força −1] [Observação −0]',side(n,'Back'))
+            self.assertIn('[1 dano] [2 horrores]',side(n,'Back'))
+        self.assertIn('Retaliador',side(74,'Back'))
+        self.assertIn('maior [Conhecimento]',side(75))
+        self.assertIn('teste [Determinação]',side(75,'Back'))
+
     def test_starting_asset_headers(self):
         from bens import TYPES,verify_header
         assets={int(n):c for n,c in self.book['cards'].items() if c['kind']=='bem inicial'}

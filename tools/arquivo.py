@@ -27,7 +27,7 @@ REPAIRS = {
     (137,'Back'):[('Carta :138','carta 138')],
     (142,'Back'):[('carva 144','carta 144')],
 }
-REF = re.compile(r'cartas?\s+(\d{1,3}(?:(?:\s*[,—–-]\s*|\s+(?:e|ou|a)\s+)\d{1,3})*)(?!\d)',re.I)
+REF = re.compile(r'(?:cartas?|exceto a)\s+(\d{1,3}(?:(?:\s*[,—–-]\s*|\s+(?:e|ou|a)\s+)\d{1,3})*)(?!\d)',re.I)
 def citations(number,side,text):
     flat = ' '.join(text.split())
     for bad,good in REPAIRS.get((number,side),[]):
@@ -145,6 +145,30 @@ NOTES = {
          'Após o ataque, fique atrasado a menos que sofra dois horrores extras.'],
     61: ['Com pelo menos 6 perdições na vizinhança, remova todas de um único espaço, acrescente 1 à ficha e espalhe terror.',
          'Antes do encontro, resolva um terror anexado aleatório. Ação com Influência para descartar 1 ficha ou carta de terror local por sucesso.'],
+    62: ['Vire com quatro ou mais perdições na ficha. No Acerto do verso, coloque uma perdição em um espaço escolhido de cada vizinhança sem rota branca. As rotas viradas também contam.',
+         'Com oito ou mais perdições na ficha, acrescente #73 e arquive #62.'],
+    63: ['Com duas ou mais pistas na ficha, vire sem gastá-las. Embaralhe #68 a #71 ocultas como baralho de investigações, acrescente #64 e arquive #63.'],
+    64: ['Ao analisar cada pista, descarte-a em vez de pôr na ficha. Coloque uma rota branca aberta na vizinhança com mais perdições dentre as que ainda não tenham rota.',
+         'Encontro em vez do encontro normal. Vire uma rota local para baixo e revele o topo das investigações. Receba o artefato ou ponha a outra carta no códice. A cada relíquia revelada, acrescente #65 se ela estiver no arquivo.',
+         'Na terceira relíquia revelada, mesmo que alguma já tenha sido descartada, vire #64. Descarte as rotas, arquive as investigações restantes e troque uma ficha de Monstro por uma em branco. No Acerto, remova uma perdição de qualquer espaço.'],
+    65: ['Qualquer investigador descarta uma relíquia para fazer aparecer no Recife do Diabo Pai Dagon #74 com #66 ou Mãe Hidra #75 com #67. A terceira escolha é arquivar #65, permitida apenas com menos de três relíquias conforme o texto da carta.',
+         'Quando o segundo épico for derrotado pela via de #66 ou #67, vire #65 para a vitória dos investigadores.'],
+    66: ['Após dano a Pai Dagon, pistas da ficha podem ser gastas para causar igual dano adicional. Derrotado, guarde #74 sob #66. Vire #66 no Acerto se ele foi derrotado.',
+         'Faça #75 aparecer no Recife do Diabo. No Acerto do verso, cada investigador sofre um dano e um horror salvo gasto coletivo de uma pista da ficha. Ao derrotar Mãe Hidra, vire #65.'],
+    67: ['Após dano a Mãe Hidra, pistas da ficha podem ser gastas para causar igual dano adicional. Derrotada, guarde #75 sob #67. Vire #67 no Acerto se ela foi derrotada.',
+         'Faça #74 aparecer no Recife do Diabo. No Acerto do verso, faça aparecer um Abissal no espaço de Pai Dagon salvo gasto coletivo de uma pista da ficha. Ao derrotar Pai Dagon, vire #65.'],
+    68: ['Diadema. No começo do turno, pode colocar uma concentração sobre o artefato. Cada uma soma um à proficiência correspondente e não pode ser gasta. No Acerto, descarte as suas concentrações correspondentes e depois todas as do Diadema.'],
+    69: ['Ídolo. Uma vez por rodada, depois que um monstro atacar você, pode recuperar uma vida ou sanidade. No Acerto, escolha um dano direto com recuperação de duas sanidades ou um horror direto com recuperação de duas vidas.'],
+    70: ['Manto. Todas as proficiências recebem mais um. No Acerto, sofra um horror direto e um dano direto.'],
+    71: ['Emboscada. Faça aparecer um Abissal no próprio espaço. Se possível, ponha uma rota aberta na vizinhança sem rota com mais perdições. Arquive #71.'],
+    72: ['No Acerto, transfira um dano do épico mais ferido ao outro, em qualquer espaço. Repita até igualar o dano se possível.',
+         'Derrotar ambos leva a Vitória Sangrenta. A instrução de #73 com doze ou mais perdições seleciona o outro desfecho do mesmo verso, com derrota dos investigadores.'],
+    73: ['Faça aparecer no Recife do Diabo os épicos #74 e #75 que estiverem no arquivo. Os que já estiverem em jogo recuperam vida igual à quantidade de investigadores. Preserve #61 e rumores, arquive as demais cartas do códice exceto a própria #73, acrescente #72 e vire #73.',
+         'No Acerto, coloque uma perdição na ficha salvo gasto de uma pista da ficha. Com doze ou mais perdições nela, vire #72 e leia o desfecho de derrota.'],
+    74: ['Pai Dagon. Enorme e Elite 3, vida quatro mais três por investigador inicial. Ataque −1, evasão sem modificador. Um dano e dois horrores. Espreitador, cada Abissal recupera duas vidas na ativação.',
+         'Retaliador. Após desengajar, faça aparecer um monstro no espaço de Dagon. Na evasão bem-sucedida, aguarde a ação adicional.'],
+    75: ['Mãe Hidra. Enorme e Elite 3, vida quatro mais três por investigador inicial. Ataque −1, evasão sem modificador. Um dano e dois horrores. Caçador de velocidade um, maior Conhecimento. Perseguidor reage ao dano sofrido à distância.',
+         'Ao se engajar, teste Determinação. Falha causa um dano e um horror.'],
     134: ['O resultado com 5 ou com pelo menos 6 pistas descartadas também acrescenta #25, Sondando o Vazio para cima.'],
     155: ['Nesta rota podem coexistir pactos homônimos. Resolva este acerto por último. A condição de vitória do verso é individual e exige Pacto Obscuro.'],
 }

@@ -279,6 +279,12 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Estudadas #53 a #60, suas duas rotas de vitória, as cores dos marcadores, as duas pontes, a remoção de peças do mapa e o Acerto de Contas. A permissão de gastar zero pistas na #57 continua em aberto. A consulta pelo CardID 26800 localiza essa dúvida e a remissão ao Guia 491.3b.
 - Compilação concluída e 17 testes de consistência aprovados. 239 imagens em revisoes.json. Restam 795 imagens únicas com fonte OCR, sendo 191 de códice, 301 eventos, 219 encontros, 60 anomalias e 24 terrores. Prosseguir com Tiranos da Ruína, #62 a #75. Sem alterações na mesa.
 
+## Retomada · Tiranos da Ruína
+
+- Índice unificado em 8835ead. Conferidas as 24 faces com texto do arquivo #62 a #75. Omitidas pelo OCR ou pela extração anterior, a exceção de #61 na #73, uma linha narrativa do verso da #72 e as proficiências diferentes da caça e do engajamento de Hidra já estão na base. A referência à #61 identifica uma exceção à remoção.
+- Documentados as rotas de investigação, os artefatos, as duas ordens de combate, a virada por perdição e os dois desfechos da #72. Conferências pendentes sobre o alcance de “Arauto dos Abissais” e a posse individual ou coletiva em #65. A diferença entre as páginas 6 e 12 sobre espalhar terror e o tratamento de paridade em #72 estão rotulados como interpretações no caderno.
+- Base recompilada com 238 entradas do caderno e 127 sínteses numeradas. Os 18 testes de dados passaram. 263 revisões no arquivo privado. Restam 771 imagens em OCR, 167 do códice. Próximos lotes de leitura, Fartura Frenética e #76 a #90 de A Lanterna Fria.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
