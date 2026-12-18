@@ -81,6 +81,15 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const q=g.question,p=g.players[i],rs=g.resources
   if(!q)return ['Decisão concluída','']
   if(q.type==='waiting')return ['Aguardando '+esc(g.players[q.seat].name),'O jogo continuará assim que a decisão for tomada.']
+  if(q.pact){
+   const {id,dice}=q.pact,card=g.table.find(c=>c.id===id)
+   const rolled=dice.map((n,j)=>`<span class="pactDie" aria-label="Dado ${j+1} · ${n}">${n}</span>`).join('')
+   const tip=card.side==='front'?'Resolva a consequência impressa. A carta aguarda sua intervenção.': 'Esta rolagem não é um teste. Um resultado 1 revela a dívida após a confirmação.'
+   return [esc(q.title),`<div class="reader storyReader pactReader">${cardImage(card,'read')}<div>
+    <p>${tip}</p><div class="row">${rolled}</div>
+    ${q.options.map(([,label],j)=>btn('pick',esc(label),j,j?'wide':'wide primary')).join('')}
+   </div></div>`]
+  }
   if(q.type==='pick')return [esc(q.title),`<div class="decision${q.showCards?' spellChoice':''}"><p>${q.personal?'Escolha uma opção.':'Decisão da mesa · líder '+esc(g.players[q.seat].name)}</p>${q.options.map(([id,label],j)=>btn('pick',(q.showCards?cardImage(g.table.find(c=>c.id===id),'read')+'<br>':'')+esc(label),j,'wide')).join('')}</div>`]
   if(q.type==='shield')return [esc(q.title),`<p>${esc(g.players[q.target].name)} vai sofrer ${q.damage} dano(s).</p>${pay(p,rs.find(r=>r.op==='shield'&&!r.spent))}${btn('shield','Lançar proteção','yes','primary')} ${btn('shield','Passar','no')}`]
   const rows=rs.filter(r=>q.damage&&r.hp>r.damage||q.horror&&r.san>r.horror)

@@ -206,6 +206,9 @@ kbd{min-width:72px;color:#fbd586;background:#172e30;border:1px solid #8c744f;bor
 .newsOutcomes{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:baseline}
 .newsOutcomes dt{color:var(--gold);font-weight:bold;font-variant-numeric:tabular-nums}
 .newsOutcomes dd{margin:0;line-height:1.4}
+.pactDie{display:grid;place-items:center;background:#efe2bd;color:#212628;border:2px solid #b9935b;border-radius:8px;width:46px;height:46px;font:bold 24px Georgia,serif;margin-block:7px}
+.pactReader>.read{aspect-ratio:484/756;object-fit:contain}
+.pactReader>.read:not([src]):not([alt="Imagem indisponível"]){visibility:hidden}
 .market{display:grid;gap:5px;margin:12px 0}
 .market label{display:flex;margin:0;gap:9px;align-items:center;background:#08191988;padding:7px;border:1px solid #c6aa7529;cursor:pointer}
 .market label:has(:checked){border-color:var(--gold);background:#21433e}

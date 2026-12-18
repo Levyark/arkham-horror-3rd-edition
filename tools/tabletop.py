@@ -52,7 +52,7 @@ def extract(book):
     for k,c in book['cards'].items():
         n = int(k)
         entry = dict(id=n,nome=c['name'],tipo=c['kind'],cenario=keys.get(c.get('scenario')),
-                     aviso=c.get('warning'))
+                     aviso=c.get('warning'),lado_inicial=c.get('initialSide'))
         if 'number' in c:
             archive[c['number']] = n
             entry.update(numero=c['number'],referencias=[dict(lado=x['side'],alvo=x['target'])

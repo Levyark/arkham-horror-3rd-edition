@@ -21,6 +21,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!g.auto||c.owner==null||c.received)return
   c.received=true
   const i=c.owner,name=cards[c.key].name
+  if(name==='Benção Sombria')g.players[i].condition=null
   if(name==='Bagagem Abandonada'&&!c.stored)c.stored=g.piles.itens.splice(0,2)
   if(name==='Leland Williams'){
    const d=g.piles.itens,k=d.findIndex(x=>kit.definition(x).curiosity)

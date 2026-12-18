@@ -50,7 +50,7 @@ rule('Roupas Chiques|Henry Wan','Pague metade do preço de um item, arredondando
 rule('Leland Williams','Ao receber do baralho, ganhe uma curiosidade.')
 rule('Gato Preto','Um sucesso extra se este aliado receber horror ao lançar um feitiço.')
 rule('Dinamite','Descarte durante o ataque para causar cinco danos aos engajados.',{when:'dice',during:'Atacar',op:'blast'})
-rule('Benção Sombria','Sucessos em 4–6. Confira o pacto no acerto de contas.')
+rule('Benção Sombria','Sucessos em 4–6. Role dois dados no Pacto Obscuro. Não pode ficar abençoado nem amaldiçoado.')
 rule('Ás de Paus|Senso de Moda Impecável','Uma concentração permite rerrolar vários dados.')
 rule('Olhar de Innsmouth','Rerrolagem por horror sofrido. No acerto, gaste concentração ou sofra horror.')
 rule('Policial de Arkham','Mais uma concentração e +1 Observação nos encontros.',{focus:1})

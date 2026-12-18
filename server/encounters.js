@@ -189,7 +189,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     creatures.queue(g,{type:'harm',i:s.i,source:s.headline||'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
     break
    case 'condition':
-    condition(p,e.name);s.notes.push(p.condition||'Sem condição')
+    condition(p,e.name,kit.has(g,s.i,'Benção Sombria'));s.notes.push(p.condition||'Sem condição')
     s.steps.shift();continue
    case 'spawnClue':
     s.notes.push(event(g,'clue'));s.steps.shift();continue

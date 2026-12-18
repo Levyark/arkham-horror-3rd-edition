@@ -64,7 +64,8 @@ export function join(g,name){
  g.players.push({name:name.trim(),hero,choice:0});return g.players.length-1
 }
 function put(g,key,zone='Mesa',owner=null,spot=null){
- const c={id:id(),key,zone,owner,spot,angle:0,damage:0,side:cards[key].deck==='monstros'?'back':'front'}
+ // Nos seis Pactos, Back é a condição e Face contém a dívida oculta.
+ const c={id:id(),key,zone,owner,spot,angle:0,damage:0,side:['monstros','pactos'].includes(cards[key].deck)?'back':'front'}
  g.table.push(c);return c
 }
 function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k]));check(i>=0,'Carta indisponível');return list.splice(i,1)[0]}
@@ -244,7 +245,10 @@ function resolveMyth(g,p,i){
    g.steps??=[];rumor.reckon(g)
    for(const [i,q] of g.players.entries()){
     if(q.defeated)continue
-    if(q.assets.includes('Maldição Imortal'))q.condition='Amaldiçoado'
+    for(const c of g.table)if(c.owner===i&&cards[c.key].deck==='pactos'&&c.side==='back'){
+     creatures.queue(g,{type:'pact',i,id:c.id})
+    }
+    if(q.assets.includes('Maldição Imortal')&&!kit.has(g,i,'Benção Sombria'))q.condition='Amaldiçoado'
     if(q.counters?.Herança!=null){q.stats.Dinheiro+=1+q.counters.Herança;q.counters.Herança=0}
     const s=q.gear?.['Até o Fim dos Tempos']
     if(s){s.damage=Math.max(0,(s.damage||0)-1);s.horror=Math.max(0,(s.horror||0)-1)}
@@ -351,6 +355,13 @@ function review(g,i,m){
   check(creatures.isSpace(m.spot)||m.spot==='O Futuro','Destino inválido.')
   name='Reposicionamento';issues.push('Ajuste manual de posição, sem gastar ação ou dinheiro.')
  }
+ if(m.a==='card'&&m.op==='flip'){
+  const c=g.table.find(c=>c.id===m.id&&(c.owner==null||c.owner===i))
+  if(c?.side==='back'&&cards[c.key].deck==='pactos'){
+   name='Pacto Obscuro'
+   issues.push('A dívida está oculta. Vire o Pacto somente quando o Acerto de Contas ou outro efeito mandar.')
+  }
+ }
  if(m.a==='encounter'){
   name='Encontro'
   if(g.phase!==2)issues.push('Aguarde a fase de encontros.')
@@ -416,7 +427,7 @@ function act(g,i,m){
  }
  case 'condition':{
   control();check(!g.test&&['Abençoado','Amaldiçoado',''].includes(m.name),'Conclua o teste antes de ajustar a condição.')
-  if(m.name)condition(q,m.name);else q.condition=null
+  if(m.name)condition(q,m.name,kit.has(g,target,'Benção Sombria'));else q.condition=null
   return q.name+' · '+(q.condition||'Sem bênção ou maldição')
  }
  case 'counter':{

@@ -64,6 +64,15 @@ class Library(unittest.TestCase):
         self.assertIn('warning',cards['712800'])
         self.assertIn('Prevenida',cards['712800']['person']['assets'])
         self.assertIn('Patavinas',cards['712800']['sides']['Back']['text'])
+        for n in [51800,51900,*range(589801,589807)]:
+            self.assertEqual(cards[str(n)]['initialSide'],'Back')
+            self.assertIn('Pacto Obscuro',cards[str(n)]['sides']['Back']['text'])
+        if (DIR/'revisoes.json').exists():
+            self.assertIn('Sonhos Sombrios',cards['991300']['sides']['Back']['text'])
+            self.assertIn('Arpão',cards['991100']['sides']['Back']['text'])
+            self.assertIn('+3 [Força]',cards['991200']['sides']['Face']['text'])
+            self.assertIn('Elite 1. Observador',cards['51800']['sides']['Face']['text'])
+            self.assertIn('dois danos diretos',cards['51900']['sides']['Face']['text'])
 
     def test_scenarios(self):
         cards = self.book['cards']

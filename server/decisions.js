@@ -1,5 +1,5 @@
 import {emit} from './effects.js'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
@@ -75,10 +75,46 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
   g.steps.unshift(t)
   g.question={nonce:randomUUID(),...d}
  }
+ // Guia 432.7. Manter a dívida secreta enquanto houver uma janela de
+ // rerrolagem. Dados avulsos não podem ser alterados como um teste.
+ function pact(g,t){
+  const i=t.i,c=g.table.find(c=>c.id===t.id&&c.owner===i&&cards[c.key].deck==='pactos')
+  if(!c||g.players[i].defeated||t.answer==='manual'||t.answer==='done')return
+  const choice=t.answer
+  delete t.answer
+  const count=kit.has(g,i,'Benção Sombria')?2:1
+  const prompt=(title,options)=>ask(g,t,{seat:i,type:'pick',personal:true,title,options,pact:{id:c.id,dice:t.dice||[]}})
+  if(choice==='roll')t.dice=Array.from({length:count},()=>randomInt(1,7))
+  if(!t.dice)return prompt('Pacto Obscuro · Acerto de Contas',[
+   ['roll',count===2?'Benção Sombria · rolar 2 dados':'Rolar 1 dado'],['manual','Resolver manualmente']])
+  if(choice?.startsWith('voice')){
+   check(!t.used&&kit.has(g,i,'A Voz do Mensageiro'))
+   t.used=true;t.repeat=choice.slice(5)
+   g.steps.unshift({type:'harm',i,source:'A Voz do Mensageiro',damage:0,horror:1},t)
+   return
+  }
+  if(t.repeat){
+   for(const pos of t.repeat)t.dice[Number(pos)]=randomInt(1,7)
+   delete t.repeat
+  }
+  if(choice==='keep'){
+   if(!t.dice.includes(1))return
+   c.side='front'
+   return prompt('Dívida revelada · resolva o texto na mesa',[['done','Continuar com a carta revelada na mão']])
+  }
+  const options=[['keep',t.dice.includes(1)?'Aceitar o resultado e revelar a dívida':'Manter o Pacto oculto']]
+  if(!t.used&&kit.has(g,i,'A Voz do Mensageiro')){
+   const cost='A Voz · sofrer 1 horror e rerrolar '
+   t.dice.forEach((n,j)=>options.push(['voice'+j,cost+'o dado '+(j+1)]))
+   if(t.dice.length===2)options.push(['voice01',cost+'os dois dados'])
+  }
+  prompt('Pacto Obscuro · confira a rolagem',options)
+ }
  function advance(g){
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='pact'){pact(g,t);continue}
    if(t.type==='doomOrder'){
     const options=t.orders.map(({order,diverted},j)=>[j,order.join(' → ')+' · '+diverted+' para a ficha do cenário'])
     ask(g,t,{type:'pick',seat:g.leader,options,title:'Ordem da perdição em '+t.area+' · a anomalia desvia as fichas seguintes'})
@@ -200,7 +236,7 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
     }
     return q.title+' · '+option[1]
    }
-   if([...social,'molly','mist','effects','rumor','payRumor'].includes(t.type))t.answer=m.value
+   if([...social,'molly','mist','effects','rumor','payRumor','pact'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true
     if(m.value){

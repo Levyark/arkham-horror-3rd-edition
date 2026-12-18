@@ -808,3 +808,47 @@ test('Jenny · arrastar pelo centro da base entre dois cultistas e o marcador az
  await dragPlayer(p,'p0','Gazeta de Arkham',true)
  await expect(p.locator('#side small').first()).toHaveText('Gazeta de Arkham')
 })
+test('Pacto Obscuro · condição inicial, rerrolagem de Calvin, sigilo e retomada',async({browser,baseURL})=>{
+ const log=[],contexts=await Promise.all([1440,1100].map(width=>browser.newContext({baseURL,viewport:{width,height:800}})))
+ try{
+  const {cards}=JSON.parse(readFileSync('private/game.json'))
+  let expected
+  const sessions=seededRoom(g=>{
+   g=apply(g,0,{a:'hero',hero:'calvin-wright',choice:1})
+   g.phase=3;g.bag=[5]
+   g.table=g.table.filter(c=>c.zone!=='Mapa')
+   const card=g.table.find(c=>cards[c.key].deck==='pactos')
+   expected=readFileSync('private/cards/'+cards[card.key].back).toString('base64')
+   const j=g.piles.especiais.findIndex(k=>cards[k].name==='Benção Sombria')
+   g.table.push({key:g.piles.especiais.splice(j,1)[0],id:'dark',zone:'Mão',owner:0,side:'front'})
+   return g
+  },2)
+  const [a,b]=await Promise.all(contexts.map(async(c,j)=>{
+   const p=await c.newPage();await errors(p,log);await resume(p,sessions[j]);return p
+  }))
+  await click(a,'open','myth');await click(a,'myth')
+  const panel=a.locator('#modal')
+  await expect(panel).toContainText('rolar 2 dados')
+  const condition=panel.locator('img.read')
+  await expect(condition).toHaveAttribute('src',/^data:image/)
+  expect((await condition.getAttribute('src')).split(',')[1]===expected).toBe(true)
+  await click(a,'pick','0')
+  await expect(panel.locator('.pactDie')).toHaveCount(2)
+  const rolled=await panel.locator('.pactDie').allTextContents()
+  await expect(b.locator('.pactDie')).toHaveCount(0)
+  await expect(b.locator('.guide')).toContainText('Aurora')
+  await a.reload()
+  await expect(panel.locator('.pactDie')).toHaveText(rolled)
+  await expect(panel).toContainText('rerrolar os dois dados')
+  await expect.poll(()=>condition.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true)
+  expect((await condition.getAttribute('src')).split(',')[1]===expected).toBe(true)
+  await shot(a,'pacto-voz')
+  await click(a,'pick','3')
+  await expect(panel.locator('.allocation').first()).toBeVisible()
+  await click(a,'allocate')
+  await expect(panel).not.toContainText('rerrolar os dois dados')
+  await expect(panel.locator('.pactDie')).toHaveCount(2)
+  await expect(panel.locator('[data-cmd=pick]')).toHaveCount(1)
+  expect(log).toEqual([])
+ }finally{for(const c of contexts)await c.close()}
+})

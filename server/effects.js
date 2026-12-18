@@ -143,7 +143,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(op==='recover'&&s.Espólios)options.push(['recover','Substituir o espólio por 1 vida e 1 sanidade'])
   if(op==='watcher'&&s.Pistas)options.push(['watcher','Gastar uma pista e descartar a condição'])
   if(op==='action')options.push(['action','Realizar uma ação extra'])
-  if(op==='dig'&&p.condition!=='Amaldiçoado')options.push(['dig','Amaldiçoar-se e ganhar mais uma pista'])
+  if(op==='dig'&&p.condition!=='Amaldiçoado'&&!kit.has(g,i,'Benção Sombria'))options.push(['dig','Amaldiçoar-se e ganhar mais uma pista'])
   if(op==='double')options.push(['double','Concentrar novamente · '+t.value])
   if(op==='clueBoard')options.push(['clueBoard','+1 pista para o cenário'])
   if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
@@ -167,7 +167,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   const e=t.chosen||batch.shift(),op=e.result
   t.chosen=e
   if(op==='loot')p.stats.Espólios++
-  else if(op==='bless')condition(p,'Abençoado')
+  else if(op==='bless')condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'))
   else{
    const options=choices(g,t,e)
    if(options.length&&t.answer===undefined){
@@ -239,7 +239,8 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
  }
  return step
 }
-export function condition(p,name){
+export function condition(p,name,immune=false){
+ if(immune){p.condition=null;return}
  if(p.hero==='rex-murphy')return
  p.condition=p.condition&&p.condition!==name?null:name
 }

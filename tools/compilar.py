@@ -118,6 +118,9 @@ def load_image(key, origin, db):
 def add_card(db, row, keys, src, images, programs, prior, revisions):
     n = row['tts']
     a = src.classify(row,keys)
+    if n in (51800,51900) or 589801<=n<=589806:
+        a['initialSide']='Back'
+        a['warning']='A condição começa em Back. A face física Face revela a dívida do Pacto e contém spoilers.'
     if a['kind']=='manchete' and (n,None) in programs:
         a['ops'] = programs.pop((n,None))
     sides = {}

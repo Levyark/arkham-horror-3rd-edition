@@ -199,6 +199,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - A versão 2 de tabletop.lua gera planos de Acerto de Contas para os 13 cenários. Usa estado público, não altera a entrada e não adivinha o topo do descarte. O mapa de preparação não inclui todas as peças que podem entrar pelo códice. Ver BIBLIOTECA.md e REGRAS_BOT.md.
 - Passaram luac -p e lua tools/test_tabletop.lua, inclusive os treze acertos. Execução externa ao Tabletop. Só Azathoth continua jogável na mesa web. Na revisão seguinte, conferir o lado inicial dos Pactos Obscuros e as oito imagens de condição, bem e investigador que ainda dependem exclusivamente de OCR.
 
+## Retomada · Orientação dos Pactos e conferência das variantes
+
+- Planos de cenário em 0741d07. A leitura visual de oito novas imagens cobre os últimos lados de condições, bens e investigadores que dependiam apenas de OCR. A revisão do verso do Arpão vale também para outros três bens. São 46 imagens revistas em revisoes.json, 50 lados com revisão visual, 988 imagens ainda com OCR como fonte principal. Mantidas as variantes de Silas e Peter separadas das fichas usadas para jogar.
+- Os novos Pactos entram na orientação Back sem expor o resultado. Guia 432.7 aplicado ao aviso de revelação manual. Inclusão de lado inicial na base e na consulta Lua. Acerto privado, dois dados com Benção Sombria, A Voz e alocação antes da rerrolagem. Preservada a orientação das cartas em salas antigas.
+- Oito testes de base, Lua e quatro novos testes de Pacto passaram. No Chrome, duas sessões verificaram sigilo, imagem binária correta após recarga e alocação. A primeira captura ocorreu antes de a carta carregar. Feita correção visual e acrescentada verificação de decodificação em artifacts/pacto-voz.jpg. Próximo passo, resolver as seis consequências do baralho base e a escolha de ordem do Guia 204.12c.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
