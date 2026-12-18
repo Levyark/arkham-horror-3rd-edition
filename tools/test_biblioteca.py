@@ -325,6 +325,38 @@ class Library(unittest.TestCase):
         self.assertIn('maior [Conhecimento]',side(75))
         self.assertIn('teste [Determinação]',side(75,'Back'))
 
+    def test_cold_lantern(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        scene=self.book['scenarios']['a-lanterna-fria']
+        self.assertEqual(scene['codex'],[2,76,87])
+        self.assertEqual(scene['space'],'Docas do Rio')
+        self.assertEqual(scene['setup']['total_starting_doom'],5)
+        self.assertEqual((archive[81]['tts'],archive[87]['tts']),(66600,980700))
+        self.assertTrue(all(archive[i]['notes'] for i in range(76,91)))
+        if not (DIR/'revisoes.json').exists():
+            return
+        for n in range(76,91):
+            self.assertTrue(all(d['source']=='revisão visual' for d in archive[n]['sides'].values()))
+        def side(n,s='Face'):
+            return archive[n]['sides'][s]['text']
+        self.assertIn('Funcionamento Interno',side(77,'Back'))
+        self.assertIn('Segredos da Sociedade',side(78,'Back'))
+        self.assertIn('[Influência] em vez de [Conhecimento]',side(79))
+        self.assertIn('[Observação]−1',side(82))
+        self.assertIn('[Conhecimento]−2',side(83))
+        self.assertNotIn('três pistas',side(83))
+        self.assertIn('três pistas',side(83,'Back'))
+        self.assertIn('duas fichas [Perdição]',side(85))
+        self.assertEqual({r['target'] for r in archive[85]['citations']},{*range(77,85),86,89,90})
+        self.assertIn('um encontro na Insólita Casa Alta, substitua uma ficha',side(87))
+        self.assertIn('três ou mais fichas de concentração diferentes',side(87,'Back'))
+        self.assertIn('seu espaço é o espaço instável',side(90))
+        self.assertIn('testa [Determinação]',side(90,'Back'))
+        for n in (19,28,39,40,60,74,75,89):
+            self.assertIn('[Espólio]',side(n,'Back'))
+        self.assertNotIn('[Espólio]',cards['950400']['sides']['Face']['text'])
+
     def test_hidden_conditions(self):
         cards=self.book['cards']
         for title,ids,skill in [('Maculado',range(62100,62106),'Determinação'),

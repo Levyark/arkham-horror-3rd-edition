@@ -297,6 +297,12 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Compilação e 21 testes de dados aprovados, incluindo agora a ligação entre cada um dos 72 trechos e a linha de estudo com número impresso, CardID e faixa. Conferidos manualmente os resultados da busca por Elite e as contagens de fontes. Sem arquivos temporários de revisão ou compilação pendentes.
 - 3.438 registros no índice, 283 do caderno e 3.706 ligações com cartas. 300 imagens em revisoes.json. Restam 747 imagens únicas dependentes de OCR, 301 de evento, 219 de encontro, 167 do códice e 60 de anomalia. Cartas #1 a #75 sem dependência de OCR. O material oriundo de acervo e catálogo também requer conferência. Retomar por #76 a #90 de A Lanterna Fria. Seguem pendentes os demais cenários, os baralhos de anomalia e as revisões de texto e de regras.
 
+## Retomada · A Lanterna Fria
+
+- Cidade Congelada em 448e1ca. Conferidas 30 faces do códice #76 a #90. Corrigidos os custos e símbolos de testes, os resultados das duas faces de #79 e o trecho que faltava em #87 sobre o encontro na Insólita Casa Alta. Registrados os efeitos dos lados de #83, a troca de espaço instável de #90 e as dúvidas de interação com #85 e #86.
+- Declan e três tipos de Fera-Lunar conferidos nas duas faces. Verificado o ícone de espólio em oito épicos, com vínculo às regras de recompensa pela ação de atacar. Conferidos os CardIDs de #81 (66600) e #87 (980700).
+- Base recompilada. 302 entradas do caderno, 158 sínteses e 22 testes aprovados. 338 imagens em revisoes.json. 717 ainda em OCR, 137 do códice. Próximo passo imediato, oito encontros da Insólita Casa Alta (975900 a 976600) e sua relação com #87. Em seguida, Visões da Lua e #91 a #105.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
