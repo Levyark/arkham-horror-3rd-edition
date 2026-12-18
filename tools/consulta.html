@@ -253,6 +253,7 @@ function refresh(){
   }else if(mode==='rules')list=references.filter(r=>normalize([r.name,r.body,r.ref].join(' ')).includes(query))
   else list=sceneList.filter(s=>normalize([s.name,s.space,s.setup.story].join(' ')).includes(query))
   if(!list.includes(current))current=list[0]
+  if(mode==='cards'&&current)side=current.initialSide||'Face'
   $('count').textContent=list.length.toLocaleString('pt-BR')+(list.length===1?' resultado':' resultados')
   const results=$('results')
   results.replaceChildren()
@@ -260,7 +261,7 @@ function refresh(){
   const fragment=document.createDocumentFragment()
   for(const c of list){
     const b=button(fragment,null,()=>{
-      current=c; side='Face'
+      current=c; side=c.initialSide||'Face'
       results.querySelector('[aria-current=true]')?.removeAttribute('aria-current')
       b.setAttribute('aria-current','true')
       render()

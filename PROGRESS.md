@@ -205,6 +205,11 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Os novos Pactos entram na orientação Back sem expor o resultado. Guia 432.7 aplicado ao aviso de revelação manual. Inclusão de lado inicial na base e na consulta Lua. Acerto privado, dois dados com Benção Sombria, A Voz e alocação antes da rerrolagem. Preservada a orientação das cartas em salas antigas.
 - Oito testes de base, Lua e quatro novos testes de Pacto passaram. No Chrome, duas sessões verificaram sigilo, imagem binária correta após recarga e alocação. A primeira captura ocorreu antes de a carta carregar. Feita correção visual e acrescentada verificação de decodificação em artifacts/pacto-voz.jpg. Próximo passo, resolver as seis consequências do baralho base e a escolha de ordem do Guia 204.12c.
 
+## Retomada · Seis dívidas, ordem e continuações
+
+- Sigilo em 80378ca. O Acerto de Contas permite escolher a ordem dos efeitos presentes. Uma fila privada guarda as continuações enquanto outro evento, teste ou decisão é resolvido. O servidor executa as seis dívidas das cartas 589801–589806 e mantém a alternativa manual. Há um registro de cada efeito no índice offline e em Lua. Pactos retornam ao baralho em posição aleatória.
+- 114 testes Node, oito de biblioteca e Lua passaram. Passaram os três casos Chrome de Pacto com sigilo, rerrolagem, devolução, pistas e Destino Sombrio interrompido por uma manchete e uma recarga. Captura em artifacts/pacto-destino.jpg. Três testes antigos passaram a selecionar explicitamente a ordem usada antes. Próximo passo, reação do Padre Mateo ao efeito escolhido e regressão conjunta.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

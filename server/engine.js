@@ -1,4 +1,5 @@
 import {funds,favors} from './funds.js'
+import {reckoning} from './reckoning.js'
 import {newspapers} from './headlines.js'
 import {encounters} from './encounters.js'
 import {bandFor} from './sections.js'
@@ -34,7 +35,8 @@ const rumor=rumors({cards,check,event,doom,...powers})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend})
-const flow=decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const reckoner=reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
+const flow=decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -220,40 +222,27 @@ function draw(g,d,p,zone,bottom=false,options={}){
  if(zone==='Mão')powers.received(g,c)
  return zone==='Mão'?`Compra privada · ${labels[d]}`:`${labels[d]} · ${cards[k].name}${monster?' · Ajuste o local de aparecimento':''}`
 }
-function mythos(g,p){
- if(g.auto)check(g.phase===3&&(g.players[p].myth||0)<2,'Retire duas fichas por investigador na fase do Mito.')
+function mythos(g,p,extra=false){
+ if(g.auto&&!extra)check(g.phase===3&&(g.players[p].myth||0)<2,'Retire duas fichas por investigador na fase do Mito.')
  if(g.auto&&g.players[p].assets.includes('Atraída pelas Brumas')){
-  creatures.queue(g,{type:'mist',i:p})
+  creatures.queue(g,{type:'mist',i:p,extra})
   return 'Atraída pelas Brumas · antes de comprar a ficha'
  }
- return resolveMyth(g,p)
+ return resolveMyth(g,p,null,extra)
 }
-function resolveMyth(g,p,i){
+function resolveMyth(g,p,i,extra=false){
  // Salas antigas podem estar aguardando uma escolha com ficha já sorteada.
  if(i==null){
   if(!g.bag.length)g.bag=shuffle(g.drawn.splice(0))
   i=g.bag.pop();g.drawn.push(i);g.lastMyth=i;g.lastMythName=myth[i].name
-  g.players[p].myth=(g.players[p].myth||0)+1
+  if(!extra)g.players[p].myth=(g.players[p].myth||0)+1
  }
  let detail=''
  if(g.auto){
   if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
   if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);if(g.steps?.at(-1)?.type==='spawn')g.steps.at(-1).myth=true}
   if(i===3)detail=draw(g,'manchetes',p,'Mesa',false,{myth:true})
-  if(i===5){
-   detail=creatures.reckon(g)
-   g.steps??=[];rumor.reckon(g)
-   for(const [i,q] of g.players.entries()){
-    if(q.defeated)continue
-    for(const c of g.table)if(c.owner===i&&cards[c.key].deck==='pactos'&&c.side==='back'){
-     creatures.queue(g,{type:'pact',i,id:c.id})
-    }
-    if(q.assets.includes('Maldição Imortal')&&!kit.has(g,i,'Benção Sombria'))q.condition='Amaldiçoado'
-    if(q.counters?.Herança!=null){q.stats.Dinheiro+=1+q.counters.Herança;q.counters.Herança=0}
-    const s=q.gear?.['Até o Fim dos Tempos']
-    if(s){s.damage=Math.max(0,(s.damage||0)-1);s.horror=Math.max(0,(s.horror||0)-1)}
-   }
-  }
+  if(i===5)detail=reckoner.begin(g)
  }
  g.mythDetail=detail
  return [myth[i].name,detail].filter(Boolean).join(' · ')
@@ -296,6 +285,7 @@ function useCard(g,i,m){
  else if(op==='bottom')pile.push(c.key)
  else if(op==='discard'){
   if(g.auto&&d==='monstros')pile.unshift(c.key)
+  else if(g.auto&&d==='pactos')pile.splice(randomInt(pile.length+1),0,c.key)
   else if(g.auto&&(locs[d]||['ruas','anomalias','itens','feiticos','aliados','condicoes','especiais','pactos'].includes(d)))pile.push(c.key)
   else if(g.auto&&d==='eventos'&&c.encounter)mix(g,c.key)
   else g.discards[d].push(c.key)
@@ -570,9 +560,9 @@ function act(g,i,m){
  default:check(false)
  }
 }
-function defeat(g,i,retired=false){
+function defeat(g,i,retired=false,devoured=false){
  const p=g.players[i]
- if(p.defeated||!retired&&p.stats.Vida&&p.stats.Sanidade)return
+ if(p.defeated||!retired&&!devoured&&p.stats.Vida&&p.stats.Sanidade)return
  p.defeated=true;p.retired=retired;g.retired.push(p.hero);if(!retired)g.track.Perdição++
  if(g.test?.i===i&&g.suspended)powers.resumeTest(g,i,0,true)
  if(g.test?.i===i)g.test=null
@@ -611,19 +601,30 @@ export function apply(g,i,m){
   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.name)
  }
  if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
- const notifyDoom=before=>{
-  for(let n=before;n<next.track?.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
+ let notified=g.track?.Perdição
+ function notifyDoom(){
+  for(let n=notified;n<next.track?.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
+  notified=next.track?.Perdição
  }
- notifyDoom(g.track?.Perdição)
- if(next.steps?.length&&!next.question&&!next.test?.rumor)flow.advance(next)
- if(next.story&&!next.question&&!next.test&&!next.bonusAction){
-  do{
-   const before=next.track.Perdição
-   story.advance(next)
-   notifyDoom(before)
-   if(!next.steps?.length)break
+ notifyDoom()
+ // Um acerto pode abrir outra compra, um teste ou uma manchete inteira.
+ // Retomar a fila anterior só quando todas as decisões internas terminarem.
+ while(next.status==='game'){
+  if(next.steps?.length&&!next.question&&!next.test?.rumor){
    flow.advance(next)
-  }while(next.story&&!next.question&&!next.test&&!next.bonusAction&&next.status==='game')
+   notifyDoom()
+  }
+  if(next.question||next.test||next.bonusAction||next.status!=='game')break
+  if(next.steps?.length)continue
+  if(next.story){
+   story.advance(next)
+   notifyDoom()
+   if(next.steps?.length)continue
+   if(next.story)break
+  }
+  if(!next.afterEffects?.length)break
+  next.steps=next.afterEffects.pop()
+  if(!next.afterEffects.length)delete next.afterEffects
  }
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
   const details=next.players.map((_,idx)=>defeat(next,idx))
@@ -640,7 +641,7 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i){
- const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,triggers,liveRoll,suspended,...visible}=g
+ const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null

@@ -72,3 +72,115 @@ test('Pacto recebido sem a Voz admite a resolução manual e não oferece rerrol
  g=answer(play(g,'myth'),'roll')
  assert.deepEqual(g.question.options.map(o=>o[0]),['keep'])
 })
+function reveal(tts){
+ let g=setup()
+ const original=pact(g),k=g.piles.pactos.findIndex(k=>cards[k].tts===tts)
+ if(k>=0)[original.key,g.piles.pactos[k]]=[g.piles.pactos[k],original.key]
+ for(const p of g.players)p.assets=[]
+ g.tokens=[]
+ g=answer(play(g,'myth'),'roll')
+ // Fixar o dado na preparação do percurso para testar o resultado 1 sem alterar o servidor.
+ g.steps[0].dice[0]=1
+ g=answer(g,'keep')
+ assert.equal(pact(g).side,'front')
+ assert.ok(!view(g,1).question.pact)
+ return g
+}
+function closed(g){
+ assert.equal(g.piles.pactos.length,6)
+ assert.equal(new Set(g.piles.pactos).size,6)
+ assert.ok(!pact(g)&&!g.question&&!g.afterEffects&&!g.steps?.length)
+}
+test('Ocaso põe três perdições em ordem e aceita alvos de rua',()=>{
+ let g=reveal(589801)
+ const spot=g.players[0].spot
+ g.tokens=[{id:'A',type:'Perdição',spot},{id:'B',type:'Perdição',spot}]
+ g=answer(g,'resolve')
+ closed(g)
+ assert.equal(g.track.Perdição,2)
+ assert.equal(g.tokens.filter(t=>t.type==='Anomalia').length,1)
+ g=reveal(589801);g.players[0].spot='Rua Residencial 1'
+ g=answer(g,'resolve')
+ for(let i=0;i<3;i++)g=answer(g,g.question.options[0][0])
+ closed(g)
+ assert.equal(g.tokens.filter(t=>t.type==='Perdição').length,3)
+})
+test('Sacrifício não pode escolher o dono e o Preço Máximo ignora vida restante',()=>{
+ let g=answer(reveal(589802),'resolve')
+ assert.deepEqual(g.question.options.map(o=>o[0]),['1'])
+ assert.throws(()=>answer(g,'0'))
+ g=answer(g,'1')
+ closed(g)
+ assert.equal(g.track.Perdição,1)
+ assert.ok(g.players[1].defeated&&!g.players[0].defeated)
+ g=answer(reveal(589803),'resolve')
+ closed(g)
+ assert.equal(g.track.Perdição,1)
+ assert.ok(g.players[0].defeated&&!g.players[1].defeated)
+})
+test('Conhecimento Proibido descarta até três pistas, com piso e escolha de origens',()=>{
+ for(let n=0;n<=4;n++){
+  let g=reveal(589806)
+  g.players[0].stats.Pistas=n
+  g=answer(g,'resolve')
+  closed(g)
+  assert.equal(g.players[0].stats.Pistas,Math.max(0,n-3))
+  assert.equal(g.track.Perdição,Number(n<2))
+ }
+ let g=reveal(589806)
+ g.track.Pistas=2;g.players[1].stats.Pistas=2;g.players[0].stats.Pistas=2
+ g=answer(g,'resolve');g=answer(g,'board')
+ g=answer(JSON.parse(JSON.stringify(g)),'1');g=answer(g,'0')
+ closed(g)
+ assert.equal(g.track.Pistas,1);assert.deepEqual(g.players.map(p=>p.stats.Pistas),[1,1])
+})
+test('Aliança faz aparecer no fundo, cura inclusive monstros antigos e aplica perdas sem ataque',()=>{
+ let g=reveal(589804)
+ const p=g.players[0],q=g.players[1]
+ q.spot='Armazém'
+ const key=decks.monstros.find(k=>cards[k].tts===952500)
+ g.table.push({key,spot:q.spot,engaged:1,id:'old',zone:'Mapa',side:'front',damage:2})
+ g.piles.monstros=decks.monstros.filter(k=>cards[k].tts===955100)
+ const sanity=q.stats.Sanidade
+ g=answer(g,'resolve')
+ g=answer(g,p.spot)
+ g=answer(g,g.question.options[0][0])
+ closed(g)
+ assert.equal(g.table.filter(c=>c.zone==='Mapa').length,4)
+ assert.equal(g.table.find(c=>c.id==='old').damage,0)
+ assert.equal(g.players[0].stats.Vida,p.stats.Vida-1)
+ assert.equal(g.players[1].stats.Vida,q.stats.Vida-1)
+ assert.equal(g.players[1].stats.Sanidade,sanity-1)
+})
+test('Destino Sombrio permite manchete no meio, recarga, acerto e seis retiradas extras',()=>{
+ let g=reveal(589805)
+ g.bag=[6,6,2,5,3,6]
+ g.piles.manchetes=[decks.manchetes.find(k=>cards[k].tts===589905)]
+ g=answer(g,'resolve')
+ for(let j=1;j<=6;j++){
+  assert.match(g.question.title,new RegExp('ficha '+j+' de 6'))
+  g=answer(g,'draw')
+  if(j===2){
+   assert.equal(view(g,0).story.op,'read')
+   assert.ok(!g.question&&!view(g,1).afterEffects)
+   for(const value of ['read','right'])g=play(JSON.parse(JSON.stringify(g)),'storyChoice',{value,expected:g.revision})
+   assert.equal(g.players[0].condition,'Amaldiçoado')
+  }
+  assert.equal(g.players[0].myth,1)
+ }
+ closed(g);assert.equal(g.bag.length,0);assert.equal(g.drawn.length,7)
+})
+test('Resolver um Pacto antes da ficha retoma o Acerto inclusive após recarga',()=>{
+ let g=setup()
+ const k=g.piles.monstros.find(k=>cards[k].tts===955100)
+ g.table.push({key:k,id:'cult',zone:'Mapa',spot:'Armazém',side:'back',damage:0})
+ g.tokens=[]
+ g=play(g,'myth')
+ assert.match(g.question.title,/Acerto de Contas/)
+ g=answer(g,'1')
+ assert.equal(g.tokens.length,0)
+ g=answer(g,'roll');g.steps[0].dice[0]=3;g=answer(JSON.parse(JSON.stringify(g)),'keep')
+ assert.equal(g.tokens.length,1)
+ assert.equal(g.tokens[0].spot,'Armazém')
+ assert.ok(!g.afterEffects&&!g.question)
+})

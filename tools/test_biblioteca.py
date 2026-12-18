@@ -67,6 +67,8 @@ class Library(unittest.TestCase):
         for n in [51800,51900,*range(589801,589807)]:
             self.assertEqual(cards[str(n)]['initialSide'],'Back')
             self.assertIn('Pacto Obscuro',cards[str(n)]['sides']['Back']['text'])
+        self.assertEqual([cards[str(n)]['ops'][0]['kind'] for n in range(589801,589807)],
+                         ['doom','sacrifice','devoured','alliance','destiny','clues'])
         if (DIR/'revisoes.json').exists():
             self.assertIn('Sonhos Sombrios',cards['991300']['sides']['Back']['text'])
             self.assertIn('Arpão',cards['991100']['sides']['Back']['text'])

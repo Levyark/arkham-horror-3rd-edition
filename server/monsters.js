@@ -118,7 +118,6 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  function reckon(g){
   const cultists=monsters(g).filter(c=>info(g,c).cultist)
   for(const c of cultists)queue(g,{type:'doom',spot:c.spot,id:c.id})
-  g.players.forEach((p,i)=>{if(!p.defeated&&kit.has(g,i,'Olhar de Innsmouth'))queue(g,{type:'reckonFocus',i})})
   return cultists.length?'Perdição dos cultistas · '+cultists.length:'Nenhum cultista no mapa'
  }
  function report(g,line){

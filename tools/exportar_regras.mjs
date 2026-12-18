@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { section, bandFor } from '../server/sections.js'
 import { headlines } from '../server/headlines.js'
+import { debts } from '../server/reckoning.js'
 
 const dir = new URL('../private/', import.meta.url)
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', dir), 'utf8'))
@@ -38,5 +39,10 @@ for (const key of game.decks.manchetes) {
   const {tts} = game.cards[key]
   if (headlines[tts]) programs.push({tts,spot:null,ops:[headlines[tts]]})
 }
+for (const key of game.decks.pactos) {
+  const {tts} = game.cards[key]
+  if (debts[tts]) programs.push({tts,spot:null,ops:[{op:'debt',kind:debts[tts]}]})
+}
 writeFileSync(new URL('biblioteca/programas.json', dir), JSON.stringify(programs))
 console.log(Object.keys(headlines).length, 'manchetes comuns com operações')
+console.log(Object.keys(debts).length, 'dívidas de Pacto')

@@ -104,7 +104,16 @@ function headline(g,tts){
  g.piles.manchetes=[k]
  return play(g,'draw',{deck:'manchetes'})
 }
-function reckon(g){g.phase=3;g.bag=[5];g.players[0].myth=0;return play(g,'myth')}
+function reckon(g){
+ g.phase=3;g.bag=[5];g.players[0].myth=0
+ g=play(g,'myth')
+ // Exercitar os mesmos percursos anteriores, com a ficha antes dos demais.
+ if(g.steps?.[0]?.type==='reckonOrder'){
+  assert.match(g.question.options[0][1],/Azathoth/)
+  g=choose(g,'0')
+ }
+ return g
+}
 test('Rumores 29 e 32 · vitrine, troca, contador, explosão e pagamento',()=>{
  let g=game()
  const price=view(g,0).table.find(c=>c.zone==='Vitrine').price

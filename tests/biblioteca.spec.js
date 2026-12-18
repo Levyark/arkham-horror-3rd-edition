@@ -23,6 +23,12 @@ test('Biblioteca offline · lados, programas, cenários, consulta e privacidade'
   await page.keyboard.press('Escape')
   await click('Verso')
   await expect(page.locator('.prose')).toContainText('Bens Iniciais')
+  await search.fill('589805')
+  await expect(page.locator('.prose')).toContainText('Pacto Obscuro')
+  await expect(page.locator('article')).not.toContainText('Destino Sombrio')
+  await click('Frente')
+  await expect(page.locator('.prose')).toContainText('Destino Sombrio')
+  await expect(page.locator('article')).toContainText('Operações do motor')
   await search.fill('#3')
   await expect(heading).toHaveText('#3 · Déjà Vu')
   await click('Verso')
@@ -54,7 +60,7 @@ test('Biblioteca offline · lados, programas, cenários, consulta e privacidade'
   await expect(page.locator('.warning')).toContainText('Wendy')
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth',390)
   await page.screenshot({path:'artifacts/biblioteca-celular.jpg',quality:90,fullPage:true})
-  for(const path of ['private/biblioteca/index.html','private/biblioteca/dados.js','biblioteca/arkham.sqlite']){
+  for(const path of ['private/biblioteca/index.html','private/biblioteca/dados.js','biblioteca/arkham.sqlite','private/biblioteca/tabletop.lua','private/manchetes.json']){
     const res=await request.get(baseURL+'/'+path)
     expect([400,403,404]).toContain(res.status())
   }

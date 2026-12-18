@@ -852,3 +852,70 @@ test('Pacto Obscuro · condição inicial, rerrolagem de Calvin, sigilo e retoma
   expect(log).toEqual([])
  }finally{for(const c of contexts)await c.close()}
 })
+function debtRoom(tts,setup=()=>{},seats=1){
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ return seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'calvin-wright',choice:1})
+  g.phase=3;g.bag=[5];g.table=g.table.filter(c=>c.zone!=='Mapa')
+  g.tokens=[]
+  for(const p of g.players)p.assets=[]
+  const pact=g.table.find(c=>cards[c.key].deck==='pactos')
+  const j=g.piles.pactos.findIndex(k=>cards[k].tts===tts)
+  if(j>=0)[pact.key,g.piles.pactos[j]]=[g.piles.pactos[j],pact.key]
+  g=apply(g,0,{a:'myth'})
+  g=apply(g,0,{a:'answer',nonce:g.question.nonce,value:'roll'})
+  g.steps[0].dice[0]=1
+  g=apply(g,0,{a:'answer',nonce:g.question.nonce,value:'keep'})
+  setup(g,decks,cards)
+  return g
+ },seats)
+}
+test('Destino Sombrio · seis retiradas extras, manchete intermediária e retorno ao Mito',async({page:p})=>{
+ const log=[];await errors(p,log)
+ const [s]=debtRoom(589805,(g,decks,cards)=>{
+  g.bag=[6,2,5,6,3,6]
+  g.piles.manchetes=[decks.manchetes.find(k=>cards[k].tts===589905)]
+ })
+ await resume(p,s)
+ const panel=p.locator('#modal')
+ await expect(panel).toContainText('Dívida revelada')
+ await click(p,'pick','0')
+ for(let n=1;n<=6;n++){
+  await expect(panel).toContainText('ficha '+n+' de 6')
+  if(n===3){
+   await p.reload()
+   await expect(panel).toContainText('ficha 3 de 6')
+   await expect(panel.locator('img.read')).toHaveAttribute('src',/^data:image/)
+   await shot(p,'pacto-destino')
+  }
+  await click(p,'pick','0')
+  if(n===2){
+   await click(p,'storyChoice','read')
+   await expect(panel).toContainText('Ficar amaldiçoado')
+   await click(p,'storyChoice','right')
+  }
+ }
+ await expect(p.locator('#tray')).toContainText('1/2 fichas')
+ await expect(p.locator('#tray')).toContainText('0 no repositório')
+ await expect(p.locator('#tray')).not.toContainText('Pactos Obscuros')
+ expect(log).toEqual([])
+})
+test('Conhecimento Proibido · escolha de pistas e devolução do Pacto',async({page:p})=>{
+ const log=[];await errors(p,log)
+ const [s]=debtRoom(589806,g=>{
+  g.track.Pistas=2;g.players[0].stats.Pistas=2;g.players[1].stats.Pistas=2
+ },2)
+ await resume(p,s)
+ await click(p,'pick','0')
+ await expect(p.locator('#modal')).toContainText('Descartar pistas · 0 de 3')
+ await click(p,'pick','2')
+ await expect(p.locator('#modal')).toContainText('Descartar pistas · 1 de 3')
+ await p.reload()
+ await expect(p.locator('#modal')).toContainText('Ficha do cenário · 1')
+ await click(p,'pick','1')
+ await expect(p.locator('#modal')).toContainText('Descartar pistas · 2 de 3')
+ await click(p,'pick','0')
+ await expect(p.locator('#tray')).toContainText('1/2 fichas')
+ await expect(p.locator('#feed')).toContainText('3 pista(s) descartada(s)')
+ expect(log).toEqual([])
+})

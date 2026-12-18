@@ -84,7 +84,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(q.pact){
    const {id,dice}=q.pact,card=g.table.find(c=>c.id===id)
    const rolled=dice.map((n,j)=>`<span class="pactDie" aria-label="Dado ${j+1} · ${n}">${n}</span>`).join('')
-   const tip=card.side==='front'?'Resolva a consequência impressa. A carta aguarda sua intervenção.': 'Esta rolagem não é um teste. Um resultado 1 revela a dívida após a confirmação.'
+   const tip=card.side==='front'?q.pact.resolving?'Resolva a etapa indicada antes de continuar.':'Confira a consequência impressa. A resolução guiada aplicará o efeito da carta.': 'Esta rolagem não é um teste. Um resultado 1 revela a dívida após a confirmação.'
    return [esc(q.title),`<div class="reader storyReader pactReader">${cardImage(card,'read')}<div>
     <p>${tip}</p><div class="row">${rolled}</div>
     ${q.options.map(([,label],j)=>btn('pick',esc(label),j,j?'wide':'wide primary')).join('')}

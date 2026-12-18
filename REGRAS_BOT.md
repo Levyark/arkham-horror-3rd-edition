@@ -202,3 +202,17 @@ A distância e a legalidade das rotas dependem do mapa vivo. Conservar as opçõ
 - **Acerto**. O dado do Pacto não é um teste. A janela de rerrolagem precede a revelação. A Voz do Mensageiro permite sofrer um horror para rerrolar qualquer subconjunto uma vez por rolagem. Distribuir a perda antes de rerrolar. Benção Sombria usa dois dados e afasta bênção e maldição. Interpretei um ou mais dados com resultado 1 como uma única revelação. Os demais jogadores aguardam sem ver os valores ou a carta.
 - **Cartas fora da seleção padrão**. Nos Pactos 51800 e 51900 Back também contém a instrução inicial. O Espectro Tétrico é Observador, engaja ao ser revelado e proíbe evadir, desengajar ou trocar de alvo. A Praga Virulenta causa perdas diretas. Detido, na face 27600 de Procurado, atrasa e manda descartar.
 - **Variantes do mod**. O Silas 991100 inclui o Arpão 991200, que usa uma mão, dá +3 Força ao atacar e permite trazer um monstro adjacente antes do ataque. O Peter promocional 991300 oferece Sonhos Sombrios no lugar de Andarilho. As duas fichas ficam distintas das escolhas na mesa base.
+### Escolha da ordem e resolução das seis dívidas
+
+Regra 204.12a–c. Na retirada, considerar ficha do cenário, códice e cartas dos investigadores. A mesa escolhe a ordem dos efeitos simultâneos. O líder registra a escolha compartilhada e os donos confirmam os custos pessoais. A pilha de continuações é interna, persiste ao reconectar e só volta à sequência anterior depois da resolução completa da carta atual. Não antecipar o conteúdo de uma dívida durante a escolha de ordem. Versos conferidos no [motor de Acerto](server/reckoning.js) e em [testes](tests/pactos.test.js).
+
+| CardID | Resolução após revelar |
+| --- | --- |
+| 589801 | Colocar três perdições no próprio espaço. Na rua, escolher destino adjacente para cada uma. Conferir a anomalia entre fichas. |
+| 589802 | Escolher outro investigador ativo para ser devorado. Sem outro investigador, não há alvo. |
+| 589803 | O próprio investigador é devorado. Regra 438.1 remete à derrota, independentemente de vida ou sanidade. Aplicar as consequências da derrota uma única vez. |
+| 589804 | Um monstro por espaço do bairro. Resolver aparecimentos antes de curar todos os monstros, inclusive os já presentes fora do bairro. Os engajados causam perdas ao investigador correspondente. Como a carta não manda realizar um ataque, a implementação não abre Patavinas por esse efeito. |
+| 589805 | Resolver seis retiradas extras em sequência. A regra 204.4 conserva a obrigação mesmo depois de derrota. Não aumentar a contagem normal do turno. Resolver manchete, escolha, pagamento ou outro Acerto completamente antes de avançar. O Pacto revelado não dispara outra vez. |
+| 589806 | Descartar três pistas ao todo das fichas de investigadores ou do cenário. Descartar todas se houver menos de três. Com zero ou uma descartada, acrescentar uma perdição ao cenário. As pistas nas vizinhanças ficam no mapa. |
+
+A opção manual após a revelação mantém a face atual na mão. Após uma dívida resolvida, a carta volta ao baralho em posição aleatória. Em cada save, Face e Back são os nomes das imagens físicas. A consulta privada inicia o Pacto em Back e oferece Face para estudo.

@@ -301,6 +301,8 @@ test('Soro restaura a ficha, Olhar oferece custo e a Bagagem não vaza o conteú
  assert.ok(!get(g,'Soro Misterioso'))
  g.phase=3;g.bag=[5]
  g=play(g,'myth')
+ assert.match(g.question.title,/Acerto de Contas/)
+ g=answer(g,{value:'0'})
  assert.match(g.question.title,/Innsmouth/)
  g=answer(g,{value:'Força'})
  assert.equal(g.players[0].focus.length,2)

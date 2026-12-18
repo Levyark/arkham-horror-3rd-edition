@@ -1,9 +1,10 @@
+import {debts} from './reckoning.js'
 import {emit} from './effects.js'
 import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -84,6 +85,12 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
   delete t.answer
   const count=kit.has(g,i,'Benção Sombria')?2:1
   const prompt=(title,options)=>ask(g,t,{seat:i,type:'pick',personal:true,title,options,pact:{id:c.id,dice:t.dice||[]}})
+  if(choice==='resolve'){
+   const kind=debts[cards[c.key].tts]
+   check(kind&&c.side==='front'&&t.dice?.includes(1),'A dívida continua oculta.')
+   g.steps.unshift({type:'debt',kind,i,id:c.id})
+   return
+  }
   if(choice==='roll')t.dice=Array.from({length:count},()=>randomInt(1,7))
   if(!t.dice)return prompt('Pacto Obscuro · Acerto de Contas',[
    ['roll',count===2?'Benção Sombria · rolar 2 dados':'Rolar 1 dado'],['manual','Resolver manualmente']])
@@ -100,7 +107,7 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
   if(choice==='keep'){
    if(!t.dice.includes(1))return
    c.side='front'
-   return prompt('Dívida revelada · resolva o texto na mesa',[['done','Continuar com a carta revelada na mão']])
+   return prompt('Dívida revelada',[['resolve','Resolver a dívida'],['done','Continuar manualmente']])
   }
   const options=[['keep',t.dice.includes(1)?'Aceitar o resultado e revelar a dívida':'Manter o Pacto oculto']]
   if(!t.used&&kit.has(g,i,'A Voz do Mensageiro')){
@@ -114,6 +121,9 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
+   if(t.type==='debt'){reckoner.debt(g,t,ask);continue}
+   if(t.type==='pactHarm'){reckoner.harm(g,t);continue}
    if(t.type==='pact'){pact(g,t);continue}
    if(t.type==='doomOrder'){
     const options=t.orders.map(({order,diverted},j)=>[j,order.join(' → ')+' · '+diverted+' para a ficha do cenário'])
@@ -142,10 +152,10 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
    if(t.type==='mist'){
     if(t.answer===undefined){ask(g,t,{seat:t.i,personal:true,type:'pick',title:t.token==null?'Atraída pelas Brumas · antes da compra':'Atraída pelas Brumas · '+g.lastMythName,
      options:[['replace','Sofrer 1 horror direto e colocar 1 perdição'],['normal',t.token==null?'Comprar e resolver a ficha':'Resolver a ficha']]});break}
-    if(t.answer==='normal')g.log.push({i:t.i,text:resolveMyth(g,t.i,t.token)})
+    if(t.answer==='normal')g.log.push({i:t.i,text:resolveMyth(g,t.i,t.token,t.extra)})
     else{
      const p=g.players[t.i]
-     if(t.token==null)p.myth=(p.myth||0)+1
+     if(t.token==null&&!t.extra)p.myth=(p.myth||0)+1
      else g.mythDetail='Efeito substituído'
      doom(g,p.spot);harm(g,t.i,0,1,'Atraída pelas Brumas',{direct:true})
     }
@@ -236,7 +246,7 @@ export function decisions({draw,cards,useCard,resolveMyth,finishEvent,partner,ru
     }
     return q.title+' · '+option[1]
    }
-   if([...social,'molly','mist','effects','rumor','payRumor','pact'].includes(t.type))t.answer=m.value
+   if([...social,'molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true
     if(m.value){
