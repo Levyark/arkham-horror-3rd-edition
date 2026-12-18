@@ -482,7 +482,7 @@ document.addEventListener('click',async e=>{
  case 'open':return open(v)
  case 'injury':send('injury',{damage:+$('damage').value,horror:+$('horror').value,direct:fx.collect().direct});return close()
  case 'pick':return send('answer',{nonce:g.question.nonce,value:g.question.options[+v][0]})
- case 'shield':return send('answer',{nonce:g.question.nonce,accept:v==='yes',...fx.collect()})
+ case 'shield':case 'holdDarkness':return send('answer',{nonce:g.question.nonce,accept:v==='yes',...fx.collect()})
  case 'allocate':return send('answer',{nonce:g.question.nonce,cancelAttack:v==='cancel',...fx.allocation(g)})
  case 'activate':return (g.resources.some(r=>r.id===v&&(r.cost||['bag','job'].includes(r.op)))?prepare:send)('activate',{id:v,...fx.collect(b.closest('.activation'))})
  case 'multiple':return send('reroll',fx.collect(b.closest('.multiple')))

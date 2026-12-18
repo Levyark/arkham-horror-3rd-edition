@@ -81,6 +81,12 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const q=g.question,p=g.players[i],rs=g.resources
   if(!q)return ['Decisão concluída','']
   if(q.type==='waiting')return ['Aguardando '+esc(g.players[q.seat].name),'O jogo continuará assim que a decisão for tomada.']
+  if(q.type==='holdDarkness')return [esc(q.title),`<div class="reader storyReader">
+   ${img(C.assets[q.title].image,'read')}
+   <div><small>ACERTO DE CONTAS</small><h3>${esc(q.target)}</h3>
+   <p>Teste Conhecimento −1 para impedir este efeito até o fim da fase do Mito. Uma mão e um uso por rodada.</p>
+   ${pay(p,rs.find(r=>r.op==='holdDarkness'))}
+   ${btn('holdDarkness','Conjurar','yes','primary wide')}${btn('holdDarkness','Deixar o efeito acontecer','no','wide')}</div></div>`]
   if(q.pact){
    const {id,dice}=q.pact,card=g.table.find(c=>c.id===id)
    const rolled=dice.map((n,j)=>`<span class="pactDie" aria-label="Dado ${j+1} · ${n}">${n}</span>`).join('')

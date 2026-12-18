@@ -210,6 +210,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Sigilo em 80378ca. O Acerto de Contas permite escolher a ordem dos efeitos presentes. Uma fila privada guarda as continuações enquanto outro evento, teste ou decisão é resolvido. O servidor executa as seis dívidas das cartas 589801–589806 e mantém a alternativa manual. Há um registro de cada efeito no índice offline e em Lua. Pactos retornam ao baralho em posição aleatória.
 - 114 testes Node, oito de biblioteca e Lua passaram. Passaram os três casos Chrome de Pacto com sigilo, rerrolagem, devolução, pistas e Destino Sombrio interrompido por uma manchete e uma recarga. Captura em artifacts/pacto-destino.jpg. Três testes antigos passaram a selecionar explicitamente a ordem usada antes. Próximo passo, reação do Padre Mateo ao efeito escolhido e regressão conjunta.
 
+## Retomada · Feitiço do Padre Mateo e cobertura no Chrome
+
+- Dívidas em fc644c3. Manter a Escuridão Afastada (706500) reage à fonte escolhida de Acerto. A oferta é privada, a recusa mantém o uso e o sucesso impede essa fonte pelo resto do Mito. Mão, Conhecimento −1, pagamento e duração conferidos na errata. Detalhes e ressalva de simultaneidade em REGRAS_BOT.md.
+- Passaram 116 testes Node, 37 Playwright no Chrome e npm.cmd run browser com dois tamanhos de tela, reconexão e encerramento. Os seis Pactos têm casos no navegador. Captura conferida em artifacts/mateo-acerto.jpg. O banco de partidas foi mantido separado.
+- Em seguida, conferir diretamente nas imagens os 24 eventos e os 40 encontros de bairro do cenário. Já guardadas em revisoes.json as primeiras doze correções, IDs 1706–1711 e 1910–1915. Recompilar a base após o lote.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

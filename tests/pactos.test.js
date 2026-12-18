@@ -184,3 +184,58 @@ test('Resolver um Pacto antes da ficha retoma o Acerto inclusive após recarga',
  assert.equal(g.tokens[0].spot,'Armazém')
  assert.ok(!g.afterEffects&&!g.question)
 })
+function mateo(another=false){
+ let g=lobby('MATEO')
+ join(g,'A')
+ g=play(g,'hero',{hero:'padre-mateo',choice:0})
+ if(another){
+  join(g,'C')
+  g=apply(g,1,{a:'hero',hero:'calvin-wright',choice:1})
+ }
+ g=play(g,'start')
+ g.tokens=[];g.phase=3;g.bag=[5,5]
+ return play(g,'myth')
+}
+test('Manter a Escuridão Afastada · custo, mãos, sucesso até o fim do Mito e falha',()=>{
+ for(const hits of [0,1]){
+  let g=mateo()
+  assert.equal(g.question.type,'holdDarkness')
+  const p=g.players[0]
+  assert.throws(()=>play(g,'answer',{nonce:g.question.nonce,accept:true,loot:2}))
+  g=play(g,'answer',{nonce:g.question.nonce,accept:true,loot:hits})
+  assert.equal(g.test.ability.op,'holdDarkness')
+  assert.equal(g.roll.skill,'Conhecimento')
+  assert.equal(g.roll.mod,-1)
+  assert.equal(g.liveRoll.hands,1)
+  assert.equal(g.players[0].stats.Espólios,p.stats.Espólios-hits)
+  assert.equal(g.players[0].stats.Sanidade,p.stats.Sanidade-1+hits)
+  assert.deepEqual(g.players[0].used,[])
+  g.roll.hits=hits
+  g=play(JSON.parse(JSON.stringify(g)),'resolve')
+  assert.ok(!g.test&&!g.question)
+  assert.equal(g.tokens.length,hits?0:2)
+  g=play(g,'myth')
+  assert.equal(g.tokens.length,hits?0:4)
+  assert.ok(!g.question)
+  g=play(g,'phase')
+  assert.ok(!g.blockedReckon)
+ }
+})
+test('Padre Mateo deixa passar a ficha, impede a dívida de outro jogador e não expõe o verso',()=>{
+ let g=mateo(true)
+ assert.match(g.question.title,/qual efeito/)
+ g=answer(g,'0')
+ assert.match(g.question.target,/Azathoth/)
+ g=play(g,'answer',{nonce:g.question.nonce,accept:false})
+ assert.equal(g.tokens.length,2)
+ assert.match(g.question.target,/Pacto/)
+ assert.equal(view(g,1).question.type,'waiting')
+ g=play(g,'answer',{nonce:g.question.nonce,accept:true,loot:1})
+ g.roll.hits=1
+ g=play(g,'resolve')
+ assert.equal(pact(g).side,'back')
+ assert.ok(!g.question)
+ g=play(g,'myth')
+ assert.ok(!g.question)
+ assert.equal(g.tokens.length,4)
+})

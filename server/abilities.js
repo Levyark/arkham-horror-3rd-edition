@@ -317,12 +317,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const witch=list(g,i).find(r=>r.op==='repeat'&&!r.spent)
   if(n&&witch){p.stats.Espólios++;kit.state(g,i,witch).roundUsed=g.round}
  }
- function cast(g,i,m,shield=false){
+ function cast(g,i,m,reaction=null){
   const r=get(g,i,m.id),p=g.players[i]
-  check(r?.cost&&((shield&&r.op==='shield'&&!r.spent)||(!shield&&r.op!=='shield'&&canUse(g,i,r))),'Feitiço indisponível.')
+  check(r?.cost&&(reaction?r.op===reaction&&!r.spent:!['shield','holdDarkness'].includes(r.op)&&canUse(g,i,r)),'Feitiço indisponível.')
   const enemy=targets(g,i,r).find(c=>c.id===m.target)
   if(['bind','wither','storm','boost'].includes(r.op))check(enemy,'Escolha um alvo válido.')
-  if(!shield&&r.op!=='assist')spend(g,i,actionName(r),r.op==='wither')
+  if(!reaction&&r.op!=='assist')spend(g,i,actionName(r),r.op==='wither')
   const loot=m.loot??0
   check(loot<=r.cost)
   spendLoot(g,i,loot)
@@ -338,12 +338,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const {i,op}=t,p=g.players[i],r=get(g,i,t.id)
   if(!r)return
   const enemy=creatures.monsters(g).find(c=>c.id===t.target)
-  let mod=t.bonus-Number(['wither','assist','boost','heal','tempest','summon'].includes(op))
+  let mod=t.bonus-Number(['wither','assist','boost','heal','tempest','summon','holdDarkness'].includes(op))
   if(op==='bind')mod+=creatures.info(g,enemy).evade
   if(op==='storm')mod+=creatures.info(g,enemy).attack
   if(op==='mist')mod+=Math.min(...creatures.engaged(g,i).map(c=>creatures.info(g,c).evade))
   trigger(g,i,'cast')
-  const interrupt=['assist','shield','boost'].includes(op)
+  const interrupt=['assist','shield','boost','holdDarkness'].includes(op)
   if(interrupt){
    // Guarde a rolagem original e seus custos fora da vista dos clientes.
    g.suspended={roll:g.roll??null,liveRoll:g.liveRoll??null,test:g.test??null,steps:g.steps,skip:t.skip,spell:r}
@@ -367,6 +367,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   g.test=s.test;g.roll=s.roll;g.liveRoll=s.liveRoll;g.steps.push(...s.steps);g.suspended=null
   if(op==='assist'){
    g.roll.extra=(g.roll.extra||0)+hits;score(g)
+  }else if(op==='holdDarkness'&&hits&&!cancel){
+   const pending=s.steps[0]
+   check(pending?.type==='reckonEffect','Acerto de Contas indisponível.')
+   ;(g.blockedReckon??=[]).push(pending.effect.source)
+   g.log.push({i,text:'Manter a Escuridão Afastada · impediu '+pending.effect.title+' nesta fase do Mito'})
   }else if(op==='shield'){
    const harm=s.steps[0]
    harm.damage=Math.max(0,harm.damage-hits)

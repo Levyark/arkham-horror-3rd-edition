@@ -22,8 +22,10 @@ export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,
    const s=p.gear?.['Até o Fim dos Tempos']
    if(s&&(s.damage||s.horror))add('heal','Até o Fim dos Tempos')
   }
-  if(effects.length)creatures.queue(g,{type:'reckonOrder',effects})
-  return effects.length?effects.length+' efeito(s) de Acerto de Contas':'Sem efeito pendente'
+  for(const e of effects)e.source=e.kind+'|'+(e.id??e.i??'')
+  const active=effects.filter(e=>!g.blockedReckon?.includes(e.source))
+  if(active.length)creatures.queue(g,{type:'reckonOrder',effects:active})
+  return active.length?active.length+' efeito(s) de Acerto de Contas':'Sem efeito pendente'
  }
  function suspend(g,...later){
   if(later.length||g.steps.length)(g.afterEffects??=[]).push([...later,...g.steps.splice(0)])
@@ -40,7 +42,15 @@ export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,
   }
   const [effect]=choices.splice(Number(t.answer||0),1)
   if(choices.length)suspend(g,{type:'reckonOrder',effects:choices})
-  const {kind,i,id}=effect,p=g.players[i]
+  g.steps.unshift({type:'reckonEffect',effect})
+ }
+ function execute(g,t,ask){
+  const {kind,i,id,source,title}=t.effect,p=g.players[i]
+  if(g.blockedReckon?.includes(source)||i!=null&&p.defeated)return
+  if(!t.checked){
+   const seat=g.players.findIndex((q,j)=>!q.defeated&&kit.list(g,j).some(r=>r.op==='holdDarkness'&&!r.spent))
+   if(seat>=0)return ask(g,t,{type:'holdDarkness',seat,personal:true,title:'Manter a Escuridão Afastada',target:title})
+  }
   switch(kind){
   case 'scenario':creatures.reckon(g);break
   case 'rumor':rumor.reckon(g);break
@@ -137,5 +147,5 @@ export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,
   // Não é a etapa de ataque. Não acionar Patavinas por este efeito.
   g.steps.unshift({type:'harm',id:c.id,i:t.i,source:cards[c.key].name,damage,horror})
  }
- return {begin,order,debt,harm}
+ return {begin,order,execute,debt,harm}
 }

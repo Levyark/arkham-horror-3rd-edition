@@ -182,6 +182,7 @@ function startTurn(g){
 }
 function advance(g){
  g.liveRoll=null;g.triggers={}
+ delete g.blockedReckon
  g.phase=(g.phase+1)%4;g.done=[];g.turn=g.leader
  if(!g.phase){
   check(!g.auto||!g.players.some(p=>p.defeated),'Escolha o próximo investigador na ficha do jogador derrotado.')
@@ -641,7 +642,7 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i){
- const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,triggers,liveRoll,suspended,...visible}=g
+ const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,...visible}=g
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null

@@ -108,11 +108,12 @@ for(const [n,op,cost,hands,hint,when='action'] of [
  ['Perda de Vigor','boost',1,1,'Some sucessos de Conhecimento −1 ao ataque.','attack'],
  ['Viagem Astral','travel',1,1,'Mova dois espaços mais um por sucesso.'],
  ['Proteção de Pele|Proteção da Pele','shield',1,1,'Previna dano com um teste de Conhecimento.','harm'],
+ ['Manter a Escuridão Afastada','holdDarkness',1,1,'Antes de um Acerto de Contas, teste Conhecimento −1 para impedir o efeito até o fim desta fase do Mito.','reckoning'],
  ['Encontrar Portal','portal',2,0,'Se passar, escolha um espaço com perdição.'],
  ['Palavras de Cura','heal',1,2,'Conhecimento −1 para curar neste espaço.'],
  ["Névoas de R'lyeh|Névoas de R’lyeh",'mist',1,0,'Use Conhecimento ao evadir.','evade'],
  ['Tempestade de Espíritos','storm',1,0,'Use Conhecimento ao atacar.','attack']
-])rule(n,hint,{op,when,cost,hands,once:op==='assist'||op==='shield'})
+])rule(n,hint,{op,when,cost,hands,once:['assist','shield','holdDarkness'].includes(op)})
 
 rule('Rede de Pesca','Associe a um monstro aqui. Ele fica exausto até ser derrotado.',{when:'turn',op:'net'})
 rule('Câmera Espiritual','Em vez de uma retirada, gaste dois espólios para fazer aparecer uma pista no topo.',{when:'myth',op:'camera',once:true})

@@ -122,6 +122,7 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,p
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
    if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
+   if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);continue}
    if(t.type==='debt'){reckoner.debt(g,t,ask);continue}
    if(t.type==='pactHarm'){reckoner.harm(g,t);continue}
    if(t.type==='pact'){pact(g,t);continue}
@@ -275,8 +276,13 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,p
   }
   if(q.type==='shield'){
    t.declined=[...(t.declined||[]),i]
-   if(m.accept)cast(g,i,{...m,id:kit.list(g,i).find(r=>r.op==='shield'&&!r.spent)?.id},true)
+   if(m.accept)cast(g,i,{...m,id:kit.list(g,i).find(r=>r.op==='shield'&&!r.spent)?.id},'shield')
    return m.accept?'Teste de proteção':'Proteção dispensada'
+  }
+  if(q.type==='holdDarkness'){
+   t.checked=true
+   if(m.accept)cast(g,i,{...m,id:kit.list(g,i).find(r=>r.op==='holdDarkness'&&!r.spent)?.id},'holdDarkness')
+   return q.title+' · '+(m.accept?'conjurar contra ':'passou em ')+q.target
   }
   g.steps.shift()
   allocate(g,t,m)
