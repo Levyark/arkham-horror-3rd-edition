@@ -272,6 +272,13 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Conferidos nas imagens os tipos, atributos e ícones de mãos, horror, vida e sanidade das 100 frentes de bens iniciais. Faltavam atributos em 87 transcrições do catálogo. tools/bens.py registra a leitura e a compilação preserva asset original e anota verifiedHeader. São 20 bens com mãos, 11 com horror e 19 com capacidades impressas. O corpo dos efeitos ainda demanda verificação separada.
 - Base recompilada, 14 testes de consistência de dados passaram. 224 imagens em revisoes.json e 810 imagens únicas ainda com OCR como fonte principal. Dessas, 206 de códice. Estudar #53–60 a seguir. #61 já foi conferida.
 
+## Retomada · Base unificada e O Silêncio de Tsathoggua
+
+- Registrar todo aprendizado na base a cada lote. A fonte de anotações é [REGRAS_BOT.md](REGRAS_BOT.md), com consulta e atualização descritas em [BIBLIOTECA.md](BIBLIOTECA.md#base-de-conhecimento). O índice local `knowledge` foi incorporado ao SQLite e ao JSON. Os testes verificam a assinatura do caderno, os vínculos com cartas e cenários, as fontes, as 11 erratas do proprietário e a busca textual. Uma anotação antiga permanece com estado de anotação até revisão.
+- Foram reunidos 3.351 registros, entre eles 2.686 faces, 100 cabeçalhos, 65 páginas de manuais, 158 verbetes, seis referências, 13 preparações, 103 sínteses do arquivo e 220 entradas do caderno. A contagem inclui material em OCR e várias fontes para uma mesma regra.
+- Estudadas #53 a #60, suas duas rotas de vitória, as cores dos marcadores, as duas pontes, a remoção de peças do mapa e o Acerto de Contas. A permissão de gastar zero pistas na #57 continua em aberto. A consulta pelo CardID 26800 localiza essa dúvida e a remissão ao Guia 491.3b.
+- Compilação concluída e 17 testes de consistência aprovados. 239 imagens em revisoes.json. Restam 795 imagens únicas com fonte OCR, sendo 191 de códice, 301 eventos, 219 encontros, 60 anomalias e 24 terrores. Prosseguir com Tiranos da Ruína, #62 a #75. Sem alterações na mesa.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

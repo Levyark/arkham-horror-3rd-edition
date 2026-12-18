@@ -8,6 +8,7 @@ from biblioteca import DIR, IMAGES, ROOT, SOURCE, collect, read
 from erratas import IDS
 from preparo import TOKEN_KEYS
 from trechos import test_skills, validate_review
+from conhecimento import NOTEBOOK, digest, links, notebook
 
 class Library(unittest.TestCase):
     @classmethod
@@ -229,6 +230,70 @@ class Library(unittest.TestCase):
         self.assertIn('cada espaço',archive[41]['sides']['Back']['text'])
         self.assertIn('cada monstro',archive[52]['sides']['Face']['text'])
         self.assertIn('[Determinação]−1',archive[50]['sides']['Face']['text'])
+
+    def test_knowledge(self):
+        sql=self.db.execute
+        kb=self.book['knowledge']
+        original=NOTEBOOK.read_text('utf8')
+        self.assertEqual(kb['notebookSha256'],digest(original))
+        self.assertEqual(sql("select value from meta where key='notebook_sha256'").fetchone(),(digest(original),))
+        notes={'L'+str(i):(title,body,status) for i,title,body,status in notebook(original)}
+        rows=sql("select locator,title,body,status from knowledge where kind='caderno'")
+        self.assertEqual({loc:(title,body,status) for loc,title,body,status in rows},notes)
+        entries={r['id']:r for r in kb['entries']}
+        self.assertEqual(len(entries),len(kb['entries']))
+        self.assertEqual(kb['totals'],dict(sql('select kind,count(*) from knowledge group by kind')))
+        self.assertEqual(len(entries),sum(kb['totals'].values()))
+        self.assertEqual(kb['ocrImages'],sql("select count(distinct image) from sides where source='OCR'").fetchone()[0])
+        self.assertEqual(Counter(r['status'] for r in entries.values())['errata_proprietario'],11)
+        self.assertEqual(kb['totals']['cabecalho'],100)
+        self.assertEqual(kb['totals']['carta'],2686)
+        for key,kind,status,title,body,source,locator,signature in sql(
+                'select id,kind,status,title,body,source,locator,digest from knowledge'):
+            r=entries[key]
+            self.assertEqual((kind,status,title,source,locator,signature),
+                (r['kind'],r['status'],r['title'],r['source'],r['locator'],r['digest']))
+            self.assertEqual(digest(body),signature)
+            if 'text' in r:
+                self.assertEqual(body,r['text'])
+        self.assertEqual({k for k, in sql('select id from knowledge_search')},set(entries))
+        hits=sql("""select k.locator from knowledge_search f join knowledge k on k.id=f.id
+                    join knowledge_cards c on c.entry=k.id where knowledge_search match '"Melodia Cativante"'
+                    and k.kind='caderno' and c.tts=706900""")
+        self.assertGreaterEqual(len(hits.fetchall()),2)
+
+    def test_knowledge_links(self):
+        arc={32:3200,33:3300,34:3400,35:3500}
+        self.assertEqual(links('Guia 491.3b, #32 a #35 e 706900.',arc,{706900}),{*arc.values(),706900})
+        self.assertFalse(links('Guia 491.706900, 706900.8 e 32.',arc,{706900,3200}))
+        with self.assertRaises(ValueError):
+            links('#35 a #32',arc,set())
+        sql=self.db.execute
+        refs={(r['id'],n,'mencao') for r in self.book['knowledge']['entries'] for n in r['mentions']}
+        refs.update((r['id'],r['tts'],'origem') for r in self.book['knowledge']['entries'] if 'tts' in r)
+        self.assertEqual(refs,set(sql('select entry,tts,relation from knowledge_cards')))
+        self.assertEqual({(r['id'],s) for r in self.book['knowledge']['entries'] for s in r['scenarios']},
+                         set(sql('select entry,scenario from knowledge_scenarios')))
+
+    def test_tsathoggua(self):
+        scene=self.book['scenarios']['o-silencio-de-tsathoggua']
+        self.assertEqual(scene['codex'],[2,53,54])
+        self.assertEqual({(e['from_node'],e['to_node']) for e in scene['board']['map_edges']
+                          if e['street_type']=='Rua com ponte'},
+                         {('Distrito Comercial','Universidade do Miskatonic'),('Zona Norte','Distrito Comercial')})
+        archive={c['number']:c for c in self.book['cards'].values() if 'number' in c}
+        for i in range(53,61):
+            self.assertTrue(archive[i]['notes'])
+        if (DIR/'revisoes.json').exists():
+            self.assertEqual([r['target'] for r in archive[53]['citations']],[57,59])
+            self.assertEqual([r['target'] for r in archive[59]['citations']],[60,58])
+            for n,symbol in [(55,'Observação'),(56,'Determinação'),(57,'Pista')]:
+                self.assertIn('['+symbol+']',archive[n]['sides']['Face']['text'])
+            self.assertNotIn('[Conhecimento]',archive[57]['sides']['Face']['text'])
+        self.assertTrue(self.db.execute("""select k.id from knowledge k
+            join knowledge_cards c on c.entry=k.id join knowledge_scenarios s on s.entry=k.id
+            where c.tts=26800 and s.scenario='o-silencio-de-tsathoggua' and k.status='duvida'
+              and k.body like '%491.3b%'""").fetchone())
 
     def test_starting_asset_headers(self):
         from bens import TYPES,verify_header

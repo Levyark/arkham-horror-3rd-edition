@@ -8,6 +8,7 @@ import sqlite3
 from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, ECHO_TESTS, citations
 from bens import verify_header
+import conhecimento
 from fontes import Sources, SHEETS
 from preparo import event_groups
 from banquete import ARCHIVE_AREAS, encounter
@@ -228,7 +229,7 @@ def compile_library():
         temp.unlink()
     db = sqlite3.connect(temp)
     try:
-        db.executescript(SCHEMA)
+        db.executescript(SCHEMA+conhecimento.SCHEMA)
         db.execute('INSERT INTO meta VALUES(?,?)',('sha256',inv['sha256']))
         images = {k:load_image(k,v,db) for k,v in inv['faces'].items()}
         for k,scene in src.scenarios.items():
@@ -259,6 +260,8 @@ def compile_library():
         db.executemany('INSERT INTO glossary VALUES(:id,:term,:definition)',rules['glossary'])
         for dataset,records in src.db.items():
             db.executemany('INSERT INTO sources VALUES(?,?,?)',[(dataset,i,encode(r)) for i,r in enumerate(records)])
+        study=conhecimento.build(db,cards,src.scenarios,rules)
+        print('Conhecimento',study['totals'],'· OCR a conferir',study['ocrImages'])
         db.commit()
         assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
@@ -266,7 +269,7 @@ def compile_library():
         print('Trechos, programas',db.execute('SELECT count(*), count(program) FROM sections').fetchone())
         portable = dict(version=1,sha256=inv['sha256'],cards=cards,scenarios=src.scenarios,areas=src.areas,
                         instances=inv['instances'],rules=rules)
-        save(DIR/'biblioteca.json',portable)
+        save(DIR/'biblioteca.json',dict(portable,knowledge=study))
         save(ROOT/'manchetes.json',{n:c['name'] for n,c in cards.items() if c['kind']=='manchete'})
         offline_view(portable,db)
         export_tabletop(portable)

@@ -29,6 +29,33 @@ SELECT number,side,target,context FROM citations WHERE number=134;
 SELECT tts,space,doom FROM events WHERE tts=39610;
 ```
 
+## Base de conhecimento
+
+O índice `knowledge` reúne as faces, os cabeçalhos conferidos separadamente, as páginas dos manuais, os verbetes, as referências, o preparo dos cenários, as sínteses do arquivo e as anotações de [REGRAS_BOT.md](REGRAS_BOT.md). Cada registro informa conteúdo, origem, localização, estado e assinatura SHA-256 do texto. Uma linha de tabela do caderno leva o respectivo cabeçalho. A posição no caderno pode mudar sem alterar o identificador se o título e a anotação permanecerem iguais.
+
+| Consulta | Significado |
+| --- | --- |
+| `knowledge_cards` | `origem` identifica a carta descrita. `mencao` é uma remissão, inclusive por número do arquivo, CardID ou nome composto exato de bem inicial sem homônimo. |
+| `knowledge_scenarios` | Associação ao cenário pela preparação, pelo tópico ou pelas cartas vinculadas. Uma relação cruzada pode incluir mais de um cenário. |
+| `knowledge_search` | Busca por título e texto, inclusive observações e perguntas, sem exigir acentos. |
+| JSON `knowledge.entries` | Índice portátil. As faces ficam em `cards` e as fontes dos livros em `rules`. As demais entradas levam `text`. Há totais por tipo, quantidade de imagens ainda em OCR e assinatura do caderno. |
+
+Para estudar Ciência Alienígena (#57), inclusive as dúvidas, abra o SQLite em leitura e consulte
+
+```sql
+SELECT k.kind, k.status, c.relation, k.source, k.locator, k.body
+FROM knowledge k JOIN knowledge_cards c ON c.entry = k.id
+WHERE c.tts = 26800 ORDER BY c.relation DESC, k.kind, k.locator;
+
+SELECT k.title, k.status, k.locator, k.body
+FROM knowledge_search f JOIN knowledge k ON k.id = f.id
+WHERE knowledge_search MATCH '"Elite"' ORDER BY rank;
+```
+
+**Rotina de estudo**. Salve a leitura da imagem pela chave em `private/biblioteca/revisoes.json`, a síntese numerada em [tools/arquivo.py](tools/arquivo.py) e o raciocínio no caderno com a referência da carta e do manual. Registre cada questão ou interpretação em linha separada. Use os prefixos `- **Dúvida**.`, `- **Interpretação**.`, `- **Hipótese**.`, `- **Convenção**.`, `- **Regra da mesa**.` ou `- **Síntese**.`. As demais linhas recebem `anotacao` por padrão. A indicação `revisao_parcial` cobre apenas os campos do cabeçalho. A leitura conferida de uma face não valida uma conclusão sobre a regra.
+
+Recompile com `python -X utf8 tools/compilar.py` e confira com `python -X utf8 tools/test_biblioteca.py` a cada lote. Registre o avanço em [PROGRESS.md](PROGRESS.md). Alterações diretas em SQLite e no JSON compilado se perdem na recompilação. Preserve as revisões privadas junto ao acervo local. Os arquivos derivados e as imagens ficam fora do Git.
+
 ## Retomada no Windows
 
 1. Preservar **private/biblioteca/revisoes.json**, **private/erratas.json**, as onze imagens de correção em private/art, os arquivos JSON privados do jogo e os originais do mod e acervo. Tudo isso fica fora do Git. Os scripts consultam AH_TTS, AH_SAVE e AH_ACERVO se definidos. O save de referência é o v8. O teste de inventário confere também as versões v9 no mesmo diretório.
