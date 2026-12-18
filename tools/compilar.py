@@ -7,6 +7,7 @@ import sqlite3
 from biblioteca import DIR, ROOT, SOURCE, read, save
 from arquivo import TITLES, NOTES, citations
 from fontes import Sources, SHEETS
+from preparo import event_groups
 from trechos import split, hints, test_skills, validate_review
 from tabletop import export as export_tabletop
 
@@ -221,6 +222,9 @@ def compile_library():
                 db.execute('INSERT INTO instances VALUES(?,?,?,?,?,?,?)',
                     (row['path'],n,row['guid'],row['name'],encode(row['parents']),row['notes'],row['description']))
         assert not programs, list(programs)
+        event_groups(src.scenarios,src.areas,cards)
+        db.executemany('UPDATE scenarios SET data=? WHERE id=?',
+                       [(encode(scene),key) for key,scene in src.scenarios.items()])
         db.executemany('INSERT INTO citations VALUES(?,?,?,?)',
             [(card['number'],c['side'],c['target'],c['context']) for card in cards.values()
              for c in card.get('citations',[])])

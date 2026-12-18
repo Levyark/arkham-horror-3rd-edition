@@ -228,6 +228,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - O compilador confere também dinheiro ganho e perdido, efeitos por sucesso, danos, horrores e quantidades das curas. Cobertas as exceções de venda, aposta, alternativa de espólio e cesta de frutas. Um bloqueio de escrita no Windows interrompeu a troca de tabletop.lua. Nova compilação finalizada, nove testes da base e Lua passaram.
 - Próxima etapa, revisar os 26 lados únicos das 24 fichas de cenário. As três cópias físicas de Azathoth têm imagens idênticas. O repositório e os símbolos do mapa não são transcritos corretamente pelo OCR sozinho.
 
+## Retomada · Fichas de cenário e preparação em Lua
+
+- Trechos de Azathoth em b3af952. Conferidas as 26 imagens únicas de cenário, 48 lados físicos. Correções locais em tools/preparo.py, sem tocar no acervo nem no script do mod. Em Tiranos da Ruína prevalece Hospedaria Gilman como início e o Híbrido no Recife. Oito perdições no mapa de Ithaqua. Onze rotas ajustadas com base nos símbolos da fonte AHRDIcons. Decisões no REGRAS_BOT.md.
+- Versão 3 de tabletop.lua com preparo(chave). 308 eventos iniciais e 20 separados. Filtros na consulta de estudo para distinguir os dois grupos, revisão visual, OCR pendente e trechos guiados. Restaram 898 imagens distintas após a revisão dos cenários. Captura verificada em artifacts/biblioteca-preparo.jpg.
+- Passaram 118 testes do motor, dez da biblioteca, Lua com os 13 preparos e 38 Playwright no Chrome, inclusive o novo teste da Lanchonete. Durante a regressão, revisão de #10–12, #18–19 e #61 já anotada em revisoes.json. Próxima ação, conferir #13–17 e recompilar a biblioteca. Não confundir preparação portátil com cenário completo no servidor web.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

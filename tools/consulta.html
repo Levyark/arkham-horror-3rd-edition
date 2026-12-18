@@ -22,6 +22,11 @@ main{display:grid;min-height:0;grid-template-columns:clamp(270px,23vw,366px) min
 aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
 #filters{padding:16px;display:grid;gap:9px;border-bottom:1px solid var(--line)}
 input,select{width:100%}input::placeholder{color:var(--muted)}
+#selects{display:grid;gap:6px;min-width:0}#selects select{max-width:100%}
+.setup{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.setup button{color:var(--green);background:var(--panel)}
+.setup button:hover{color:var(--paper);background:#29443c}
+@media(max-width:720px){#stage{grid-column:1/-1}}
 #count,small{font-size:13px;color:var(--muted)}
 #results{min-height:0;overflow:auto;scrollbar-color:#547064 transparent}
 .entry{display:block;width:100%;border:0;text-align:left;border-bottom:1px solid #263b36;border-radius:0;background:transparent;padding:11px 16px}
@@ -62,7 +67,17 @@ summary{cursor:pointer;color:var(--gold)}summary+*{margin-top:10px}
 <aside>
  <div id="filters">
   <input type="search" id="search" placeholder="Nome, texto, # do arquivo ou CardID" aria-label="Buscar">
-  <section id="selects"><select id="kind" aria-label="Tipo"></select><select id="scene" aria-label="Cenário" style="margin-top:6px"></select></section>
+  <section id="selects">
+    <select id="kind" aria-label="Tipo"></select><select id="scene" aria-label="Cenário"></select>
+    <select id="stage" aria-label="Filtrar cartas">
+      <option value="">Todas as cartas</option>
+      <option value="pending">OCR a conferir</option>
+      <option value="reviewed">Revisão visual ou errata</option>
+      <option value="guided">Trechos guiados</option>
+      <option value="initial">Eventos da preparação</option>
+      <option value="reserve">Eventos separados</option>
+    </select>
+  </section>
   <div id="count" role="status"></div>
  </div>
  <div id="results" aria-label="Resultados"></div>
@@ -87,6 +102,7 @@ const references = [...rules.glossary.map(g=>({name:g.term,body:g.definition,ref
 for(const r of instances)(copies[r.tts]??=[]).push(r)
 for(const c of entries){
   if(c.number)archive[c.number]=c
+  if(c.event)c.groupKey=scenarios[c.scenario].eventGroups.reserve.includes(c.tts)?'reserve':'initial'
   c.search=normalize([c.tts,c.name,c.deck,c.kind,scenario(c),...Object.values(c.sides).flatMap(s=>[s.text,...s.hints,s.source]),...c.sections.flatMap(p=>[p.label,...p.skills.map(a=>a.name)]),...(c.notes||[])].join(' '))
 }
 entries.sort((a,b)=>(a.number||999)-(b.number||999)||byName(a,b)||a.tts-b.tts)
@@ -122,6 +138,7 @@ function jump(c){
   $('search').value=''
   $('kind').value=''
   $('scene').value=''
+  $('stage').value=''
   refresh()
   $('results').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
 }
@@ -158,6 +175,7 @@ function cardView(c){
   if(c.sides.Face.source==='errata'&&side==='Face')make(badges,'small','Imagem do proprietário')
   if(c.warning)make(copy,'p',c.warning,'note warning')
   if(c.event){
+    make(badges,'span',c.groupKey==='reserve'?'Separado na preparação':'Baralho inicial','label')
     make(copy,'p','Perdição do evento · '+c.event.doom.map(([place,n])=>place+' × '+n).join('   /   '),'note')
     make(copy,'small','Se estiver no topo do descarte, '+(c.event.doom.length===1?'o espaço instável é ':'os espaços instáveis são ')+c.event.doom.map(([place])=>place).join(' e ')+'.')
   }
@@ -200,7 +218,20 @@ function sceneView(s){
   make(panel,'p','Espaço inicial · '+s.space+'   /   '+d.mythos_total+' fichas no repositório   /   '+d.total_starting_doom+' perdições iniciais','note')
   const links=make(panel,'div',null,'row')
   button(links,'Abrir ficha',()=>jump(cards[s.tts]))
-  button(links,'Ver eventos',()=>{setMode('cards'); $('kind').value='evento'; $('scene').value=s.id; refresh()})
+  const events=(stage='')=>{
+    mode='cards';current=null;$('search').value=''
+    $('search').placeholder='Nome, texto, # do arquivo ou CardID'
+    $('kind').value='evento';$('scene').value=s.id;$('stage').value=stage
+    refresh()
+  }
+  button(links,'Ver eventos',()=>events())
+  const groups=make(panel,'div',null,'setup')
+  button(groups,'Baralho inicial · '+s.eventGroups.initial.length,()=>events('initial'))
+  if(s.eventGroups.reserve.length)button(groups,'Separados · '+s.eventGroups.reserve.length,()=>events('reserve'))
+  if(s.adjustments.length){
+    const notes=fold(panel,'Diferenças entre a ficha e o cadastro · '+s.adjustments.length)
+    for(const note of s.adjustments)make(notes,'p',note,'note')
+  }
   make(panel,'h3','Códice inicial')
   const start=make(panel,'div',null,'row')
   s.codex.forEach(n=>link(start,n))
@@ -240,28 +271,43 @@ function render(){
     make(panel,'p',current.body,'prose')
   }
 }
+function matchingSide(c){
+  const stage=$('stage').value
+  if(stage==='pending'||stage==='reviewed'){
+    return Object.keys(c.sides).find(k=>stage==='pending'?c.sides[k].source==='OCR':
+        ['revisão visual','leitura visual','errata'].includes(c.sides[k].source))
+  }
+  if(stage==='guided')return c.sections.some(p=>p.ops)?'Face':null
+  if(stage&&c.groupKey!==stage)return null
+  return c.initialSide||'Face'
+}
 function refresh(){
   for(const tab of ['cards','scenes','rules'])$(tab).setAttribute('aria-pressed',mode===tab)
   $('selects').hidden=mode!=='cards'
   const query=normalize($('search').value.trim())
   const type=$('kind').value, scene=$('scene').value
   if(mode==='cards'){
-    list=entries.filter(c=>(!type||c.kind===type)&&(!scene||c.scenario===scene||c.group===scene||
+    list=entries.filter(c=>matchingSide(c)&&(!type||c.kind===type)&&(!scene||c.scenario===scene||c.group===scene||
+        (scene==='azatoth-se-aproxima'&&c.kind==='encontro'&&c.sections.some(p=>p.ops))||
         (c.number&&scenarios[scene].codex.includes(c.number))||
         (['anomalia','terror'].includes(c.kind)&&[scenarios[scene].setup.anomaly_deck,scenarios[scene].setup.terror_deck].includes(c.name)))
       &&(/^#\d+$/.test(query)?c.number===Number(query.slice(1)):c.search.includes(query)))
   }else if(mode==='rules')list=references.filter(r=>normalize([r.name,r.body,r.ref].join(' ')).includes(query))
   else list=sceneList.filter(s=>normalize([s.name,s.space,s.setup.story].join(' ')).includes(query))
   if(!list.includes(current))current=list[0]
-  if(mode==='cards'&&current)side=current.initialSide||'Face'
+  if(mode==='cards'&&current)side=matchingSide(current)
   $('count').textContent=list.length.toLocaleString('pt-BR')+(list.length===1?' resultado':' resultados')
+  if(mode==='cards'&&$('stage').value==='pending'){
+    const pending=new Set(list.flatMap(c=>Object.values(c.sides).filter(s=>s.source==='OCR').map(s=>s.image)))
+    $('count').textContent+=' · '+pending.size+(pending.size===1?' imagem':' imagens')
+  }
   const results=$('results')
   results.replaceChildren()
   results.scrollTop=0
   const fragment=document.createDocumentFragment()
   for(const c of list){
     const b=button(fragment,null,()=>{
-      current=c; side=c.initialSide||'Face'
+      current=c; side=mode==='cards'?matchingSide(c):'Face'
       results.querySelector('[aria-current=true]')?.removeAttribute('aria-current')
       b.setAttribute('aria-current','true')
       render()
@@ -276,13 +322,13 @@ function refresh(){
 }
 function setMode(tab){
   mode=tab;side='Face'
-  $('search').value='';$('kind').value='';$('scene').value=''
+  $('search').value='';$('kind').value='';$('scene').value='';$('stage').value=''
   $('search').placeholder=mode==='cards'?'Nome, texto, # do arquivo ou CardID':'Buscar em '+(mode==='rules'?'regras':'cenários')
   current=mode==='cards'?cards[700100]:null
   refresh()
 }
 for(const tab of ['cards','rules','scenes'])$(tab).onclick=()=>setMode(tab)
-for(const name of ['search','kind','scene'])$(name).oninput=()=>{side='Face';refresh()}
+for(const name of ['search','kind','scene','stage'])$(name).oninput=()=>{side='Face';refresh()}
 $('zoom').querySelector('button').onclick=()=>$('zoom').close()
 $('zoom').querySelector('img').onclick=event=>event.target.classList.toggle('full')
 refresh()

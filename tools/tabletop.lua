@@ -24,6 +24,13 @@ function M.cenario(chave)
     return copia(base.cenarios[chave])
 end
 
+-- Composição da preparação impressa. Não é uma ordem de compra.
+function M.preparo(chave)
+    local c = base.cenarios[chave]
+    if not c then return nil, "Cenário desconhecido" end
+    return copia(c.preparo)
+end
+
 function M.arquivo(numero)
     return M.carta(base.arquivo[tonumber(numero)])
 end

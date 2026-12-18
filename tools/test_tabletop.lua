@@ -51,6 +51,32 @@ end
 local total = 0
 for _ in pairs(cenarios) do total = total + 1 end
 assert(total==13 and eventos==328 and multiplos==34 and erratas==11)
+assert(regras.versao==3 and not regras.preparo("inexistente"))
+local usados,ativos,reservados = {},0,0
+for chave in pairs(cenarios) do
+    local p = assert(regras.preparo(chave))
+    local soma = 0
+    for _,qtd in pairs(p.repositorio) do soma = soma + qtd end
+    assert(soma==(chave=="dreams_of_rlyeh" and 12 or 14))
+    for _,lote in ipairs({p.eventos,p.separados}) do
+        for _,id in ipairs(lote) do
+            assert(not usados[id] and regras.carta(id).cenario==chave)
+            usados[id]=true
+        end
+    end
+    ativos=ativos+#p.eventos
+    reservados=reservados+#p.separados
+    p.eventos[1]=false
+    assert(regras.preparo(chave).eventos[1])
+end
+assert(ativos==308 and reservados==20)
+assert(#regras.preparo("dreams_of_rlyeh").separados==16)
+assert(#regras.preparo("key_and_the_gate").separados==4)
+assert(regras.instaveis("tyrants_of_ruin")[1]=="Hospedaria Gilman")
+assert(regras.preparo("ithaquas_children").perdicao.Centro==1)
+assert(regras.preparo("ithaquas_children").perdicao["Zona Sul"]==1)
+assert(#regras.preparo(az).conexoes==7 and #regras.preparo(az).pecas==2)
+print("Preparação OK",ativos,"eventos iniciais",reservados,"separados")
 assert(trechos==2088 and programas==252 and refs==259)
 assert(regras.arquivo(2).nome=="Anomalias" and regras.arquivo(3).nome=="Déjà Vu")
 assert(regras.instaveis(az)[1] == "Estação Ferroviária")

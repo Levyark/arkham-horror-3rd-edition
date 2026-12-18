@@ -240,3 +240,12 @@ Os 120 trechos de bairro, 24 de rua, 36 de Fissura Temporal e 72 de evento de Az
 - Na 961300, Clube do Tique-Taque, a primeira recuperação inclui o aliado e a segunda é pessoal, com descarte de concentração. Na 961600, Ilha Não Visitada, o Pacto habilita duas concentrações mesmo acima do limite. Na 961800, mesmo local, as duas concentrações seguem o limite normal.
 - Na Estação 963400, escolher aposentadoria exclui o aliado. Na Gazeta 963400 e na Delegacia 965300, fazer aparecer uma pista não equivale a receber uma pista. Na rua arborizada 964400, comer sem pagar preserva a recuperação de dois de vida e traz a maldição.
 - Para o bot, comparar alternativas só depois de separar efeitos incondicionais, custo opcional, teste alternativo e consequências de cada resultado. Conferir as precondições com a mesa antes de propor a decisão.
+
+### Preparação e interpretação do mapa das 13 fichas
+
+Comparação das 26 imagens físicas distintas com os registros em Lua e no acervo. A biblioteca e o módulo Lua priorizam a ficha do mod. O arquivo de origem foi preservado. Ler as quantidades de perdição impressas antes da instrução geral de espalhar perdição. Em Azathoth há cinco no diagrama e uma retirada de evento adicional. Ao esvaziar o descarte, o espaço instável volta a ser o de início do cenário.
+
+- Em Tiranos da Ruína, a ficha 59500 indica Hospedaria Gilman, Costa de Innsmouth. Armazém figura no script e na ilustração de exemplo do manual, mas a Ribeira não pertence a esse mapa. O símbolo do Híbrido em Transe está no Recife do Diabo. Essa escolha de fonte afeta também o cálculo de instabilidade com descarte vazio.
+- Em Filhos de Ithaqua, a ficha 59300 tem oito perdições iniciais. Kingsport Central tem duas. As outras seis peças têm uma cada. No Centro e na Zona Sul o cadastro anterior indicava duas por peça.
+- Na fonte AHRDIcons, F4C2 é a cruz de plataforma ferroviária, F4C3 são as placas da estrada e F4C4 é o leme da balsa. Onze rotas corrigidas nas fichas 59300, 59400 e 59500. A 59200 já correspondia aos símbolos. O suplemento Sob Ondas Tenebrosas distingue o deslocamento voluntário pago na rota, a oportunidade gratuita do encontro de rota e a adjacência do mesmo tipo para monstros.
+- Na preparação de Sonhos de R’lyeh, reservar os 16 eventos de Innsmouth e Kingsport. Em A Chave e o Portal, reservar os quatro do Mundo Subterrâneo. O módulo identifica a composição inicial das 13 fichas e devolve cópias. Ainda cabe ao executor embaralhar, decidir e modificar o estado quando uma instrução do códice mandar integrar a reserva.

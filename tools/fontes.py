@@ -6,6 +6,7 @@ import sqlite3
 import unicodedata
 
 from biblioteca import ACERVO, ROOT, SOURCE, read
+from preparo import check_sheet
 
 SHEETS = {
     40403: ('approach_of_azathoth', 'azatoth-se-aproxima'),
@@ -80,6 +81,7 @@ def read_lua(data):
         scenarios[sid] = dict(name=row['name'].replace('Azatoth','Azathoth'), lua=key, board=location,
             rule=rule, area=nb, space=space, guid=guid, tts=n,
             codex=json.loads(row['codex_cards_json']), setup=row)
+        check_sheet(scenarios[sid],areas)
     assert len(scenarios)==len(SHEETS) and len(events)==328 and len(areas)==18
     return areas, events, scenarios
 

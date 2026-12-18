@@ -6,6 +6,7 @@ import unittest
 
 from biblioteca import DIR, IMAGES, ROOT, SOURCE, collect, read
 from erratas import IDS
+from preparo import TOKEN_KEYS
 from trechos import test_skills, validate_review
 
 class Library(unittest.TestCase):
@@ -92,6 +93,40 @@ class Library(unittest.TestCase):
         for s in self.book['scenarios'].values():
             self.assertIn(s['space'],self.book['areas'][s['area']]['spaces'])
             self.assertTrue(set(s['codex'])<=set(codex))
+
+    def test_setup(self):
+        scenes,cards = self.book['scenarios'],self.book['cards']
+        groups = Counter()
+        for key,s in scenes.items():
+            d = s['setup']
+            self.assertEqual(sum(d['mythos_'+k] for k in TOKEN_KEYS),d['mythos_total'])
+            self.assertIn(self.book['areas'][s['area']]['name'],[r['node_name'] for r in s['board']['map_nodes']])
+            expected = {c['tts'] for c in cards.values() if c['kind']=='evento' and c['scenario']==key}
+            a,b = s['eventGroups'].values()
+            self.assertEqual(Counter(a+b),Counter(expected))
+            groups.update({'initial':len(a),'reserve':len(b)})
+            rows, = self.db.execute('SELECT data FROM scenarios WHERE id=?',(key,))
+            self.assertEqual(json.loads(rows[0]),s)
+            if (DIR/'revisoes.json').exists():
+                for card in cards.values():
+                    if card['kind']!='cenário' or card['scenario']!=key:
+                        continue
+                    front,back=card['sides']['Face'],card['sides']['Back']
+                    self.assertEqual((front['source'],back['source']),('revisão visual',)*2)
+                    self.assertIn(s['space'],front['text'])
+                    self.assertIn(d['reckoning_text'],front['text'])
+                    self.assertEqual(back['text'].split('[Mapa]')[-1].count('[Perdição]'),d['total_starting_doom'])
+        self.assertEqual(groups,{'initial':308,'reserve':20})
+        tyrants = scenes['tiranos-da-ruina']
+        self.assertEqual(tyrants['space'],'Hospedaria Gilman')
+        self.assertEqual(tyrants['area'],'shore')
+        original = [json.loads(t) for (t,) in self.db.execute("select data from sources where dataset='scenarios'")]
+        self.assertEqual(next(s for s in original if s['id']=='tiranos-da-ruina')['starting_space'],'Armazém')
+        self.assertEqual(scenes['filhos-de-ithaqua']['setup']['total_starting_doom'],8)
+        for key,totals in [('tiranos-da-ruina',(3,0,2)),('a-lanterna-fria',(3,2,0)),
+                           ('filhos-de-ithaqua',(4,2,2)),('sonhos-de-r-lyeh',(1,1,1))]:
+            counts = Counter(r['route_type'] for r in scenes[key]['board']['travel_routes'])
+            self.assertEqual(tuple(counts[k] for k in ('Estrada rural','Plataforma de trem','Terminal de balsas')),totals)
 
     def test_archive(self):
         cards = {c['number']:c for c in self.book['cards'].values() if 'number' in c}

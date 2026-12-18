@@ -3,7 +3,8 @@
 Abra [a consulta local](private/biblioteca/index.html) no navegador. A consulta funciona sem rede e revela spoilers, inclusive versos de condições e alternativas de cenário. Mantenha-a fora da mesa compartilhada. O jogo usa os seus próprios arquivos e continua funcionando sem essa página.
 
 - Pesquise por nome, uma expressão impressa, CardID do Tabletop ou número com cerquilha, como `#3`. Clique na carta para ampliar. Use Frente e Verso para alternar. Os dois leitores de texto podem ser conferidos separadamente.
-- A aba Cenários inclui preparação, repositório, conexões, componentes iniciais e eventos. O filtro das cartas associa o grupo editorial do arquivo, códice inicial, eventos, anomalias ou terrores e fichas. Não delimita todas as cartas possíveis numa partida.
+- A aba Cenários inclui preparação, repositório, conexões, componentes iniciais e eventos. A consulta mostra o baralho inicial e os eventos separados para mais tarde. Em três cenários, abra as diferenças entre a ficha e o cadastro para conferir o mapa. O filtro das cartas associa o grupo editorial do arquivo, códice inicial, eventos, anomalias ou terrores e fichas. Em Azathoth inclui os encontros guiados de rua e vizinhança. Não delimita todas as cartas possíveis numa partida.
+- Em Cartas, use **OCR a conferir** para localizar as próximas leituras. O contador informa o número de cartas e o de imagens distintas. **Trechos guiados** seleciona encontros com programa no motor. **Revisão visual ou errata** seleciona registros com ao menos um lado conferido e abre esse lado.
 - Em Regras, consulte páginas, verbetes e cartas de referência. Um mesmo termo pode ter definições em expansões diferentes. Consulte a errata e a edição da partida.
 - Textos sinalizados com OCR ainda precisam de revisão, especialmente valores, sinais negativos, ícones, nomes, itálicos e as opções de encontros complexos. Catálogo e acervo indicam transcrições já existentes. Somente revisão visual, leitura visual e errata indicam intervenção direta nesta etapa. Notas resumem efeitos e podem conter spoilers. Os títulos que identificam cartas do arquivo foram normalizados para busca.
 
@@ -78,6 +79,19 @@ O gerador cria um módulo sem acesso a disco, rede ou objetos da mesa. O carrega
 - `arquivo(numero)` identifica a carta e as referências por face. A ligação não implica revelar a carta de destino.
 - `trecho(id, espaco, quantidade)` entende o local impresso, os três tipos de rua e as faixas de perdição ou terror. O segundo retorno em local de escolha contém as duas opções. Quando a seleção falha, retorna `nil` e o motivo. `revisado` marca revisão manual da transcrição por seção. `programa` traz os dados do motor quando houver automação. Ler esses dados não executa ações.
 - As consultas retornam cópias. A integração futura deve limitar as informações devolvidas a cada pessoa. O índice inteiro contém spoilers e não deve ser distribuído aos jogadores.
+## Preparação em Lua
+
+A versão 3 acrescenta `r.preparo(chave)`. Os campos `eventos` e `separados` são listas de composição por CardID. Embaralhe só o lote adequado no momento indicado. `repositorio` contém as quantidades por tipo de ficha. `perdicao` registra as quantidades indicadas no mapa por peça, antes dos efeitos adicionais da preparação. `pecas`, `conexoes` e `rotas` registram a posição conhecida de componentes e as conexões de vizinhanças. O campo `espaco` só aparece em uma peça quando a fonte identifica o espaço. Não inferir adjacências de investigadores com base apenas nas vizinhanças.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local p = assert(r.preparo("dreams_of_rlyeh"))
+assert(#p.eventos==16 and #p.separados==16)
+assert(p.repositorio.branco==1)
+```
+
+O código de [preparo](tools/preparo.py) usa as imagens das fichas do mod em caso de divergência e mantém os dados anteriores em `sources` no SQLite. A correção não modifica os scripts do Tabletop. A consulta `instaveis` aceita eventos associados ao cenário mesmo quando pertencem à reserva inicial, pois podem já ter entrado em jogo.
+
 ## Acerto de Contas em Lua
 
 Na versão 2, `r.acerto(chave, mesa)` lê apenas os campos públicos necessários para a regra daquela ficha. Retorna um plano ordenado ou `nil` com um motivo. Uma lista vazia significa que a regra não exige nada neste estado. O plano não toca nos objetos nem resolve reações do códice, condições ou rumores. `alternativa` representa uma saída opcional, `escolher` uma lista de destinos para decisão. Se o mapa ou os alvos mudarem durante a resolução, confira o estado antes do passo seguinte. O planejador não executa o turno do jogador.
