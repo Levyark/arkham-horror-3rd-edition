@@ -34,12 +34,19 @@ export function chapter(g,m,{check,shuffle,id,put,take,cards,creatures,adjacent,
    if(g.auto){
     const blocked=find('6')?.side!=='back'
     add('7').side=blocked?'front':'back'
-    if(blocked)g.players.forEach((q,i)=>{
-     if(q.spot!==t.spot||q.defeated)return
-     const choices=adjacent[t.spot]
-     const to=choices.includes(m.retreat)?m.retreat:choices[0]
-     creatures.relocate(g,i,to);result+=' · '+q.name+' recuou para '+to
-    })
+    if(blocked){
+     const spaces=adjacent[t.spot]
+     const affected=g.players.map((_,j)=>(m.player+j)%g.players.length)
+      .filter(i=>g.players[i].spot===t.spot&&!g.players[i].defeated)
+     // #7 afasta cada investigador. Uma escolha enviada pelo cliente anterior
+     // só vale para o próprio jogador que revelou o marcador.
+     for(const i of affected){
+      if(i===m.player&&spaces.includes(m.retreat)){
+       creatures.relocate(g,i,m.retreat);result+=' · '+g.players[i].name+' recuou para '+m.retreat
+      }else creatures.queue(g,{type:'pickMove',i,range:1,spaces,
+       title:'Barreira da carta 7 · recue um espaço de '+t.spot})
+     }
+    }
    }
   }
   if(g.auto&&t.type==='Branco')g.tokens=g.tokens.filter(x=>x!==t)

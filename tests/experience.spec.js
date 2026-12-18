@@ -346,6 +346,7 @@ function prepareEnding(g,key){
    const t=g.tokens.find(t=>t.secret===secret)
    g.players[0].spot=t.spot;act('clear')
    chapter('reveal',{id:t.id})
+   if(secret==='Vermelho')act('answer',{nonce:g.question.nonce,value:g.question.destinations[0]})
   }
   clearMonsters()
   chapter('ritual')
@@ -1002,4 +1003,41 @@ test('Aliança · três monstros aparecem em espaços distintos',async({page:p})
  await expect(p.locator('#tray')).not.toContainText('Pactos Obscuros')
  await expect(p.locator('#tray')).toContainText('1/2 fichas')
  expect(log).toEqual([])
+})
+test('Barreira · dois jogadores recuam para espaços distintos sem pagar ou gastar movimento',async({browser,baseURL})=>{
+ const sessions=seededRoom(g=>{
+  g.track.Pistas=3;g.tokens=[];g.table=g.table.filter(t=>t.zone!=='Mapa')
+  g=apply(g,0,{a:'chapter',step:'markers'})
+  const gazeta=g.tokens.find(t=>t.spot==='Gazeta de Arkham')
+  const red=g.tokens.find(t=>t.secret==='Vermelho')
+  ;[red.secret,gazeta.secret]=[gazeta.secret,red.secret]
+  for(const p of g.players)p.spot=gazeta.spot
+  return g
+ },2)
+ const contexts=await Promise.all(sessions.map(()=>browser.newContext({baseURL,viewport:{width:1440,height:900}})))
+ try{
+  const log=[],[a,b]=await Promise.all(contexts.map(c=>c.newPage()))
+  for(const [i,p] of [a,b].entries()){
+   await errors(p,log);await resume(p,sessions[i])
+  }
+  await a.keyboard.press('x')
+  await expect(a.locator('#retreat')).toHaveCount(0)
+  await click(a,'reveal')
+  await expect(a.locator('#notice')).toContainText('Barreira da carta 7')
+  await expect(b.locator('#last')).toContainText('Aguardando Aurora')
+  await shot(a,'barreira-recuo')
+  await dragPlayer(a,'p0','Estação Ferroviária')
+  await expect(a.locator('#side small').first()).toHaveText('Estação Ferroviária')
+  await expect(a.locator('#last')).toContainText('Aguardando Convidado 1')
+  await expect(b.locator('#last')).toContainText('Decisão pendente')
+  await b.reload()
+  await expect(b.locator('#last')).toContainText('Decisão pendente')
+  await dragPlayer(b,'p1','Botica de Curiosidades')
+  await expect(b.locator('#side small').first()).toHaveText('Botica de Curiosidades')
+  await expect(a.locator('#last')).not.toContainText('Aguardando')
+  await expect(a.locator('#side')).toContainText('1/2')
+  await expect(b.locator('#side')).toContainText('0/2')
+  await expect(a.locator('#feed')).toContainText('Botica de Curiosidades')
+  expect(log).toEqual([])
+ }finally{for(const c of contexts)await c.close()}
 })

@@ -194,6 +194,8 @@ test('Cartas 3 → 5 → 4, recuo, barreira, ritual e vitória pelo epicentro',(
  g=clearMonsters(chapter(g,'markers'))
  const red=g.tokens.find(t=>t.secret==='Vermelho'),blue=g.tokens.find(t=>t.secret==='Azul')
  g=chapter(move(g,red.spot),'reveal',{id:red.id})
+ assert.match(g.question.title,/Barreira da carta 7/)
+ g=play(g,'answer',{nonce:g.question.nonce,value:g.question.destinations[0]})
  assert.notEqual(g.players[0].spot,red.spot)
  assert.ok(!view(g,0).moves.some(m=>m.spot===red.spot))
  assert.throws(()=>chapter(g,'enterFuture'))
@@ -204,6 +206,32 @@ test('Cartas 3 → 5 → 4, recuo, barreira, ritual e vitória pelo epicentro',(
  assert.equal(g.track.Pistas,3);assert.equal(archive(g,7).side,'back')
  g=chapter(move(play(g,'clear'),red.spot),'protect')
  assert.equal(g.status,'Vitória');assert.equal(archive(g,5).side,'back')
+})
+test('Barreira · cada pessoa recua em sua própria vez, sem ação ou custo de movimento',()=>{
+ let g=clearMonsters(game(3))
+ g.track.Pistas=3
+ g=chapter(g,'markers')
+ const red=g.tokens.find(t=>t.secret==='Vermelho')
+ for(const p of g.players)p.spot=red.spot
+ const cash=g.players.map(p=>p.stats.Dinheiro)
+ const [a,b]=catalog.adjacent[red.spot]
+ g=chapter(g,'reveal',{id:red.id})
+ assert.equal(g.question.seat,0)
+ assert.equal(view(g,1).question.type,'waiting')
+ assert.deepEqual(g.question.destinations,catalog.adjacent[red.spot])
+ const nonce=g.question.nonce
+ assert.throws(()=>play(g,'answer',{nonce,value:b},1),/Aguarde/)
+ g=play(g,'answer',{nonce,value:a})
+ assert.equal(g.question.seat,1)
+ assert.equal(view(g,0).question.type,'waiting')
+ assert.throws(()=>play(g,'answer',{nonce:g.question.nonce,value:b},0),/Aguarde/)
+ g=play(JSON.parse(JSON.stringify(g)),'answer',{nonce:g.question.nonce,value:b},1)
+ assert.equal(g.question.seat,2)
+ g=play(g,'answer',{nonce:g.question.nonce,value:a},2)
+ assert.ok(!g.question)
+ assert.deepEqual(g.players.map(p=>p.spot),[a,b,a])
+ assert.deepEqual(g.players.map(p=>p.used),[['Carta 4'],[],[]])
+ assert.deepEqual(g.players.map(p=>p.stats.Dinheiro),cash)
 })
 test('Cartas 8 e 9, epicentro oculto ou inicial, ritual no Futuro e Caos Cego',()=>{
  for(const withMarkers of [true,false]){

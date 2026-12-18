@@ -239,6 +239,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Preparação em be9f8c3. Revisão pela imagem das cartas #10 a #19 e #61. As cinco cartas #13–17 conservam o tipo códice e agora também têm trechos locais. São 2.103 trechos em 701 cartas, incluindo 252 programas da mesa de Azathoth e 15 planos de arquivo para o Tabletop. Testes de reações, troca de cartas, marcadores e vida de elite em Lua. Interpretação da virada direta de #10 documentada em REGRAS_BOT.md.
 - Dez testes de biblioteca, Lua, Chrome da biblioteca com #14 e npm.cmd run browser passaram. 152 revisões de imagens em revisoes.json. Ainda dependem diretamente do OCR 882 imagens únicas, incluindo 272 de códice. Próximo grupo editorial de arquivo, #20–28. A mesa web continua no cenário de Azathoth. Verificar a escolha de recuo em grupo na barreira de #7.
 
+## Retomada · Barreira de Azathoth e decisão por jogador
+
+- Banquete em 735f0b3. A carta #7 antes deslocava todos os investigadores para o destino escolhido pelo revelador ou para o primeiro vizinho do mapa. Agora cada jogador escolhe o próprio recuo, por arraste ou pela decisão pendente. A fila sobrevive à reconexão, ignora derrotados e respeita a destruição prévia da barreira. Somente a revelação gasta uma ação.
+- Passaram 119 testes do motor, npm.cmd run browser e os 39 testes Playwright do Chrome em dois minutos. Na partida em dois contextos, o primeiro foi da Gazeta à Estação e o segundo à Botica após recarregar. Captura local em artifacts/barreira-recuo.jpg.
+- A revisão privada já inclui os lados de #20 a #25. Prosseguir com #26 a #28 e documentar as ramificações de Véu do Crepúsculo antes de recompilar.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

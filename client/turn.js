@@ -136,7 +136,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   if(has(7)?.side==='back')s.push(action('protect','#7 · Proteger Arkham (3 pistas)'))
   if(has(8)&&p.spot===g.epicenter)s.push(action('enterFuture','#8 · Entrar no Futuro'))
   if(has(9)&&p.spot==='O Futuro')s.push('<label>Modificador extra<input type="number" value="0" id="bonus" min="-30" max="30"></label>'+action('transfer','#9 · Testar Conhecimento −2'))
-  if(here)s.push('<label>Recuar em caso de barreira<select id="retreat">'+opts(C.adjacent[p.spot])+'</select></label>'+btn('reveal','Revelar em '+esc(here.spot),here.id,'primary'))
+  if(here)s.push(btn('reveal','Revelar em '+esc(here.spot),here.id,'primary'))
   return `<div class="objective"><h3>${objective(g)}</h3>
    ${has(8)||has(7)?'<p>Epicentro · '+esc(g.epicenter)+'</p>':''}
    ${hidden.length?'<p>Marcadores ocultos · '+hidden.map(t=>esc(t.spot)).join(', ')+'</p>':''}

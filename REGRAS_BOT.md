@@ -257,3 +257,9 @@ Comparação das 26 imagens físicas distintas com os registros em Lua e no acer
 - **#12**. Ao aparecer um adorador, remover o marcador de sua vizinhança. Ao ser derrotado, devolver o monstro à caixa e pôr um marcador na ficha. Os seis adoradores são os da ficha de cenário, incluindo o Caçador Mascarado. Não contar marcadores de bairro como derrotas.
 - **#13 a #17**. Resolver apenas o trecho local. Independentemente do sucesso ou da compra, depois fazer aparecer o adorador separado e devolver a carta ao arquivo. Drew engaja com quem fez o encontro. Billy, Herman, Ruth e Alma têm destinos fixos. A Botica de #16 oferece a escolha privada de um entre três feitiços por $3. As cartas restantes vão ao fundo.
 - **#18 e #19**. Vida de Umôrdhoth igual a 8 mais quatro por investigador inicial (Guia 440.3), menos duas por marcador na ficha. Ataque com Força −2 e evasão com Observação −1. Enorme, Caçador, movimento um, três danos e três horrores. Ao atacar, gastar opcionalmente pistas da ficha para dano extra. Vitória ao virar #12 após a derrota do monstro, derrota do grupo ao virar #18 com quinze ou mais perdições. [Plano em Lua](tools/banquete.lua) e [trechos de arquivo](tools/banquete.py).
+
+### Barreira de Azathoth · recuo da carta #7
+
+- Ao revelar o marcador vermelho com a barreira ativa, cada investigador presente e em jogo recua um espaço. Cada jogador escolhe o próprio destino entre espaços adjacentes. A fila começa por quem revelou e segue a ordem dos assentos. Essa ordem é uma convenção da mesa digital.
+- Trata-se de deslocamento por efeito. Somente a revelação consome a ação. Não há tarifa ou bônus de movimento. Se o verso de #6 já estiver ativo, usar o verso de #7 sem recuo. Uma escolha antiga de destino enviada junto à revelação vale apenas para o próprio revelador.
+- Manter decisões pendentes no estado da sala para permitir reconexão. Reavaliar engajamentos à chegada de cada investigador.

@@ -116,6 +116,8 @@ async function decide(pages,owner,expected){
     found=true
     break
    }
+   const pending=p.locator('#last [data-v=decision]').filter({hasText:'Decisão pendente'})
+   if(await pending.isVisible()&&!await p.locator('#modal[open]').count())await pending.click()
    const button=p.locator('#modal [data-cmd=pick],#modal [data-cmd=shield][data-v=no],#modal [data-cmd=allocate][data-v=""]').first()
    if(!await button.count())continue
    const nonce=await p.locator('#modal').getAttribute('data-nonce')
@@ -347,6 +349,9 @@ try{
   await click(a,'open','codex')
   await click(a,'reveal')
   await a.waitForSelector('#modal button[data-cmd=reveal]',{state:'detached'})
+  // Se a barreira afastar o grupo, cada dono responde no seu contexto.
+  await decide([a,b],a,'#last:not(:has([data-v=decision]))')
+  if(!await a.locator('#modal[open]').count())await click(a,'open','codex')
   if(await a.locator('#modal button:has-text("Arquivo #6")').count()&&await a.locator('#modal button:has-text("Arquivo #7")').count())break
   await close(a)
   await click(a,'open','actions')

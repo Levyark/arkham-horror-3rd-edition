@@ -96,7 +96,7 @@ function connect(data){
   render();showTime()
   if(oldQuestion&&!g.question&&panel==='decision'){if(back?.[0])open(...back);else close();back=null}
   if(g.question?.nonce&&g.question.nonce!==oldQuestion?.nonce){
-   if(g.question.destinations){close();warn('Arraste para um destino iluminado ou abra Decisão pendente.')}else{if(panel!=='decision')back=[panel,arg];open('decision')}
+   if(g.question.destinations){close();warn(g.question.title+'. Arraste para um destino iluminado ou abra Decisão pendente.')}else{if(panel!=='decision')back=[panel,arg];open('decision')}
   }
   if(seen){
    const burst=g.burst?.revision!==oldBurst?.revision
@@ -538,7 +538,7 @@ document.addEventListener('click',async e=>{
  case 'fetch':return send(a,{deck,name:$('find').value})
  case 'shuffle':case 'recover':return send(a,{deck})
  case 'chapter':return (v==='transfer'?prepare:send)(a,['one','two'].includes(v)?{step:'cultists',spot:$('place').value,number:v==='two'?2:1}:{step:v,spot:$('street')?.value,mod:Number($('bonus')?.value||0)})
- case 'reveal':return send('chapter',{step:'reveal',id:v,retreat:$('retreat')?.value})
+ case 'reveal':return send('chapter',{step:'reveal',id:v})
  case 'addMyth':return send(a,{index:+$('extra').value})
  case 'event':send(a,{kind:v});return close()
  case 'encounter':
