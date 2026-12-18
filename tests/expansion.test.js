@@ -217,6 +217,38 @@ test('Marie dá uma ação fora do turno que não pode se repetir',()=>{
  assert.equal(view(g,1).actionLimit-g.players[1].used.length,2)
  assert.throws(()=>play(g,'action',{name:'Coletar recursos'},1))
 })
+test('Veludo Esfumaçado respeita Melodia, engajamento e ações já feitas pelo destinatário',()=>{
+ let g=game('marie-lambeau',0,2)
+ g=play(g,'hero',{hero:'patrice-hathaway',player:1,choice:0})
+ const p=g.players[1],c=g.table.find(c=>c.zone==='Mapa')
+ c.key=decks.monstros.find(k=>cards[k].tts===952400)
+ p.spot=c.spot='Gazeta de Arkham';c.engaged=1;c.exhausted=false;c.side='front'
+ p.used=['Concentrar','Atacar']
+ g.tokens=[{type:'Perdição',id:'local',spot:g.players[0].spot}]
+ g=play(g,'guided',{name:'Defender'})
+ const offer=x=>play(x,'resolve',{count:0})
+ const noSong=structuredClone(g)
+ noSong.players[1].assets=noSong.players[1].assets.filter(n=>n!=='Melodia Cativante')
+ assert.ok(!offer(noSong).question)
+ const repeat=structuredClone(g)
+ repeat.players[1].used=['Defender']
+ assert.ok(!offer(repeat).question)
+ const exhausted=structuredClone(g)
+ Object.assign(exhausted.table.find(x=>x.id===c.id),{exhausted:true,engaged:null})
+ assert.ok(!offer(exhausted).question)
+ g=offer(g)
+ assert.equal(g.question?.title,'Veludo Esfumaçado · Defender')
+ g=choose(g,'1')
+ assert.deepEqual(view(g,1).restrictions.Defender,[])
+ g=play(g,'guided',{name:'Defender'},1)
+ g.roll.hits=1
+ g=play(g,'resolve',{count:0,exhaust:[c.id]},1)
+ assert.equal(g.table.find(x=>x.id===c.id).exhausted,true)
+ assert.equal(g.turn,0)
+ assert.equal(g.bonusAction,null)
+ assert.equal(view(g,1).actionLimit,3)
+ assert.equal(g.tokens.length,1)
+})
 test('Tommy pode interceptar e Silas pode redirecionar uma caça',()=>{
  let g=game('tommy-muldoon',0,2)
  const c=g.table.find(c=>c.zone==='Mapa')

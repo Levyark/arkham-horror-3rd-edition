@@ -1,17 +1,17 @@
 import {funds,pay} from './funds.js'
 import {emit} from './effects.js'
 export function actions({people,check,creatures,remove,kit,powers}){
- function reasons(g,i,name,exception=false){
-  const p=g.players[i],bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name,issues=[]
+ function reasons(g,i,name,{allowEngaged=false,additional=false}={}){
+  const p=g.players[i],bonus=additional||g.bonusAction?.seat===i&&g.bonusAction.name===name,issues=[]
   if(g.phase!==0)issues.push('A fase atual não é a de ação.')
   if(!bonus&&g.turn!==i)issues.push('Vez de '+g.players[g.turn].name+'.')
   if(!bonus&&p.used.length>=kit.limit(g,i))issues.push('Você já usou todas as ações do turno.')
-  if(p.used.includes(name)&&!(name==='Atacar'&&kit.mod(g,i,'repeatAttack')))issues.push('Ação repetida neste turno.')
-  if(!exception&&creatures.blocks(g,i)&&!['Concentrar','Evadir','Atacar'].includes(name)&&!(name==='Defender'&&kit.mod(g,i,'wardEngaged')))issues.push('Engajado com um monstro que restringe esta ação.')
+  if(p.used.includes(name)&&!(name==='Atacar'&&kit.mod(g,i,'repeatAttack')))issues.push('Ação repetida nesta rodada.')
+  if(!allowEngaged&&creatures.blocks(g,i)&&!['Concentrar','Evadir','Atacar'].includes(name)&&!(name==='Defender'&&kit.mod(g,i,'wardEngaged')))issues.push('Engajado com um monstro que restringe esta ação.')
   return issues
  }
- function restrictions(g,i,name,exception=false){
-  const p=g.players[i],issues=reasons(g,i,name,exception),here=creatures.monsters(g).filter(c=>c.spot===p.spot)
+ function restrictions(g,i,name,options){
+  const p=g.players[i],issues=reasons(g,i,name,options),here=creatures.monsters(g).filter(c=>c.spot===p.spot)
   if(name==='Defender'&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição')&&!(kit.has(g,i,'Melodia Cativante')&&here.some(c=>!c.exhausted)))issues.push('Não há perdição no seu espaço.')
   if(name==='Analisar'&&!p.stats.Pistas)issues.push('Obtenha uma pista antes de analisar.')
   if(name==='Atacar'&&!here.length)issues.push('Não há monstro no seu espaço.')
@@ -23,7 +23,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
  function spend(g,i,name,exception=false){
   const p=g.players[i],bonus=g.bonusAction?.seat===i&&g.bonusAction.name===name
   check(!p.defeated&&!g.test,'Resolva o teste ou substitua o investigador derrotado.')
-  const issues=reasons(g,i,name,exception)
+  const issues=reasons(g,i,name,{allowEngaged:exception})
   check(g.house||!issues.length,issues.join(' '))
   if(g.triggers)delete g.triggers[i]
   g.liveRoll=null

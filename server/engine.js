@@ -34,7 +34,7 @@ const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,chec
 const rumor=rumors({cards,check,event,doom,...powers})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
-const partner=partners({kit,people,creatures,check,spend})
+const partner=partners({kit,people,creatures,check,spend,restrictions})
 const reckoner=reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
 const flow=decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
@@ -331,7 +331,7 @@ function review(g,i,m){
  }
  if(name&&!special){
   check(!p.defeated,'Substitua o investigador derrotado.')
-  issues=restrictions(g,i,name,allowEngaged)
+  issues=restrictions(g,i,name,{allowEngaged})
   if(name==='Mover'&&m.a==='guided'){
    check((creatures.isSpace(m.spot)||m.spot==='O Futuro')&&m.spot!==p.spot,'Escolha outro espaço do mapa.')
    move=creatures.journey(g,i,m.spot)
@@ -660,7 +660,7 @@ export function view(g,i){
  if(g.auto&&!g.test&&!g.question&&!g.story&&!g.bonusAction){
   for(const r of [...visible.resources,...visible.talents]){
    if(r.available||!['action','attack','evade'].includes(r.when))continue
-   const reasons=restrictions(g,i,powers.actionName(r),r.op==='wither')
+   const reasons=restrictions(g,i,powers.actionName(r),{allowEngaged:r.op==='wither'})
    if(reasons.length&&powers.canUse({...g,house:true},i,r))r.review=reasons.join(' ')
   }
  }

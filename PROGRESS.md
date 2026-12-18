@@ -1,6 +1,8 @@
 # Progresso · Arkham Experimental
 
-Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
+Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HANDOFF.md), [RULES_IMPLEMENTATION.md](RULES_IMPLEMENTATION.md) e [ROADMAP.md](ROADMAP.md). Confira `git status -sb`, o último commit e a seção de retomada antes de editar. Ao fechar uma etapa, registre aqui o resultado observado, pendências e próxima ação.
+
+**Prioridade definida pelo proprietário em 18/12.** Entender e documentar o jogo inteiro antes de qualquer outra evolução do projeto. Concentrar o trabalho na leitura do mod, manuais, transcrições, regras, interações, casos de teste e lacunas. Separar a cobertura do inventário da revisão das imagens e da compreensão das regras. Adiar novas funcionalidades da partida e mudanças visuais.
 
 ## Etapas concluídas
 
@@ -256,6 +258,13 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Véu do Crepúsculo em 4b90d82. Revisão das 24 faces de #29 a #40, completando #1 a #40 e #61. A biblioteca exibe os quatro anexos de #31 e as habilidades de cada um. Não contam como encontros adicionais. A FAQ da editora e o critério solo estão documentados em REGRAS_BOT.md.
 - tools/ecos.lua cobre sorteio pendente no Observatório, uso de espólios, marcadores, janela das Docas, progressão de perdição e presença simultânea dos épicos. Consulta externa ao Tabletop. Passaram 12 testes Python, Lua incluindo ambas as vitórias e o caso solo e Chrome da biblioteca. Captura em artifacts/biblioteca-ecos.jpg.
 - revisoes.json tem 200 imagens conferidas. Restam 834 imagens únicas dependentes de OCR, 230 de códice, 301 de evento, 219 de encontro, 60 de anomalia e 24 de terror. Próximo bloco de códice, #41 a #52. Na mesa web, conferir divergência entre a permissão de Defender da Patrice e a oferta de ação copiada por Veludo Esfumaçado.
+
+## Retomada · Ação de Marie oferecida a Patrice
+
+- Ecos em 7fd44f4. Corrigida a divergência entre as restrições da ação normal e da ação adicional. O teste reproduziu a falta da oferta antes do ajuste. Marie pode oferecer Defender a Patrice engajada na Gazeta sem perdição local, se houver alvo para Melodia Cativante. O servidor mantém a proibição de repetir na mesma rodada. Corrigido o cabeçalho do verso de Patrice 706700 na biblioteca, preservando a fonte do catálogo.
+- Passaram 120 testes Node, 12 de biblioteca e Lua. Chrome passou na biblioteca e na partida com Marie e Patrice. Depois disso a janela de ação extra foi simplificada. MCP verificou isoladamente a renderização das duas perspectivas em 390 e 1280 px, captura em artifacts/melodia-celular.jpg. A primeira tentativa da regressão completa após a mudança visual parou na revisão automática por limite de uso. Conferir o resultado da nova execução.
+- A revisão automática voltou a funcionar após o horário de renovação. A regressão completa no Chrome passou nos 40 testes em 2,2 minutos. Captura atual da ação em artifacts/marie-patrice.jpg. A apresentação e as permissões da partida ficam congeladas durante a etapa de estudo solicitada pelo proprietário.
+- #41 a #52 conferidas em revisoes.json. Os lados de #44 e #45 têm os mesmos títulos, mas efeitos e alvos distintos. Prosseguir pelo estudo das gangues antes de recompilar.
 
 ## Pendências e próximas etapas
 

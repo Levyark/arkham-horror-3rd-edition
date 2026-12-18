@@ -232,6 +232,8 @@ kbd{min-width:72px;color:#fbd586;background:#172e30;border:1px solid #8c744f;bor
 @media(min-width:801px){.reader.finale{grid-template-columns:1.12fr 1fr;gap:32px}}
 @media(max-width:800px){.finale>div{padding:12px 3px}.finale h3{font-size:26px;margin-block:8px}.finalStats{margin:10px 0}}
 .actionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bonusChoice{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bonusChoice .actionGrid{flex:1 1 220px;grid-template-columns:minmax(0,1fr)}
 .option{padding:8px;background:#0a191c;border:1px solid #9ccabd3d;border-radius:5px}
 .option button{color:#c6ebd9;padding:9px 4px}
 .option small{display:block;margin:6px 0 0;line-height:1.35}

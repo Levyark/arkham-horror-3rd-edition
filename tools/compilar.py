@@ -79,6 +79,9 @@ def transcription(a, side, key, sources, raw):
     if 'person' in a:
         p = a['person']
         face = next(x for x in p['faces'] if x['side']==('back' if back else 'front'))
+        if n==706700 and back and face['text'].startswith('Wendy Adams\n'):
+            # A imagem do mod identifica Patrice. Preservar o catálogo em person.faces.
+            return face['text'].replace('Wendy Adams\n','Patrice Hathaway\n',1), 'leitura visual'
         return face['text'], 'errata' if key.startswith('errata-') else 'catálogo'
     if 'asset' in a:
         asset = a['asset']

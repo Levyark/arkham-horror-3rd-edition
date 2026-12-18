@@ -330,6 +330,52 @@ test('Patrice engajada defende com Melodia enquanto a coleta pede confirmação'
  await click(p,'guided','Defender')
  await expect(p.locator('.pool')).toContainText('Conhecimento')
 })
+test('Veludo Esfumaçado oferece Defender a Patrice engajada sem perdição local',async({browser,baseURL})=>{
+ const {cards,decks}=JSON.parse(readFileSync('private/game.json'))
+ const sessions=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'marie-lambeau',choice:0})
+  g=apply(g,0,{a:'hero',hero:'patrice-hathaway',player:1,choice:0})
+  const c=g.table.find(c=>c.zone==='Mapa')
+  c.key=decks.monstros.find(k=>cards[k].tts===952400)
+  c.spot=g.players[1].spot='Gazeta de Arkham'
+  c.engaged=1;c.side='front';c.exhausted=false
+  g.tokens=[{type:'Perdição',spot:g.players[0].spot,id:'local'}]
+  return g
+ },2)
+ const contexts=await Promise.all(sessions.map(()=>browser.newContext({baseURL,viewport:{width:1440,height:900}})))
+ try{
+  const log=[],[a,b]=await Promise.all(contexts.map(c=>c.newPage()))
+  for(const [i,p] of [a,b].entries()){
+   await errors(p,log);await resume(p,sessions[i])
+  }
+  await a.keyboard.press('f')
+  await click(a,'guided','Defender')
+  await click(a,'throw')
+  await click(a,'resolve')
+  await expect(a.locator('#modal')).toContainText('Veludo Esfumaçado · Defender')
+  await expect(a.locator('[data-cmd=pick]').first()).toHaveText('Convidado 1')
+  await click(a,'pick','0')
+  await expect(b.locator('#modal')).toContainText('Veludo Esfumaçado')
+  await expect(b.locator('#modal')).toContainText('Cada sucesso pode esgotar')
+  await expect(b.locator('#modal [data-cmd=clear]')).toHaveCount(0)
+  await expect(a.locator('#modal')).toContainText('Aguardando Convidado 1')
+  await expect(a.locator('#modal .actionGrid')).toHaveCount(0)
+  await expect(b.locator('.actionGrid .option')).toHaveCount(1)
+  await expect(b.locator('.actionGrid .restricted')).toHaveCount(0)
+  await expect(button(b,'guided','Defender')).toHaveText('Defender · Melodia')
+  await shot(b,'marie-patrice')
+  await click(b,'guided','Defender')
+  await expect(b.locator('.pool')).toContainText('Conhecimento')
+  await click(b,'throw')
+  await expect(b.locator('#amount')).toHaveValue('0')
+  if(await b.locator('.melody input').count())await b.locator('.melody input').first().check()
+  await click(b,'resolve')
+  await expect(b.locator('#side')).toContainText('1/3')
+  await expect(a.locator('#feed')).toContainText('Convidado 1')
+  await expect(a.locator('#side')).toContainText('1/2')
+  expect(log).toEqual([])
+ }finally{for(const c of contexts)await c.close()}
+})
 function prepareEnding(g,key){
  const act=(a,data={})=>g=apply(g,0,{a,...data})
  const chapter=(step,data={})=>act('chapter',{step,...data})

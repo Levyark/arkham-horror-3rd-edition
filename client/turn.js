@@ -75,6 +75,9 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   if(g.test)return test(g,i)
   const p=g.players[i],h=C.people[p.hero],here=local(g,i),limit=g.actionLimit
   const b=g.bonusAction,restrictions=g.restrictions||{}
+  if(b&&b.seat!==i)return ['Ação extra · '+esc(b.source),`
+   <p>Aguardando ${esc(g.players[b.seat].name)} decidir se quer realizar a ação ${esc(b.name)}.</p>
+   ${i===0?btn('passBonus','Dispensar como anfitrião'):''}`]
   const skills=Object.keys(h.skills).map(k=>[k,k+' · '+g.skills[k]])
   const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
   const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated?[[j,q.name+(q.spot===p.spot?'':' · '+q.spot)]]:[])
@@ -98,15 +101,24 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${state('Trocar',others.length?'Trocar · entregar':'Trocar',others.length?'trade':'action','Trocar',trade)}
    ${state('Componente','Componente','action')}
   </div>`
+  const modifier='<label>Modificador <input id="bonus" type="number" value="0" min="-30" max="30"></label>'
+  if(b){
+   const melody=b.name==='Defender'&&g.wardEngaged
+   const skill={Atacar:'Força',Analisar:'Observação',Defender:'Conhecimento',Evadir:'Observação'}[b.name]
+   return ['Ação extra · '+esc(b.source),`
+    <div class="actionInfo"><span>${esc(p.spot)}${skill?' · '+badge(skill)+skill+' '+g.skills[skill]:''}</span>${skill?modifier:''}</div>
+    <p>Você pode ${esc(b.name.toLowerCase())} sem gastar uma das ações do seu turno.</p>
+    ${melody?'<p class="rumor"><b>Melodia Cativante</b> permite defender em combate. Cada sucesso pode esgotar um monstro no seu espaço em vez de remover uma perdição.</p>':''}
+    <div class="bonusChoice">${actions}${btn('passBonus','Passar')}</div>`]
+  }
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
-   <div class="actionInfo"><span>${esc(p.spot)} · ${esc(p.used.join(' · ')||'Nenhuma ação registrada')}</span><label>Modificador <input id="bonus" type="number" value="0" min="-30" max="30"></label></div>
+   <div class="actionInfo"><span>${esc(p.spot)} · ${esc(p.used.join(' · ')||'Nenhuma ação registrada')}</span>${modifier}</div>
    ${g.blocked?'<p class="ruleHelp">Engajado · ações marcadas pedem confirmação.</p>':here.some(c=>c.engaged===i&&c.monster.observer)?'<p>Observador Sem Olhos · não restringe suas ações.</p>':''}
    ${here.some(c=>c.monster.elusive&&c.engaged==null&&!c.exhausted)?'<p>Elusivo · só se engaja quando você o ataca.</p>':''}
-   ${b?`<div class="rumor">${esc(b.source)} · ${esc(b.name)} ${btn('passBonus','Passar')}</div>`:''}
    ${actions}
    ${fx.inline(g,i)}
-   ${p.hero==='calvin-wright'&&!b?`<h3>Amigo de Verdade</h3>
+   ${p.hero==='calvin-wright'?`<h3>Amigo de Verdade</h3>
     <select id="partner">${options(g.players.flatMap((q,j)=>q.defeated?[]:[...(j===i?[]:[[String(j),q.name]]),['a'+j,'Aliado de '+q.name]]))}</select>
     <div class="row"><label>Dano<input type="number" value="0" id="transferD"></label><label>Horror<input type="number" value="0" id="transferH"></label>${btn('exchange','Trocar fichas')}</div>`:''}
    <div class="row">${open('resources','Recursos')}${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('clear','Limpar ações')}</div>

@@ -201,6 +201,9 @@ class Library(unittest.TestCase):
         self.assertNotIn('ops',headlines['589906'])
 
     def test_review(self):
+        patrice = self.book['cards']['706700']['sides']['Back']['text']
+        self.assertEqual(patrice.splitlines()[0],'Patrice Hathaway')
+        self.assertIn('Melodia Cativante',patrice)
         with self.assertRaisesRegex(ValueError,'modificador'):
             validate_review('([Conhecimento]−2)',[dict(op='test',skill='Conhecimento',mod=-1)])
         with self.assertRaisesRegex(ValueError,'Preço'):

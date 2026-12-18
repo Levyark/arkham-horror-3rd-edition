@@ -1,7 +1,7 @@
 import {mark,ready} from './effects.js'
 
 // A transferência move fichas existentes. Não cria um novo evento de dano.
-export function partners({kit,people,creatures,check,spend}){
+export function partners({kit,people,creatures,check,spend,restrictions}){
  const allies=(g,i)=>kit.list(g,i).filter(r=>r.type==='Aliado')
  function exchange(g,i,m){
   check(g.players[i].hero==='calvin-wright'&&Number.isInteger(m.player)&&g.players[m.player]&&!g.players[m.player].defeated)
@@ -39,16 +39,9 @@ export function partners({kit,people,creatures,check,spend}){
   })
  }
  function canCopy(g,i,name){
-  const p=g.players[i]
-  if(p.defeated||p.used.includes(name)&&!(kit.mod(g,i,'repeatAttack')&&name==='Atacar'))return false
-  if(creatures.blocks(g,i)&&!['Concentrar','Evadir','Atacar'].includes(name))return false
-  if(name==='Defender')return g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição')
-  if(name==='Atacar')return creatures.monsters(g).some(c=>c.spot===p.spot)
-  if(name==='Evadir')return creatures.engaged(g,i).length>0
-  if(name==='Mover')return creatures.moves(g,i).length>0
-  if(name==='Analisar')return p.stats.Pistas>0
-  if(name==='Concentrar')return kit.focusLimit(g,i)>0
-  return true
+  // A ação é adicional. Todas as demais restrições e exceções são do destinatário.
+  if(g.players[i].defeated||restrictions(g,i,name,{additional:true}).length)return false
+  return name!=='Mover'||creatures.moves(g,i).length>0
  }
  function step(g,t,ask){
   const {i,action,answer}=t,p=g.players[i]
@@ -66,6 +59,7 @@ export function partners({kit,people,creatures,check,spend}){
    mark(g,i,'Veludo Esfumaçado');g.bonusAction={seat:+answer,name:action,source:'Veludo Esfumaçado'};return
   }
   if(t.type==='follow'){
+   if(!canCopy(g,i,action))return
    const carson=p.assets.includes('Como Desejar'),source=carson?'Como Desejar':'O Que Puder Ser Feito'
    if(answer===undefined)return prompt(i,source+' · '+action,carson?p.focus.map(k=>[k,'Gastar '+k]):[['delay','Ficar atrasada']])
    if(carson){p.focus.splice(p.focus.indexOf(answer),1);mark(g,i,source)}
