@@ -422,3 +422,27 @@ Comparação das 26 imagens físicas distintas com os registros em Lua e no acer
 - 27500 Espancado causa dois danos. 27600 Detido deixa atrasado. 27700 Desarmado manda descartar uma arma sem o atributo Curiosidade. 27900 Abalado descarta todo o dinheiro. Em cada caso descartar a condição depois, inclusive se não houver recurso elegível (Guia 003).
 - 27800 Assustado mantém uma penalidade de um dado nos testes da proficiência escolhida. A ficha de concentração na carta é um lembrete. Não resolver o descarte em nenhum Acerto da mesma fase da virada. Descartar no Acerto de uma fase posterior.
 - 28000 Perseguidor Vingativo é um monstro Humano com vida três, Força −0, Observação −2, dois danos e nenhum horror. Engaja o portador quando revelado. Se deixar de estar engajado a um investigador, descartar. A transcrição antiga do acervo omitia os dois modificadores e as perdas.
+
+### Filhos de Ithaqua · Cidade Congelada
+
+- #61 e Sob Ondas Tenebrosas p. 6. Em cada carta, selecionar somente a faixa da quantidade atual de fichas de terror na vizinhança. Na faixa superior, resolver o texto e depois descartar dois terrores da vizinhança, independentemente da escolha ou do resultado do teste. O número abaixo vem do rodapé da carta. Nos trechos com proficiência, a consequência indicada ocorre ao falhar.
+
+| Nº impresso e CardID | Faixa baixa | Faixa intermediária | Faixa superior antes do descarte de dois terrores |
+| --- | --- | --- | --- |
+| 1 · 970300 | 0–1. Sofrer um dano e um horror. Alocar o dano ou o horror a um aliado se possível. | 2–4. Conhecimento −1, uma perdição local. | 5+. Duas perdições locais. |
+| 2 · 969700 | 0–1. Determinação, uma perdição local. | 2–3. Sofrer um dano. | 4+. Determinação −2, uma perdição local. |
+| 3 · 969800 | 0–2. Conhecimento, uma perdição local. | 3–4. Uma perdição local a menos que fique atrasado. | 5+. Descartar um aliado. Só se impossível, uma perdição local. |
+| 4 · 969900 | 0–2. Um dano a menos que fique atrasado. | 3. Conhecimento −1, Amaldiçoado. | 4+. Determinação −2, dois danos. |
+| 5 · 970000 | 0–2. Uma perdição local. | 3–5. Maculado a menos que descarte um aliado. | 6+. Amaldiçoado. |
+| 6 · 970100 | 0–1. Determinação, um aliado sofre dois danos. | 2–3. Conhecimento −1, dois danos. | 4+. Dois danos diretos a menos que descarte um aliado. |
+| 7 · 970200 | 0–2. Conhecimento, um dano. | 3. Determinação −1, um dano. | 4+. Conhecimento −2, Amaldiçoado. |
+| 8 · 970400 | 0–2. Determinação, Amaldiçoado. | 3–4. Sofrer dois danos. | 5+. Ficar atrasado a menos que sofra três danos. |
+| 9 · 970500 | 0–2. Uma perdição local. | 3. Um aliado no próprio espaço sofre dois danos. | 4+. Conhecimento −2, dois danos. |
+| 10 · 970600 | 0–1. Determinação, um dano. | 2–4. Amaldiçoado a menos que fique atrasado e Maculado. | 5+. Maculado a menos que descarte um aliado. |
+| 11 · 970700 | 0–1. Conhecimento, um dano. | 2–3. Determinação −1, uma perdição local. | 4+. Uma perdição local a menos que fique atrasado. |
+| 12 · 970800 | 0–1. Ficar atrasado a menos que sofra um dano. | 2–3. Uma perdição local a menos que fique Maculado. | 4+. Determinação −2, Amaldiçoado. |
+
+- A carta 970300 obriga a alocar a um aliado quando possível. Conferir capacidades e perdas já presentes. Pela linha de tipo, Duque (705100), Bonnie Walsh (706100) e Molly Maxwell (711700) são aliados com duas vidas e três de sanidade. Caldeira Velha (702800) é um Item, portanto sua vida cinco não satisfaz a exigência de alocação a um aliado. Dano e horror normais seguem o Guia 413.2, 434.7, 460.7 e 481.7–9.
+- Em 970100 o primeiro trecho atinge um aliado. O segundo atinge o investigador e admite alocação normal. O terceiro dá a alternativa de descartar um aliado para evitar **dois danos diretos**. Se sofrê-los, não os alocar a nenhum recurso (Guia 434.8). Em 970500 a faixa de três menciona expressamente um aliado no espaço. Sem alvo elegível, não transferir o dano para o investigador (Guia 003).
+- Em 969800 o descarte de aliado na última faixa é obrigatório quando possível. Em 970000 a consequência principal da faixa intermediária é Maculado e o descarte é uma alternativa. Em 970600, evitar Amaldiçoado na faixa intermediária exige **ambos** os custos. Já estar atrasado ou Maculado inviabiliza essa escolha (Guia 400.1d–h, 419.5, 432.5). Em 970400 e 970800 o atraso é o resultado padrão. Se já estiver atrasado, um novo atraso não se acumula (419.4).
+- **Síntese**. Nos 36 trechos de Cidade Congelada há nove testes de Determinação e oito de Conhecimento. Entre as 12 faixas superiores, sete começam em quatro, quatro em cinco e uma em seis. Em Fartura Frenética os 36 trechos contêm 11 testes de Determinação, nove de Força, nove de Observação e um de Conhecimento. Esses totais contam textos alternativos. Para estimar o risco de um encontro, filtrar pelas cartas que podem estar anexadas e pela faixa atual.

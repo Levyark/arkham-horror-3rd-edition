@@ -357,26 +357,42 @@ class Library(unittest.TestCase):
             self.assertTrue(expected)
             self.assertEqual(set(r['scenarios']),expected)
 
-    def test_fartura(self):
+    def test_terror(self):
         import re
         cards=self.book['cards']
-        group=[c for c in cards.values() if c['kind']=='terror' and c['name']=='Fartura Frenética']
-        self.assertEqual(len(group),12)
+        group=[c for c in cards.values() if c['kind']=='terror']
+        self.assertEqual(len(group),24)
         if not (DIR/'revisoes.json').exists():
             return
-        by_number={int(c['sides']['Face']['text'].splitlines()[-1]):c for c in group}
-        self.assertEqual(sorted(by_number),list(range(1,13)))
-        self.assertEqual(by_number[2]['tts'],969400)
-        self.assertEqual(by_number[4]['tts'],968600)
-        self.assertEqual(by_number[12]['tts'],969500)
-        self.assertEqual(Counter(c['sections'][2]['label'] for c in group),{'4+':8,'5+':4})
+        expected=[
+            ('Fartura Frenética',[968500,969400,968700,968600,968800,968900,969000,969100,969200,969300,969600,969500],
+             {'4+':8,'5+':4},{'Determinação':11,'Força':9,'Observação':9,'Conhecimento':1}),
+            ('Cidade Congelada',[970300,969700,969800,969900,970000,970100,970200,970400,970500,970600,970700,970800],
+             {'4+':7,'5+':4,'6+':1},{'Determinação':9,'Conhecimento':8})]
+        for title,ids,bands,skills in expected:
+            deck=[c for c in group if c['name']==title]
+            self.assertEqual(len(deck),12)
+            self.assertEqual({int(c['sides']['Face']['text'].splitlines()[-1]):c['tts'] for c in deck},
+                             dict(enumerate(ids,1)))
+            self.assertEqual(Counter(c['sections'][2]['label'] for c in deck),bands)
+            self.assertEqual(Counter(g['name'] for c in deck for s in c['sections'] for g in s['skills']),skills)
         for c in group:
             self.assertIn('descarte dois terrores',c['sections'][2]['text'])
+            number=c['sides']['Face']['text'].splitlines()[-1]
+            row=self.db.execute("""select k.body from knowledge k join knowledge_cards r on r.entry=k.id
+                where k.kind='caderno' and r.tts=? and k.body like ?""",
+                (c['tts'],'%| '+number+' · '+str(c['tts'])+' |%')).fetchone()
+            self.assertTrue(row,c['tts'])
             for i,s in enumerate(c['sections']):
                 self.assertTrue(s['reviewed'])
+                self.assertIn('| '+s['label']+'.',row[0])
                 glyphs=re.findall(r'\[([^]]+)\](−\d+)?',s['text'])
                 self.assertEqual(glyphs,[(g['name'],('−'+str(i) if i else '')) for g in s['skills']])
-        self.assertNotIn('faça aparecer',by_number[7]['sections'][2]['text'])
+        self.assertNotIn('faça aparecer',cards['969000']['sections'][2]['text'])
+        self.assertIn('alocar esse dano ou horror a um aliado',cards['970300']['sections'][0]['text'])
+        self.assertIn('dois danos diretos',cards['970100']['sections'][2]['text'])
+        self.assertIn('Um aliado no seu espaço',cards['970500']['sections'][1]['text'])
+        self.assertIn('atrasado e MACULADO',cards['970600']['sections'][1]['text'])
 
     def test_starting_asset_headers(self):
         from bens import TYPES,verify_header

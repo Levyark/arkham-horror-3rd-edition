@@ -291,6 +291,12 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - As seis variantes de cada condição Maculado e Procurado começam no lado físico Back. Conferidos efeitos públicos e resultados ocultos. O Perseguidor Vingativo 28000 tinha modificadores e perdas ausentes na transcrição do acervo. Registrados os valores impressos. A revisão existente de Detido foi mantida.
 - 21 testes de dados aprovados. 288 imagens em revisoes.json e 759 imagens em OCR. 266 entradas do caderno em SQLite e JSON. Prosseguir pelas doze cartas de Cidade Congelada. A revisão do códice segue em #76.
 
+## Retomada · Cidade Congelada e conferência dos dois baralhos de terror
+
+- Fartura Frenética e condições em 7fe169f. Concluída a leitura visual dos 36 trechos de Cidade Congelada. As 24 cartas dos dois baralhos de terror estão conferidas, com 72 trechos. Identificados os casos de alocação obrigatória em aliado, dano que atinge diretamente um aliado como alvo, dano direto ao investigador e descarte de aliado como custo ou consequência. Guardar cada diferença para os usos futuros da base.
+- Compilação e 21 testes de dados aprovados, incluindo agora a ligação entre cada um dos 72 trechos e a linha de estudo com número impresso, CardID e faixa. Conferidos manualmente os resultados da busca por Elite e as contagens de fontes. Sem arquivos temporários de revisão ou compilação pendentes.
+- 3.438 registros no índice, 283 do caderno e 3.706 ligações com cartas. 300 imagens em revisoes.json. Restam 747 imagens únicas dependentes de OCR, 301 de evento, 219 de encontro, 167 do códice e 60 de anomalia. Cartas #1 a #75 sem dependência de OCR. O material oriundo de acervo e catálogo também requer conferência. Retomar por #76 a #90 de A Lanterna Fria. Seguem pendentes os demais cenários, os baralhos de anomalia e as revisões de texto e de regras.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
