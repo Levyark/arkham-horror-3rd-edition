@@ -231,3 +231,12 @@ O número de rodapé identifica a carta no baralho. O CardID identifica o regist
 - 39712, 1/24, Lanchonete. Primeira cura sem cobrança. A segunda cura e a pista dependem de pagar. Em 39921, 18/24, Cemitério, contar $1 por sucesso de Força após conceder a pista. Um teste sem sucessos não cancela essa pista.
 
 A compilação compara os testes e os modificadores do texto conferido com os programas e verifica os pagamentos em dinheiro e os alvos de recuperação dos eventos. Ver [testes de encontros](tests/encounters.test.js), [verificação da biblioteca](tools/test_biblioteca.py) e [testes em Lua](tools/test_tabletop.lua).
+
+### Encontros comuns · leitura dos cinco bairros
+
+Os 120 trechos de bairro, 24 de rua, 36 de Fissura Temporal e 72 de evento de Azathoth passaram pela conferência com as respectivas imagens. A coluna de programa em SQLite e o campo programa dos trechos em Lua representam os efeitos. O sinalizador revisado identifica a conferência textual. Não significa que todas as combinações de jogo foram exercitadas.
+
+- Nas Docas 961700 e 961900, a quantia de três se aplica ao dinheiro. O custo alternativo é um único espólio. Na 961800 o item comum vem depois do pagamento por sucesso e independe do número de sucessos.
+- Na 961300, Clube do Tique-Taque, a primeira recuperação inclui o aliado e a segunda é pessoal, com descarte de concentração. Na 961600, Ilha Não Visitada, o Pacto habilita duas concentrações mesmo acima do limite. Na 961800, mesmo local, as duas concentrações seguem o limite normal.
+- Na Estação 963400, escolher aposentadoria exclui o aliado. Na Gazeta 963400 e na Delegacia 965300, fazer aparecer uma pista não equivale a receber uma pista. Na rua arborizada 964400, comer sem pagar preserva a recuperação de dois de vida e traz a maldição.
+- Para o bot, comparar alternativas só depois de separar efeitos incondicionais, custo opcional, teste alternativo e consequências de cada resultado. Conferir as precondições com a mesa antes de propor a decisão.

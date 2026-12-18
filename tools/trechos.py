@@ -98,17 +98,58 @@ def test_specs(ops):
 def test_skills(ops):
     return (name for name,_ in test_specs(ops))
 
-def validate_review(text,ops,event=False):
+def amounts(ops):
+    # Custos explícitos. A venda, a aposta e a cesta têm comandos próprios.
+    for a in actions(ops):
+        op = a['op']
+        if op=='pay' and 'Dinheiro' in a['cost']:
+            yield 'gastar',a.get('n',1)
+        if op=='money':
+            yield ('sucesso',1) if a['n']=='hits' else ('receber',a['n'])
+        if op=='lose':
+            yield 'descartar',a['n']
+        if op=='fruit':
+            yield 'gastar',1
+        if op=='gamble':
+            yield 'receber',5
+            yield 'descartar',3
+        if op=='sell':
+            yield 'vender',2
+
+def printed_amounts(text):
+    for action,pattern in [
+        ('gastar',r'\bgast(?:ar|e) \$(\d+)'),
+        ('receber',r'\breceb(?:a|er) (?:um espólio e )?\$(\d+)\b(?! para cada sucesso)'),
+        ('sucesso',r'\breceba \$(\d+) para cada sucesso'),
+        ('descartar',r'\bdescarte \$(\d+)'),
+        ('vender',r'\bpor \$(\d+) cada um')]:
+        for n in re.findall(pattern,text,re.I):
+            yield action,int(n)
+
+NUM = {'um':1,'dois':2,'três':3,'':0}
+
+def validate_review(text,ops):
     """Só compara texto já conferido. Não transforma uma hipótese de OCR em regra."""
     symbols = re.findall(r'\[(Conhecimento|Influência|Observação|Força|Determinação)\](?:\s*([−+\-]\d+))?',text)
     printed = [(name,int((mod or '0').replace('−','-'))) for name,mod in symbols]
     if sorted(printed)!=sorted(test_specs(ops)):
         raise ValueError(('Teste ou modificador divergente',printed,list(test_specs(ops))))
-    if event:
-        costs = [int(x) for x in re.findall(r'\bgast(?:ar|e) \$(\d+)',text,re.I)]
-        expected = [a.get('n',1) for a in actions(ops) if a['op']=='pay' and a['cost']=='Dinheiro']
-        if sorted(expected)!=sorted(costs):
-            raise ValueError(('Preço divergente',costs,expected))
-        targets = [a.get('self',False) for a in actions(ops) if a['op']=='heal']
-        if len(re.findall(r'\bvocê ou um aliado\b',text,re.I))!=targets.count(False):
-            raise ValueError('Conferir o alvo da recuperação')
+    costs,expected = sorted(printed_amounts(text)),sorted(amounts(ops))
+    if expected!=costs:
+        raise ValueError(('Preço ou recompensa divergente',costs,expected))
+    # Um comando de cura pode recuperar simultaneamente vida e sanidade.
+    heal = [(a['life'],a['mind'],a.get('self',False)) if a['op']=='heal' else (2,0,True)
+            for a in actions(ops) if a['op'] in ('heal','fruit')]
+    targets = len(re.findall(r'\bvocê ou um aliado\b',text,re.I))
+    if targets!=sum(not personal for _,_,personal in heal):
+        raise ValueError('Conferir o alvo da recuperação')
+    found = re.findall(r'\brecuper(?:ar?|e) (um|dois|três) de (vida|sanidade)(?: e (um|dois|três) de sanidade)?',text.lower())
+    printed = [(NUM[n],NUM[m]) if k=='vida' else (0,NUM[n]) for n,k,m in found]
+    if sorted(printed)!=sorted((v,s) for v,s,_ in heal):
+        raise ValueError(('Recuperação divergente',printed,heal))
+    losses = [(a['damage'],a['horror']) if a['op']=='harm' else (0,1)
+              for a in actions(ops) if a['op'] in ('harm','horror')]
+    found = re.findall(r'\bsofra (um|dois|três) (?:de )?(dano|horror)(?:es)?(?: e (um|dois|três) horror)?',text.lower())
+    printed = [(NUM[n],NUM[m]) if k=='dano' else (0,NUM[n]) for n,k,m in found]
+    if sorted(printed)!=sorted(losses):
+        raise ValueError(('Dano ou horror divergente',printed,losses))

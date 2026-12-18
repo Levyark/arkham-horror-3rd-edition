@@ -159,7 +159,7 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
             assert sorted(test_skills(ops))==sorted(x['name'] for x in p['skills']), (n,p)
             if p.get('reviewed'):
                 try:
-                    validate_review(p['text'],ops,a['kind']=='evento')
+                    validate_review(p['text'],ops)
                 except ValueError as exc:
                     raise ValueError((n,p['label'],str(exc))) from exc
             p['ops'] = ops

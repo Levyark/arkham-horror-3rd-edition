@@ -121,9 +121,15 @@ class Library(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'modificador'):
             validate_review('([Conhecimento]−2)',[dict(op='test',skill='Conhecimento',mod=-1)])
         with self.assertRaisesRegex(ValueError,'Preço'):
-            validate_review('Você pode gastar $5.',[dict(op='pay',cost='Dinheiro')],True)
+            validate_review('Você pode gastar $5.',[dict(op='pay',cost='Dinheiro')])
         with self.assertRaisesRegex(ValueError,'alvo'):
-            validate_review('Recupere sanidade.',[dict(op='heal',mind=2)],True)
+            validate_review('Recupere dois de sanidade.',[dict(op='heal',life=0,mind=2)])
+        with self.assertRaisesRegex(ValueError,'Dano'):
+            validate_review('Sofra um horror.',[dict(op='harm',damage=1,horror=0)])
+        with self.assertRaisesRegex(ValueError,'Recuperação'):
+            validate_review('Recupere três de vida.',[dict(op='heal',life=2,mind=0,self=True)])
+        with self.assertRaisesRegex(ValueError,'recompensa'):
+            validate_review('Receba $1 para cada sucesso.',[dict(op='money',n=1)])
         cards = self.book['cards']
         events = [c for c in cards.values() if c['kind']=='evento' and c['scenario']=='azatoth-se-aproxima']
         self.assertEqual(len(events),24)
@@ -135,7 +141,7 @@ class Library(unittest.TestCase):
                 self.assertIn('[Perdição] '+c['event']['doom'][0][0]+'\n',text)
                 for s in c['sections']:
                     self.assertTrue(s['reviewed'])
-                    validate_review(s['text'],s['ops'],True)
+                    validate_review(s['text'],s['ops'])
             self.assertEqual(sorted(numbers),list(range(1,25)))
 
     def test_sections(self):
@@ -145,6 +151,9 @@ class Library(unittest.TestCase):
             self.assertTrue(body.strip(),(n,label))
             if ops:
                 self.assertEqual(sorted(test_skills(json.loads(ops))),sorted(h['name'] for h in json.loads(skills)),(n,label))
+                if (DIR/'revisoes.json').exists():
+                    validate_review(body,json.loads(ops))
+                    self.assertEqual(self.book['cards'][str(n)]['sides']['Face']['source'],'revisão visual')
         self.assertEqual(sql('select count(distinct tts) from sections where program is not null').fetchone(),(84,))
         for tts,expected in [(960100,['0–1','2','3']), (960800,['0','1–2','3']),
                              (970000,['0–2','3–5','6+']), (970600,['0–1','2–4','5+'])]:

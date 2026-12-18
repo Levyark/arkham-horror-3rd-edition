@@ -52,6 +52,8 @@ npm.cmd run e2e -- -g Biblioteca
 
 4. Ao corrigir uma leitura, guarde o texto em revisoes.json com a chave de imagem, preservando os registros existentes. Uma mesma imagem corrigida vale para todas as cópias. As onze erratas do proprietário têm origem própria e não aceitam esse tipo de substituição. Para corrigir um encontro, o valor também pode ser um objeto com `text` integral e `sections` com três pares `label` e `text` na ordem impressa. Cada trecho deve constar integralmente no texto. A compilação confere os nomes das faixas e preserva os leitores originais. Sem esse objeto o índice de trechos continua extraído das coordenadas do OCR. A alteração de um efeito do jogo requer testes específicos do motor.
 
+Nos 252 trechos guiados de Azathoth, cada habilidade aparece entre colchetes, seguida pelo modificador impresso quando houver. O compilador confere os testes, os valores em dinheiro, as perdas, as recuperações e a possibilidade de curar aliados em relação ao programa. A verificação usa as construções de frase das 84 cartas revisadas. Ao expandir, conferir os novos textos e estender os casos de teste. Uma comparação de valores não prova que a ordem das escolhas esteja correta.
+
 O commit contém os procedimentos e a interface, sem imagens e transcrições privadas. Mantenha uma cópia local dos dados privados ao trocar de máquina.
 ## Consulta em Lua
 

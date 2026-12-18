@@ -222,6 +222,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Ajustado o programa 39715 na Lanchonete ($5 após a pista) e 39610 no Manicômio (cura pessoal). Base e módulo Lua recompilados. Passaram 13 testes de encontros, nove da biblioteca, o teste Lua e dois testes Chrome incluindo pagamento após recarga, captura artifacts/lanchonete-precos.jpg.
 - Próximo lote, 40 cartas comuns dos cinco bairros em Azathoth. Conservar o arquivo privado de revisões por imagem e registrar divergências de efeitos no motor.
 
+## Retomada · 252 trechos do cenário conferidos
+
+- Eventos em 769f0fd. As 40 cartas comuns dos cinco bairros foram conferidas pelas imagens, 120 trechos corrigidos individualmente. Contando ruas, anomalias e eventos, são 84 cartas e 252 trechos guiados com revisão visual. 110 imagens em revisoes.json, 924 imagens únicas ainda com OCR como fonte principal. Regras e exemplos em REGRAS_BOT.md.
+- O compilador confere também dinheiro ganho e perdido, efeitos por sucesso, danos, horrores e quantidades das curas. Cobertas as exceções de venda, aposta, alternativa de espólio e cesta de frutas. Um bloqueio de escrita no Windows interrompeu a troca de tabletop.lua. Nova compilação finalizada, nove testes da base e Lua passaram.
+- Próxima etapa, revisar os 26 lados únicos das 24 fichas de cenário. As três cópias físicas de Azathoth têm imagens idênticas. O repositório e os símbolos do mapa não são transcritos corretamente pelo OCR sozinho.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
