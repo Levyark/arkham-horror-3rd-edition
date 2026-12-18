@@ -36,7 +36,7 @@ O índice `knowledge` reúne as faces, os cabeçalhos conferidos separadamente, 
 | Consulta | Significado |
 | --- | --- |
 | `knowledge_cards` | `origem` identifica a carta descrita. `mencao` é uma remissão, inclusive por número do arquivo, CardID ou nome composto exato de bem inicial sem homônimo. |
-| `knowledge_scenarios` | Associação ao cenário pela preparação, pelo tópico ou pelas cartas vinculadas. Uma relação cruzada pode incluir mais de um cenário. |
+| `knowledge_scenarios` | Associação ao cenário pela preparação, pelo tópico ou pelas cartas vinculadas. Inclui baralhos de terror e anomalia da ficha e encontros identificados pelo nome de uma peça no mapa. Uma relação cruzada pode incluir mais de um cenário. |
 | `knowledge_search` | Busca por título e texto, inclusive observações e perguntas, sem exigir acentos. |
 | JSON `knowledge.entries` | Índice portátil. As faces ficam em `cards` e as fontes dos livros em `rules`. As demais entradas levam `text`. Há totais por tipo, quantidade de imagens ainda em OCR e assinatura do caderno. |
 
@@ -53,6 +53,8 @@ WHERE knowledge_search MATCH '"Elite"' ORDER BY rank;
 ```
 
 **Rotina de estudo**. Salve a leitura da imagem pela chave em `private/biblioteca/revisoes.json`, a síntese numerada em [tools/arquivo.py](tools/arquivo.py) e o raciocínio no caderno com a referência da carta e do manual. Registre cada questão ou interpretação em linha separada. Use os prefixos `- **Dúvida**.`, `- **Interpretação**.`, `- **Hipótese**.`, `- **Convenção**.`, `- **Regra da mesa**.` ou `- **Síntese**.`. As demais linhas recebem `anotacao` por padrão. A indicação `revisao_parcial` cobre apenas os campos do cabeçalho. A leitura conferida de uma face não valida uma conclusão sobre a regra.
+
+Nos encontros complexos, confira na imagem a abertura, os dois títulos e os dois resultados. Registre a chave de cada opção em `sections[].label` do arquivo privado de revisões. O campo `printed` da base continua guardando o título identificado pelo leitor automático. Um agente que joga só deve conhecer as opções apresentadas antes de escolher. Maculado, Procurado e Pacto Obscuro começam pela face física indicada em `initialSide`. Até a revelação, o identificador individual e a outra face ficam reservados ao moderador.
 
 Recompile com `python -X utf8 tools/compilar.py` e confira com `python -X utf8 tools/test_biblioteca.py` a cada lote. Registre o avanço em [PROGRESS.md](PROGRESS.md). Alterações diretas em SQLite e no JSON compilado se perdem na recompilação. Preserve as revisões privadas junto ao acervo local. Os arquivos derivados e as imagens ficam fora do Git.
 

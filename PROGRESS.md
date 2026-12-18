@@ -303,6 +303,13 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Declan e três tipos de Fera-Lunar conferidos nas duas faces. Verificado o ícone de espólio em oito épicos, com vínculo às regras de recompensa pela ação de atacar. Conferidos os CardIDs de #81 (66600) e #87 (980700).
 - Base recompilada. 302 entradas do caderno, 158 sínteses e 22 testes aprovados. 338 imagens em revisoes.json. 717 ainda em OCR, 137 do códice. Próximo passo imediato, oito encontros da Insólita Casa Alta (975900 a 976600) e sua relação com #87. Em seguida, Visões da Lua e #91 a #105.
 
+## Retomada · Insólita Casa Alta e ligação do mapa com os encontros
+
+- A Lanterna Fria em 05b1efb. Conferidas as oito aberturas e 16 opções dos encontros do mistério, com 14 testes e dois ramos sem teste. Estudada a diferença entre o teste feito durante o encontro e a oportunidade posterior de #87. Em 976600 há um dano anterior ao teste e dois adicionais apenas na falha. A transcrição corrigida guarda o hífen de Esgueirar-se a bordo e mantém a leitura bruta à parte.
+- O índice agora associa os encontros pelo nome da peça do mapa aos cenários correspondentes. Os oito encontros conferidos estão vinculados a A Lanterna Fria. O caderno e as fontes continuam compilados juntos. A rotina de gravação e consulta está em [BIBLIOTECA.md](BIBLIOTECA.md#base-de-conhecimento).
+- 23 testes de consistência passaram. Base atual com 3.499 registros, incluindo 313 entradas do caderno, seis dúvidas identificadas e 158 sínteses do arquivo. 3.862 vínculos de cartas e 4.273 de cenários. 346 imagens em revisoes.json. Permanecem 709 imagens únicas em OCR, 301 de evento, 211 de encontro, 137 do arquivo e 60 de anomalia. A revisão dos textos de acervo e catálogo é independente dessa contagem.
+- Para continuar o estudo, abrir as cartas de anomalia Visões da Lua e depois #91 a #105, Filhos de Ithaqua. Preservar os arquivos privados e o trabalho existente. Somente estudo de fontes e validação dos dados até nova orientação.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

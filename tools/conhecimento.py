@@ -84,6 +84,8 @@ def build(db,cards,scenarios,rules):
     ids = set(map(int,cards))
     decks = {}
     for scene,s in scenarios.items():
+        for node in s['board']['map_nodes']:
+            decks.setdefault(('encontro',node['node_name']),set()).add(scene)
         for kind,field in [('terror','terror_deck'),('anomalia','anomaly_deck')]:
             name = s['setup'].get(field)
             if name:

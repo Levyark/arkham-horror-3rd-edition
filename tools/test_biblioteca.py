@@ -357,6 +357,34 @@ class Library(unittest.TestCase):
             self.assertIn('[Espólio]',side(n,'Back'))
         self.assertNotIn('[Espólio]',cards['950400']['sides']['Face']['text'])
 
+    def test_high_house(self):
+        import re
+        if not (DIR/'revisoes.json').exists():
+            return
+        ids=[976500,976300,976400,976600,976200,976100,976000,975900]
+        titles=[]
+        for i,n in enumerate(ids,1):
+            c=self.book['cards'][str(n)]
+            self.assertTrue(c['sides']['Face']['text'].endswith(str(i)+'/8'))
+            first,*options=c['sections']
+            self.assertEqual((first['label'],first['skills']),('Insólita Casa Alta',[]))
+            self.assertTrue(all(s['mode']=='escolha' and s['reviewed'] for s in c['sections']))
+            statement=self.db.execute("""select k.body from knowledge k
+                  join knowledge_cards r on r.entry=k.id where k.kind='caderno' and r.tts=?
+                  and k.body like ?""",(n,'%| '+str(i)+' · '+str(n)+' |%')).fetchone()[0]
+            for option in options:
+                self.assertIn(option['label'],statement)
+                symbols=re.findall(r'\[([^]]+)\]',option['text'])
+                self.assertEqual(symbols,[g['name'] for g in option['skills']])
+                titles.extend(symbols)
+            self.assertEqual(self.db.execute("""select scenario from knowledge_scenarios
+                where entry=?""",('carta:'+str(n)+':Face',)).fetchall(),[('a-lanterna-fria',)])
+        self.assertEqual(len(titles),14)
+        self.assertEqual(self.book['cards']['976000']['sections'][2]['label'],'Esgueirar-se a bordo')
+        body=self.book['cards']['976600']['sections'][2]['text']
+        self.assertLess(body.index('Sofra um dano'),body.index('[Determinação]'))
+        self.assertLess(body.index('[Determinação]'),body.index('dois danos adicionais'))
+
     def test_hidden_conditions(self):
         cards=self.book['cards']
         for title,ids,skill in [('Maculado',range(62100,62106),'Determinação'),

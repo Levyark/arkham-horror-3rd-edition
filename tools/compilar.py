@@ -172,6 +172,11 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     if isinstance(revised,dict):
         assert parts and len(parts)==len(revised['sections']),n
         for p,r in zip(parts,revised['sections']):
+            # As opções dos encontros complexos têm título próprio, extraído pelo OCR.
+            # Conservar a leitura bruta em printed e usar a conferida em label.
+            if p['mode']=='escolha' and p['index']>1 and p['label']!=r['label']:
+                assert r['label'].strip() and r['label']+'\n'+r['text'] in revised['text'],n
+                p['label']=r['label']
             assert p['label']==r['label'] and r['text'].strip() and r['text'] in revised['text'],n
             p.update(text=r['text'],hints=hints(r['text']),reviewed=True)
     for p in parts:
