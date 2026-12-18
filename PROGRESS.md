@@ -251,6 +251,12 @@ Atualização de 17/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Em tools/veu.lua estão as consultas para progressão, custo e destino das ações, escolhas da Loja, empate da anomalia, marcas curadas, interrupção do encontro e cálculo de vida do Serviçal. O acerto aceita o mesmo estado de marcas. Instruções em BIBLIOTECA.md e REGRAS_BOT.md. São planos consultáveis em Lua, ainda fora da execução do mod e da mesa web.
 - Passaram os 11 testes de biblioteca, o compilador Lua, a suíte Lua com as duas rotas e o Chrome da biblioteca. Captura conferida em artifacts/biblioteca-sanford.jpg. O filtro pendente conta 858 imagens únicas, das quais 254 de códice. Próximo grupo, #29 a #40 de Ecos das Profundezas.
 
+## Retomada · Ecos das Profundezas
+
+- Véu do Crepúsculo em 4b90d82. Revisão das 24 faces de #29 a #40, completando #1 a #40 e #61. A biblioteca exibe os quatro anexos de #31 e as habilidades de cada um. Não contam como encontros adicionais. A FAQ da editora e o critério solo estão documentados em REGRAS_BOT.md.
+- tools/ecos.lua cobre sorteio pendente no Observatório, uso de espólios, marcadores, janela das Docas, progressão de perdição e presença simultânea dos épicos. Consulta externa ao Tabletop. Passaram 12 testes Python, Lua incluindo ambas as vitórias e o caso solo e Chrome da biblioteca. Captura em artifacts/biblioteca-ecos.jpg.
+- revisoes.json tem 200 imagens conferidas. Restam 834 imagens únicas dependentes de OCR, 230 de códice, 301 de evento, 219 de encontro, 60 de anomalia e 24 de terror. Próximo bloco de códice, #41 a #52. Na mesa web, conferir divergência entre a permissão de Defender da Patrice e a oferta de ação copiada por Veludo Esfumaçado.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

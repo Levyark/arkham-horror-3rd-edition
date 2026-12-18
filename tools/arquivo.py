@@ -42,6 +42,12 @@ def citations(number,side,text):
             yield dict(side=side, target=target, context=flat[max(hit.start()-65,0):hit.end()+60])
 
 # Notas independentes do motor. Cada entrada identifica a janela e o alvo.
+ECHO_TESTS = {
+    32: ('Ribeira','Força'),
+    33: ('Centro','Observação'),
+    34: ('Zona Norte','Influência'),
+    35: ('Universidade do Miskatonic','Determinação'),
+}
 NOTES = {
     1: ['Com 4 ou mais perdições em um espaço, remova 3 dali, ponha 1 em cada outro espaço da vizinhança e 1 na ficha do cenário.'],
     2: ['Com 3 em um espaço ou 5 no total da vizinhança, coloque a anomalia. Desvie novas perdições para o cenário.',
@@ -90,6 +96,18 @@ NOTES = {
          'Derrotar o Serviçal dá vitória aos investigadores. Com treze ou mais perdições na ficha, os investigadores perdem.'],
     28: ['Espreitador. Coloque uma perdição no espaço dele. Vida igual a dois mais dois por investigador inicial e três por cicatriz ainda aberta. Ataque e evasão sem modificador. Dois danos e dois horrores.',
          'Ao se desengajar do Serviçal, coloque uma perdição no espaço do investigador.'],
+    29: ['Com três ou mais pistas na ficha, acrescente #31, separe #32 a #35 e arquive #29. A virada não consome pistas.'],
+    30: ['Com quatro ou mais perdições, faça #39 aparecer na Ilha Não Visitada. Acrescente #37 e arquive #30. A investigação de #29 pode prosseguir.'],
+    31: ['Ação no Observatório. Gaste duas pistas da ficha, sorteie uma das cartas separadas restantes e anexe ao baralho da vizinhança. Mantenha o texto visível.',
+         'Ao chegar a quatro marcadores, acrescente #36 somente se #38 ainda não estiver no códice. Arquive #31 em ambos os casos.'],
+    **{n:[f'Após resolver um encontro em {area}, se esta carta estiver anexada ao baralho da vizinhança, você pode testar {skill} −2. Cada espólio gasto dá um dado extra.',
+          'Se passar, vire a carta, coloque um marcador na ficha e devolva a carta ao arquivo. Se falhar, ela permanece anexada.']
+       for n,(area,skill) in ECHO_TESTS.items()},
+    36: ['Ação nas Docas do Rio. Conhecimento −2, um dado extra por espólio gasto. Em caso de sucesso, vire a carta para a vitória dos investigadores.'],
+    37: ['Com nove ou mais perdições, arquive #36 se estiver ativa. Faça #40 aparecer nas Docas do Rio, acrescente #38 e arquive #37. Não remova o Serviçal.'],
+    38: ['Reduza a vida de Cthulhu em três por marcador da ficha, inclusive os colocados após a aparição. A derrota dele dá vitória aos investigadores. Treze ou mais perdições na ficha levam à derrota do grupo.'],
+    39: ['Enorme, Espreitador. Vida quatro mais dois por investigador inicial. Ataque −2, evasão −1. Causa dois danos e dois horrores a cada engajado. Na ativação, cada investigador sofre um horror.'],
+    40: ['Enorme, Espreitador. Vida oito mais quatro por investigador inicial antes de #38. Ataque −3, evasão −1. Causa três danos e três horrores a cada engajado. Na ativação, cada investigador sofre um horror.'],
     61: ['Com pelo menos 6 perdições na vizinhança, remova todas de um único espaço, acrescente 1 à ficha e espalhe terror.',
          'Antes do encontro, resolva um terror anexado aleatório. Ação com Influência para descartar 1 ficha ou carta de terror local por sucesso.'],
     134: ['O resultado com 5 ou com pelo menos 6 pistas descartadas também acrescenta #25, Sondando o Vazio para cima.'],

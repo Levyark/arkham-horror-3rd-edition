@@ -202,6 +202,15 @@ function cardView(c){
     make(copy,'h3','Regras da carta')
     for(const note of c.notes) make(copy,'p',note,'note')
   }
+  if(c.number===31){
+    make(copy,'h3','Anexos de vizinhança')
+    make(copy,'small','Sorteie uma das cartas que ainda estão separadas. O teste vem depois do encontro.')
+    for(const a of Object.values(archive).filter(a=>a.attachment)){
+      const row=make(copy,'div',null,'row')
+      link(row,a.number)
+      make(row,'span',a.attachment.skill+' '+String(a.attachment.modifier).replace('-','−'),'label')
+    }
+  }
   const refs=[...new Set(c.citations?.filter(a=>a.side===side).map(a=>a.target))]
   if(refs.length){
     make(copy,'h3','Menções neste lado')

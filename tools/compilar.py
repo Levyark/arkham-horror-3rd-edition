@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 
 from biblioteca import DIR, ROOT, SOURCE, read, save
-from arquivo import TITLES, NOTES, citations
+from arquivo import TITLES, NOTES, ECHO_TESTS, citations
 from fontes import Sources, SHEETS
 from preparo import event_groups
 from banquete import ARCHIVE_AREAS, encounter
@@ -146,6 +146,9 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     if 'number' in a:
         number = a['number']
         sheet,title = TITLES[number]
+        if number in ECHO_TESTS:
+            zone,skill = ECHO_TESTS[number]
+            a['attachment'] = dict(zone=zone,skill=skill,modifier=-2)
         a.update(name=title or 'Sem título na frente', group=SHEETS[sheet][1] if sheet else None,
                  notes=NOTES.get(number,[]),citations=[link for side,d in sides.items()
                  for link in citations(number,side,d['text'])])

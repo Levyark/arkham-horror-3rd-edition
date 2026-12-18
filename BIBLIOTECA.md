@@ -127,6 +127,25 @@ assert(r.veu(mesa).reacoes[1].passos[1].tipo=="interromper_encontro")
 - Para #27, passe o trecho retornado por `trecho` quando a leitura alcançar a menção a Carl Sanford. Para #28, passe `tipo="desengajar"` e o espaço do investigador em `espaco`, ou `tipo="espreitador"` e o espaço do monstro.
 - Resolva uma reação por vez. A adesão é individual e a decisão posterior de trair é do grupo. O plano devolve a condição de vitória e preserva a decisão de quem é realmente leal à Loja.
 
+## Ecos das Profundezas em Lua
+
+`r.ecos(mesa)` consulta as duas linhas do códice simultaneamente. Informe os totais de pistas, perdições e marcadores da ficha. Com #31 ativa, mantenha separadas as listas de números reservados e anexados. O total das listas e dos marcadores precisa ser quatro. A mesa sorteia entre as reservadas ao pagar a ação do Observatório. A consulta não revela uma ordem futura de sorteio.
+
+```lua
+local r = dofile("private/biblioteca/tabletop.lua")
+local mesa = {codice={2,30,31}, pistas=2, perdicao=3, marcadores=1,
+    separadas={34,35}, anexadas={33}, espaco="Observatório", espolios=2}
+assert(#r.ecos(mesa).acoes[1].reserva==2)
+mesa.espaco=nil
+mesa.evento={tipo="apos_encontro",bairro="Centro"}
+local teste=r.ecos(mesa).reacoes[1].passos[1]
+assert(teste.habilidade=="Observação" and teste.espolios_maximos==2)
+```
+
+- O evento usa a vizinhança em que o encontro foi resolvido. A escolha de gastar espólios ocorre antes de rolar. Na falha, a carta permanece anexada. No sucesso, retire a carta da lista e some um marcador à ficha. Consulte de novo sem o evento.
+- Para consultar a ação de #36, informe `espaco="Docas do Rio"` e `espolios`. Ao entrar #37 ou #38, informe `iniciais` e `servical_derrotado`. Com #38, informe também `dano_cthulhu` e, para derrota por outro efeito, `cthulhu_derrotado=true`.
+- A tabela `epicos` usa os números das cartas como chaves. Para a ativação, informe por exemplo `evento={tipo="ativacao",numero=39,preparado=true}`. Cada ativação é independente de um ataque ou de um Acerto de Contas.
+
 ## Acerto de Contas em Lua
 
 Na versão 2, `r.acerto(chave, mesa)` lê apenas os campos públicos necessários para a regra daquela ficha. Retorna um plano ordenado ou `nil` com um motivo. Uma lista vazia significa que a regra não exige nada neste estado. O plano não toca nos objetos nem resolve reações do códice, condições ou rumores. `alternativa` representa uma saída opcional, `escolher` uma lista de destinos para decisão. Se o mapa ou os alvos mudarem durante a resolução, confira o estado antes do passo seguinte. O planejador não executa o turno do jogador.

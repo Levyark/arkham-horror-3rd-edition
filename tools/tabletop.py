@@ -58,6 +58,9 @@ def extract(book):
                      aviso=c.get('warning'),lado_inicial=c.get('initialSide'))
         if 'number' in c:
             archive[c['number']] = n
+            if 'attachment' in c:
+                a=c['attachment']
+                entry['anexo']=dict(bairro=a['zone'],habilidade=a['skill'],modificador=a['modifier'])
             entry.update(numero=c['number'],referencias=[dict(lado=x['side'],alvo=x['target'])
                          for x in c['citations']])
         if 'event' in c:
@@ -78,6 +81,7 @@ def export(book):
     template = template.replace('-- ACERTOS',Path(__file__).with_name('acertos.lua').read_text('utf8'))
     template = template.replace('-- BANQUETE',Path(__file__).with_name('banquete.lua').read_text('utf8'))
     template = template.replace('-- VEU',Path(__file__).with_name('veu.lua').read_text('utf8'))
+    template = template.replace('-- ECOS',Path(__file__).with_name('ecos.lua').read_text('utf8'))
     values = extract(book)
     rows = []
     for key,val in values.items():

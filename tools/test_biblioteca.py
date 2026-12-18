@@ -175,6 +175,22 @@ class Library(unittest.TestCase):
             self.assertIn('[Perdição] [Perdição] A Vedra',cards['40317']['sides']['Face']['text'])
             self.assertIn('[Conhecimento]−1',archive[25]['sides']['Face']['text'])
 
+    def test_echoes(self):
+        archive = {c['number']:c for c in self.book['cards'].values() if 'number' in c}
+        self.assertEqual([r['target'] for r in archive[29]['citations']],[31,32,33,34,35])
+        self.assertEqual([r['target'] for r in archive[37]['citations']],[36,40,38])
+        for n,skill in enumerate(['Força','Observação','Influência','Determinação'],32):
+            c = archive[n]
+            self.assertEqual(c['attachment'],dict(zone=c['name'],skill=skill,modifier=-2))
+            self.assertEqual(c['sections'],[])
+            if (DIR/'revisoes.json').exists():
+                self.assertIn(f'[{skill}]−2',c['sides']['Face']['text'])
+        if (DIR/'revisoes.json').exists():
+            for n in range(29,41):
+                for side in archive[n]['sides'].values():
+                    self.assertEqual(side['source'],'revisão visual')
+            self.assertIn('[Conhecimento]−2',archive[36]['sides']['Face']['text'])
+
     def test_headlines(self):
         headlines = {n:c for n,c in self.book['cards'].items() if c['kind']=='manchete'}
         self.assertEqual(read(ROOT/'manchetes.json'),{n:c['name'] for n,c in headlines.items()})

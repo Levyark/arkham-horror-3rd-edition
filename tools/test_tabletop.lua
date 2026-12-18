@@ -226,6 +226,78 @@ do
     assert(not regras.acerto(chave,{cicatrizes={{espaco=caverna}}}))
     print("Véu OK", "cicatrizes, escolhas, Loja, Serviçal e desfechos")
 end
+do
+    local m={codice={2,29,30},pistas=2,perdicao=3,marcadores=0}
+    local function consultar() return assert(regras.ecos(m)) end
+    local function passosDe(i) return consultar().reacoes[i or 1].passos end
+    assert(#consultar().reacoes==0)
+    m.pistas,m.perdicao=3,4
+    assert(#consultar().reacoes==2 and passosDe()[2].numero==31 and #passosDe()[3].numeros==4)
+    assert(passosDe(2)[2].espaco=="Ilha Não Visitada" and passosDe(2)[3].numero==37)
+    m.codice={2,31,37}
+    m.iniciais,m.servical_derrotado=2,false
+    m.espaco,m.espolios="Observatório",3
+    m.separadas,m.anexadas={32,33,34,35},{}
+    local a=consultar().acoes[1]
+    assert(a.pistas_da_ficha==2 and #a.reserva==4 and a.reserva[1].bairro=="Ribeira")
+    assert(consultar().epicos[39].vida==8 and m.pistas==3)
+    m.pistas=1
+    assert(#consultar().acoes==0)
+    m.pistas=2
+    m.evento={tipo="apos_encontro",bairro="Centro"}
+    assert(#consultar().reacoes==0)
+    m.anexadas={33}
+    assert(not regras.ecos(m))
+    m.separadas,m.anexadas={},{32,33,34,35}
+    assert(#consultar().acoes==0)
+    for i,b in ipairs({"Ribeira","Centro","Zona Norte","Universidade do Miskatonic"}) do
+        m.evento.bairro=b
+        local t=passosDe()[1]
+        assert(t.carta==31+i and t.habilidade==({"Força","Observação","Influência","Determinação"})[i])
+        assert(t.modificador==-2 and t.espolios_maximos==3 and t.dados_por_espolio==1)
+        assert(t.sucesso[2].tipo=="marcador_na_ficha" and t.sucesso[3].numero==31+i and #t.falha==0)
+    end
+    m.evento=nil
+    m.marcadores,m.anexadas=4,{}
+    assert(passosDe()[2].numero==36)
+    m.codice={2,36,37}
+    assert(#consultar().acoes==0)
+    m.espaco="Docas do Rio"
+    a=consultar().acoes[1]
+    assert(a.habilidade=="Conhecimento" and a.modificador==-2 and a.sucesso[2].tipo=="vitoria")
+    m.perdicao=9
+    local p=passosDe()
+    assert(p[2].numero==36 and p[3].numero==40 and p[3].espaco=="Docas do Rio" and p[4].numero==38)
+    m.codice={2,36,38}
+    assert(not regras.ecos(m))
+    m.codice={2,31,38}
+    m.dano_cthulhu=0
+    assert(#passosDe()==2 and passosDe()[2].tipo=="arquivar" and passosDe()[2].numero==31)
+    local epicos=consultar().epicos
+    assert(epicos[40].vida==4 and epicos[39].vida==8)
+    m.codice={2,38}
+    for n=39,40 do
+        m.evento={tipo="ativacao",numero=n,preparado=false}
+        assert(#consultar().reacoes==0)
+        m.evento.preparado=true
+        assert(passosDe()[1].alvo=="cada_investigador" and passosDe()[1].quantidade==1)
+    end
+    m.evento=nil
+    m.servical_derrotado=true
+    assert(not consultar().epicos[39])
+    m.dano_cthulhu=4
+    assert(passosDe()[2].tipo=="vitoria")
+    m.iniciais,m.dano_cthulhu=1,0
+    assert(passosDe()[2].vida==0 and passosDe()[2].tipo=="vitoria")
+    m.codice={2,31,38}
+    m.marcadores,m.anexadas=3,{34}
+    assert(consultar().epicos[40].vida==3)
+    m.perdicao=13
+    assert(passosDe()[2].tipo=="derrota")
+    m.dano_cthulhu=3
+    assert(#consultar().reacoes==2)
+    print("Ecos OK","quatro anexos, duas rotas, épicos simultâneos e solo")
+end
 assert(regras.arquivo(2).nome=="Anomalias" and regras.arquivo(3).nome=="Déjà Vu")
 assert(regras.instaveis(az)[1] == "Estação Ferroviária")
 assert(regras.instaveis(az,"1706")[1] == "Clube do Tique-Taque")
