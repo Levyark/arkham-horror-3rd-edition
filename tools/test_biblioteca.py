@@ -357,6 +357,46 @@ class Library(unittest.TestCase):
             self.assertIn('[Espólio]',side(n,'Back'))
         self.assertNotIn('[Espólio]',cards['950400']['sides']['Face']['text'])
 
+    def test_anomaly_decks(self):
+        import re
+        if not (DIR/'revisoes.json').exists():
+            return
+        expected={
+            'Visões da Lua': ([971600,970900,971000,971100,971200,971300,971400,971500,
+                               971700,971800,971900,972000],
+                              {'Determinação':12,'Influência':9,'Observação':6}),
+        }
+        for name,(ids,counts) in expected.items():
+            deck=[c for c in self.book['cards'].values() if c['kind']=='anomalia' and c['name']==name]
+            self.assertEqual(len(deck),len(ids))
+            skills=Counter()
+            for c in deck:
+                n=c['tts']
+                number=ids.index(n)+1
+                face=c['sides']['Face']
+                self.assertEqual(face['source'],'revisão visual')
+                self.assertEqual(face['text'].splitlines()[-1],str(number))
+                lines=self.db.execute("""select k.body from knowledge k join knowledge_cards r on r.entry=k.id
+                    where k.kind='caderno' and r.tts=? and k.body like ?""",
+                    (n,'%| '+str(number)+' · '+str(n)+' |%')).fetchall()
+                self.assertEqual(len(lines),1,n)
+                cells=[s.strip() for s in lines[0][0].splitlines()[-1].strip('|').split('|')]
+                self.assertEqual(len(cells),4)
+                ranges=[]
+                for s,note in zip(c['sections'],cells[1:]):
+                    self.assertTrue(s['reviewed'])
+                    self.assertTrue(note.startswith(s['label']+'.'),(n,note))
+                    endpoints=list(map(int,s['label'].split('–')))
+                    ranges.extend(range(endpoints[0],endpoints[-1]+1))
+                    glyphs=re.findall(r'\[(Conhecimento|Influência|Força|Observação|Determinação)\](−\d+|\+\d+)?',s['text'])
+                    self.assertEqual([skill for skill,_ in glyphs],[g['name'] for g in s['skills']],n)
+                    for skill,mod in glyphs:
+                        self.assertIn((skill+' '+mod).strip(),note,(n,note))
+                        skills[skill]+=1
+                self.assertEqual(ranges,[0,1,2,3])
+            self.assertEqual(skills,counts)
+        self.assertNotIn('remova',self.book['cards']['971500']['sections'][1]['text'])
+
     def test_high_house(self):
         import re
         if not (DIR/'revisoes.json').exists():

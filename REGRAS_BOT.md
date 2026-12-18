@@ -486,3 +486,26 @@ Comparação das 26 imagens físicas distintas com os registros em Lua e no acer
 
 - Na frente de #87 a troca exige um teste bem-sucedido do encontro. Em 976500 e 976400 a primeira opção oferece custo sem esse teste. No verso de #87, a oportunidade de testar após resolver o encontro independe de a opção anterior ter exigido teste. A concentração em 976000 é pessoal e antecede a alternativa, portanto pode mudar a quantidade de dados do teste de encontro. Não contar essas fichas como concentrações sobre #87.
 - Em 976600, tratar separadamente o dano anterior ao teste e os dois adicionais na falha. Uma perda anterior pode mudar o investigador, os recursos disponíveis e a própria possibilidade de chegar ao teste. Em 976500, 976300 ou 976200 uma falha pode mandar ao instável. Conferir a substituição de #90 antes de consultar o descarte ou o espaço inicial.
+
+### A Lanterna Fria · Visões da Lua
+
+- Guia 416.3 e #2. A quantidade de perdição no espaço do encontro seleciona a faixa. Uma remoção na vizinhança permite escolher um espaço dela. Uma remoção local afeta somente o espaço daquele encontro. Remover a anomalia só quando a vizinhança inteira ficar sem perdição. Uma remoção por encontro não concede por si só o espólio da ação Defender (407.3). Aplicar o espólio indicado pela própria carta.
+- Nas linhas com teste, a consequência principal exige sucesso. Os custos indicados como escolhas são opcionais e só dão a recompensa se pagos integralmente. A ausência de penalidade impressa não impede os efeitos de outras cartas que reagem a falhas. A grafia repetida de “túnicas” na abertura da 971100 está na imagem do mod.
+
+| Nº e CardID | Faixa baixa | Faixa intermediária | Faixa alta |
+| --- | --- | --- | --- |
+| 1 · 971600 | 0–1. Determinação remove uma na vizinhança. Falha atrasa. | 2. Observação −1 remove duas locais e dá espólio. Falha causa dois danos. | 3. Influência −2 remove três locais e dá espólio. Falha causa três danos. |
+| 2 · 970900 | 0–1. Determinação remove uma na vizinhança. Falha causa um horror. | 2. Pode sofrer dois danos para remover duas locais e receber espólio. | 3. Pode receber Pacto Obscuro para remover três locais e receber feitiço. |
+| 3 · 971000 | 0–1. Influência remove uma na vizinhança. | 2. Determinação remove duas locais e dá espólio. Falha atrasa. | 3. Observação −1 remove três locais e dá espólio. |
+| 4 · 971100 | 0. Influência remove uma na vizinhança. | 1–2. Pode ficar Maculado para remover até duas locais e receber espólio. | 3. Determinação −1 remove três locais e dá espólio. Falha dá Amaldiçoado. |
+| 5 · 971200 | 0. Sofrer um horror e remover uma na vizinhança, sem teste. | 1–2. Influência −1 remove até duas locais e dá espólio. Falha causa dois horrores. | 3. Determinação −2 remove três locais e dá espólio. |
+| 6 · 971300 | 0. Influência remove uma na vizinhança. | 1–2. Determinação −1 remove uma local. Falha causa um dano e um horror. | 3. Pode ficar Maculado para remover três locais e receber espólio. |
+| 7 · 971400 | 0. Pode gastar um espólio para remover uma na vizinhança. | 1–2. Pode ficar Maculado para remover duas locais e receber espólio. | 3. Determinação −2 remove três locais e dá espólio. Falha dá Maculado. |
+| 8 · 971500 | 0. Determinação remove uma na vizinhança. Falha dá Maculado. | 1. Influência, sucesso narrado sem remoção expressa. | 2–3. Observação −1 remove duas locais e dá espólio. Falha dá Amaldiçoado. |
+| 9 · 971700 | 0. Determinação remove uma na vizinhança. | 1. Observação remove uma local. | 2–3. Influência −1 remove até três locais e dá espólio. |
+| 10 · 971800 | 0. Pode atrasar para remover uma na vizinhança. | 1. Determinação remove uma local. Falha dá Amaldiçoado. | 2–3. Observação −1 remove até três locais e dá espólio. Falha causa três horrores. |
+| 11 · 971900 | 0. Influência remove uma na vizinhança. | 1. Determinação remove uma local. Falha dá Maculado. | 2–3. Pode ficar Maculado para remover duas locais e receber espólio. |
+| 12 · 972000 | 0. Observação remove uma na vizinhança. Falha causa um dano. | 1. Influência remove uma local. Falha dá Maculado. | 2–3. Determinação −1 remove até três locais e dá espólio. Falha causa um dano e um horror. |
+
+- **Dúvida**. No trecho de uma perdição da 971500, a imagem termina depois de dizer que o feitiço dos cultistas fraqueja. Guardar o teste de Influência e verificar eventual errata antes de inferir qualquer remoção.
+- **Síntese**. Em 36 trechos há 12 testes de Determinação, nove de Influência e seis de Observação. Em 971400 o texto manda remover duas mesmo se só houver uma local. A parte impossível é ignorada conforme Guia 003. Em 971100 a escolha permite até duas. O custo em ambas exige poder ficar Maculado (Guia 432.5). O atraso de 971800 e o pacto de 970900 também têm de ser possíveis como custos.

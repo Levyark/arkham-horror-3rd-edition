@@ -310,6 +310,12 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - 23 testes de consistência passaram. Base atual com 3.499 registros, incluindo 313 entradas do caderno, seis dúvidas identificadas e 158 sínteses do arquivo. 3.862 vínculos de cartas e 4.273 de cenários. 346 imagens em revisoes.json. Permanecem 709 imagens únicas em OCR, 301 de evento, 211 de encontro, 137 do arquivo e 60 de anomalia. A revisão dos textos de acervo e catálogo é independente dessa contagem.
 - Para continuar o estudo, abrir as cartas de anomalia Visões da Lua e depois #91 a #105, Filhos de Ithaqua. Preservar os arquivos privados e o trabalho existente. Somente estudo de fontes e validação dos dados até nova orientação.
 
+## Retomada · Visões da Lua
+
+- A base de f0bfc1d estava íntegra. Verificados SHA-256 e igualdade dos pixels dos 11 anexos com as faces do catálogo e da biblioteca. Agnes 700100 com Observação 2 e as dez faces dos bens correspondem aos anexos. O save de origem permaneceu intacto.
+- Conferidas as 12 cartas de Visões da Lua e seus 36 trechos. Registradas as faixas, as proficiências, os custos, os alvos e as falhas com CardID. Em 971500, uma perdição, o teste de Influência não tem remoção expressa no mod. A dúvida está indexada. Compilação concluída, 24 testes passaram, inclusive a conferência de títulos, números, faixas e modificadores entre a transcrição e a síntese.
+- 358 imagens conferidas em revisoes.json. Restam 697 imagens únicas em OCR, incluindo 48 de anomalia. O caderno já tem 329 entradas. Próximo lote, arquivo #91 a #105 de Filhos de Ithaqua.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.
