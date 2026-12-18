@@ -325,6 +325,59 @@ class Library(unittest.TestCase):
         self.assertIn('maior [Conhecimento]',side(75))
         self.assertIn('teste [Determinação]',side(75,'Back'))
 
+    def test_hidden_conditions(self):
+        cards=self.book['cards']
+        for title,ids,skill in [('Maculado',range(62100,62106),'Determinação'),
+                               ('Procurado',range(27500,28001,100),'Influência')]:
+            copies=[cards[str(n)] for n in ids]
+            self.assertEqual(len({c['sides']['Back']['image'] for c in copies}),1)
+            self.assertEqual(len({c['sides']['Face']['image'] for c in copies}),6)
+            for c in copies:
+                self.assertEqual(c['initialSide'],'Back')
+                self.assertTrue(c['sides']['Back']['text'].startswith(title+'\n'))
+                self.assertIn('['+skill+']',c['sides']['Face' if title=='Maculado' else 'Back']['text'])
+        for n in ('589700','103200'):
+            self.assertNotIn('initialSide',cards[n])
+        if (DIR/'revisoes.json').exists():
+            self.assertIn('3+: Sem efeito',cards['62105']['sides']['Face']['text'])
+            self.assertIn('durante a fase',cards['27800']['sides']['Face']['text'])
+            t=cards['28000']['sides']['Face']['text']
+            self.assertIn('[Vida 3] [Força −0] [Observação −2]',t)
+            self.assertIn('[2 danos] [0 horrores]',t)
+
+    def test_deck_sources(self):
+        for r in self.book['knowledge']['entries']:
+            if r['kind']!='carta':
+                continue
+            c=self.book['cards'][str(r['tts'])]
+            if c['kind'] not in ('terror','anomalia'):
+                continue
+            expected={k for k,s in self.book['scenarios'].items()
+                      if c['name'] in (s['setup']['anomaly_deck'],s['setup']['terror_deck'])}
+            self.assertTrue(expected)
+            self.assertEqual(set(r['scenarios']),expected)
+
+    def test_fartura(self):
+        import re
+        cards=self.book['cards']
+        group=[c for c in cards.values() if c['kind']=='terror' and c['name']=='Fartura Frenética']
+        self.assertEqual(len(group),12)
+        if not (DIR/'revisoes.json').exists():
+            return
+        by_number={int(c['sides']['Face']['text'].splitlines()[-1]):c for c in group}
+        self.assertEqual(sorted(by_number),list(range(1,13)))
+        self.assertEqual(by_number[2]['tts'],969400)
+        self.assertEqual(by_number[4]['tts'],968600)
+        self.assertEqual(by_number[12]['tts'],969500)
+        self.assertEqual(Counter(c['sections'][2]['label'] for c in group),{'4+':8,'5+':4})
+        for c in group:
+            self.assertIn('descarte dois terrores',c['sections'][2]['text'])
+            for i,s in enumerate(c['sections']):
+                self.assertTrue(s['reviewed'])
+                glyphs=re.findall(r'\[([^]]+)\](−\d+)?',s['text'])
+                self.assertEqual(glyphs,[(g['name'],('−'+str(i) if i else '')) for g in s['skills']])
+        self.assertNotIn('faça aparecer',by_number[7]['sections'][2]['text'])
+
     def test_starting_asset_headers(self):
         from bens import TYPES,verify_header
         assets={int(n):c for n,c in self.book['cards'].items() if c['kind']=='bem inicial'}

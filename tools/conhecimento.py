@@ -82,6 +82,12 @@ def notebook(text):
 def build(db,cards,scenarios,rules):
     archive = {c['number']:c['tts'] for c in cards.values() if 'number' in c}
     ids = set(map(int,cards))
+    decks = {}
+    for scene,s in scenarios.items():
+        for kind,field in [('terror','terror_deck'),('anomalia','anomaly_deck')]:
+            name = s['setup'].get(field)
+            if name:
+                decks.setdefault((kind,name),set()).add(scene)
     records = []
     def add(key,kind,status,title,body,source,locator,*,image=None,card=None,related=None,scene=None):
         if not body and status!='sem_texto':
@@ -103,6 +109,7 @@ def build(db,cards,scenarios,rules):
             group = c.get('scenario') or c.get('group')
             if group in scenarios:
                 groups.add(group)
+            groups.update(decks.get((c['kind'],c['name']),()))
         db.executemany('INSERT INTO knowledge_scenarios VALUES(?,?)',
                        [(key,s) for s in sorted(groups)])
         # O conteúdo das fontes primárias já está no JSON. Evitar replicá-lo.

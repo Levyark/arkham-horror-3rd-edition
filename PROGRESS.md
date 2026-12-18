@@ -285,6 +285,12 @@ Atualização de 18/12/2026. Leia primeiro este arquivo, depois [HANDOFF.md](HAN
 - Documentados as rotas de investigação, os artefatos, as duas ordens de combate, a virada por perdição e os dois desfechos da #72. Conferências pendentes sobre o alcance de “Arauto dos Abissais” e a posse individual ou coletiva em #65. A diferença entre as páginas 6 e 12 sobre espalhar terror e o tratamento de paridade em #72 estão rotulados como interpretações no caderno.
 - Base recompilada com 238 entradas do caderno e 127 sínteses numeradas. Os 18 testes de dados passaram. 263 revisões no arquivo privado. Restam 771 imagens em OCR, 167 do códice. Próximos lotes de leitura, Fartura Frenética e #76 a #90 de A Lanterna Fria.
 
+## Retomada · Fartura Frenética, Maculado e Procurado
+
+- Tiranos em 2d11418. Conferidos os 36 trechos das 12 cartas de Fartura Frenética, com numeração impressa, escolhas, custos, testes, modificadores e descarte de terrores. A faixa superior da carta impressa 7, CardID 969000, não contém ordem expressa de aparecimento na falha. Dúvida registrada separadamente. A base agora associa todos os terrores e anomalias aos cenários pela ficha, incluindo os dois cenários de Realidade Fragmentada.
+- As seis variantes de cada condição Maculado e Procurado começam no lado físico Back. Conferidos efeitos públicos e resultados ocultos. O Perseguidor Vingativo 28000 tinha modificadores e perdas ausentes na transcrição do acervo. Registrados os valores impressos. A revisão existente de Detido foi mantida.
+- 21 testes de dados aprovados. 288 imagens em revisoes.json e 759 imagens em OCR. 266 entradas do caderno em SQLite e JSON. Prosseguir pelas doze cartas de Cidade Congelada. A revisão do códice segue em #76.
+
 ## Pendências e próximas etapas
 
 1. Para retomar, conferir Git e a matriz e ler [REGRAS_BOT.md](REGRAS_BOT.md). Manter o procedimento de conversão atual e os artefatos privados já gerados. Consultar o histórico local para identificar o último commit de regras.

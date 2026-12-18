@@ -129,6 +129,9 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
     if n in (51800,51900) or 589801<=n<=589806:
         a['initialSide']='Back'
         a['warning']='A condição começa em Back. A face física Face revela a dívida do Pacto e contém spoilers.'
+    elif a['kind']=='condição' and a.get('ref') in ('maculado','procurado'):
+        a['initialSide']='Back'
+        a['warning']='A condição começa em Back. Mantenha Face oculta até resolver a instrução de virar.'
     if a['kind'] in ('manchete','condição') and (n,None) in programs:
         a['ops'] = programs.pop((n,None))
     sides = {}

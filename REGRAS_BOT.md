@@ -380,3 +380,45 @@ Comparação das 26 imagens físicas distintas com os registros em Lua e no acer
 - #74 e #75 mostram vida quatro mais três por investigador inicial, Força −1, Observação −0, um dano e dois horrores. Com dois investigadores, dez de vida cada. Guia 440 e 446. Ambos engajam todos no espaço, não ficam exaustos e voltam a engajar após a ação adicional de evasão se o investigador permanecer. Guia 408.2 exige desengajar de todos para obter a ação extra.
 - Pai Dagon #74 é Espreitador. Cada Abissal recupera dois de vida na ativação. Retaliador exige estar engajado ao realizar a ação de ataque e não causar dano a Dagon nela, inclusive ao atacar outro alvo (Sob Ondas Tenebrosas p. 7). Ao desengajar de Dagon, fazer aparecer um monstro no espaço dele, após a ação adicional de evasão quando houver. Aqui não se exige o atributo Abissal.
 - Mãe Hidra #75 caça o maior Conhecimento com velocidade um. Empatados são presas pelo Guia 478.1. Entre destinos válidos, o mais próximo precede os demais. Havendo empate de distância, escolha coletiva (202.2g e 463.4). Após engajar, o investigador testa Determinação e sofre um dano e um horror se falhar. Perseguidor reage a dano de investigador em outro espaço. Desengaja de todos e avança pela velocidade rumo ao causador sem engajar no percurso, conferindo os engajamentos ao final (Sob Ondas Tenebrosas p. 7).
+
+### Tiranos da Ruína · Fartura Frenética
+
+- Sob Ondas Tenebrosas p. 6 e #61. As doze cartas têm três faixas próprias, escolhidas pela quantidade de fichas de terror na vizinhança. Com quatro fichas, oito cartas usam a faixa superior e quatro usam a intermediária. O número de anexos determina as opções de sorteio, sem mudar a faixa. As linhas abaixo seguem o número impresso no rodapé, que difere da ordem dos CardIDs.
+- Nos testes abaixo, o efeito descrito é o da falha, salvo indicação de escolha. Em todas as faixas superiores, depois de resolver o ramo escolhido ou o teste, descartar dois terrores da vizinhança **mesmo em caso de sucesso**. A carta usada no encontro volta ao fundo. A palavra “monstro” sem destino segue o aparecimento impresso. Para “não-humano”, excluir quem também tenha o atributo Humano, inclusive Capanga Híbrido (954900). Um destino explícito prevalece sobre o aparecimento da carta (Guia 467.5–6).
+
+| Nº impresso e CardID | Faixa baixa | Faixa intermediária | Faixa superior antes do descarte de dois terrores |
+| --- | --- | --- | --- |
+| 1 · 968500 | 0–2. Descartar um espólio ou ficar Amaldiçoado. | 3–4. Atrasar ou fazer aparecer um não-humano. | 5+. Mover uma perdição local para a ficha a menos que receba um Pacto Obscuro. |
+| 2 · 969400 | 0–1. Determinação, um horror. | 2–3. Observação −1, monstro. | 4+. Observação −2, duas perdições locais. |
+| 3 · 968700 | 0–2. Observação, Maculado. | 3. Determinação −1, dois horrores. | 4+. Atrasar ou fazer aparecer um não-humano. |
+| 4 · 968600 | 0–2. Determinação, um horror. | 3–4. Força −1, não-humano no próprio espaço. | 5+. Observação −2, duas perdições locais. |
+| 5 · 968800 | 0–1. Força, Maculado. | 2–3. Determinação −1, monstro. | 4+. Força −2, duas perdições locais. |
+| 6 · 968900 | 0–2. Observação, monstro. | 3. Observação −1, Maculado. | 4+. Determinação −2, dois horrores. |
+| 7 · 969000 | 0–2. Força, monstro. | 3–4. Determinação −1, dois horrores. | 5+. Determinação −2, a falha tem texto narrativo sem ordem expressa de aparecimento. |
+| 8 · 969100 | 0–1. Determinação, Maculado. | 2–3. Observação −1, monstro. | 4+. Determinação −2, Amaldiçoado. |
+| 9 · 969200 | 0–2. Força, um horror. | 3. Força −1, uma perdição local. | 4+. Força −2, não-humano. |
+| 10 · 969300 | 0–2. Determinação, monstro. | 3. Gastar um espólio ou ficar Maculado. | 4+. Ficar Amaldiçoado ou comprar e resolver uma ficha do mito. |
+| 11 · 969600 | 0–2. Observação, um horror. | 3–4. Força −1, não-humano. | 5+. Força −2, Maculado. |
+| 12 · 969500 | 0–1. Conhecimento, uma perdição local. | 2–3. Determinação −1, um horror. | 4+. Observação −2, não-humano no próprio espaço. |
+
+- Guia 400.1d–h, 419.4–5, 432.4–5 e 458.1. Já atrasado impede pagar atraso em 968500 e 968700. Já Amaldiçoado impede oferecer a mesma condição como custo em 969300. Já possuir a condição impede duplicá-la. O texto de 589700 substitui receber a condição oposta pelo descarte da atual. Mover uma perdição em 968500 requer uma que já exista. Não criar uma nova para cumprir uma movimentação impossível.
+- **Dúvida**. Na última faixa de 969000 o texto da falha diz que mais feras são atraídas. Confirmar se há errata aplicável. Até lá, preservar o teste e o descarte incondicional de dois terrores conforme a impressão do mod.
+
+### Condições ocultas · Maculado e Procurado
+
+- Guia 432.4–7 e Sob Ondas Tenebrosas, Condição Maculado. Receber uma cópia aleatória. A nomenclatura física do mod usa Back para o lado comum de Maculado e Procurado e Face para o resultado oculto. O CardID individual revela a variante e deve permanecer privado. A identificação por nome da condição basta até a revelação.
+- Maculado. Depois de o próprio portador comprar uma ficha em branco ou de fazer aparecer pista, colocar uma perdição no espaço dele. O gatilho é a compra da ficha, distinto de receber uma pista ou fazer uma aparecer por outro efeito. No Acerto virar, testar Determinação sem modificador, resolver uma linha pelo número de sucessos e descartar a carta em todos os resultados.
+
+| CardID de Maculado | Zero sucessos | Um sucesso | Dois sucessos | Três ou mais |
+| --- | --- | --- | --- | --- |
+| 62100 | Outro investigador à escolha, em qualquer espaço, sofre dois danos e dois horrores. | Outro investigador à escolha sofre um dano e um horror. | Sem efeito. | Sem efeito. |
+| 62101 | Amaldiçoado. | Amaldiçoado. | Sem efeito. | Sem efeito. |
+| 62102 | Portador sofre dois danos e dois horrores. | Portador sofre um dano e um horror. | Sem efeito. | Sem efeito. |
+| 62103 | Receber Pacto Obscuro. | Receber Pacto Obscuro. | Sem efeito. | Sem efeito. |
+| 62104 | Monstro no próprio espaço. Se engajar algum investigador, ataca. | Monstro no próprio espaço, sem ataque imediato por este efeito. | Sem efeito. | Sem efeito. |
+| 62105 | Descartar um talento. Se impossível, descartar todas as concentrações. | Descartar todas as concentrações. | Descartar todas as concentrações. | Sem efeito. |
+
+- Procurado. Descartar talentos de Reputação e impedir novos desse tipo. No Acerto testar Influência sem modificador. Com falha virar e resolver o resultado oculto. Com um sucesso manter a condição. Com dois ou mais descartar sem revelar. A restrição da face comum vale enquanto estiver ativa.
+- 27500 Espancado causa dois danos. 27600 Detido deixa atrasado. 27700 Desarmado manda descartar uma arma sem o atributo Curiosidade. 27900 Abalado descarta todo o dinheiro. Em cada caso descartar a condição depois, inclusive se não houver recurso elegível (Guia 003).
+- 27800 Assustado mantém uma penalidade de um dado nos testes da proficiência escolhida. A ficha de concentração na carta é um lembrete. Não resolver o descarte em nenhum Acerto da mesma fase da virada. Descartar no Acerto de uma fase posterior.
+- 28000 Perseguidor Vingativo é um monstro Humano com vida três, Força −0, Observação −2, dois danos e nenhum horror. Engaja o portador quando revelado. Se deixar de estar engajado a um investigador, descartar. A transcrição antiga do acervo omitia os dois modificadores e as perdas.
