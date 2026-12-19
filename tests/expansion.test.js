@@ -13,8 +13,8 @@ function game(hero='agnes-baker',choice=0,n=1){
 }
 const play=(g,a,data={},i=0)=>apply(g,i,{a,...data})
 const choose=(g,value)=>play(g,'answer',{nonce:g.question.nonce,value},g.question.seat)
-test('32 fichas, variantes exclusivas e preparação de cada opção',()=>{
- assert.equal(Object.keys(catalog.people).length,32)
+test('Todas as fichas, variantes exclusivas e preparação de cada opção',()=>{
+ assert.equal(Object.keys(catalog.people).length,catalog.expansions?36:32)
  assert.match(catalog.people['peter-chamine'].ability,/Pechincha/)
  assert.match(catalog.people['skids-otoole'].ability,/Não Voltarei/)
  assert.doesNotMatch(catalog.people['skids-otoole'].ability,/Limite de Concentração/)

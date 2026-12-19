@@ -26,7 +26,9 @@ if(existsSync('private/manchetes.json')){
 }
 if(!adjacent)throw new Error('Atualize o catálogo local com python tools/importar.py')
 const initial='Estação Ferroviária'
-const kit=inventory(catalog,cards,decks)
+import {integrate} from './library.js'
+const expanded=integrate(catalog,cards,decks)
+const kit=inventory(catalog,cards,expanded)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
@@ -67,7 +69,7 @@ export function join(g,name){
 }
 function put(g,key,zone='Mesa',owner=null,spot=null){
  // Nos seis Pactos, Back é a condição e Face contém a dívida oculta.
- const c={id:id(),key,zone,owner,spot,angle:0,damage:0,side:['monstros','pactos'].includes(cards[key].deck)?'back':'front'}
+ const c={id:id(),key,zone,owner,spot,angle:0,damage:0,side:['monstros','pactos','procurados','maculados'].includes(cards[key].deck)?'back':'front'}
  g.table.push(c);return c
 }
 function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k]));check(i>=0,'Carta indisponível');return list.splice(i,1)[0]}
@@ -150,7 +152,7 @@ function event(g,kind){
  return text
 }
 function setup(g){
- Object.assign(g,{status:'game',turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0})
+ Object.assign(g,{status:'game',turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(g.expanded?expanded:decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0})
  for(const [d,a] of Object.entries(g.piles)){g.discards[d]=[];if(!['arquivo','especiais','condicoes'].includes(d))shuffle(a)}
  g.piles.manchetes.length=13;g.initialCount=g.players.length;g.players.forEach((_,i)=>equip(g,i))
  for(const [guid,spot] of [['4c30d7','Praça da Independência'],['ac826e','Caverna Negra']])put(g,take(g,'monstros',c=>c.guid===guid),'Mapa',null,spot)
@@ -198,7 +200,7 @@ function advance(g){
  return `Rodada ${g.round} · ${phases[g.phase]}`
 }
 function draw(g,d,p,zone,bottom=false,options={}){
- check(Object.hasOwn(decks,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
+ check(Object.hasOwn(g.piles,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
  if(!pile.length&&d==='manchetes'){g.track.Perdição++;return 'Manchetes esgotadas. +1 perdição no cenário.'}
  check(pile.length,'Baralho vazio');const k=bottom?pile.pop():pile.shift()
  const monster=d==='monstros'&&zone!=='Mão'
@@ -287,7 +289,7 @@ function useCard(g,i,m){
  else if(op==='discard'){
   if(g.auto&&d==='monstros')pile.unshift(c.key)
   else if(g.auto&&d==='pactos')pile.splice(randomInt(pile.length+1),0,c.key)
-  else if(g.auto&&(locs[d]||['ruas','anomalias','itens','feiticos','aliados','condicoes','especiais','pactos'].includes(d)))pile.push(c.key)
+  else if(g.auto&&(locs[d]||['ruas','anomalias','itens','feiticos','aliados','condicoes','especiais','pactos','maculados','procurados','motivacao'].includes(d)))pile.push(c.key)
   else if(g.auto&&d==='eventos'&&c.encounter)mix(g,c.key)
   else g.discards[d].push(c.key)
  }
@@ -396,7 +398,7 @@ function act(g,i,m){
   control();if(g.status!=='lobby'){admin();check(!g.auto||(!q.defeated&&!g.retired.some(x=>same(x,m.hero))),'Use a substituição no fim da rodada.')}check(Object.hasOwn(people,m.hero)&&!g.players.some(x=>x!==q&&same(x.hero,m.hero)),'Investigador já escolhido');q.hero=m.hero;q.choice=choice(m)
   if(g.status!=='lobby'){equip(g,target);creatures.relocate(g,target,initial)}return `Escolheu ${people[q.hero].name}`
  }
- if(a==='start'){admin();check(g.status==='lobby');return setup(g)}
+ if(a==='start'){admin();check(g.status==='lobby');g.expanded=!!catalog.expansions&&m.expanded===true;return setup(g)}
  if(a==='finish'){admin();check(g.status!=='lobby');g.ending=null;g.status=m.result==='Vitória'?'Vitória':m.result==='Derrota'?'Derrota':'game';return g.status==='game'?'Retomou a partida':g.status}
  check(g.status==='game','A partida não está ativa')
  if(g.suspended)check(['resolve','reroll','activate','notes'].includes(a),'Finalize o teste do feitiço em andamento.')
@@ -552,8 +554,8 @@ function act(g,i,m){
   return result
  }
  case 'fetch':{turn();const d=m.deck;check(['arquivo','especiais'].includes(d));const key=take(g,d,c=>c.name===m.name);put(g,key,d==='arquivo'?'Códice':'Mesa');return `${labels[d]} · ${m.name}`}
- case 'shuffle':{turn();check(Object.hasOwn(decks,m.deck));shuffle(g.piles[m.deck]);return `Embaralhou ${labels[m.deck]}`}
- case 'recover':{turn();check(Object.hasOwn(decks,m.deck));const k=g.discards[m.deck].pop();check(k);put(g,k);return `Recuperou ${cards[k].name}`}
+ case 'shuffle':{turn();check(Object.hasOwn(g.piles,m.deck));shuffle(g.piles[m.deck]);return `Embaralhou ${labels[m.deck]}`}
+ case 'recover':{turn();check(Object.hasOwn(g.piles,m.deck));const k=g.discards[m.deck].pop();check(k);put(g,k);return `Recuperou ${cards[k].name}`}
  case 'card':return useCard(g,i,m)
  case 'myth':turn();check(!g.auto||g.turn===i,'Aguarde seu turno do Mito.');return mythos(g,i)
  case 'event':turn();check(['clue','burst','doom'].includes(m.kind));return event(g,m.kind)

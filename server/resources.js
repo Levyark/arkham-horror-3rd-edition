@@ -1,5 +1,6 @@
 // Recorte do save 1.1 v8. As chaves são os nomes locais. As imagens e os
 // textos integrais continuam no acervo privado.
+import {printedStats} from './library.js'
 import {modifier,stamp} from './effects.js'
 const rules=new Map()
 function rule(names,hint,props={}){
@@ -158,12 +159,16 @@ export function inventory(catalog,cards,decks){
  for(const [name,a] of Object.entries(assets)){
   if(a.reverse&&name==='Princípio Esotérico')entries.set(a.reverse.name,{type:'Talento',hp:0,san:0,hands:0,hint:a.reverse.text})
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
-  entries.set(name,{type:name==='O Observador'?'Condição':a.type,traits:a.traits,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
+  entries.set(name,{tts:a.tts,weapon:printedStats(a.tts).weapon,type:name==='O Observador'?'Condição':a.type,traits:a.traits,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
   const type=deck==='aliados'||allies.includes(name)?'Aliado':deck==='feiticos'?'Feitiço':talents.includes(name)?'Talento':'Item'
-  entries.set(key,{type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
+  if(cards[key].extra){
+   entries.set(key,{...printedStats(cards[key].tts),...(name==='Arpão'?{}:rules.get(name))})
+   continue
+  }
+  entries.set(key,{tts:cards[key].tts,weapon:printedStats(cards[key].tts).weapon,type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
  }
  function list(g,i){
   const p=g.players[i]

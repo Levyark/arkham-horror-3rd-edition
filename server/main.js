@@ -2,11 +2,12 @@ import {createServer} from 'node:http'
 import {readFile,readFileSync,readdirSync} from 'node:fs'
 import {extname} from 'node:path'
 import {WebSocketServer} from 'ws'
-import {check,preview,apply,view,image} from './engine.js'
+import {publicArt,cardFile} from './library.js'
+import {check,preview,apply,view,image,catalog} from './engine.js'
 import {elapsed} from './history.js'
 import {store} from './store.js'
 const db=store(process.env.ARKHAM_DB||'private/rooms.sqlite')
-const files=new Map([['/','client/index.html'],['/catalog.json','private/catalog.json'],['/rules.json','private/rules.json']])
+const files=new Map([['/','client/index.html'],...publicArt,['/rules.json','private/rules.json']])
 for(const name of ['app.js','board.js','turn.js','effects.js','presentation.js','styles.css'])files.set('/'+name,'client/'+name)
 const art=readdirSync('private/art')
 const figures=art.filter(n=>/^[a-z0-9-]+\.glb$/.test(n)).map(n=>n.slice(0,-4))
@@ -14,9 +15,10 @@ for(const name of art)if(/\.(pdf|webp|obj|glb)$/.test(name))files.set('/art/'+na
 for(const name of ['build/three.module.js','build/three.core.js','examples/jsm/controls/OrbitControls.js','examples/jsm/loaders/OBJLoader.js'])files.set('/'+name.split('/').pop(),'node_modules/three/'+name)
 files.set('/GLTFLoader.js','node_modules/three/examples/jsm/loaders/GLTFLoader.js')
 for(const name of ['BufferGeometryUtils','SkeletonUtils'])files.set('/utils/'+name+'.js','node_modules/three/examples/jsm/utils/'+name+'.js')
-const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webp':'image/webp','.pdf':'application/pdf','.obj':'text/plain'}
+const mime={'.png':'image/png','.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webp':'image/webp','.pdf':'application/pdf','.obj':'text/plain'}
 const server=createServer((req,res)=>{
  let path;try{path=files.get(decodeURIComponent(req.url.split('?')[0]))}catch{}
+ if(req.url.split('?')[0]==='/catalog.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(catalog))
  if(req.url==='/figures.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(figures))
  if(!path)return res.writeHead(404).end()
  readFile(path,(err,data)=>{
@@ -48,8 +50,8 @@ ws.on('connection',socket=>{
     return send(socket,{plan:preview(room.game,seat,msg.command),revision:room.game.revision,request:msg.request})
    }else if(msg.a==='image'){
     const file=image(room.game,seat,msg);let data=''
-    try{data=readFileSync('private/cards/'+file).toString('base64')}catch{}
-    return send(socket,{picture:msg.id,data,side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
+    try{data=readFileSync(cardFile(file)).toString('base64')}catch{}
+    return send(socket,{picture:msg.id,data,png:file?.endsWith('.png'),side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else db.save(room,apply(room.game,seat,msg))
    broadcast(room,msg.a==='undo')
   }catch(e){
