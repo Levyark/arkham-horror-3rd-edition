@@ -93,6 +93,7 @@ on('stella-clark','distance','Rota de Entregas','focus',false)
 on('stella-clark','first','A Trabalho','anywhere')
 on('Antecipação','concentrated','Antecipação','clueFocus')
 on('Vida de Privilégios','concentrated','Vida de Privilégios','double',true,{cost:'$1'})
+on('peter-chamine-promocional','collect','Pechincha','shop')
 on('peter-chamine','collect','Pechincha','shop')
 on('Violino de Patrice','collect','Violino de Patrice','violin',false)
 on('Violão do Peter','collect','Violão do Peter','guitar')
@@ -240,6 +241,10 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
  return step
 }
 export function condition(p,name,immune=false){
+ if(name==='Motivado'||name==='Fatigado'){
+  if(name==='Fatigado'||p.mood!=='Fatigado')p.mood=name
+  return
+ }
  if(immune){p.condition=null;return}
  if(p.hero==='rex-murphy')return
  p.condition=p.condition&&p.condition!==name?null:name

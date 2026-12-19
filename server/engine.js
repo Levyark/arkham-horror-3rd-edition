@@ -38,7 +38,7 @@ const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
 const reckoner=reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
-const flow=decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da

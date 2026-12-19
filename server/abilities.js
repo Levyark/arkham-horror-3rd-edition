@@ -518,7 +518,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   let price=kit.definition(c.key)?.price
   check(c.zone==='Vitrine'&&price&&g.auto,'Escolha um item da vitrine.')
   price+=surcharge(g,i)
-  if(half)price=Math.ceil(price/2)
+  if(half)price=half==='floor'?Math.floor(price/2):Math.ceil(price/2)
   else if(m.discount){
    const card=get(g,i,m.discount)
    check(card?.when==='shop'&&!card.spent)

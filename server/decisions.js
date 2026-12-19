@@ -4,7 +4,7 @@ import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -121,6 +121,7 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,finishEvent,p
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='extraMyth'){g.log.push({i:t.i,text:mythos(g,t.i,true)});continue}
    if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
    if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);continue}
    if(t.type==='debt'){reckoner.debt(g,t,ask);continue}

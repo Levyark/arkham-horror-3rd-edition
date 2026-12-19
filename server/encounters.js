@@ -4,20 +4,26 @@ import {focusChoices,condition} from './effects.js'
 import {headlineResult} from './headlines.js'
 import {randomInt} from 'node:crypto'
 import {section,clue,bandFor} from './sections.js'
+import {expansionSection} from './programs.js'
 export {section}
 const traits={common:'Comum',curiosity:'Curiosidade'}
-const costs={Atraso:'Ficar atrasado',Dinheiro:'Gastar $1',Espólios:'Gastar 1 espólio',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro'}
+const costs={Atraso:'Ficar atrasado',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro','Pacto Obscuro':'Receber Pacto Obscuro',Maculado:'Ficar Maculado',Fatigado:'Ficar Fatigado',Horror:'Sofrer 1 horror',Aceitar:'Aceitar'}
+const hidden={Maculado:'maculados',Procurado:'procurados','Pacto Obscuro':'pactos'}
 function describe(e){
  switch(e.op){
  case 'news':
   if(e.action==='doom')return e.n+' de perdição'
   if(e.action==='spawn')return e.place==='unstable'?'Monstro no espaço instável':'Monstro no seu espaço'
   break
- case 'condition':case 'special':return e.name
+ case 'condition':case 'special':return (e.drop?'Descartar ':'')+e.name
+ case 'clueChoice':return 'Fazer aparecer ou analisar uma pista'
+ case 'shop':return 'Compra na vitrine'
+ case 'remoteTrade':return 'Trocar à distância'
+ case 'refresh':return 'Substituir itens da vitrine'
  case 'late':return 'Ficar atrasado'
  case 'exhaustedSpawn':return 'Aparece um monstro exausto no local'
  case 'ride':return e.title||'Carona · até três espaços'
- case 'ward':return e.other?'Remover uma perdição em outro espaço da vizinhança':'Remover uma perdição na vizinhança'
+ case 'ward':return e.any?'Remover uma perdição em qualquer espaço':e.other?'Remover uma perdição em outro espaço da vizinhança':'Remover uma perdição na vizinhança'
  case 'cleanse':return 'Remover até '+e.n+(e.n===1?' perdição':' perdições')+' no local'
  case 'focus':return 'Concentração'+(e.over?' acima do limite':'')
  case 'spawnClue':return 'Aparecer uma pista'
@@ -41,7 +47,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   if(cards[c.key].deck!=='anomalias')return
   return c.encounterDoom??g.tokens.filter(t=>t.type==='Perdição'&&t.spot===c.encounter).length
  }
- const program=(g,c)=>section(cards[c.key].tts,c.encounter,amount(g,c))
+ const program=(g,c)=>section(cards[c.key].tts,c.encounter,amount(g,c))??(cards[c.key].extra?expansionSection(cards[c.key].tts,c.encounter.replace(/^Rua (?:com )?(.+) \d+$/,'$1')):undefined)
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
   const steps=c&&program(g,c)
@@ -62,13 +68,17 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  }
  function canPay(g,i,cost,n){
   const p=g.players[i]
-  if(cost==='Pacto')return g.piles.pactos.length&&!g.table.some(c=>c.owner===i&&cards[c.key].deck==='pactos')
+  const deck=cost==='Pacto'?'pactos':hidden[cost]
+  if(deck)return g.piles[deck]?.length&&!g.table.some(c=>c.owner===i&&cards[c.key].deck===deck)
+  if(cost==='Fatigado')return p.mood!==cost
+  if(cost==='Horror'||cost==='Aceitar')return true
   if(cost==='Atraso')return !p.stats.Atraso
-  return cost==='Dinheiro'?funds(p)>=n:p.stats[cost]>0
+  return cost==='Dinheiro'?funds(p)>=n:p.stats[cost]>=n
  }
- const label=(cost,n)=>cost==='Dinheiro'?'Gastar $'+(n||1):costs[cost]
+ const label=(cost,n)=>cost==='Dinheiro'?'Gastar $'+(n||1):cost==='Espólios'?'Gastar '+(n||1)+(n>1?' espólios':' espólio'):costs[cost]
  const wardOptions=(g,spot)=>[...new Set(g.tokens.filter(t=>t.type==='Perdição'&&spots[t.spot]?.[2]===spots[spot][2]).map(t=>t.spot))]
  const payOptions=e=>Array.isArray(e.cost)?e.cost:[e.cost]
+ const amountDue=(e,cost)=>Array.isArray(e.cost)&&cost!=='Dinheiro'?1:e.n||1
  function prompt(g){
   const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
@@ -84,12 +94,35 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   if(e.op==='pay'){
    view.title=benefit(e.then)||'Pagar a conta ou passar no teste'
    view.failure=benefit(e.fail||[])
-   for(const cost of payOptions(e))if(canPay(g,i,cost,e.n||1))view.options.push([Array.isArray(e.cost)?cost:'pay',label(cost,e.n)])
+   for(const cost of payOptions(e))if(canPay(g,i,cost,amountDue(e,cost)))view.options.push([Array.isArray(e.cost)?cost:'pay',label(cost,amountDue(e,cost))])
    view.options.push(e.alternative?['test','Testar '+e.alternative]:['skip','Recusar'])
   }
   if(e.op==='focus'){
    view.title=e.over?'Concentrar mesmo acima do limite':'Concentrar uma proficiência'
    view.options=focusChoices(g,i,kit,people,{over:e.over})
+   if(e.optional)view.options.push(['skip','Passar'])
+  }
+  if(e.op==='avoid'){
+   view.title=e.spell?'Descarte um feitiço ou fique Maculado':'Descarte uma concentração ou faça aparecer um monstro não humano'
+   view.options=e.spell?kit.list(g,i).filter(r=>r.type==='Feitiço').map(r=>[r.id,r.name]):[...new Set(p.focus)].map(k=>[k,k])
+   view.options.push(['skip',e.spell?'Ficar Maculado':'Fazer aparecer o monstro'])
+  }
+  if(e.op==='refresh'){
+   view.title='Substituir até '+e.n+' item(ns) da vitrine'
+   view.options=g.table.filter(c=>c.zone==='Vitrine'&&!e.added?.includes(c.id)).map(c=>[c.id,cards[c.key].name])
+   view.options.push(['skip','Concluir'])
+  }
+  if(e.op==='remoteTrade'){
+   view.title='Troca à distância · escolha quem receberá o recurso'
+   for(const [j,q] of g.players.entries())if(i!==j&&!q.defeated&&(e.target==null||j===e.target)){
+    for(const k of ['Dinheiro','Pistas','Espólios'])if(p.stats[k])view.options.push([j+'|'+k,q.name+' · enviar 1 de '+k])
+    for(const c of g.table)if(c.owner===i&&['itens','feiticos'].includes(cards[c.key].deck))view.options.push([j+'|'+c.id,q.name+' · enviar '+cards[c.key].name])
+   }
+   view.options.push(['skip','Encerrar troca'])
+  }
+  if(e.op==='clueChoice'){
+   view.title=describe(e);view.options=[['spawn','Fazer aparecer uma pista']]
+   if(p.stats.Pistas)view.options.push(['analyse','Analisar uma pista'])
   }
   if(e.op==='drop'){
    view.title='Descartar uma concentração'
@@ -97,6 +130,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   if(e.op==='ward'){
    view.title=describe(e);view.options=wardOptions(g,spot).filter(k=>!e.other||k!==spot).map(k=>[k,k])
+   if(e.any)view.options=[...new Set(g.tokens.filter(t=>t.type==='Perdição').map(t=>t.spot))].map(k=>[k,k])
   }
   if(e.op==='fruit'){
    view.title='Cesta de frutas · recuperar 2 de vida'
@@ -135,7 +169,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    view.discounts=e.half?[]:kit.list(g,i).filter(r=>r.when==='shop'&&!r.spent).map(r=>[r.id,r.name])
    view.items=items(g,e).map(c=>{
     const price=kit.definition(c.key).price+surcharge(g,i)
-    return {id:c.id,name:cards[c.key].name,price:e.half?Math.ceil(price/2):price}
+    return {id:c.id,name:cards[c.key].name,price:e.half==='floor'?Math.floor(price/2):e.half?Math.ceil(price/2):price}
    })
   }
   return view
@@ -188,13 +222,29 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    case 'harm':
     creatures.queue(g,{type:'harm',i:s.i,source:s.headline||'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
     break
+   case 'if':{
+    const nb=spots[s.spot][2]
+    const yes=e.when==='se_vizinhanca_pistas'?kit.clues(g,s.i)>0:e.when==='se_monstros_vizinhanca'?creatures.monsters(g).some(c=>spots[c.spot]?.[2]===nb):!g.tokens.some(t=>t.type==='Perdição'&&t.spot===s.spot)
+    s.steps.shift();if(yes)s.steps.unshift(...e.then)
+    continue
+   }
+   case 'extraMyths':
+    for(let j=0;j<e.n;j++)(g.afterEffects??=[]).push([{type:'extraMyth',i:s.i}])
+    s.steps.shift();continue
    case 'condition':
+    if(hidden[e.name]){
+     const d=hidden[e.name],held=g.table.find(c=>c.owner===s.i&&cards[c.key].deck===d)
+     if(e.drop&&held)useCard(g,s.i,{id:held.id,op:'discard'})
+     else if(!e.drop&&!held&&g.piles[d]?.length)draw(g,d,s.i,'Mão')
+     else s.notes.push(e.name+' · sem mudança')
+     break
+    }
     condition(p,e.name,kit.has(g,s.i,'Benção Sombria'));s.notes.push(p.condition||'Sem condição')
     s.steps.shift();continue
    case 'spawnClue':
     s.notes.push(event(g,'clue'));s.steps.shift();continue
    case 'special':{
-    const pile=g.piles.especiais,j=pile.findIndex(k=>cards[k].name===e.name)
+    const pile=g.piles.especiais,j=pile.findIndex(k=>e.tts?cards[k].tts===e.tts:cards[k].name===e.name)
     if(j===-1){s.notes.push(e.name+' · indisponível');s.steps.shift();continue}
     powers.received(g,put(g,pile.splice(j,1)[0],'Mão',s.i));break
    }
@@ -267,6 +317,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   refill(g)
   if(e.onBuy&&chosen.length)g.story.steps.unshift(clue)
+  if(e.afterPurchase&&chosen.length)g.story.steps.unshift(...e.afterPurchase)
  }
  function choose(g,i,m){
   const s=g.story
@@ -288,11 +339,38 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   if(e.op==='pay'&&key!=='skip'){
    const cost=Array.isArray(e.cost)?key:e.cost
    if(cost==='Atraso')p.stats.Atraso=1
-   if(cost==='Espólios')powers.spendLoot(g,i,1)
+   if(cost==='Espólios')powers.spendLoot(g,i,amountDue(e,cost))
+   if(cost==='Horror')creatures.queue(g,{type:'harm',i,damage:0,horror:1,source:context})
+   if(cost==='Fatigado')condition(p,cost)
+   if(hidden[cost])draw(g,hidden[cost],i,'Mão')
    if(cost==='Dinheiro')spendCash(p,e.n||1)
    if(cost==='Pistas')p.stats.Pistas--
    if(cost==='Pacto')draw(g,'pactos',i,'Mão')
-   s.notes.push(label(cost,e.n));s.steps.unshift(...e.then)
+   s.notes.push(label(cost,amountDue(e,cost)));s.steps.unshift(...e.then)
+  }
+  if(e.op==='pay'&&key==='skip')s.steps.unshift(...(e.fail||[]))
+  if(e.op==='avoid'){
+   if(key==='skip'&&e.spell)s.steps.unshift({op:'condition',name:'Maculado'})
+   else if(key==='skip'){
+    const pile=g.piles.monstros,j=pile.findLastIndex(k=>!creatures.info(g,{key:k}).human)
+    if(j>=0){pile.push(...pile.splice(j,1));draw(g,'monstros',i,'Mapa',true)}
+    else s.notes.push('Nenhum monstro não humano disponível')
+   }else if(e.spell)kit.discard(g,i,kit.list(g,i).find(r=>r.id===key))
+   else p.focus.splice(p.focus.indexOf(key),1)
+  }
+  if(e.op==='refresh'&&key!=='skip'){
+   useCard(g,i,{id:key,op:'discard'});refill(g)
+   if(--e.n)s.steps.unshift({...e,added:[...(e.added||[]),g.table.at(-1)?.id]})
+  }
+  if(e.op==='remoteTrade'&&key!=='skip'){
+   const [target,k]=key.split('|'),j=Number(target)
+   if(Object.hasOwn(p.stats,k)){p.stats[k]--;g.players[j].stats[k]++}
+   else useCard(g,i,{id:k,op:'give',player:j})
+   s.steps.unshift({...e,target:j})
+  }
+  if(e.op==='clueChoice'){
+   if(key==='analyse'){p.stats.Pistas--;g.track.Pistas++}
+   else s.steps.unshift({op:'spawnClue'})
   }
   if(e.op==='fruit'&&key!=='skip'){
    powers.restore(g,i,'Vida',2)
@@ -302,7 +380,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   if(e.op==='newsPick')s.steps.unshift(...e.routes.find(([id])=>id===key)[2])
   if(e.op==='either')s.steps.unshift(...e[key])
-  if(e.op==='focus'){
+  if(e.op==='focus'&&key!=='skip'){
    const [skill,drop]=key.split('|')
    powers.focus(g,i,{key:skill,drop},e.over);s.notes.push('Concentração · '+skill)
   }

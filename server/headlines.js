@@ -1,3 +1,4 @@
+import {expansionNews} from './programs.js'
 import {randomInt} from 'node:crypto'
 
 // O título da notícia e o texto jornalístico são decorativos (Guia 464).
@@ -53,11 +54,11 @@ export function headlineResult(e,hits){
 
 export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers}){
  function start(g,i,c){
-  const {tts,name}=cards[c.key],effect=headlines[tts]
+  const {tts,name}=cards[c.key],effect=headlines[tts]?[headlines[tts]]:cards[c.key].extra?expansionNews(tts):null
   if(!effect||g.players[i].defeated)return
   g.liveRoll=null
   g.story={id:c.id,i,spot:g.players[i].spot,headline:name,common:true,notes:[],
-   steps:[{op:'read'},structuredClone(effect)]}
+   steps:[{op:'read'},...structuredClone(effect)]}
  }
  function step(g,e){
   const {i,notes,spot,steps}=g.story,p=g.players[i],nb=spots[spot][2]
