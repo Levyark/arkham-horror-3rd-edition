@@ -153,7 +153,7 @@ function picture(c){
  }return pending.get(k).promise
 }
 function hydrate(){
- for(const node of document.querySelectorAll('[data-card]')){const c=g.eventTop?.id===node.dataset.card?g.eventTop:g.table?.find(t=>t.id===node.dataset.card);if(c)picture(c).then(url=>{if(url)node.src=url;else node.alt='Imagem indisponível'})}
+ for(const node of document.querySelectorAll('[data-card]')){const c=g.eventTop?.id===node.dataset.card?g.eventTop:g.table?.find(t=>t.id===node.dataset.card)||g.question?.peek?.find(t=>t.id===node.dataset.card);if(c)picture(c).then(url=>{if(url)node.src=url;else node.alt='Imagem indisponível'})}
 }
 const cardImage=(c,cl='')=>`<img class="${cl}" data-card="${c.id}" alt="${esc(c.name)}">`
 const resume=code=>connect({a:'resume',...vault()[code]})
@@ -478,7 +478,7 @@ document.addEventListener('click',async e=>{
  case 'counter':return send(a,{key:arg,delta:+v})
  case 'exchange':return send(a,{player:+$('partner').value.replace(/^a/,''),ally:$('partner').value.startsWith('a'),damage:+$('transferD').value,horror:+$('transferH').value})
  case 'passBonus':return send(a)
- case 'endRoll':return send(a)
+ case 'passAstral':case 'endRoll':return send(a)
  case 'sound':localStorage.arkhamSound=soundOn()?'off':'on';refresh();return
  case 'motion':localStorage.motion=localStorage.motion==='off'?'on':'off';refresh();return
  case 'open':return open(v)

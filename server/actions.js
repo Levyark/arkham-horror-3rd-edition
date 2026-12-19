@@ -13,6 +13,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
  function restrictions(g,i,name,options){
   const p=g.players[i],issues=reasons(g,i,name,options),here=creatures.monsters(g).filter(c=>c.spot===p.spot)
   if(name==='Defender'&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição')&&!(kit.has(g,i,'Melodia Cativante')&&here.some(c=>!c.exhausted)))issues.push('Não há perdição no seu espaço.')
+  if(name==='Mover'&&g.astral)issues.push('Projeção Astral não permite movimento.')
   if(name==='Analisar'&&!p.stats.Pistas)issues.push('Obtenha uma pista antes de analisar.')
   if(name==='Atacar'&&!here.length)issues.push('Não há monstro no seu espaço.')
   if(name==='Evadir'&&!creatures.engaged(g,i).some(c=>!creatures.info(g,c).locked))issues.push('Não há monstros engajados dos quais seja possível evadir.')
@@ -59,9 +60,9 @@ export function actions({people,check,creatures,remove,kit,powers}){
    const c=creatures.monsters(g).find(c=>c.id===m.id&&c.spot===p.spot)
    if(!c&&g.house)return 'Atacar · resolva o alvo manualmente'
    check(c,'Escolha um monstro no seu espaço.')
-   skill='Força';mod+=creatures.info(g,c).attack;id=c.id
+   skill=creatures.info(g,c).attackSkill||'Força';mod+=creatures.info(g,c).attack;id=c.id
    // Guia 403.6 · atacar um exausto não provoca engajamento.
-   if(!c.exhausted)creatures.setState(c,i)
+   if(!c.exhausted&&!g.astral)creatures.setState(c,i)
   }
   if(name==='Evadir'){
    const enemies=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
@@ -107,15 +108,14 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Defender · removeu '+tokens.length+' perdição(ões)'+(ids.length?' · exaustos '+ids.length:'')+(tokens.length>=2?' · +1 espólio':'')
   }
   if(t.name==='Atacar'){
-   const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted))
+   const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted||g.astral?.i===i))
    check(c,'Alvo alterado. Resolva manualmente.')
    const monster=creatures.info(g,c)
    if(boxing)for(const face of g.roll.dice)if(face===4)creatures.queue(g,{type:'effects',i,batch:[{title:'Luvas de Boxe',result:'boxing'}]})
    const damage=boxing?g.roll.dice.reduce((n,x)=>n+(x===6?2:x===2?1:0),0):hits
    if(!powers.damageMonster(g,i,c,damage,true))return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
    let reward=monster.loot?' · +1 espólio':''
-   if(monster.cultist&&monster.hp===2)reward+=' · verifique os feitiços da mão'
-   if(monster.speed===3)reward+=' · veja a recompensa de movimento do Byakhee'
+   if(monster.rewards?.includes('recompensa_carta'))reward+=' · verifique os feitiços da mão'
    return 'Monstro derrotado'+reward
   }
   if(t.name==='Evadir'){
@@ -129,6 +129,8 @@ export function actions({people,check,creatures,remove,kit,powers}){
    }
    if(n&&n===enemies.length){p.limit=(p.limit??2)+1;emit(g,i,'evaded')}
    if(n)powers.trigger(g,i,'evadedIds',ids)
+   const dragger=enemies.find(c=>creatures.info(g,c).rewards?.includes('arrastar_para_instavel'))
+   if(!hits&&dragger)creatures.drag(g,i,dragger)
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')
   }
   if(t.name==='Carta 9'){

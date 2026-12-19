@@ -1,10 +1,10 @@
 import {debts} from './reckoning.js'
-import {emit} from './effects.js'
+import {emit,mark,ready} from './effects.js'
 import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -57,6 +57,8 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
   for(const {r,state,actualH} of applied){
    if(r.name!=='Até o Fim dos Tempos'&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san))kit.discard(g,i,r)
    if(actualH&&r.name==='Amuleto de Fé'&&p.stats.Sanidade)p.stats.Sanidade=Math.min(people[p.hero].sanity,p.stats.Sanidade+1)
+   if(actualH&&r.tts===42200)creatures.queue(g,{type:'effects',i,batch:[{title:r.name,result:'over',optional:true,frequency:'always'}]})
+   if(actualH&&t.spell&&r.tts===64200)creatures.queue(g,{type:'prudence',i})
   }
   if(horror){trigger(g,i,'horror');emit(g,i,'horror')}
   if(damage)emit(g,i,'damage')
@@ -64,6 +66,7 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
    creatures.report(g,p.name+' · '+damage+' dano / '+horror+' horror · '+applied.length+' recurso(s)')
    const enemy=creatures.monsters(g).find(x=>x.id===t.id)
    if(enemy&&damage&&creatures.info(g,enemy).cultist)trigger(g,i,'human',t.id)
+   if(enemy&&damage&&kit.has(g,i,'Cruzado')&&ready(g,i,'Cruzado'))g.steps.unshift({type:'counterpunch',i,id:t.id})
    if(enemy&&(damage||dogHit)&&items.some(r=>r.name==='Cão de Rua'))damageMonster(g,i,enemy,1)
   }
   if(blackCat&&g.steps[0]?.type==='cast')g.steps[0].extra=(g.steps[0].extra||0)+blackCat
@@ -122,6 +125,64 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='counterpunch'||t.type==='counterTest'){
+    const {i,id}=t,p=g.players[i],c=creatures.monsters(g).find(c=>c.id===id)
+    if(!c||p.defeated||p.spot!==c.spot||t.answer==='skip')continue
+    if(t.type==='counterTest'){
+     if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
+     g.test={i,name:'Atacar',spot:p.spot,id,counter:true}
+     roll(g,i,'Força',creatures.info(g,c).attack,'Atacar')
+     break
+    }
+    if(!t.answer){
+     ask(g,t,{seat:i,type:'pick',personal:true,title:'Cruzado · contra-atacar '+cards[c.key].name+'?',options:[['hit','Sofrer 1 dano e 1 horror direto e atacar'],['skip','Passar']]})
+     break
+    }
+    mark(g,i,'Cruzado')
+    g.steps.unshift({type:'harm',i,source:'Cruzado',damage:1,horror:0},{type:'harm',i,source:'Cruzado',direct:true,damage:0,horror:1},{type:'counterTest',i,id})
+    continue
+   }
+   if(t.type==='prudence'||t.type==='aquinnah'){
+    const {i}=t,p=g.players[i],a=t.type==='aquinnah'
+    const targets=creatures.monsters(g).filter(c=>c.spot===p.spot||!a&&creatures.adjacent[p.spot]?.includes(c.spot))
+    if(p.defeated||!targets.length||t.answer==='skip')continue
+    if(!t.answer){
+     ask(g,t,{seat:i,type:'pick',personal:true,title:a?'Aquinnah · alocar 1 horror à aliada e evitar o ataque':'Prudence Douglas · causar 1 dano',options:[...targets.map(c=>[c.id,cards[c.key].name+' · '+c.spot]),['skip','Passar']]})
+     break
+    }
+    if(a){
+     const r=kit.list(g,i).find(r=>r.tts===89300)
+     kit.state(g,i,r).horror=r.horror+1
+     if(r.horror+1>=r.san)kit.discard(g,i,r)
+     g.steps.shift()
+    }
+    damageMonster(g,i,targets.find(c=>c.id===t.answer),1)
+    continue
+   }
+   if(t.type==='scry'){
+    if(t.answer==='done')continue
+    if(t.answer?.startsWith('drop:')){
+     const d=t.answer.slice(5),pile=g.piles[d]
+     check(t.seen.includes(d)&&pile.length&&cards[pile[0]].deck!=='eventos')
+     pile.push(pile.shift());continue
+    }
+    if(t.answer){t.seen.push(t.answer);t.left--;delete t.answer}
+    const decks=Object.keys(locs).filter(d=>g.piles[d].length&&!t.seen.includes(d))
+    const picking=t.left>0&&decks.length
+    const options=picking?decks.map(d=>[d,labels[d]]):t.seen.filter(d=>cards[g.piles[d][0]].deck!=='eventos').map(d=>['drop:'+d,'Descartar · '+labels[d]])
+    if(!picking)options.push(['done','Manter todas'])
+    ask(g,t,{seat:t.i,type:'pick',personal:true,title:'Clarividência · '+(picking?'escolha outra vizinhança':'descarte até uma carta'),options,
+     peek:t.seen.map(d=>({id:'peek-'+t.serial+'-'+d,side:'front',name:labels[d]}))})
+    break
+   }
+   if(t.type==='activate'&&!g.suspended&&t.lure==null){
+    const c=creatures.monsters(g).find(x=>x.id===t.id)
+    const seat=g.players.findIndex((p,j)=>!p.defeated&&!t.lurePassed?.includes(j)&&kit.list(g,j).some(r=>r.op==='lure'&&!r.spent))
+    if(c&&seat>=0&&!c.exhausted&&c.engaged==null&&c.bribed!==g.round){
+     ask(g,t,{type:'lure',seat,personal:true,title:'Atrair Monstro',label:cards[c.key].name})
+     break
+    }
+   }
    if(t.type==='stock'){
     const stock=g.table.filter(c=>c.zone==='Vitrine')
     if(stock.length<=kit.shopSize(g))continue
@@ -197,6 +258,16 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
      break
     }
     const items=kit.list(g,t.i)
+    if(t.attack&&!t.aquinnah&&!t.direct&&items.some(r=>r.tts===89300&&r.san>r.horror)){
+     t.aquinnah=true;g.steps.unshift({type:'aquinnah',i:t.i},t);continue
+    }
+    if(t.horror&&!t.direct&&!t.noShield&&!g.suspended){
+     const seat=g.players.findIndex((p,j)=>!p.defeated&&!t.couragePassed?.includes(j)&&kit.list(g,j).some(r=>r.op==='courage'&&!r.spent))
+     if(seat>=0){
+      ask(g,t,{type:'courage',seat,personal:true,title:'Induzir Coragem',label:g.players[t.i].name+' · '+t.horror+' horror'})
+      break
+     }
+    }
     const carson=g.players.findIndex((p,j)=>!p.defeated&&!t.direct&&!t.passed&&p.focus.length&&kit.list(g,j).some(r=>r.op==='prepared'&&!r.spent))
     if(carson>=0){
      ask(g,t,{type:'pick',effect:'prepared',seat:carson,personal:true,title:'Preparado para Qualquer Coisa · '+g.players[t.i].name+' · '+t.damage+' dano / '+t.horror+' horror',
@@ -267,7 +338,8 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
     }
     return q.title+' · '+option[1]
    }
-   if([...social,'statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
+   if(t.type==='scry'){t.answer=m.value;return 'Clarividência · escolha privada'}
+   if([...social,'prudence','aquinnah','counterpunch','statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true
     if(m.value){
@@ -293,6 +365,11 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
    else t.answer=m.value
    if(t.type==='molly')return 'Molly Maxwell · '+(t.revealed?'recebeu um feitiço':m.value?'revelou dois feitiços':'passou')
    return q.title+' · '+option[1]
+  }
+  if(q.type==='lure'||q.type==='courage'){
+   ;(t[q.type+'Passed']??=[]).push(i)
+   if(m.accept)cast(g,i,{...m,id:kit.list(g,i).find(r=>r.op===q.type&&!r.spent)?.id,target:t.id},q.type)
+   return q.title+(m.accept?' · conjurar':' · passar')
   }
   if(q.type==='shield'){
    t.declined=[...(t.declined||[]),i]

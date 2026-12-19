@@ -90,7 +90,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   }
   const select=(id,list)=>`<select aria-label="${id}" id="${id}">${options(list)}</select>`
   const trade=others.length?`<div class="swap">${select('recipient',others)}${select('currency',['Dinheiro','Pistas','Espólios'].map(x=>[x,x]))}<input aria-label="Quantidade" id="quantity" type="number" value="1" min="1"></div>`:''
-  const actions=`<div class="actionGrid">
+  const actions=`${g.astral?.i===i?'<p>Projeção Astral · escolha uma ação em '+esc(g.astral.spot)+' sem deslocar sua peça.</p>'+btn('passAstral','Encerrar projeção'):''}<div class="actionGrid">
    ${state('Mover','Mover · arraste no mapa','showMoves','',`<small>${g.moveLimit} grátis · até +2 por $1 cada</small>`)}
    ${state('Coletar recursos','Coletar $1','action')}
    ${state('Concentrar','Concentrar',focus.length&&g.focusLimit?'guided':'action','Concentrar',select('focusKey',focus)+(p.focus.length>=g.focusLimit&&p.focus.length?select('drop',p.focus.map(k=>[k,'Trocar '+k])):''))}
@@ -134,6 +134,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
    <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}${c.monster.elusive?' · Elusivo':c.monster.observer?' · Sem restrição de ações':''}
     <p>Vida ${c.monster.remaining}/${c.monster.hp} · Base ${c.monster.base}${c.monster.elite?' + Elite '+c.monster.elite+' × '+c.monster.count:''}${c.monster.other?' + '+c.monster.other:''} · Sofreu ${c.damage}</p><p>Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
+    ${(c.monster.effects||[]).map(text=>'<p>'+esc(text)+'</p>').join('')}
+    ${g.table.filter(card=>card.attached===c.id).map(card=>btn('card','Associado · '+esc(card.name),card.id)).join('')}
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]
  }
  function codex(g,i){

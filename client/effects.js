@@ -11,7 +11,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  const opportunities=g=>(g.opportunities||[]).map(o=>({...o,available:true,when:'window'}))
  const select=(field,entries,label)=>`<label>${label}<select data-field="${field}">${options(entries)}</select></label>`
  const opt=(key,text,value='1')=>`<label class="check"><input type="checkbox" data-field="${key}" value="${esc(value)}">${esc(text)}</label>`
- const cover=(g,r)=>r.type==='Habilidade'?'<b class="sigil">✦</b>':r.id.startsWith('base:')?btn('asset',img(C.assets[r.name].image),r.name,'cover'):btn('card',cardImage(g.table.find(c=>c.id===r.id)),r.id,'cover')
+ const cover=(g,r)=>r.lender!=null?'<b class="sigil">⇄</b>':r.type==='Habilidade'?'<b class="sigil">✦</b>':r.id.startsWith('base:')?btn('asset',img(C.assets[r.name].image),r.name,'cover'):btn('card',cardImage(g.table.find(c=>c.id===r.id)),r.id,'cover')
  const stat=r=>[r.hp?'Dano '+r.damage+'/'+r.hp:'',r.san?'Horror '+r.horror+'/'+r.san:''].filter(Boolean).join(' · ')
  function pay(p,r){
   const n=Math.min(p.stats.Espólios,r.cost)
@@ -33,7 +33,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    if(r.tts===88600)fields+=removeDie(g,r.name)
   }
   if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
-  if(op==='tempest')fields+=select('place',Object.keys(C.adjacent).map(s=>[s,s]),'Destino')
+  if(['tempest','liturgy','astral'].includes(op))fields+=select('place',Object.keys(C.adjacent).filter(s=>op!=='astral'||s!==p.spot).map(s=>[s,s]),'Destino')
   if(['extraDie','carson'].includes(op))fields+=select('focus',p.focus.map(s=>[s,s]),'Gastar')
   if(r.targetIDs)fields+=select('monster',r.targetIDs.map(id=>{const c=g.table.find(x=>x.id===id);return [id,c.name.split(' - ')[0]+' · '+c.spot]}),'Monstro')
   if(['focus','serum','delphinia'].includes(op)){
@@ -92,6 +92,11 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const q=g.question,p=g.players[i],rs=g.resources
   if(!q)return ['Decisão concluída','']
   if(q.type==='waiting')return ['Aguardando '+esc(g.players[q.seat].name),'O jogo continuará assim que a decisão for tomada.']
+  if(q.peek)return [esc(q.title),`<div class="decision">${q.options.map(([,title],j)=>btn('pick',esc(title),j)).join('')}</div>${q.peek.map(c=>'<h3>'+esc(c.name)+'</h3>'+cardImage(c,'read')).join('')}`]
+  if(q.type==='lure'||q.type==='courage'){
+   const r=rs.find(r=>r.op===q.type&&!r.spent)
+   return [esc(q.title),`<h3>${esc(q.label)}</h3><p>${esc(r.hint)}</p>${pay(p,r)}${btn('shield','Conjurar','yes','primary')} ${btn('shield','Passar','no')}`]
+  }
   if(q.type==='holdDarkness')return [esc(q.title),`<div class="reader storyReader">
    ${img(C.assets[q.title].image,'read')}
    <div><small>ACERTO DE CONTAS</small><h3>${esc(q.target)}</h3>

@@ -256,3 +256,128 @@ test('Fatigado e Amuleto da Sorte somam custos de remoção antes da rerrolagem'
  g=play(g,'guided',{name:'Concentrar',key:'Força'})
  assert.equal(g.players[0].mood,null)
 })
+
+import {monsterSpec} from '../server/monsters.js'
+test('92 perfis · atributos do acervo preservados de um a seis jogadores',{skip:!installed},()=>{
+ for(const m of Object.values(world.monstros))for(let count=1;count<=6;count++){
+  const info=monsterSpec(m.tts,count)
+  assert.equal(info.form,m.forma_face)
+  if(info.form==='monstro')assert.equal(info.hp,m.vida_base+count*m.elite,m.nome)
+  assert.equal(info.human,m.atributos_lista.includes('Humano'))
+  assert.ok(info.spawn)
+ }
+})
+const cast=(g,id,options={})=>play(g,'activate',{id:view(g,0).resources.find(r=>r.tts===id).id,...options})
+const resolve=(g,hits)=>{g.roll.hits=hits;return play(g,'resolve')}
+test('Clarividência · espiar é privado, eventos não descartáveis e nenhum vazamento depois',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),37100,'feiticos')
+ g=resolve(cast(g,37100),2)
+ const area=g.question.options[0][0]
+ g=answer(g,area)
+ const peek=g.question.peek[0]
+ assert.ok(image(g,0,peek))
+ assert.throws(()=>image(g,1,peek))
+ g=answer(g,g.question.options[0][0])
+ assert.equal(g.question.peek.length,2)
+ g=answer(g,'done')
+ assert.throws(()=>image(g,0,peek))
+ assert.equal(g.players[0].used.length,0)
+})
+test('Coragem retoma a perda e Atrair retoma a ativação de monstros',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),45600,'feiticos')
+ g=play(g,'injury',{horror:2,damage:0,player:1})
+ assert.equal(g.question.type,'courage')
+ g=play(g,'answer',{nonce:g.question.nonce,accept:true})
+ assert.equal(g.test.ability.op,'courage')
+ g=resolve(g,2)
+ assert.equal(g.players[1].stats.Sanidade,catalog.people[g.players[1].hero].sanity)
+ assert.equal(g.players[0].stats.Sanidade,5)
+ g=equip(game('agnes-baker'),45500,'feiticos')
+ g.phase=1;g.table.splice(g.table.findIndex(x=>x.zone==='Mapa'),1)
+ g=play(g,'monsters')
+ assert.equal(g.question.type,'lure')
+ g=play(g,'answer',{nonce:g.question.nonce,accept:true})
+ assert.equal(g.test.ability.op,'lure')
+ g=resolve(g,1)
+ assert.equal(g.suspended,null)
+})
+test('Projeção concede uma ação sem mover, liturgia cura e Fera Interior usa cinco dados',{skip:!installed},()=>{
+ for(const t of [60000,91000,88700]){
+  let g=equip(game('agnes-baker'),t,t===91000?'especiais':'feiticos')
+  const enemy=g.table.find(c=>c.zone==='Mapa'),place=enemy.spot,origin=g.players[0].spot
+  if(t===88700)enemy.spot=origin
+  if(t===91000){g.players[1].spot=place;g.players[1].stats.Vida=2}
+  g=resolve(cast(g,t,{place,target:enemy.id}),2)
+  if(t===60000){
+   assert.equal(g.astral.spot,place)
+   assert.throws(()=>play(g,'guided',{name:'Mover',spot:origin}))
+   g=play(g,'action',{name:'Coletar recursos'})
+   assert.equal(g.players[0].spot,origin);assert.equal(g.astral,null)
+   assert.equal(g.players[0].stats.Dinheiro,4)
+  }
+  if(t===91000){g=answer(g,'1');assert.equal(g.players[1].stats.Vida,4)}
+  if(t===88700){assert.equal(g.test.name,'Atacar');assert.equal(g.roll.dice.length,5)}
+ }
+})
+test('Intuição acompanha o monstro e a recompensa vai a quem o derrotar',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),60100,'feiticos')
+ const enemy=g.table.find(c=>c.zone==='Mapa')
+ g=resolve(cast(g,60100,{target:enemy.id}),1)
+ assert.equal(g.table.find(c=>c.zone==='Associado').attached,enemy.id)
+ g.players[1].spot=enemy.spot;g.turn=1;g.players[1].stats.Pistas=1
+ g=play(g,'guided',{name:'Atacar',id:enemy.id},1)
+ g.roll.hits=10;g=play(g,'resolve',{},1)
+ assert.ok(view(g,1).resources.some(r=>r.tts===60100))
+ assert.equal(g.track.Pistas,1)
+})
+
+test('Exposição · somente o item escolhido pode ser usado uma vez por outro jogador',{skip:!installed},()=>{
+ let g=equip(game('bob-jenkins',1),51600,'itens')
+ const c=g.table.find(c=>c.zone==='Mapa')
+ c.spot=g.players[1].spot
+ const r=view(g,0).resources.find(r=>r.tts===51600)
+ g=ability(g,'992900',r.id)
+ assert.throws(()=>image(g,1,r))
+ assert.equal(view(g,1).resources.filter(r=>r.lender===0).length,1)
+ g.turn=1
+ g=ability(g,'51600',c.id,1)
+ assert.ok(g.table.find(x=>x.id===c.id).exhausted)
+ assert.equal(g.piles.itens.at(-1),'tts-51600')
+ assert.ok(!view(g,0).opportunities.some(o=>o.key.startsWith('992900')))
+ assert.ok(!view(g,1).resources.some(r=>r.tts===51600))
+})
+test('Cruzado · custo, ataque fora do turno e retomada sem gastar ação',{skip:!installed},()=>{
+ let g=game('nathaniel-cho')
+ const c=g.table.find(c=>c.zone==='Mapa')
+ c.spot=g.players[0].spot;c.engaged=0;g.phase=1
+ g.steps=[{type:'harm',i:0,id:c.id,attack:true,damage:1,horror:0,source:'Monstro'}]
+ g=play(g,'save')
+ assert.match(g.question.title,/Cruzado/)
+ g=answer(g,'hit')
+ assert.equal(g.test.name,'Atacar')
+ assert.equal(g.players[0].stats.Vida,5)
+ assert.equal(g.players[0].stats.Sanidade,4)
+ assert.equal(g.players[0].used.length,0)
+})
+test('Byakhee e Serviçal usam recompensas impressas, sem ação de movimento',{skip:!installed},()=>{
+ const {cards}=JSON.parse(readFileSync('private/game.json'))
+ for(const tts of [952400,954100]){
+  let g=game('agnes-baker')
+  const c=g.table.find(c=>c.zone==='Mapa')
+  c.key=Object.keys(cards).find(k=>cards[k].tts===tts)
+  c.spot=g.players[0].spot;c.engaged=0
+  const name=tts===952400?'Atacar':'Evadir'
+  g=play(g,'guided',{name,id:c.id})
+  g=resolve(g,tts===952400?7:0)
+  if(tts===952400){
+   g=answer(g,'flight')
+   assert.ok(g.question.destinations.length>1)
+   g=answer(g,g.question.destinations[1])
+  }else{
+   if(g.question)g=answer(g,g.question.destinations[0])
+   assert.equal(g.players[0].spot,g.table.find(d=>d.id===c.id).spot)
+  }
+  assert.deepEqual(g.players[0].used,[name])
+ }
+})
+import {readFileSync} from 'node:fs'

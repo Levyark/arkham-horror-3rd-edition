@@ -32,6 +32,20 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     espaco_monstro_nao_epico:!!here.length,vizinhanca_monstro_nao_epico:!!local.length,vizinhanca_monstro_humano_nao_epico:!!humans.length,
     vitrine_itens:stock.length,vitrine_item_comum:stock.some(c=>kit.definition(c.key).common),nao_possui_pacto:!owned('pactos')}}
   const dice=rolling?g.roll.dice:[]
+  // O dono escolhe o item. A mão inteira nunca é exposta a quem recebe.
+  if(!rolling&&inv.some(r=>r.tts===992900)){
+   const loans=(g.loans||[]).filter(l=>l.round===g.round)
+   const items=inv.filter(r=>r.type==='Item'&&r.lender==null&&!loans.some(l=>l.from===i&&l.item===r.id))
+   for(const [j,q] of g.players.entries()){
+    if(i===j||q.defeated||!(p.spot===q.spot||kit.sameDistrict(g,i,j))||loans.some(l=>l.to===j)||!items.length)continue
+    all.push({key:'992900:share@'+j,name:'Exposição · '+q.name,hint:'Autorize o uso de um item nesta rodada, mesmo que já tenha usado.',
+     options:items.map(r=>[r.id,r.name]),run(value){
+      check(items.some(r=>r.id===value),'Escolha um item disponível.')
+      g.loans=[...loans,{from:i,to:j,round:g.round,item:value}]
+      return 'Exposição · uso autorizado para '+q.name
+     }})
+   }
+  }
   for(const r of [...inv,{tts:h.tts,name:h.name,id:'investigator'}]){
    const def=skills.cartas[r.tts]
    if(!def)continue
@@ -55,6 +69,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
      if(period)mark(g,i,key,period)
      if(t)(t.used??=[]).push(key)
      apply(chosen[0],m)
+     if(r.lender!=null)g.loans.find(l=>l.to===i&&l.round===g.round).used=true
      return info.nome_habilidade+' · efeito resolvido'
     }})
    }

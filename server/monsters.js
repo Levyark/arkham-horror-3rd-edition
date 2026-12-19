@@ -20,6 +20,25 @@ export function vitality(base,elite,count,other=0,damage=0){
  const hp=Math.max(1,base+elite*count+other)
  return {base,elite,count,other,hp,remaining:Math.max(0,hp-damage)}
 }
+const destinations={maior_perdicao:'perdição',espaco_instavel:'instável',rua_mais_proxima_lider:'líder',rua_mais_proxima_presa:'presa',especifico_cenario:'cenário'}
+const priorities={maior_dinheiro:'+Dinheiro',menos_dano:'-Dano',maior_dano:'+Dano',mais_itens:'+Item',mais_feiticos:'+Feitiço',mais_aliados:'+Aliado',mais_pistas:'+Pistas',mais_espolios:'+Espólios'}
+for(const skill of ['Força','Determinação','Conhecimento','Observação','Influência']){
+ const key=skill.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ priorities['maior_'+key]='+'+skill;priorities['menor_'+key]='-'+skill
+}
+// Não altera a composição de Azathoth. As duas faces que são aliados ou
+// condições conservam sua forma e não são interpretadas como inimigos de vida 0.
+export function monsterSpec(tts,count,other=0,damage=0){
+ const m=world.monstros[tts]
+ if(!m)return null
+ const k=m.palavras_chave,a=m.ativacao
+ return {form:m.forma_face,...(m.forma_face==='monstro'?vitality(m.vida_base,m.elite,count,other,damage):{san:m.sanidade_aliado}),
+  attack:m.ataque_mod,attackSkill:m.ataque_proficiencia,evade:m.evasao_mod,evadeSkill:m.evasao_proficiencia,damage:m.dano,horror:m.horror,
+  loot:Number(m.espolio),speed:m.movimento_direto?'direto':m.movimento,prey:priorities[a.presa]||null,spawn:destinations[m.aparecimento],
+  elusive:k.includes('elusivo'),observer:k.includes('observador'),patrol:a.tipo==='patrulheiro',patrolDestination:a.destino_patrulha,
+  human:m.atributos_lista.includes('Humano'),cultist:m.atributos_lista.includes('Cultista'),keywords:k,
+  effects:m.habilidades.map(h=>h.aviso),rewards:m.habilidades.map(h=>h.tipo)}
+}
 export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const streets=Object.keys(adjacent).filter(s=>spots[s][2]==='ruas')
  const places=Object.values(locs).flat()
@@ -36,6 +55,8 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
     human:m.subtipo==='Humano',observer:!!m.sem_desengajar,locked:!!m.sem_desengajar}
   }
   if(k===707100)return {...vitality(1,0,g.players.length),attack:0,evade:0,damage:0,horror:0,loot:0,speed:0,elusive:true}
+  const compiled=monsterSpec(k,g.initialCount??g.players.length,c.hpModifier||0,c.damage)
+  if(compiled)return compiled
   const [hp,attack,evade,damage,horror,loot,speed,prey,spawn]=profiles[k]
   return {...vitality(hp,cards[c.key].elite??(k===952300?1:0),g.initialCount??g.players.length,c.hpModifier||0,c.damage),attack,evade,damage,horror,loot,speed,prey,spawn,
    elusive:k===954500,observer:k===953600,patrol:k===955100,human:world.monstros[k]?.atributos_lista.includes('Humano')??/cultista/i.test(cards[c.key].name),cultist:/cultista/i.test(cards[c.key].name)}
@@ -83,7 +104,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!kit.mod(g,i,'hidden')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at&&!(streets.includes(at)&&kit.has(g,i,'Mapa de Arkham'))))
   if(!prey)return candidates
   const key=prey.slice(1),sign=prey[0]==='+'?1:-1
-  const value=({p,i})=>sign*(p.stats[key]??kit.skill(g,i,key))
+  const value=({p,i})=>sign*(key==='Dano'?kit.health(g,i)-p.stats.Vida:['Item','Feitiço','Aliado'].includes(key)?kit.list(g,i).filter(r=>r.type===key).length:p.stats[key]??kit.skill(g,i,key))
   const best=Math.max(...candidates.map(value))
   return candidates.filter(x=>value(x)===best)
  }
@@ -119,6 +140,19 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  }
  function queue(g,...tasks){(g.steps??=[]).push(...tasks)}
  function spawn(g,c){c.spot=null;queue(g,{type:'spawn',id:c.id})}
+ function drag(g,i,c){
+  const origin=g.players[i].spot,dist=routes(origin)
+  const dest=unstable(g).filter(s=>dist.has(s))
+  const min=Math.min(...dest.map(s=>dist.get(s).length))
+  const choices=new Set()
+  for(const d of dest.filter(s=>dist.get(s).length===min)){
+   const paths=routes(d)
+   for(const s of adjacent[origin]||[])if(paths.get(s)?.length===min-1&&s!==closedSpot(g))choices.add(s)
+  }
+  for(const x of engaged(g,i))if(c!==x&&!info(g,x).locked){setState(x);queue(g,{type:'engage',id:x.id})}
+  if(choices.size===1)relocate(g,i,[...choices][0])
+  if(choices.size>1)g.steps.unshift({type:'pickMove',i,title:'Serviçal do Abismo · um espaço em direção ao instável',spaces:[...choices]})
+ }
  function phase(g){
   g.monsterReport=''
   queue(g,{type:'order',ids:monsters(g).filter(ready).map(c=>c.id)},{type:'attacks'},{type:'prepare'})
@@ -194,6 +228,10 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   }else if(t.type==='activate'){
    if(!ready(c))return
    if(c.bribed===g.round)return
+   if(t.lure!=null){
+    prepend({type:'walk',id:c.id,dest:g.players[t.lure].spot,left:2})
+    return
+   }
    const silas=g.players.findIndex((p,i)=>!p.defeated&&people[p.hero].identity==='silas-marsh'&&availableUse(g,i,'Sangue Maculado'))
    if(m.prey&&silas>=0&&!t.checked){
     prepend({type:'prey',i:silas,id:c.id},{...t,checked:true});return
@@ -223,5 +261,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    at(c,dest);report(g,label(c)+' → '+dest)
   }
  }
- return {adjacent,closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {drag,adjacent,closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

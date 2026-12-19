@@ -201,7 +201,7 @@ export function board(root,C,select,move,loadCard,warn){
   seat=me;game={revision:g.revision,question:g.question,auto:g.auto}
   routes=g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]
   if(changed||showing)showMoves(!!g.question?.destinations||!!drag?.obj.userData.hero)
-  const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
+  const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:g.astral?.i===i?g.astral.origin:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
   const cards=g.table.filter(c=>c.owner==null&&['Cenário','Vitrine','Códice'].includes(c.zone))
   if(g.eventTop)cards.push(g.eventTop)
   const sig=JSON.stringify([entries,cards,g.burst]);if(sig===signature)return;signature=sig;pieces.clear();figureVersion++;delete el.dataset.model

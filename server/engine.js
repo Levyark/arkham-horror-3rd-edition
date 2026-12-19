@@ -42,7 +42,7 @@ const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,ga
 const partner=partners({kit,people,creatures,check,spend,restrictions})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
-const flow=decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -392,6 +392,16 @@ function act(g,i,m){
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
+ if(g.astral&&!g.test&&a!=='notes'){
+  check(g.astral.i===i,'Aguarde a resolução da Projeção Astral.')
+  if(a==='passAstral'){p.limit--;p.spot=g.astral.origin;g.astral=null;return 'Projeção Astral encerrada'}
+  check(['action','guided','activate','opportunity','trade'].includes(a)&&m.name!=='Mover','Projeção Astral não permite movimento. Escolha uma ação ou encerre a projeção.')
+  if(a==='activate'){
+   const r=kit.list(g,i).find(x=>x.id===m.id)
+   check(r&&['action','attack','evade'].includes(r.when)&&!['travel','portal','astral'].includes(r.op),'Escolha uma ação sem movimento.')
+  }
+  if(a==='opportunity')check(!m.key?.startsWith('90200:'),'Rotas Ocultas exige movimento.')
+ }
  if(g.story&&!['storyChoice','storyManual','resolve','activate','opportunity','reroll','strike','notes'].includes(a))check(false,g.story.headline?'Conclua a manchete antes de continuar.':'Conclua o encontro guiado antes de continuar.')
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
@@ -613,6 +623,13 @@ export function apply(g,i,m){
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
  next.history=g.history||[]
  let text=act(next,i,m)
+ for(const loan of next.loans||[]){
+  if(loan.used||loan.round!==next.round)continue
+  const id='loan:'+loan.item
+  if(i===loan.to&&(m.a==='activate'&&m.id===id||m.a==='reroll'&&m.resource===id)||
+   g.roll?.i===loan.to&&g.liveRoll?.selected.includes(id)&&next.liveRoll!==undefined&&(!next.liveRoll||next.roll?.i!==loan.to))loan.used=true
+ }
+ if(g.astral&&next.astral&&next.players[g.astral.i].used.length>g.players[g.astral.i].used.length)next.astral.acted=true
  if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
  if(!next.test&&g.table&&next.auto){
   if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
@@ -658,6 +675,9 @@ export function apply(g,i,m){
   if(!next.afterEffects.length)delete next.afterEffects
  }
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
+  if(next.astral?.acted&&!next.test&&!next.question){
+   next.players[next.astral.i].spot=next.astral.origin;next.astral=null
+  }
   for(const c of next.table.filter(c=>c.conditionMonster&&(c.engaged==null||next.players[c.engaged].defeated)))useCard(next,i,{id:c.id,op:'discard'})
   const details=next.players.map((_,idx)=>defeat(next,idx))
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
@@ -673,7 +693,7 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i){
- const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,...visible}=g
+ const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,...visible}=g
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null
@@ -718,6 +738,10 @@ export function view(g,i){
  return visible
 }
 export function image(g,i,msg){
+ if(g.question?.seat===i&&g.question.peek){
+  const index=g.question.peek.findIndex(x=>x.id===msg.id)
+  if(index>=0)return cards[g.piles[g.steps[0].seen[index]][0]].front
+ }
  if(g.discards&&msg.id&&msg.id===eventTop(g)?.id)return cards[g.discards.eventos.at(-1)].front
  const c=g.table?.find(t=>t.id===msg.id&&(t.owner===null||t.owner===i));check(c);const card=cards[c.key];return card[c.side]
 }

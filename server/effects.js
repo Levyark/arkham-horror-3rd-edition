@@ -125,6 +125,8 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   const options=[]
   if(op==='banish')for(const spot of creatures.unstable(g))options.push([spot,spot])
   if(op==='grim')options.push(['doom','Colocar 1 perdição'],['horror','Sofrer 1 horror'])
+  if(op==='liturgy')g.players.forEach((q,j)=>{if(!q.defeated&&q.spot===e.spot)options.push([String(j),q.name+' · recuperar '+e.hits+' de vida e sanidade'])})
+  if(op==='byakhee')options.push(['flight','Desengajar e mover até três espaços'])
   if(op==='push'){
    const c=creatures.monsters(g).find(x=>x.id===e.id)
    if(c)for(const x of creatures.adjacent[c.spot]||[])options.push([x,x])
@@ -236,6 +238,13 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     else if(key==='analyse'){
      if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
      p.stats.Pistas--;g.track.Pistas++
+    }else if(op==='liturgy'){
+     restore(g,Number(key),'Vida',e.hits);restore(g,Number(key),'Sanidade',e.hits)
+    }else if(op==='byakhee'){
+     const free=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
+     for(const c of free)creatures.setState(c)
+     const spaces=[p.spot,...creatures.moves(g,i,3).map(m=>m.spot)]
+     g.steps.unshift({type:'pickMove',i,title:'Byakhee Ágil · destino',range:3,spaces},...free.map(c=>({type:'engage',id:c.id})))
     }else if(op==='grim'){
      if(key==='doom')doom(g,p.spot)
      else creatures.queue(g,{type:'harm',i,damage:0,horror:1,source:e.title})

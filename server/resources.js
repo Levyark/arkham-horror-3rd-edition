@@ -42,6 +42,13 @@ dice('Quatro de Copas','many','Se estiver sozinho na vizinhança, rerrole dados.
 dice('Punhal Escurecido','many','Sofra 1 dano para rerrolar dados ao lançar feitiço.',{during:'Feitiço',once:false})
 rule('Arruinar','Teste Conhecimento +1 para derrotar um monstro com vida restante até seus sucessos.',{when:'action',op:'ruin',cost:1})
 rule('Banimento','Teste Conhecimento −1 para desengajar e mover um monstro ao espaço instável.',{when:'turn',op:'banish',cost:1,once:true})
+rule('Clarividência','No começo do turno, veja o topo de um baralho de vizinhança por sucesso e descarte até uma carta que não seja evento.',{when:'opening',op:'scry',cost:1,period:'turn'})
+rule('Intuição de Caçador','No começo do turno, associe o feitiço a um monstro. Quem derrotá-lo recebe a carta e analisa uma pista.',{when:'opening',op:'hunt',cost:1,period:'turn'})
+rule('Atrair Monstro','Ao ativar um monstro preparado, teste para movê-lo dois espaços em sua direção.',{when:'interrupt',op:'lure',cost:1,once:true})
+rule('Induzir Coragem','Evite um horror por sucesso, inclusive para outro investigador.',{when:'interrupt',op:'courage',cost:1,once:true})
+rule('A Fera Interior','Ataque após testar Conhecimento. Se passar, use exatamente cinco dados no ataque.',{when:'attack',op:'beast',cost:1})
+rule('Liturgia Desconhecida','Coloque uma perdição no espaço escolhido e cure vida e sanidade de um investigador ali.',{when:'action',op:'liturgy',cost:1})
+rule('Projeção Astral','Se passar, realize uma ação adicional em outro espaço, sem se deslocar.',{when:'action',op:'astral',cost:2})
 rule('Faca Enfeitiçada','Pode usar +1 como modificador de ataque do monstro.',{during:'Atacar',bonus:'knife'})
 dice('Cigarreira da Sorte','plus','Some 1 a um dado à escolha.')
 dice('Pé de Coelho|Arthur Johnson','one','Rerrole um dado.')
@@ -190,7 +197,7 @@ export function inventory(catalog,cards,decks){
   }
   entries.set(key,{tts:cards[key].tts,weapon:printedStats(cards[key].tts).weapon,type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
  }
- function list(g,i){
+ function list(g,i,includeLoans=true){
   const p=g.players[i]
   const result=[]
   const add=(id,name,def,state)=>{
@@ -199,6 +206,13 @@ export function inventory(catalog,cards,decks){
   }
   for(const name of p.assets||[])add('base:'+name,name,entries.get(name),p.gear?.[name])
   for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key].name,entries.get(c.key),c)
+  if(includeLoans)for(const loan of g.loans||[]){
+   if(loan.to!==i||loan.round!==g.round||loan.used||g.players[loan.from]?.defeated||!(sameDistrict(g,i,loan.from)||g.players[loan.from].spot===p.spot))continue
+   const own=list(g,loan.from,false)
+   const r=own.find(r=>r.id===loan.item)
+   if(!r||!own.some(r=>r.tts===992900))continue
+   result.push({...r,id:'loan:'+r.id,sourceId:r.id,lender:loan.from,spent:false,hint:'Exposição · '+g.players[loan.from].name+' · '+r.hint})
+  }
   return result
  }
  function talent(g,i){
@@ -208,11 +222,13 @@ export function inventory(catalog,cards,decks){
   return [{id:'hero:'+p.hero,name,op,hint,when,hands:0,hp:0,san:0,type:'Habilidade',once:when==='dice'&&op!=='districtPlus',spent:p.gear?.[name]?.roundUsed===g.round}]
  }
  function state(g,i,r){
+  if(r.lender!=null)return state(g,r.lender,{name:r.name,id:r.sourceId})
   if(r.id.startsWith('hero:'))return (g.players[i].gear??={})[r.name]??={}
   if(!r.id.startsWith('base:'))return g.table.find(c=>c.id===r.id&&c.owner===i)
   const p=g.players[i];p.gear??={};return p.gear[r.name]??={}
  }
  function discard(g,i,r){
+  if(r.lender!=null)return discard(g,r.lender,{...r,lender:null,id:r.sourceId})
   const p=g.players[i]
   if(r.tts===993200)throw Error('Luvas de Boxe não podem ser descartadas.')
   if(r.tts===992700&&g.auto){
@@ -235,7 +251,7 @@ export function inventory(catalog,cards,decks){
  const shopSize=g=>5-Number(g.rumor?.kind==='market')+Number(g.table.some(c=>c.owner!=null&&cards[c.key].tts===43900))
  const health=(g,i)=>people[g.players[i].hero].health-Number(g.rumor?.kind==='plague')
  function focusLimit(g,i){
-  const p=g.players[i],h=people[p.hero],items=list(g,i)
+  const p=g.players[i],h=people[p.hero],items=list(g,i,false)
   return Math.max(0,modifier(g,i,'focusLimit',Number.isFinite(+h.focusLimit)?+h.focusLimit:99,items)+Number(p.mood==='Motivado'))
  }
  function skill(g,i,key){
