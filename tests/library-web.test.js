@@ -221,3 +221,38 @@ test('Dívidas adicionais · Espectro é exclusivo e Praga afeta os dois jogador
   }
  }
 })
+
+test('Rumores · estoque, empate, vida máxima e cancelamento no acerto',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.table=g.table.filter(c=>c.zone!=='Mapa')
+ const show=(x,n)=>{x.piles.manchetes.unshift('tts-'+n);return play(x,'draw',{deck:'manchetes'})}
+ const stock=x=>x.table.filter(c=>c.zone==='Vitrine')
+ g=show(g,42100)
+ if(g.question)g=answer(g,g.question.options[0][0])
+ assert.equal(stock(g).length,4)
+ g=show(g,59900)
+ assert.equal(stock(g).length,5)
+ assert.equal(g.players[0].stats.Vida,5)
+ g.phase=3;g.bag=[5]
+ const paid=answer(play(g,'myth'),'pay')
+ assert.equal(paid.rumor,null)
+ assert.equal(paid.players[0].stats.Vida,3)
+ g=show(g,42000)
+ assert.equal(g.players[0].stats.Vida,6)
+ g=answer(play(g,'myth'),'pay')
+ assert.equal(g.players[0].stats.Sanidade,5)
+ assert.ok(g.rumor)
+})
+test('Fatigado e Amuleto da Sorte somam custos de remoção antes da rerrolagem',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),88600,'itens')
+ g.players[0].mood='Fatigado'
+ g=play(g,'roll',{skill:'Conhecimento',mod:0})
+ const id=view(g,0).resources.find(r=>r.tts===88600).id
+ assert.throws(()=>play(g,'activate',{id,indices:[0],drops:[0,1]}),/remover/)
+ g=play(g,'activate',{id,indices:[0,1],drops:[2,3]})
+ assert.equal(g.roll.dice.length,2)
+ assert.ok(view(g,0).resources.find(r=>r.id===id).spent)
+ g=play(g,'endRoll')
+ g=play(g,'guided',{name:'Concentrar',key:'Força'})
+ assert.equal(g.players[0].mood,null)
+})

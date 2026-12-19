@@ -122,6 +122,18 @@ export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='stock'){
+    const stock=g.table.filter(c=>c.zone==='Vitrine')
+    if(stock.length<=kit.shopSize(g))continue
+    const max=Math.max(...stock.map(c=>kit.definition(c.key).price))
+    const choices=stock.filter(c=>kit.definition(c.key).price===max)
+    if(choices.length>1&&!t.answer){
+     ask(g,t,{seat:t.i,type:'pick',title:'Descarte o item de maior valor · $'+max,options:choices.map(c=>[c.id,cards[c.key].name])})
+     break
+    }
+    const c=t.answer?choices.find(c=>c.id===t.answer):choices[0]
+    check(c);useCard(g,t.i,{op:'discard',id:c.id});continue
+   }
    if(t.type==='extraMyth'){g.log.push({i:t.i,text:mythos(g,t.i,true)});continue}
    if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
    if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);if(g.test?.statusCard)break;continue}

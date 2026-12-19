@@ -46,7 +46,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   trigger(g,i,'clue')
  }
  function restore(g,i,what,n=1){
-  const p=g.players[i],h=people[p.hero],max=what==='Vida'?h.health:h.sanity
+  const p=g.players[i],h=people[p.hero],max=what==='Vida'?kit.health(g,i):h.sanity
   p.stats[what]=Math.max(p.stats[what],Math.min(max,p.stats[what]+n))
  }
  function focus(g,i,m,over=false){
@@ -143,13 +143,14 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(r.op==='mateo'&&!p.stats.Espólios||r.op==='pay'&&!funds(p))return false
    if(r.op==='rain'&&(a.hits||!p.focus.includes('Determinação'))||r.op==='extraDie'&&(a.hits||!p.focus.length))return false
    if(r.op==='reckless'&&(p.stats.Atraso||a.hits>=a.dice.length))return false
-   if(!local||!fits(r,g.liveRoll.context))return false
+   if(!local||!fits(r,g.liveRoll.context)&&r.tts!==44500)return false
    if(r.name==='Chave Prateada'&&!['Conhecimento','Observação'].includes(a.skill))return false
    if(['district','localDoom'].includes(r.op)&&!value(g,i,r))return false
    if(r.tts===42500&&!kit.clues(g,i)||r.tts===45000&&!p.stats.Espólios)return false
+   if(r.tts===88600&&a.dice.length<2+Number(p.mood==='Fatigado'))return false
    if(r.tts===62303&&g.players.some((q,j)=>i!==j&&!q.defeated&&(q.spot===p.spot||kit.sameDistrict(g,i,j))))return false
    if(r.hands&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>kit.mod(g,i,'hands',2))return false
-   if(r.bonus!==undefined&&!g.liveRoll.selected.includes(r.id))return false
+   if(r.bonus!==undefined&&!g.liveRoll.selected.includes(r.id)&&r.tts!==44500)return false
    if(r.op==='plus'&&!a.dice.some(x=>x<6))return false
    return !g.liveRoll.used.includes(r.id)
   }
@@ -298,7 +299,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  function reroll(g,i,m){
   const a=g.roll,l=g.liveRoll,p=g.players[i],r=m.resource?get(g,i,m.resource):null
   check(a?.i===i&&l,'O teste já terminou.')
-  const ids=m.indices??[m.index]
+  let ids=m.indices??[m.index]
   check(Array.isArray(ids)&&ids.length&&ids.every(j=>Number.isInteger(j)&&j>=0&&j<a.dice.length)&&new Set(ids).size===ids.length,'Escolha os dados.')
   let max=1
   check(!m.resource||r)
@@ -334,6 +335,14 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
   }
   check(ids.length<=max,'Escolha a quantidade de dados indicada na carta.')
+  const changed=m.research||['plus','doomPlus','districtPlus'].includes(r?.op)
+  const cost=Number(!changed&&p.mood==='Fatigado')+Number(r?.tts===88600)
+  if(cost){
+   const drops=m.drops
+   check(Array.isArray(drops)&&drops.length===cost&&new Set(drops).size===cost&&drops.every(j=>Number.isInteger(j)&&j>=0&&j<a.dice.length&&!ids.includes(j)),'Escolha '+cost+' dado(s) para remover, diferentes dos que serão rerrolados.')
+   a.dice=a.dice.filter((_,j)=>!drops.includes(j))
+   ids=ids.map(j=>j-drops.filter(k=>k<j).length)
+  }
   const research=list(g,i).find(r=>r.op==='research'&&!r.spent)
   if(m.research){
    check(!r&&m.cost&&m.cost!=='manual'&&ids.length===1&&research,'Anotações indisponíveis.')
@@ -344,6 +353,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    else a.dice[j]=Math.min(6,randomInt(1,7)+Number(l.selected.includes('base:Faca de Chefe de Cozinha')))
   }
   a.sequence=g.revision+1;a.changed=ids;l.one||=a.dice.includes(1)
+  if(!r&&m.cost&&m.cost!=='manual'&&m.cost!=='Pistas'&&ids.length===1&&!p.focus.length&&kit.has(g,i,'Nove de Paus'))a.dice.push(...dice(1))
   score(g)
  }
 

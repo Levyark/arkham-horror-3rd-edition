@@ -36,7 +36,7 @@ const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatur
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
 const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
-const rumor=rumors({cards,check,event,doom,...powers})
+const rumor=rumors({cards,check,event,doom,roll:powers.roll,finishRoll:powers.finishRoll,draw})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
@@ -624,18 +624,31 @@ export function apply(g,i,m){
   for(let n=notified;n<next.track?.Perdição;n++)next.players.forEach((_,j)=>emit(next,j,'scenarioDoom'))
   notified=next.track?.Perdição
  }
+ let capacity=g.table?kit.shopSize(g):5,plague=g.rumor?.kind==='plague'
+ function syncTable(){
+  if(!next.auto||!next.table)return
+  const size=kit.shopSize(next),sick=next.rumor?.kind==='plague'
+  if(size<capacity)creatures.queue(next,{type:'stock',i:next.leader})
+  if(size>capacity)while(next.table.filter(c=>c.zone==='Vitrine').length<size&&next.piles.itens.length)draw(next,'itens',i,'Vitrine')
+  capacity=size
+  if(plague!==sick)for(const p of next.players)if(!p.defeated)p.stats.Vida=Math.max(0,p.stats.Vida+(sick?-1:1))
+  plague=sick
+ }
  notifyDoom()
  // Um acerto pode abrir outra compra, um teste ou uma manchete inteira.
  // Retomar a fila anterior só quando todas as decisões internas terminarem.
  while(next.status==='game'){
+  syncTable()
   if(next.steps?.length&&!next.question&&!next.test?.rumor&&!next.test?.statusCard){
    flow.advance(next)
+   syncTable()
    notifyDoom()
   }
   if(next.question||next.test||next.bonusAction||next.status!=='game')break
   if(next.steps?.length)continue
   if(next.story){
    story.advance(next)
+   syncTable()
    notifyDoom()
    if(next.steps?.length)continue
    if(next.story)break

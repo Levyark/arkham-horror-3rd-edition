@@ -296,7 +296,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   c.zone='Mão';c.owner=i;powers.received(g,c)
  }
  function refill(g){
-  while(g.table.filter(c=>c.zone==='Vitrine').length<5&&g.piles.itens.length)draw(g,'itens',g.turn,'Vitrine')
+  while(g.table.filter(c=>c.zone==='Vitrine').length<kit.shopSize(g)&&g.piles.itens.length)draw(g,'itens',g.turn,'Vitrine')
  }
  function shop(g,i,e,m){
   const chosen=m.ids||[],discard=m.discard||[]

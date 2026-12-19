@@ -28,6 +28,10 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(!fast(r)&&!r.review)return ''
   const p=g.players[i],op=r.op
   let fields=r.cost?pay(p,r):''
+  if(r.when==='dice'&&g.roll){
+   if(p.mood==='Fatigado'&&!['plus','districtPlus','doomPlus','blast','cat','rain','extraDie','reckless','shirt'].includes(op))fields+=removeDie(g,'Fatigado')
+   if(r.tts===88600)fields+=removeDie(g,r.name)
+  }
   if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
   if(op==='tempest')fields+=select('place',Object.keys(C.adjacent).map(s=>[s,s]),'Destino')
   if(['extraDie','carson'].includes(op))fields+=select('focus',p.focus.map(s=>[s,s]),'Gastar')
@@ -55,6 +59,9 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${mood?`<p>Condição · <b>${esc(mood)}</b></p>`:""}${choices}${before(g)}<details><summary>Condição · ${esc(g.players[i].condition||'nenhuma')}</summary><p>Use quando a carta indicar. Receber a condição oposta remove a atual.</p><div class="row">${btn('condition','Abençoado','Abençoado')}${btn('condition','Amaldiçoado','Amaldiçoado')}${btn('condition','Remover')}</div></details>${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
  }
  function before(){return ''}
+ function removeDie(g,title){
+  return select('removeDie',g.roll.dice.map((v,j)=>[j,'Dado '+(j+1)+' · '+v]),title+' · remover antes de rerrolar')
+ }
  function inline(g,i){
   if(g.question)return btn('open','Decisão pendente','decision','primary')
   const items=alerts(g),active=items.filter(r=>['dice','assist'].includes(r.when))
@@ -66,7 +73,8 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    html+=`<details class="multiple"><summary>Rerrolar vários com concentração</summary>${select('focus',g.players[i].focus.map(k=>[k,k]),'Gastar')}<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="checkbox" value="${j}"><span>${v}</span></label>`).join('')}</div>${btn('multiple','Rerrolar seleção')}</details>`
   }
   const bonus=g.bonuses?.length?'<p class="rollBenefits">Bônus aplicados · '+esc(g.bonuses.join(' · '))+'</p>':''
-  return bonus+html+(other.length?btn('open','Disponível · '+other.map(r=>esc(r.name)).join(' · '),'resources','ready wide'):'')
+  const fatigue=g.rolling&&g.roll.i===i&&g.players[i].mood==='Fatigado'?'<div id="fatigue">'+removeDie(g,'Fatigado')+'</div>':''
+  return bonus+html+fatigue+(other.length?btn('open','Disponível · '+other.map(r=>esc(r.name)).join(' · '),'resources','ready wide'):'')
  }
  function shop(g,c){
   if(c.price&&g.auto){
@@ -118,6 +126,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   return {place:value('place'),target:value('monster'),loot:+value('loot')||0,blood:checked('blood'),direct:checked('direct'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
    player:patient&&!patient.startsWith('a')?+patient:undefined,ally:patient?.startsWith('a')?patient.slice(1):undefined,
    alice:!!document.querySelector('[data-field="alice"]:checked'),skip:[...document.querySelectorAll('[data-field="skip"]:checked')].map(x=>x.value),
+   drops:[...el.querySelectorAll('[data-field="removeDie"]'),...(el.matches?.('.multiple')?document.querySelectorAll('#fatigue select'):[])].map(x=>+x.value),
    indices:[...el.querySelectorAll('.pickDice input:checked')].map(x=>+x.value)}
  }
  function allocation(g){

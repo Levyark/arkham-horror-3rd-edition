@@ -11,7 +11,7 @@ export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,
   const effects=[]
   if(creatures.monsters(g).some(c=>creatures.info(g,c).cultist))
    effects.push({kind:'scenario',title:'Azathoth · cultistas'})
-  if(g.rumor&&g.rumor.kind!=='strike')effects.push({kind:'rumor',id:g.rumor.id,title:g.rumor.name})
+  if(g.rumor&&!['strike','market'].includes(g.rumor.kind))effects.push({kind:'rumor',id:g.rumor.id,title:g.rumor.name})
   for(let n=0;n<g.players.length;n++){
    const i=(g.leader+n)%g.players.length,p=g.players[i]
    if(p.defeated)continue

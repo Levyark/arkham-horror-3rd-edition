@@ -35,6 +35,7 @@ rule('Maeve Chapman','Ação para recuperar 1 de vida no seu espaço.',{when:'ac
 dice('Novas .45 de Donohue','one','Ataque com +3. Uma vez por rodada, rerrole um dado.',{bonus:3,during:'Atacar'})
 dice('Fonte Confiável','one','Rerrole um dado se houver pista na vizinhança.')
 dice('Pedra de Proteção','many','Ao defender, gaste 1 espólio para rerrolar dados.',{during:'Defender'})
+dice('Amuleto da Sorte','many','Remova um dado e rerrole quantos outros quiser.')
 dice('Olive McBride','many','Rerrole dados e coloque uma perdição local após o teste.')
 dice('Pedra Chthoniana','all','Rerrole um ou todos. Após o teste, coloque uma perdição aqui.')
 dice('Quatro de Copas','many','Se estiver sozinho na vizinhança, rerrole dados.')
@@ -231,6 +232,8 @@ export function inventory(catalog,cards,decks){
   if(c.stored)g.piles.itens.push(...c.stored)
  }
  const has=(g,i,name)=>list(g,i).some(r=>r.name===name)
+ const shopSize=g=>5-Number(g.rumor?.kind==='market')+Number(g.table.some(c=>c.owner!=null&&cards[c.key].tts===43900))
+ const health=(g,i)=>people[g.players[i].hero].health-Number(g.rumor?.kind==='plague')
  function focusLimit(g,i){
   const p=g.players[i],h=people[p.hero],items=list(g,i)
   return Math.max(0,modifier(g,i,'focusLimit',Number.isFinite(+h.focusLimit)?+h.focusLimit:99,items)+Number(p.mood==='Motivado'))
@@ -248,5 +251,5 @@ export function inventory(catalog,cards,decks){
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
  const sameDistrict=(g,i,j)=>{const a=spots[g.players[i].spot][2];return !['ruas','futuro'].includes(a)&&a===spots[g.players[j].spot][2]}
- return {walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ return {shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

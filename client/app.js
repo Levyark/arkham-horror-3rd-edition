@@ -521,7 +521,7 @@ document.addEventListener('click',async e=>{
   return send(a,{key,delta:+delta,board:scope==='board',player:scope==='board'?me:+scope})}
  case 'readingRoll':return prepare('roll',{...fx.collect(),skill:$('skill').value,mod:+$('mod').value})
  case 'roll':return prepare(a,{...fx.collect(),skill,mod:+$('mod').value})
- case 'reroll':return send(a,{index:+v,research:!!$('research')?.checked,cost:$('cost')?.value})
+ case 'reroll':return send(a,{index:+v,research:!!$('research')?.checked,cost:$('cost')?.value,drops:[...document.querySelectorAll('#fatigue select')].map(el=>+el.value)})
  case 'guided':return (['Mover','Concentrar'].includes(v)?send:prepare)(a,{...fx.collect(),name:v,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
  case 'resolve':return send(a,{...fx.collect(),manual:v==='manual',exhaust:[...modal.querySelectorAll('.melody input:checked')].map(x=>x.value),count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
  case 'monsterState':return send(a,{id:arg,state:v,player:+$('give').value})
