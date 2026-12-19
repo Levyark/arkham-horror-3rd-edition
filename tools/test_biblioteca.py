@@ -24,11 +24,11 @@ class Library(unittest.TestCase):
         sql = self.db.execute
         self.assertEqual(sql('PRAGMA integrity_check').fetchone(),('ok',))
         self.assertFalse(sql('PRAGMA foreign_key_check').fetchall())
-        self.assertEqual(sql('select count(*) from instances').fetchone(),(2467,))
-        self.assertEqual(len(self.book['cards']),1343)
-        self.assertEqual(sql('select count(*) from sides').fetchone(),(2686,))
-        self.assertEqual(sql('select count(*) from images').fetchone(),(1685,))
-        self.assertEqual(sql('select count(distinct image) from sides').fetchone(),(1685,))
+        self.assertEqual(sql('select count(*) from instances').fetchone(),(2476,))
+        self.assertEqual(len(self.book['cards']),1352)
+        self.assertEqual(sql('select count(*) from sides').fetchone(),(2704,))
+        self.assertEqual(sql('select count(*) from images').fetchone(),(1697,))
+        self.assertEqual(sql('select count(distinct image) from sides').fetchone(),(1697,))
         self.assertEqual(sql("select count(*) from sides where text='' and source!='ilustração'").fetchone(),(0,))
         self.assertFalse(sql('select image from sides group by image having count(distinct text)>1').fetchall())
         for key,a,b in sql('select id,winocr,tesseract from images'):
@@ -37,13 +37,16 @@ class Library(unittest.TestCase):
             self.assertIsInstance(json.loads(b),list)
 
     def test_versions(self):
-        def faces(path):
+        def faces(path, exclude=()):
             return Counter((r['tts'],r['source']['FaceURL'],r['source']['BackURL'],r['source'].get('UniqueBack',False),
-                            r['source']['NumWidth'],r['source']['NumHeight']) for r in collect(read(path)))
+                            r['source']['NumWidth'],r['source']['NumHeight']) for r in collect(read(path)) if r['tts'] not in exclude)
         base = faces(SOURCE)
-        for newer in SOURCE.parent.glob('*v9*.json'):
-            with self.subTest(save=newer.name):
-                self.assertEqual(faces(newer),base)
+        ws_copy = ROOT.parents[1]/'Arkham/Release/Release 1.1 (Versão 1).json'
+        if ws_copy.exists():
+            self.assertEqual(faces(ws_copy),base)
+        ts47 = SOURCE.parent/'TS_Save_47.json'
+        if ts47.exists():
+            self.assertEqual(faces(ts47),faces(SOURCE,set(range(992600,993500))))
 
     def test_errata(self):
         cards = self.book['cards']
@@ -246,8 +249,8 @@ class Library(unittest.TestCase):
         self.assertEqual(len(entries),sum(kb['totals'].values()))
         self.assertEqual(kb['ocrImages'],sql("select count(distinct image) from sides where source='OCR'").fetchone()[0])
         self.assertEqual(Counter(r['status'] for r in entries.values())['errata_proprietario'],11)
-        self.assertEqual(kb['totals']['cabecalho'],100)
-        self.assertEqual(kb['totals']['carta'],2686)
+        self.assertEqual(kb['totals']['cabecalho'],107)
+        self.assertEqual(kb['totals']['carta'],2704)
         for key,kind,status,title,body,source,locator,signature in sql(
                 'select id,kind,status,title,body,source,locator,digest from knowledge'):
             r=entries[key]
@@ -357,18 +360,251 @@ class Library(unittest.TestCase):
             self.assertIn('[Espólio]',side(n,'Back'))
         self.assertNotIn('[Espólio]',cards['950400']['sides']['Face']['text'])
 
+    def test_ithaqua(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        scene=self.book['scenarios']['filhos-de-ithaqua']
+        self.assertEqual(scene['codex'],[61,91])
+        self.assertEqual(scene['space'],'Lanchonete da Velma')
+        self.assertEqual(scene['setup']['terror_deck'],'Cidade Congelada')
+        self.assertEqual(scene['setup']['total_starting_doom'],8)
+        self.assertEqual(len(scene['board']['map_nodes']),7)
+        self.assertTrue({'Costa de Innsmouth','Kingsport Central'}<={r['node_name'] for r in scene['board']['map_nodes']})
+        self.assertEqual((len(scene['eventGroups']['initial']),len(scene['eventGroups']['reserve'])),(24,0))
+        for i in range(91,106):
+            self.assertTrue(archive[i]['notes'],i)
+            self.assertEqual(archive[i]['group'],'filhos-de-ithaqua',i)
+        if not (DIR/'revisoes.json').exists():
+            return
+        for n in range(91,106):
+            self.assertTrue(all(d['source']=='revisão visual' for d in archive[n]['sides'].values()),n)
+        self.assertEqual(cards['62308']['sides']['Face']['source'],'revisão visual')
+        self.assertIn('Aliado — Guardião dos Caminhos',cards['62308']['sides']['Face']['text'])
+        setup_monsters=[950100,950500,951000,951200,951600,952500,952600,952900,953700,954400,955500]
+        for m in setup_monsters:
+            self.assertTrue(all(d['source']=='revisão visual' for d in cards[str(m)]['sides'].values()),m)
+        expected_refs={
+            91:{92,103,104}, 92:{93,94,95}, 93:{94,95,96,98,99},
+            94:{93,95,96,97,100}, 95:{93,94,97,98,101}, 99:{105},
+            102:{*range(93,102),105}, 103:{102}
+        }
+        for n,refs in expected_refs.items():
+            self.assertEqual({r['target'] for r in archive[n]['citations']},refs,n)
+        def side(n,s='Face'):
+            return archive[n]['sides'][s]['text']
+        for n in (104,105):
+            self.assertIn('[Espólio]',side(n,'Back'))
+        self.assertIn('Elite 4 (Este monstro tem dois pontos',side(105,'Back'))
+        for n in (93,94,95,102):
+            self.assertIn('ao códice',side(n))
+        self.assertIn('total de cinco',side(103))
+        self.assertIn('Derrotanto Ithaqua',side(99))
+        for tts,statuses in [(51042,('duvida',)),(51044,('interpretacao',))]:
+            hit=self.db.execute("""select k.id from knowledge k
+                join knowledge_cards c on c.entry=k.id
+                join knowledge_scenarios s on s.entry=k.id
+                where c.tts=? and s.scenario='filhos-de-ithaqua' and k.status=?""",
+                (tts,statuses[0])).fetchone()
+            self.assertTrue(hit,(tts,statuses))
+
+    def test_monster_audit(self):
+        if not (DIR/'revisoes.json').exists():
+            return
+        cards=self.book['cards']
+        corrected={
+            952000:(1,0,False), 952500:(1,1,True), 952800:(2,2,True), 952900:(1,0,False),
+            953600:(0,1,True), 954000:(2,1,True), 954200:(0,0,False), 954400:(1,1,True),
+        }
+        for tts,(dmg,hor,loot) in corrected.items():
+            c=cards[str(tts)]
+            self.assertTrue(all(d['source']=='revisão visual' for d in c['sides'].values()),tts)
+            face=c['sides']['Face']['text']
+            self.assertIn(f'Dano {dmg} · Horror {hor}',face,tts)
+            if loot:
+                self.assertIn('[Espólio]',face,tts)
+            else:
+                self.assertNotIn('[Espólio]',face,tts)
+            hit=self.db.execute("""select k.id from knowledge k
+                join knowledge_cards c on c.entry=k.id
+                where c.tts=? and k.kind='caderno' and k.title='Monstros · auditoria de dano, horror e espólio'""",
+                (tts,)).fetchone()
+            self.assertTrue(hit,tts)
+        self.assertIn('menor [Influência]',cards['953600']['sides']['Back']['text'])
+
+    def test_release_1_1_and_patrice(self):
+        cards=self.book['cards']
+        self.assertEqual(cards['953100']['name'],'Caçador Mascarado')
+        self.assertEqual(cards['706400']['sides']['Face']['source'],'errata')
+        self.assertIn('[Determinação]−1',cards['706400']['sides']['Face']['text'])
+        patrice_cat=read(ROOT/'catalog.json')['people']['patrice-hathaway']['faces'][1]
+        self.assertTrue(patrice_cat['text'].startswith('Patrice Hathaway\n'))
+        self.assertEqual(cards['706700']['sides']['Back']['text'].splitlines()[0],'Patrice Hathaway')
+        for n in range(992600,993500,100):
+            c=cards[str(n)]
+            self.assertEqual(c['deck'],'Personalizados',n)
+            self.assertEqual(c['kind'],'investigador' if n in (992600,993000) else 'bem inicial',n)
+        if not (DIR/'revisoes.json').exists():
+            return
+        self.assertEqual(cards['706700']['sides']['Back']['source'],'revisão visual')
+        for n in range(992600,993500,100):
+            self.assertEqual(cards[str(n)]['sides']['Face']['source'],'revisão visual',n)
+            if n in (992600,993000,993100):
+                self.assertEqual(cards[str(n)]['sides']['Back']['source'],'revisão visual',n)
+        self.assertIn('Custo: $5 · Vida: 0 · Sanidade: 3',cards['992700']['sides']['Face']['text'])
+        self.assertIn('Mãos: 2',cards['993200']['sides']['Face']['text'])
+        self.assertIn('Derrotado',cards['993100']['sides']['Back']['text'])
+        for tts in (993100,993200):
+            self.assertTrue(self.db.execute("""select k.id from knowledge k
+                join knowledge_cards c on c.entry=k.id
+                where c.tts=? and k.kind='caderno' and k.status='duvida'""",(tts,)).fetchone(),tts)
+
+    def test_dreams_of_rlyeh(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        scene=self.book['scenarios']['sonhos-de-r-lyeh']
+        self.assertEqual(scene['codex'],[1,106,107])
+        self.assertEqual(scene['space'],'Hospital de Sta. Maria')
+        self.assertEqual(scene['setup']['mythos_total'],12)
+        self.assertEqual(scene['setup']['mythos_terror'],0)
+        self.assertEqual(scene['setup']['total_starting_doom'],4)
+        self.assertEqual((len(scene['eventGroups']['initial']),len(scene['eventGroups']['reserve'])),(16,16))
+        for i in range(106,121):
+            self.assertTrue(archive[i]['notes'],i)
+            self.assertEqual(archive[i]['group'],'sonhos-de-r-lyeh',i)
+        if not (DIR/'revisoes.json').exists():
+            return
+        for n in range(106,121):
+            self.assertTrue(all(d['source']=='revisão visual' for d in archive[n]['sides'].values()),n)
+        expected_refs={
+            106:{107}, 107:{106}, 108:{109,110,111,112}, 109:{40},
+            113:{39,117}, 114:{118}, 115:{119}, 116:{75,120},
+            117:{108,113}, 118:{108,114}, 119:{108,115}, 120:{108,116},
+        }
+        for n,refs in expected_refs.items():
+            self.assertEqual({r['target'] for r in archive[n]['citations']},refs,n)
+        self.assertIn('ao códice',archive[107]['sides']['Back']['text'])
+        self.assertIn('carta 75(monstro',archive[116]['sides']['Face']['text'])
+        for n,markers in [
+            (117,('Ordem Esotérica de Dagon','Hospedaria Gilman','Ponta do Falcão','Cadeia de Innsmouth')),
+            (118,('Farol da Ponta Norte','Colégio Hall','Hospital Congregacional','O Corda e Âncora')),
+            (119,('Refinaria Marsh','Cadeia de Innsmouth','Ordem Esotérica de Dagon','Hospedaria Gilman')),
+            (120,('Hospital Congregacional','Lar de São Erasmo','Farol da Ponta Norte','Colégio Hall')),
+        ]:
+            face=archive[n]['sides']['Face']['text']
+            for m in markers:
+                self.assertIn(m,face,(n,m))
+        for tts,status in [(51046,'interpretacao'),(51056,'interpretacao'),(51052,'duvida')]:
+            hit=self.db.execute("""select k.id from knowledge k
+                join knowledge_cards c on c.entry=k.id
+                join knowledge_scenarios s on s.entry=k.id
+                where c.tts=? and s.scenario='sonhos-de-r-lyeh' and k.status=?""",(tts,status)).fetchone()
+            self.assertTrue(hit,(tts,status))
+
+    def test_bound_to_serve(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        self.assertEqual(set(range(1,166)),{n for n,c in archive.items() if c['notes']})
+        scene=self.book['scenarios']['obrigados-a-servir']
+        self.assertEqual(scene['codex'],[2,121])
+        self.assertEqual(scene['setup']['anomaly_deck'],'Almas Perdidas')
+        if not (DIR/'revisoes.json').exists():
+            return
+        self.assertEqual(self.db.execute("select count(*) from sides s join cards c on c.tts=s.tts where c.kind='códice' and s.source in ('OCR','leitura visual')").fetchone(),(0,))
+        self.assertEqual(archive[60]['sides']['Face']['source'],'revisão visual')
+        for n in range(121,135):
+            self.assertEqual(archive[n]['sides']['Face']['source'],'revisão visual',n)
+            self.assertEqual(archive[n]['sides']['Back']['source'],'ilustração' if n>=131 else 'revisão visual',n)
+        self.assertIn('Sondando o Vazio',archive[134]['sides']['Face']['text'])
+        self.assertIn('espiar os pecados',archive[122]['sides']['Back']['text'])
+
+    def test_dead_cry_out(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        scene=self.book['scenarios']['o-lamento-dos-mortos']
+        self.assertEqual(scene['codex'],[1,135,136,137])
+        if not (DIR/'revisoes.json').exists():
+            return
+        for n in range(135,150):
+            self.assertEqual(archive[n]['sides']['Face']['source'],'revisão visual',n)
+            expected_back='ilustração' if n==135 else ('título do verso' if n>=147 else 'revisão visual')
+            self.assertEqual(archive[n]['sides']['Back']['source'],expected_back,n)
+        for n in (145,146):
+            self.assertNotIn('[Espólio]',archive[n]['sides']['Face']['text'])
+            self.assertNotIn('[Espólio]',archive[n]['sides']['Back']['text'])
+        self.assertIn('Gug Mumificado tem duas vidas extras',archive[146]['sides']['Back']['text'])
+
+    def test_key_and_the_gate(self):
+        cards=self.book['cards']
+        archive={c['number']:c for c in cards.values() if 'number' in c}
+        scene=self.book['scenarios']['a-chave-e-o-portal']
+        self.assertEqual(scene['codex'],[2,150,151])
+        self.assertEqual(scene['setup']['anomaly_deck'],'Realidade Fragmentada')
+        if not (DIR/'revisoes.json').exists():
+            return
+        for n in range(150,166):
+            self.assertEqual(archive[n]['sides']['Face']['source'],'revisão visual',n)
+            self.assertEqual(archive[n]['sides']['Back']['source'],'título do verso' if n>=161 else 'revisão visual',n)
+        self.assertIn('Todos os investigadores com um PACTO OBSCURO venceram',archive[155]['sides']['Back']['text'])
+        self.assertIn('[Determinação] [Influência]',archive[161]['sides']['Face']['text'])
+
+    def test_all_encounters(self):
+        if not (DIR/'revisoes.json').exists():
+            return
+        self.assertEqual(self.db.execute("select count(*) from sides s join cards c on c.tts=s.tts where c.kind='encontro' and s.source='OCR'").fetchone(),(0,))
+        total=self.db.execute("select count(*) from sections sec join cards c on c.tts=sec.tts where c.kind='encontro'").fetchone()[0]
+        reviewed=self.db.execute("select count(*) from sections sec join cards c on c.tts=sec.tts where c.kind='encontro' and json_extract(sec.details,'$.reviewed')=1").fetchone()[0]
+        self.assertEqual((total,reviewed),(810,810))
+        self.assertEqual(self.book['cards']['94300']['sections'][2]['label'],'Últimas Páginas')
+        self.assertIn('[Influência]',self.book['cards']['64700']['sections'][2]['text'])
+        self.assertIn('[Influência]',self.book['cards']['973700']['sections'][1]['text'])
+        self.assertIn('[Influência]',self.book['cards']['975800']['sections'][2]['text'])
+
+    def test_zero_ocr_and_all_events(self):
+        if not (DIR/'revisoes.json').exists():
+            return
+        self.assertEqual(self.book['knowledge']['ocrImages'],0)
+        self.assertEqual(self.db.execute("select count(*) from sides where source in ('OCR','leitura visual')").fetchone(),(0,))
+        total=self.db.execute("select count(*) from sections sec join cards c on c.tts=sec.tts where c.kind='evento'").fetchone()[0]
+        reviewed=self.db.execute("select count(*) from sections sec join cards c on c.tts=sec.tts where c.kind='evento' and json_extract(sec.details,'$.reviewed')=1").fetchone()[0]
+        self.assertEqual((total,reviewed),(984,984))
+        for n,op1,op2 in [
+            (103600,'Bloquear as Vozes','Focar nos Lamentos'),
+            (103700,'Chamar','Abrir a Porta'),
+            (102800,'Continuar Pelo Corredor','Vasculhar o Cômodo Lateral'),
+            (102900,'Convencer o Gato a Descer','Agarrar o Gato'),
+        ]:
+            secs=self.book['cards'][str(n)]['sections']
+            self.assertEqual((secs[1]['label'],secs[2]['label']),(op1,op2),n)
+        self.assertIn('[Perdição] [Perdição] A Inominável',self.book['cards']['102900']['sides']['Face']['text'])
+        self.assertIn('[Perdição] Bar do Hibb',self.book['cards']['39709']['sides']['Face']['text'])
+        self.assertIn('[Perdição] Observatório',self.book['cards']['1800']['sides']['Face']['text'])
+
     def test_anomaly_decks(self):
         import re
         if not (DIR/'revisoes.json').exists():
             return
+        self.assertEqual(self.db.execute("select count(*) from sides s join cards c on c.tts=s.tts where c.kind='anomalia' and s.source='OCR'").fetchone(),(0,))
         expected={
             'Visões da Lua': ([971600,970900,971000,971100,971200,971300,971400,971500,
                                971700,971800,971900,972000],
                               {'Determinação':12,'Influência':9,'Observação':6}),
+            'Almas Perdidas': ([991500,991900,992000,991800,991700,991600,66700,560800,
+                                560900,992200,992100,65500],
+                               {'Influência':14,'Determinação':9,'Conhecimento':4}),
+            'Invasão de Pesadelos': ([978700,979200,978800,979500,979000,979100,979700,979300,
+                                      979400,979800,978900,979600],
+                                     {'Determinação':15,'Conhecimento':15}),
+            'Realidade Fragmentada': ([977700,977600,977500,977800,977900,978000,978100,978200,
+                                       978300,978600,978500,978400],
+                                      {'Determinação':14,'Conhecimento':16}),
+            'Yuggoth Emergente': ([28100,66000,66200,66300,66400,65600,65900,65700,
+                                   65800,28200,28300,66100],
+                                  {'Determinação':14,'Conhecimento':16}),
         }
+        dups={569700:560800,569600:560900}
         for name,(ids,counts) in expected.items():
-            deck=[c for c in self.book['cards'].values() if c['kind']=='anomalia' and c['name']==name]
-            self.assertEqual(len(deck),len(ids))
+            deck=[c for c in self.book['cards'].values() if c['kind']=='anomalia' and c['name']==name and c['tts'] not in dups]
+            self.assertEqual(len(deck),len(ids),name)
             skills=Counter()
             for c in deck:
                 n=c['tts']
@@ -376,10 +612,11 @@ class Library(unittest.TestCase):
                 face=c['sides']['Face']
                 self.assertEqual(face['source'],'revisão visual')
                 self.assertEqual(face['text'].splitlines()[-1],str(number))
+                pattern='%| '+str(number)+' · '+str(n)+' %' if n in dups.values() else '%| '+str(number)+' · '+str(n)+' |%'
                 lines=self.db.execute("""select k.body from knowledge k join knowledge_cards r on r.entry=k.id
                     where k.kind='caderno' and r.tts=? and k.body like ?""",
-                    (n,'%| '+str(number)+' · '+str(n)+' |%')).fetchall()
-                self.assertEqual(len(lines),1,n)
+                    (n,pattern)).fetchall()
+                self.assertEqual(len(lines),1,(name,n))
                 cells=[s.strip() for s in lines[0][0].splitlines()[-1].strip('|').split('|')]
                 self.assertEqual(len(cells),4)
                 ranges=[]
@@ -394,7 +631,7 @@ class Library(unittest.TestCase):
                         self.assertIn((skill+' '+mod).strip(),note,(n,note))
                         skills[skill]+=1
                 self.assertEqual(ranges,[0,1,2,3])
-            self.assertEqual(skills,counts)
+            self.assertEqual(skills,counts,name)
         self.assertNotIn('remova',self.book['cards']['971500']['sections'][1]['text'])
 
     def test_high_house(self):
@@ -498,11 +735,14 @@ class Library(unittest.TestCase):
         from bens import TYPES,verify_header
         assets={int(n):c for n,c in self.book['cards'].items() if c['kind']=='bem inicial'}
         self.assertEqual(set(assets),set(TYPES))
-        self.assertEqual(len(assets),100)
+        self.assertEqual(len(assets),107)
         headers={n:c['verifiedHeader'] for n,c in assets.items()}
-        self.assertEqual(Counter(v['hands'] for v in headers.values()),{0:80,1:15,2:5})
-        self.assertEqual(Counter(v['horrorCost'] for v in headers.values()),{0:89,1:8,2:3})
-        self.assertEqual(sum(v['health'] is not None for v in headers.values()),19)
+        self.assertEqual(Counter(v['hands'] for v in headers.values()),{0:86,1:15,2:6})
+        self.assertEqual(Counter(v['horrorCost'] for v in headers.values()),{0:96,1:8,2:3})
+        self.assertEqual(sum(v['health'] is not None for v in headers.values()),20)
+        self.assertEqual(headers[992700]['health'],0)
+        self.assertEqual(headers[992700]['sanity'],3)
+        self.assertEqual(headers[993200]['hands'],2)
         self.assertEqual(headers[702800]['sanity'],0)
         self.assertEqual(headers[703600]['health'],0)
         self.assertIsNone(headers[702700]['health'])
@@ -569,6 +809,68 @@ class Library(unittest.TestCase):
                              (970000,['0–2','3–5','6+']), (970600,['0–1','2–4','5+'])]:
             self.assertEqual([p['label'] for p in self.book['cards'][str(tts)]['sections']],expected)
         self.assertIn((590902,),sql("select tts from search where search match 'deja'").fetchall())
+
+    def test_complete_catalog_coverage(self):
+        sql=self.db.execute
+        self.assertEqual(self.book['knowledge']['ocrImages'],0)
+        self.assertEqual(sql("select count(*) from sides where source in ('OCR','leitura visual')").fetchone(),(0,))
+        expected_kinds={
+            'aliado':20,'anomalia':74,'bem inicial':107,'cenário':24,'condição':22,
+            'códice':165,'encontro':270,'especial':86,'evento':328,'feitiço':18,
+            'investigador':36,'item':39,'manchete':47,'monstro':92,'terror':24,
+        }
+        actual_kinds=dict(sql('select kind,count(*) from cards group by kind').fetchall())
+        self.assertEqual(actual_kinds,expected_kinds)
+        self.assertEqual(sum(actual_kinds.values()),1352)
+        if not (DIR/'revisoes.json').exists():
+            return
+        cards=self.book['cards']
+        mateo_back=cards['706300']['sides']['Back']
+        self.assertEqual(mateo_back['source'],'revisão visual')
+        self.assertIn('Papel Secundário',mateo_back['text'])
+        drew_back=cards['952200']['sides']['Back']
+        self.assertEqual(drew_back['source'],'revisão visual')
+        self.assertIn('menor [Força]',drew_back['text'])
+        self.assertNotIn('menor [Influência]',drew_back['text'])
+        self.assertEqual(sql("""select count(*) from cards c join sides s on c.tts=s.tts
+            where c.kind='monstro' and s.side='Back' and s.text like '%Movimento 0%'""").fetchone(),(0,))
+        loot_44=[
+            23700,23800,23900,24000,24200,24500,24800,24900,
+            91100,91200,91300,91400,91900,92000,92100,92200,
+            92400,92500,92600,92700,92800,950200,950700,950900,
+            951100,951500,951800,951900,952100,952300,952400,952700,
+            953000,953300,953400,954100,954300,954800,955000,955200,
+            955300,955600,955700,955800,
+        ]
+        no_loot_28=[
+            23500,23600,24100,24300,24400,24600,24700,
+            91500,91600,91700,91800,92300,950600,951400,
+            951700,952200,953100,953200,953500,953800,953900,
+            954500,954600,954700,954900,955100,955400,955900,
+        ]
+        for tts in loot_44:
+            face=cards[str(tts)]['sides']['Face']
+            self.assertEqual(face['source'],'revisão visual',tts)
+            self.assertIn('[Espólio]',face['text'],tts)
+        for tts in no_loot_28:
+            face=cards[str(tts)]['sides']['Face']
+            self.assertNotIn('[Espólio]',face['text'],tts)
+        for title in (
+            'Investigadores e Bens Iniciais · 36 fichas e 107 bens',
+            'Mercado, Condições e Manchetes · Aliados (20), Itens (39), Feitiços (18), Condições (22) e Manchetes (47)',
+            'Especiais (86) e Monstros (92) · catálogo completo e auditoria visual',
+            'Guia Completo · Como jogar Arkham Horror (Base e todas as expansões)',
+        ):
+            self.assertTrue(sql("select 1 from knowledge where kind='caderno' and title=?",(title,)).fetchone(),title)
+        origens=sql("select count(distinct tts) from knowledge_cards where relation='origem'").fetchone()[0]
+        self.assertEqual(origens,1352)
+        exp_hl=[41500,41600,41700,41800,41900,42000,42100,59600,59700,59800,59900,75100,75200,75300,75400]
+        required_kinds=('investigador','bem inicial','aliado','item','feitiço','condição','especial','monstro')
+        required_ids={c['tts'] for c in cards.values() if c['kind'] in required_kinds} | set(exp_hl)
+        mentioned={r[0] for r in sql("""select distinct kc.tts from knowledge_cards kc
+            join knowledge k on k.id=kc.entry
+            where k.kind='caderno' and kc.relation='mencao'""").fetchall()}
+        self.assertEqual(sorted(required_ids-mentioned),[])
 
 if __name__=='__main__':
     unittest.main()

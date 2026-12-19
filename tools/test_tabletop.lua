@@ -2,7 +2,7 @@
 local regras = dofile("private/biblioteca/tabletop.lua")
 local az, ecos = "approach_of_azathoth", "echoes_of_the_deep"
 local ids = regras.ids()
-assert(#ids == 1343 and #regras.origem==64)
+assert(#ids == 1352 and #regras.origem==64)
 local cenarios, eventos, multiplos, trechos, programas, erratas, refs = {}, 0, 0, 0, 0, 0, 0
 for _,id in ipairs(ids) do
     local c = regras.carta(id)
@@ -77,7 +77,7 @@ assert(regras.preparo("ithaquas_children").perdicao.Centro==1)
 assert(regras.preparo("ithaquas_children").perdicao["Zona Sul"]==1)
 assert(#regras.preparo(az).conexoes==7 and #regras.preparo(az).pecas==2)
 print("Preparação OK",ativos,"eventos iniciais",reservados,"separados")
-assert(trechos==2103 and programas==252 and refs==259)
+assert(trechos==2103 and programas==252 and refs==267)
 local planos = 0
 for numero=13,17 do
     local arquivo = regras.arquivo(numero)

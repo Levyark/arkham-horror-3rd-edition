@@ -144,6 +144,10 @@ class Sources:
             return dict(result, kind='encontro', name=area, area=tag)
         if n in (991100,991300,991200):
             return dict(result, kind='bem inicial' if n==991200 else 'investigador', deck='Alternativos')
+        if n in (992600,993000):
+            return dict(result, kind='investigador', deck='Personalizados')
+        if n in (992700,992800,992900,993100,993200,993300,993400):
+            return dict(result, kind='bem inicial', deck='Personalizados')
         if 700100<=n<=713100:
             if norm(name) in self.people:
                 p = self.people[norm(name)]

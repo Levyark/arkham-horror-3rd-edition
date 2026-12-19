@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from erratas import ROOT, save
 DOCS=ROOT.parents[1]
 TTS=Path(os.getenv('AH_TTS',DOCS/'My Games/Tabletop Simulator'))
-SOURCE=Path(os.getenv('AH_SAVE',TTS/'Saves/AH BR com IA/Release/Versão 1.1 v8.json'))
+SOURCE=Path(os.getenv('AH_SAVE',TTS/'Saves/Arkham Horror PT BR/Lançamentos/Release 1.1 (Versão 1).json'))
 ACERVO=Path(os.getenv('AH_ACERVO',DOCS/'antigravity/Acervo-do-Projeto-Arkham'))
 DIR=ROOT/'biblioteca'
 IMAGES=DIR/'faces'
