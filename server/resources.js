@@ -23,6 +23,25 @@ const capacity={
 const allies=['Daniel Chesterfield','Lita Chantler','Cão de Rua','Ezra Graves','Gato de Rua','Cão de Caça','Gato Preto','Dayana Esperence']
 const talents=['Benção Sombria','Coveiro','Artista','Policial de Arkham','Membro do Clube Clover','Olhar de Innsmouth','Atendente na Lanchonete','Estivador','Acesso aos Livros Raros','Bico como Repórter']
 const dice=(names,op,hint,extra={})=>rule(names,hint,{op,when:'dice',once:true,...extra})
+rule('Arpão','Ataque com +3 de Força. Antes de atacar, pode puxar um monstro adjacente.',{hands:1,bonus:3,during:'Atacar'})
+rule('Luvas de Boxe','Cada 2 causa 1 dano, cada 6 causa 2 e cada 4 recupera vida ou sanidade.',{hands:2,bonus:2,during:'Atacar'})
+rule('Jab','+2 contra humanos. Ao evadir, pode usar Força.',{bonus:'human',during:'Atacar'})
+rule('Taco de Beisebol','+3 de Força. Sofre 1 dano se rolar 1.',{bonus:3,during:'Atacar'})
+rule('Martelo Ciclópico','+4 de Força ao atacar.',{bonus:4,during:'Atacar'})
+rule('Mágica Verdadeira','+3 de Conhecimento ao lançar feitiços. Cada 6 vale dois sucessos.',{bonus:3,during:'Feitiço'})
+rule('Diário de Eben Hall|Coroa Dourada','+2 de Conhecimento ao lançar feitiços.',{bonus:2,during:'Feitiço'})
+rule('Miles Crown','Limite de concentração +1 e uma concentração a mais por proficiência.',{focus:1})
+rule('Maeve Chapman','Ação para recuperar 1 de vida no seu espaço.',{when:'action',op:'life'})
+dice('Novas .45 de Donohue','one','Ataque com +3. Uma vez por rodada, rerrole um dado.',{bonus:3,during:'Atacar'})
+dice('Fonte Confiável','one','Rerrole um dado se houver pista na vizinhança.')
+dice('Pedra de Proteção','many','Ao defender, gaste 1 espólio para rerrolar dados.',{during:'Defender'})
+dice('Olive McBride','many','Rerrole dados e coloque uma perdição local após o teste.')
+dice('Pedra Chthoniana','all','Rerrole um ou todos. Após o teste, coloque uma perdição aqui.')
+dice('Quatro de Copas','many','Se estiver sozinho na vizinhança, rerrole dados.')
+dice('Punhal Escurecido','many','Sofra 1 dano para rerrolar dados ao lançar feitiço.',{during:'Feitiço',once:false})
+rule('Arruinar','Teste Conhecimento +1 para derrotar um monstro com vida restante até seus sucessos.',{when:'action',op:'ruin',cost:1})
+rule('Banimento','Teste Conhecimento −1 para desengajar e mover um monstro ao espaço instável.',{when:'turn',op:'banish',cost:1,once:true})
+rule('Faca Enfeitiçada','Pode usar +1 como modificador de ataque do monstro.',{during:'Atacar',bonus:'knife'})
 dice('Cigarreira da Sorte','plus','Some 1 a um dado à escolha.')
 dice('Pé de Coelho|Arthur Johnson','one','Rerrole um dado.')
 dice('A Torre','all','Rerrole um dado ou todos.')
@@ -165,7 +184,7 @@ export function inventory(catalog,cards,decks){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
   const type=deck==='aliados'||allies.includes(name)?'Aliado':deck==='feiticos'?'Feitiço':talents.includes(name)?'Talento':'Item'
   if(cards[key].extra){
-   entries.set(key,{...printedStats(cards[key].tts),...(name==='Arpão'?{}:rules.get(name))})
+   entries.set(key,{...printedStats(cards[key].tts),...rules.get(name)})
    continue
   }
   entries.set(key,{tts:cards[key].tts,weapon:printedStats(cards[key].tts).weapon,type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
@@ -194,6 +213,11 @@ export function inventory(catalog,cards,decks){
  }
  function discard(g,i,r){
   const p=g.players[i]
+  if(r.tts===993200)throw Error('Luvas de Boxe não podem ser descartadas.')
+  if(r.tts===992700&&g.auto){
+   p.stats.Dinheiro+=3
+   ;(g.steps??=[]).push({type:'harm',i,damage:0,horror:1,direct:true,source:r.name})
+  }
   if(r.name==='Sonhos Agourentos'){
    p.assets=p.assets.filter(n=>n!=='O Observador')
    g.piles.monstros=g.piles.monstros.filter(k=>k!=='observador')
@@ -209,7 +233,7 @@ export function inventory(catalog,cards,decks){
  const has=(g,i,name)=>list(g,i).some(r=>r.name===name)
  function focusLimit(g,i){
   const p=g.players[i],h=people[p.hero],items=list(g,i)
-  return Math.max(0,modifier(g,i,'focusLimit',Number.isFinite(+h.focusLimit)?+h.focusLimit:99,items))
+  return Math.max(0,modifier(g,i,'focusLimit',Number.isFinite(+h.focusLimit)?+h.focusLimit:99,items)+Number(p.mood==='Motivado'))
  }
  function skill(g,i,key){
   const p=g.players[i]

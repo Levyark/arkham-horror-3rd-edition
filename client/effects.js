@@ -7,7 +7,8 @@ export function shortcuts(){
 }
 export function effects(C,{btn,esc,img,options,opts,cardImage}){
  const fast=r=>r.available&&!['before','harm'].includes(r.when)
- const alerts=g=>[...g.resources,...g.talents].filter(fast)
+ const alerts=g=>[...g.resources,...g.talents,...opportunities(g)].filter(fast)
+ const opportunities=g=>(g.opportunities||[]).map(o=>({...o,available:true,when:'window'}))
  const select=(field,entries,label)=>`<label>${label}<select data-field="${field}">${options(entries)}</select></label>`
  const opt=(key,text,value='1')=>`<label class="check"><input type="checkbox" data-field="${key}" value="${esc(value)}">${esc(text)}</label>`
  const cover=(g,r)=>r.type==='Habilidade'?'<b class="sigil">✦</b>':r.id.startsWith('base:')?btn('asset',img(C.assets[r.name].image),r.name,'cover'):btn('card',cardImage(g.table.find(c=>c.id===r.id)),r.id,'cover')
@@ -49,7 +50,9 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  }
  function panel(g,i){
   const items=[...g.resources,...g.talents].sort((a,b)=>Number(fast(b))-Number(fast(a)))
-  return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${before(g)}<details><summary>Condição · ${esc(g.players[i].condition||'nenhuma')}</summary><p>Use quando a carta indicar. Receber a condição oposta remove a atual.</p><div class="row">${btn('condition','Abençoado','Abençoado')}${btn('condition','Amaldiçoado','Amaldiçoado')}${btn('condition','Remover')}</div></details>${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
+  const choices=opportunities(g).map(o=>`<article class="resource lit"><b class="sigil">✦</b><div><small>DISPONÍVEL AGORA</small><h3>${esc(o.name)}</h3><p>${esc(o.hint)}</p><div class="activation">${o.options.length>1?select('choice',o.options,'Escolha'):''}${btn('opportunity',o.options.length>1?'Confirmar':esc(o.options[0][1]),o.key,'primary')}</div></div></article>`).join('')
+  const mood=g.players[i].mood
+  return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${mood?`<p>Condição · <b>${esc(mood)}</b></p>`:""}${choices}${before(g)}<details><summary>Condição · ${esc(g.players[i].condition||'nenhuma')}</summary><p>Use quando a carta indicar. Receber a condição oposta remove a atual.</p><div class="row">${btn('condition','Abençoado','Abençoado')}${btn('condition','Amaldiçoado','Amaldiçoado')}${btn('condition','Remover')}</div></details>${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
  }
  function before(){return ''}
  function inline(g,i){

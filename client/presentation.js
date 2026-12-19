@@ -4,7 +4,7 @@ export const minimal=()=>reduce()||localStorage.motion==='reduced'||localStorage
 const pips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]]
 export function dice(r,can=true){
  return r.dice.map((n,j)=>{
-  const hit=n+(r.adjust||0)>=(r.threshold??5)
+  const hit=r.faces?r.faces.includes(n+(r.adjust||0)):n+(r.adjust||0)>=(r.threshold??5)
   const faces=[n,7-n,...[1,2,3,4,5,6].filter(v=>v!==n&&v!==7-n)]
   return `<button class="die ${hit?'active':''}" data-cmd="reroll" data-v="${j}" ${can?'':'disabled'} aria-label="Dado ${j+1} · ${n} · ${hit?'sucesso':'falha'}" title="${n} · ${hit?'Sucesso':'Falha'}${can?' · Rerrolar':''}">
    <span class="cube">${faces.map(x=>`<span class="face">${pips[x].map(k=>`<i style="grid-area:${Math.ceil(k/3)} / ${(k-1)%3+1}"></i>`).join('')}</span>`).join('')}</span><b>${n}</b></button>`

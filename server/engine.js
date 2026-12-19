@@ -12,6 +12,8 @@ import {abilities} from './abilities.js'
 import {decisions} from './decisions.js'
 import {creatures as createCreatures} from './monsters.js'
 import {actions} from './actions.js'
+import {windows} from './windows.js'
+import {statuses} from './status.js'
 import {chapter,ending} from './scenario.js'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
 import {readFileSync,existsSync} from 'node:fs'
@@ -32,13 +34,15 @@ const kit=inventory(catalog,cards,expanded)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
+const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin})
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
 const rumor=rumors({cards,check,event,doom,...powers})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
-const reckoner=reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
-const flow=decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
+const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
+const flow=decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -78,6 +82,7 @@ function equip(g,i){
  const h=people[p.hero];p.gear={};p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.retired=false;p.encounter=false;p.spot=initial;p.angle=0;p.assets=[...h.fixed,...h.choices[p.choice]]
  p.usage={};p.effects=[];p.condition=null;p.distance=0;p.wasDelayed=false;p.started=false;p.counters={}
  if(p.hero==='padre-mateo')p.stats.Espólios++
+ p.mood=p.assets.includes('Campeão')?'Motivado':null
  if(p.hero==='minh-thi-phan-re')draw(g,'aliados',i,'Mão')
  if(p.assets.includes('A Voz do Mensageiro'))draw(g,'pactos',i,'Mão')
  if(p.assets.includes('Herança de Família'))p.counters.Herança=0
@@ -172,6 +177,7 @@ function startTurn(g){
   const p=g.players[g.turn]
   if(!p.activeThisRound){
    const i=g.turn
+   p.studyActive=p.study||0;p.study=0
    emit(g,i,'start');p.activeThisRound=true
    if(g.auto&&kit.has(g,i,'Molly Maxwell'))(g.steps??=[]).push({type:'molly',i})
    if(g.auto&&kit.has(g,i,favors)){
@@ -246,6 +252,9 @@ function resolveMyth(g,p,i,extra=false){
   if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);if(g.steps?.at(-1)?.type==='spawn')g.steps.at(-1).myth=true}
   if(i===3)detail=draw(g,'manchetes',p,'Mesa',false,{myth:true})
   if(i===5)detail=reckoner.begin(g)
+  if((i===2||i===6)&&g.table.some(c=>c.owner===p&&cards[c.key].deck==='maculados'&&c.side==='back')){
+   doom(g,g.players[p].spot);detail=[detail,'Maculado · perdição no local'].filter(Boolean).join(' · ')
+  }
  }
  g.mythDetail=detail
  return [myth[i].name,detail].filter(Boolean).join(' · ')
@@ -288,7 +297,7 @@ function useCard(g,i,m){
  else if(op==='bottom')pile.push(c.key)
  else if(op==='discard'){
   if(g.auto&&d==='monstros')pile.unshift(c.key)
-  else if(g.auto&&d==='pactos')pile.splice(randomInt(pile.length+1),0,c.key)
+  else if(g.auto&&['pactos','procurados','maculados'].includes(d))pile.splice(randomInt(pile.length+1),0,c.key)
   else if(g.auto&&(locs[d]||['ruas','anomalias','itens','feiticos','aliados','condicoes','especiais','pactos','maculados','procurados','motivacao'].includes(d)))pile.push(c.key)
   else if(g.auto&&d==='eventos'&&c.encounter)mix(g,c.key)
   else g.discards[d].push(c.key)
@@ -329,7 +338,7 @@ function review(g,i,m){
  }
  if(m.a==='activate'){
   const r=[...kit.list(g,i),...kit.talent(g,i)].find(r=>r.id===m.id)
-  if(['action','attack','evade'].includes(r?.when)){name=powers.actionName(r);allowEngaged=r.op==='wither'}
+  if(['action','attack','evade'].includes(r?.when)){name=powers.actionName(r);allowEngaged=['wither','ruin'].includes(r.op)}
  }
  if(name&&!special){
   check(!p.defeated,'Substitua o investigador derrotado.')
@@ -353,6 +362,9 @@ function review(g,i,m){
   if(c?.side==='back'&&cards[c.key].deck==='pactos'){
    name='Pacto Obscuro'
    issues.push('A dívida está oculta. Vire o Pacto somente quando o Acerto de Contas ou outro efeito mandar.')
+  }
+  if(c?.side==='back'&&['maculados','procurados'].includes(cards[c.key].deck)){
+   name=cards[c.key].name;issues.push('A consequência está oculta até a resolução da condição.')
   }
  }
  if(m.a==='encounter'){
@@ -380,7 +392,7 @@ function act(g,i,m){
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
- if(g.story&&!['storyChoice','storyManual','resolve','activate','reroll','strike','notes'].includes(a))check(false,g.story.headline?'Conclua a manchete antes de continuar.':'Conclua o encontro guiado antes de continuar.')
+ if(g.story&&!['storyChoice','storyManual','resolve','activate','opportunity','reroll','strike','notes'].includes(a))check(false,g.story.headline?'Conclua a manchete antes de continuar.':'Conclua o encontro guiado antes de continuar.')
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
   if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
@@ -407,6 +419,7 @@ function act(g,i,m){
  if(g.test&&['next','phase','turn','leader','roll','action','guided','clear'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
  if(a==='next'||a==='turn'){g.liveRoll=null;g.triggers={}}
  switch(a){
+ case 'opportunity':return opportunities.activate(g,i,m)
  case 'activate':return powers.activate(g,i,m)
  case 'injury':{
   control()
@@ -463,6 +476,8 @@ function act(g,i,m){
   }
   if(g.test.rumor)return rumor.resolve(g,g.test.i,m)
   if(g.test.story)return story.resolve(g,g.test.i,m)
+  if(g.test.library)return opportunities.resolve(g,g.test.i,m)
+  if(g.test.statusCard)return status.resolve(g,g.test.i,m)
   return resolve(g,g.test.i,m)
  case 'monsters':{
   turn();check(g.phase===1&&g.monsterRound!==g.round,'Fase dos monstros indisponível ou já resolvida.')
@@ -613,7 +628,7 @@ export function apply(g,i,m){
  // Um acerto pode abrir outra compra, um teste ou uma manchete inteira.
  // Retomar a fila anterior só quando todas as decisões internas terminarem.
  while(next.status==='game'){
-  if(next.steps?.length&&!next.question&&!next.test?.rumor){
+  if(next.steps?.length&&!next.question&&!next.test?.rumor&&!next.test?.statusCard){
    flow.advance(next)
    notifyDoom()
   }
@@ -630,6 +645,7 @@ export function apply(g,i,m){
   if(!next.afterEffects.length)delete next.afterEffects
  }
  if(next.status==='game'&&next.auto&&m.a!=='finish'){
+  for(const c of next.table.filter(c=>c.conditionMonster&&(c.engaged==null||next.players[c.engaged].defeated)))useCard(next,i,{id:c.id,op:'discard'})
   const details=next.players.map((_,idx)=>defeat(next,idx))
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||m.a==='mode'||m.a==='fetch'
   text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
@@ -658,11 +674,12 @@ export function view(g,i){
  if(q&&q.seat!==i&&!(q.type==='pick'&&!q.personal&&i===0))visible.question={seat:q.seat,type:'waiting'}
  visible.rumor=g.rumor?{id:g.rumor.id,name:g.rumor.name,kind:g.rumor.kind,count:g.rumor.count,effect:g.rumor.effect,surcharge:surcharge(g,i)}:null
  visible.resources=powers.view(g,i)
+ visible.opportunities=opportunities.view(g,i)
  visible.talents=powers.talents(g,i)
  if(g.auto&&!g.test&&!g.question&&!g.story&&!g.bonusAction){
   for(const r of [...visible.resources,...visible.talents]){
    if(r.available||!['action','attack','evade'].includes(r.when))continue
-   const reasons=restrictions(g,i,powers.actionName(r),{allowEngaged:r.op==='wither'})
+   const reasons=restrictions(g,i,powers.actionName(r),{allowEngaged:['wither','ruin'].includes(r.op)})
    if(reasons.length&&powers.canUse({...g,house:true},i,r))r.review=reasons.join(' ')
   }
  }
@@ -684,7 +701,7 @@ export function view(g,i){
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,name:cards[key].name,deck:cards[key].deck,nb:cards[key].nb,band:bandFor(cards[key].tts,c.encounterDoom),monster:cards[key].deck==='monstros'?creatures.info(g,{key,...c}):undefined}))
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,name:c.name||cards[key].name,deck:c.conditionMonster?'monstros':cards[key].deck,nb:cards[key].nb,band:bandFor(cards[key].tts,c.encounterDoom),monster:c.conditionMonster||cards[key].deck==='monstros'?creatures.info(g,{key,...c}):undefined}))
  return visible
 }
 export function image(g,i,msg){

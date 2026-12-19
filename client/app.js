@@ -57,7 +57,7 @@ function planPanel(){
  }).join('')
  return ['Preparar · '+l.context,`<div class="pool">${ui.badge(l.skill)}<div><h3>${l.skill} · ${l.base} de base</h3>
  <small>Ficha ${l.effective} &nbsp; • &nbsp; Modificador ${l.mod} &nbsp; • &nbsp; Bônus +${l.bonus}</small></div><strong>${l.count} dados</strong></div>
- <p>${l.spell?esc(l.spell)+' · '+l.spellHands+' mão(s) reservada(s) · ':''}Mãos utilizadas <b>${l.hands}/${l.capacity}</b> · Sucesso em ${l.threshold}+${l.adjust?' · +1 por dado':''}</p>
+ <p>${l.spell?esc(l.spell)+' · '+l.spellHands+' mão(s) reservada(s) · ':''}Mãos utilizadas <b>${l.hands}/${l.capacity}</b> · Sucesso em ${l.faces?l.faces.join(', '):l.threshold+'+'}${l.adjust?' · +1 por dado':''}</p>
  ${l.focusSource?.options.length?`<label>${esc(l.focusSource.name)} · uma vez por rodada<select id="beforeFocus">${options([['','Guardar para outro teste'],...l.focusSource.options],draft.command.beforeFocus)}</select></label>`:''}
  ${l.replacements.map(r=>btn('replaceSkill',esc(r.name)+' · '+esc(r.skill)+' · '+esc(r.cost),r.id,draft.command.replaceSkill===r.id?'active':'')).join('')}
  <div class="benefits">${items}</div>
@@ -486,6 +486,11 @@ document.addEventListener('click',async e=>{
  case 'pick':return send('answer',{nonce:g.question.nonce,value:g.question.options[+v][0]})
  case 'shield':case 'holdDarkness':return send('answer',{nonce:g.question.nonce,accept:v==='yes',...fx.collect()})
  case 'allocate':return send('answer',{nonce:g.question.nonce,cancelAttack:v==='cancel',...fx.allocation(g)})
+ case 'opportunity':{
+  const o=g.opportunities.find(o=>o.key===v)
+  if(o)send(a,{key:v,expected:g.revision,value:b.closest('.activation').querySelector('select')?.value??o.options[0][0]})
+  return
+ }
  case 'activate':return (g.resources.some(r=>r.id===v&&(r.cost||['bag','job'].includes(r.op)))?prepare:send)('activate',{id:v,...fx.collect(b.closest('.activation'))})
  case 'multiple':return send('reroll',fx.collect(b.closest('.multiple')))
  case 'buy':return send('card',{id:arg,op:'buy',discount:v})

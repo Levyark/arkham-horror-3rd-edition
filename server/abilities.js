@@ -1,7 +1,8 @@
 import {funds,pay} from './funds.js'
 import {surcharge} from './rumors.js'
-import {emit,grant,stamp,effect,focusChoices} from './effects.js'
+import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects.js'
 import {randomInt} from 'node:crypto'
+import {skills} from './library.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
 export function abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend,remove,draw,put,shuffle}){
@@ -21,6 +22,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!g.auto||c.owner==null||c.received)return
   c.received=true
   const i=c.owner,name=cards[c.key].name
+  const wanted=g.table.some(x=>x.owner===i&&cards[x.key].deck==='procurados'&&x.side==='back')
+  if(wanted)for(const r of list(g,i))if(skills.cartas[r.tts]?.atributos.tipo_impresso.includes('Reputação'))kit.discard(g,i,r)
+  if(!g.table.includes(c))return
   if(name==='Benção Sombria')g.players[i].condition=null
   if(name==='Bagagem Abandonada'&&!c.stored)c.stored=g.piles.itens.splice(0,2)
   if(name==='Leland Williams'){
@@ -47,7 +51,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function focus(g,i,m,over=false){
   const p=g.players[i],key=m.key
-  check(Object.hasOwn(people[p.hero].skills,key)&&p.focus.filter(k=>k===key).length<(kit.has(g,i,'Superar Todas as Adversidades')?2:1),'Proficiência já concentrada.')
+  check(Object.hasOwn(people[p.hero].skills,key)&&p.focus.filter(k=>k===key).length<1+Number(kit.has(g,i,'Superar Todas as Adversidades'))+Number(kit.has(g,i,'Miles Crown')),'Proficiência já concentrada.')
   if(!over&&p.focus.length>=kit.focusLimit(g,i)){
    check(p.focus.includes(m.drop),'Escolha a concentração para substituir.')
    p.focus.splice(p.focus.indexOf(m.drop),1)
@@ -70,7 +74,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  const losses=(i,damage,horror,source,extra={})=>({type:'harm',i,damage,horror,source,...extra})
  function defeatMonster(g,i,c){
   const info=creatures.info(g,c)
-  g.table.splice(g.table.indexOf(c),1);g.piles.monstros.unshift(c.key)
+  g.table.splice(g.table.indexOf(c),1)
+  if(c.conditionMonster){
+   const pile=g.piles[cards[c.key].deck]
+   pile.splice(randomInt(pile.length+1),0,c.key)
+  }else g.piles.monstros.unshift(c.key)
   emit(g,i,'defeat')
   if(info.elite)emit(g,i,'elite')
  }
@@ -79,6 +87,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const info=creatures.info(g,c)
   if(g.players.some((p,j)=>p.spot===c.spot&&kit.has(g,j,'Lita Chantler')))n++
   c.damage+=n
+  trigger(g,i,'monsterDamage',c.id)
+  if(attack)trigger(g,i,'attackDamage',c.id)
   if(c.damage<info.hp){
    if(info.cultist)trigger(g,i,'human',c.id)
    if(c.engaged==null&&!c.exhausted&&!info.elusive&&c.spot===g.players[i].spot)creatures.setState(c,i)
@@ -98,6 +108,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  function value(g,i,r){
   const p=g.players[i]
   if(r.bonus==='clues'||r.name==='Alice Luxley')return p.stats.Pistas+kit.clues(g,i)
+  if(r.bonus==='human'||r.bonus==='knife'){
+   const c=creatures.monsters(g).find(x=>x.id===g.test?.id)
+   if(!c)return 0
+   const m=creatures.info(g,c)
+   return r.bonus==='human'?(m.human?2:0):1-m.attack
+  }
   if(r.bonus==='loot')return creatures.monsters(g).some(c=>c.id===g.test?.id&&creatures.info(g,c).loot)?3:2
   if(r.op==='team')return g.players.reduce((n,q,j)=>n+(!q.defeated&&p.spot===q.spot?1+list(g,j).filter(r=>r.type==='Aliado').length:0),0)
   if(['districtPlus','nearby'].includes(r.op))return kit.clues(g,i)
@@ -113,7 +129,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(r.when==='assist')return !g.suspended&&!!g.liveRoll&&a.i!==i&&a.skill!=='Livre'
   if(r.op==='camera')return g.phase===3&&g.turn===i&&!g.test&&(p.myth||0)<2&&p.stats.Espólios>=2
   if(r.op==='net')return !g.phase&&g.turn===i&&!g.test&&!creatures.monsters(g).some(c=>c.net===i)&&targets(g,i,r).length>0
-  if(r.when==='turn')return !g.test&&!g.phase&&g.turn===i&&(r.op!=='flee'||creatures.engaged(g,i).length>0)
+  if(r.when==='turn')return !g.test&&!g.phase&&g.turn===i&&(r.op!=='flee'||creatures.engaged(g,i).length>0)&&(r.op!=='banish'||targets(g,i,r).length>0)
   if(r.when==='dice'){
    if(!g.liveRoll||a.skill==='Livre')return false
    if(['nearby','shirt','carson'].includes(r.op)){
@@ -130,7 +146,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(!local||!fits(r,g.liveRoll.context))return false
    if(r.name==='Chave Prateada'&&!['Conhecimento','Observação'].includes(a.skill))return false
    if(['district','localDoom'].includes(r.op)&&!value(g,i,r))return false
-   if(r.hands&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>2)return false
+   if(r.tts===42500&&!kit.clues(g,i)||r.tts===45000&&!p.stats.Espólios)return false
+   if(r.tts===62303&&g.players.some((q,j)=>i!==j&&!q.defeated&&(q.spot===p.spot||kit.sameDistrict(g,i,j))))return false
+   if(r.hands&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>kit.mod(g,i,'hands',2))return false
    if(r.bonus!==undefined&&!g.liveRoll.selected.includes(r.id))return false
    if(r.op==='plus'&&!a.dice.some(x=>x<6))return false
    return !g.liveRoll.used.includes(r.id)
@@ -141,7 +159,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(r.when==='attack'||r.when==='evade'||r.when==='action'){
    const action=actionName(r)
    if(!g.house&&(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i)))return false
-   if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&r.op!=='wither')return false
+   if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&!['wither','ruin'].includes(r.op))return false
+   if(r.op==='ruin')return targets(g,i,r).length>0
    if(r.op==='fund')return p.stats.Dinheiro<3
    if(r.op==='recruit')return g.piles.aliados.length>0&&funds(p)>=2+list(g,i).filter(r=>r.type==='Aliado').length
    if(r.when==='attack')return creatures.monsters(g).some(c=>c.spot===p.spot)
@@ -163,16 +182,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function targets(g,i,r){
   const p=g.players[i]
-  return creatures.monsters(g).filter(c=>r.op==='bind'||c.spot===p.spot||r.op==='wither'&&adjacent?.[p.spot]?.includes(c.spot))
+  return creatures.monsters(g).filter(c=>r.op==='bind'||r.op==='banish'||c.spot===p.spot||r.op==='wither'&&adjacent?.[p.spot]?.includes(c.spot))
  }
  function talents(g,i){return kit.talent(g,i).map(r=>({...r,available:canUse(g,i,r)}))}
  function view(g,i){
-  return list(g,i).map(r=>({...r,reason:r.spent?'Efeito já usado neste período.':r.hands&&g.liveRoll&&g.roll.i===i&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>2?'Limite de duas mãos.':r.when==='dice'?'Aguarde uma rolagem compatível e confira o custo.':r.when==='action'?'Confira vez, engajamento, ações e custo.':r.when?'Aguarde o gatilho da carta.':'Efeito passivo ou resolução pela mesa.',available:canUse(g,i,r),value:value(g,i,r),targetIDs:['bind','wither','storm','boost','car','net'].includes(r.op)?targets(g,i,r).filter(c=>r.op!=='car'||c.engaged===i).map(c=>c.id):undefined}))
+  return list(g,i).map(r=>({...r,reason:r.spent?'Efeito já usado neste período.':r.hands&&g.liveRoll&&g.roll.i===i&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>2?'Limite de duas mãos.':r.when==='dice'?'Aguarde uma rolagem compatível e confira o custo.':r.when==='action'?'Confira vez, engajamento, ações e custo.':r.when?'Aguarde o gatilho da carta.':'Efeito passivo ou resolução pela mesa.',available:canUse(g,i,r),value:value(g,i,r),targetIDs:['bind','wither','storm','boost','car','net','ruin','banish'].includes(r.op)?targets(g,i,r).filter(c=>r.op!=='car'||c.engaged===i).map(c=>c.id):undefined}))
  }
  function score(g){
   const r=g.roll,l=g.liveRoll
   const bump=l?.adjust??0
-  r.hits=r.dice.reduce((n,x)=>n+Number(x+bump>=(r.threshold??5))+Number(!!l?.double&&x===6),r.extra||0)
+  r.hits=r.dice.reduce((n,x)=>n+Number(r.faces?r.faces.includes(x+bump):x+bump>=(r.threshold??5))+Number(!!l?.double&&x===6),r.extra||0)
  }
  function prepare(g,i,skill,context,m={},spell=null){
   const p=g.players[i],inventory=list(g,i),selected=[],names=[],options=[]
@@ -185,7 +204,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   for(const r of candidates){
    const alice=r.when==='before',fixed=carried.includes(r.id)
    const amount=r.bonus===undefined&&!alice?0:value(g,i,r)
-   const compatible=fits(r,context)&&!(skill==='Conhecimento'&&context==='Atacar')
+   const compatible=fits(r,context)&&!(skill==='Conhecimento'&&context==='Atacar')&&
+    !(p.hero==='nathaniel-cho'&&context==='Atacar'&&r.weapon&&r.tts!==993200)
    const reason=fixed?'':!compatible?'Incompatível com '+context:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
    const optional=!fixed&&(alice||r.hands>0)
    const chosen=fixed||!reason&&(!optional||(explicit?m.selected.includes(r.id):alice?!!m.alice:!m.skip?.includes(r.id)&&hands+r.hands<=capacity))
@@ -198,9 +218,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   check(!explicit||m.selected.every(id=>selected.includes(id))&&new Set(m.selected).size===m.selected.length,'Seleção incompatível com o teste.')
   check(hands<=capacity,'Limite de mãos excedido.')
   if(names.includes('Chave Inglesa')&&hands===1){bonus+=2;names.push('Mão livre +2')}
+  if(p.studyActive&&g.turn===i&&g.phase===0){bonus+=p.studyActive;names.push('Enciclopédia +'+p.studyActive)}
   if(['Conhecimento','Observação'].includes(skill)&&p.focus.length>=kit.focusLimit(g,i)&&kit.has(g,i,'Mente Analítica')){bonus++;names.push('Mente Analítica')}
   const threshold=p.hero==='rex-murphy'||p.condition==='Amaldiçoado'?6:p.condition==='Abençoado'||kit.has(g,i,'Benção Sombria')?4:5
-  return {context,bonus,hands,capacity,selected,names,options,used:[],threshold,adjust:Number(context==='Analisar'&&kit.has(g,i,'Tudo Faz Sentido')),double:names.includes('Espingarda')}
+  const faces=p.hero==='nathaniel-cho'?(p.assets.includes('Derrotado')?[2,6]:[2,4,6]):undefined
+  return {context,bonus,hands,capacity,selected,names,options,used:[],threshold,faces,adjust:Number(context==='Analisar'&&kit.has(g,i,'Tudo Faz Sentido')),double:names.includes('Espingarda')||names.includes('Mágica Verdadeira')}
  }
  function roll(g,i,skill,mod,context,m={},spell=null){
   const p=g.players[i],replacements=[]
@@ -218,6 +240,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(smoke&&skill!=='Conhecimento')replacements.push({id:smoke.id,name:smoke.name,skill:'Conhecimento',cost:'1 horror'})
    const voice=list(g,i).find(r=>r.name==='Voz da Autoridade'&&!r.spent)
    if(voice&&p.focus.includes(skill)&&skill!=='Influência')replacements.push({id:voice.id,name:voice.name,skill:'Influência',cost:'uma vez por rodada'})
+   if(context==='Evadir')for(const r of list(g,i)){
+    if(r.tts===993400||r.tts===88500)replacements.push({id:r.id,name:r.name,skill:r.tts===993400?'Força':'Determinação',cost:'Sem custo'})
+   }
    if(m.replaceSkill){
     const effect=replacements.find(r=>r.id===m.replaceSkill)
     check(effect,'A substituição não está mais disponível.')
@@ -230,12 +255,14 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const base=skill==='Livre'?0:kit.skill(g,i,skill)
   const walker=skill!=='Livre'&&kit.walking(g,i)
   if(walker){mod--;l.names.push('Andarilho · −1 dado em '+walker.encounter)}
+  if(g.table.some(c=>c.owner===i&&c.penalty===skill)){mod--;l.names.push('Assustado · −1 dado')}
   check(Number.isInteger(base)&&Number.isInteger(mod))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
   delete l.options
   g.liveRoll=l
   g.roll={i,skill,dice:dice(base+mod+l.bonus),mod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
   l.one=g.roll.dice.includes(1)
+  if(l.faces)g.roll.faces=l.faces
   score(g)
  }
  function finishRoll(g,i){
@@ -245,8 +272,21 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(g.roll.hits)emit(g,i,'passed')
   }
   const p=g.players[i]
+  const bat=list(g,i).find(r=>r.tts===51400&&g.liveRoll.selected.includes(r.id))
+  if(bat&&(g.liveRoll.one||g.roll.dice.includes(1))){
+   kit.state(g,i,bat).damage=bat.damage+1
+   if(bat.damage+1>=bat.hp)kit.discard(g,i,bat)
+  }
+  for(let j=0;j<(g.liveRoll.doomAfter||0);j++)doom(g,p.spot)
+  if(p.hero==='nathaniel-cho'){
+   if(p.assets.includes('Derrotado')){
+    if(g.roll.hits)champion(p,true)
+    else creatures.queue(g,losses(i,1,1,'Derrotado'))
+   }else if(!g.roll.hits&&p.assets.includes('Campeão'))champion(p,false)
+  }
   if(p.condition==='Abençoado'&&!g.roll.hits||p.condition==='Amaldiçoado'&&g.roll.hits)p.condition=null
   if(!g.roll.hits)emit(g,i,'failed')
+  if(g.liveRoll.curseAfter)condition(p,'Amaldiçoado',kit.has(g,i,'Benção Sombria'))
   if(g.liveRoll.one||g.roll.dice.includes(1))emit(g,i,'one')
   if(g.roll.skill==='Observação'&&p.hero==='wendy-adams-re'){
    // A reação só pode mover Wendy após a conclusão do encontro.
@@ -272,6 +312,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
    if(r.op==='pay'){pay(p,ids.length);max=ids.length}
    if(r.op==='mateo')spendLoot(g,i,1)
+   if(r.tts===45000)spendLoot(g,i,1)
+   if(r.tts===89400)creatures.queue(g,losses(i,1,0,r.name))
+   if([88900,89700].includes(r.tts))l.doomAfter=(l.doomAfter||0)+1
    if(r.op==='portrait')creatures.queue(g,losses(i,1,0,r.name))
    if(r.op==='voice')creatures.queue(g,losses(i,0,1,r.name))
    if(['many','isabelle','pact','voice'].includes(r.op))max=a.dice.length
@@ -322,7 +365,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   check(r?.cost&&(reaction?r.op===reaction&&!r.spent:!['shield','holdDarkness'].includes(r.op)&&canUse(g,i,r)),'Feitiço indisponível.')
   const enemy=targets(g,i,r).find(c=>c.id===m.target)
   if(['bind','wither','storm','boost'].includes(r.op))check(enemy,'Escolha um alvo válido.')
-  if(!reaction&&r.op!=='assist')spend(g,i,actionName(r),r.op==='wither')
+  if(!reaction&&r.op!=='assist'&&r.when!=='turn')spend(g,i,actionName(r),['wither','ruin'].includes(r.op))
+  if(['ruin','banish'].includes(r.op))check(enemy,'Escolha um monstro.')
   const loot=m.loot??0
   check(loot<=r.cost)
   spendLoot(g,i,loot)
@@ -340,6 +384,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const enemy=creatures.monsters(g).find(c=>c.id===t.target)
   let mod=t.bonus-Number(['wither','assist','boost','heal','tempest','summon','holdDarkness'].includes(op))
   if(op==='bind')mod+=creatures.info(g,enemy).evade
+  if(op==='ruin')mod++
+  if(op==='banish')mod--
   if(op==='storm')mod+=creatures.info(g,enemy).attack
   if(op==='mist')mod+=Math.min(...creatures.engaged(g,i).map(c=>creatures.info(g,c).evade))
   trigger(g,i,'cast')
@@ -406,6 +452,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(spaces.length)creatures.queue(g,{type:'pickMove',i,range:op==='travel'?hits+2:null,portal:op==='portal',title:r.name+' · destino',spaces:[...new Set([p.spot,...spaces])]})
    if(op==='travel')trigger(g,i,'moved')
   }else if(hits){
+   if(op==='ruin'&&enemy&&creatures.info(g,enemy).remaining<=hits)defeatMonster(g,i,enemy)
+   if(op==='banish'&&enemy){
+    const spaces=creatures.unstable(g)
+    if(spaces.length===1){creatures.setState(enemy);enemy.spot=spaces[0];creatures.engage(g,enemy)}
+    else creatures.queue(g,{type:'effects',i,batch:[{title:r.name,result:'banish',id:enemy.id}]})
+   }
    if(op==='bind'){check(enemy);creatures.setState(enemy,null,true)}
    if(op==='wither'){check(enemy);damageMonster(g,i,enemy,hits)}
    if(op==='heal')heal(g,i,r,m,hits)
@@ -527,5 +579,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   pay(g.players[i],price)
   return price
  }
- return {canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
 }

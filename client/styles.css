@@ -253,3 +253,7 @@ kbd{min-width:72px;color:#fbd586;background:#172e30;border:1px solid #8c744f;bor
 .spellChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .spellChoice p{grid-column:1/-1}
 .spellChoice img{width:100%;max-height:52dvh;object-fit:contain}
+/* As duas fichas do mod têm o retrato à direita das regras. */
+:is(.heroes,.avatar,.seat) img:is([src$="992600-Face.png"],[src$="993000-Face.png"]),
+.portrait:is([src$="992600-Face.png"],[src$="993000-Face.png"]){object-fit:cover;object-position:right center}
+#expanded{width:auto;accent-color:var(--gold)}

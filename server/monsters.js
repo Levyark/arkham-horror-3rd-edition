@@ -1,4 +1,5 @@
 import {funds} from './funds.js'
+import {world} from './library.js'
 import {ready as availableUse} from './effects.js'
 // Valores conferidos nas duas faces das dez cartas distintas do baralho do cenário.
 // A ordem das cópias, o GUID e a arte continuam vindo do save privado.
@@ -22,16 +23,22 @@ export function vitality(base,elite,count,other=0,damage=0){
 export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const streets=Object.keys(adjacent).filter(s=>spots[s][2]==='ruas')
  const places=Object.values(locs).flat()
- const monsters=g=>g.table.filter(c=>c.zone==='Mapa'&&cards[c.key].deck==='monstros')
+ const monsters=g=>g.table.filter(c=>c.zone==='Mapa'&&(c.conditionMonster||cards[c.key].deck==='monstros'))
  const engaged=(g,i)=>monsters(g).filter(c=>c.engaged===i)
  const blocks=(g,i)=>engaged(g,i).some(c=>!info(g,c).observer)
  const unstable=g=>[...new Set(cards[g.discards.eventos.at(-1)]?.doom||[initial])]
  function info(g,c){
   const k=cards[c.key].tts
+  if(c.conditionMonster){
+   const m=world.condicoes[k].lados.Face.monstro
+   return {...vitality(m.vida_base,m.elite,g.initialCount??g.players.length,0,c.damage),
+    attack:m.ataque_mod,evade:m.evasao_mod,damage:m.dano,horror:m.horror,loot:0,speed:0,
+    human:m.subtipo==='Humano',observer:!!m.sem_desengajar,locked:!!m.sem_desengajar}
+  }
   if(k===707100)return {...vitality(1,0,g.players.length),attack:0,evade:0,damage:0,horror:0,loot:0,speed:0,elusive:true}
   const [hp,attack,evade,damage,horror,loot,speed,prey,spawn]=profiles[k]
   return {...vitality(hp,cards[c.key].elite??(k===952300?1:0),g.initialCount??g.players.length,c.hpModifier||0,c.damage),attack,evade,damage,horror,loot,speed,prey,spawn,
-   elusive:k===954500,observer:k===953600,patrol:k===955100,cultist:/cultista/i.test(cards[c.key].name)}
+   elusive:k===954500,observer:k===953600,patrol:k===955100,human:world.monstros[k]?.atributos_lista.includes('Humano')??/cultista/i.test(cards[c.key].name),cultist:/cultista/i.test(cards[c.key].name)}
  }
  // A busca em largura também serve para projetar os destinos na ficha do jogador.
  function routes(start,blocked=()=>false){
@@ -47,7 +54,8 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   const p=g.players[i],free=range??kit.mod(g,i,'move',2),limit=range??free+2
   const barrier=closedSpot(g)
   const unobserved=ignoreMonsters||kit.has(g,i,'Manto Esfarrapado')||kit.has(g,i,'Discreta')||kit.mod(g,i,'hidden')
-  const stop=s=>s===barrier||!unobserved&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive&&!info(g,c).observer)
+  const chuck=range==null&&kit.has(g,i,'Chuck Fergus'),map=kit.has(g,i,'Mapa de Arkham')
+  const stop=s=>s===barrier||!unobserved&&!chuck&&!(map&&streets.includes(s))&&monsters(g).some(c=>c.spot===s&&ready(c)&&!info(g,c).elusive&&!info(g,c).observer)
   return {free,limit,barrier,safe:routes(origin??p.spot,stop),all:routes(origin??p.spot)}
  }
  function journey(g,i,spot,range,options,map=travelMap(g,i,range,options)){
@@ -72,7 +80,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  const ready=c=>c.engaged==null&&!c.exhausted
  function targets(g,c,at){
   const {prey}=info(g,c)
-  const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!kit.mod(g,i,'hidden')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at))
+  const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!kit.mod(g,i,'hidden')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at&&!(streets.includes(at)&&kit.has(g,i,'Mapa de Arkham'))))
   if(!prey)return candidates
   const key=prey.slice(1),sign=prey[0]==='+'?1:-1
   const value=({p,i})=>sign*(p.stats[key]??kit.skill(g,i,key))
@@ -80,6 +88,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   return candidates.filter(x=>value(x)===best)
  }
  function setState(c,engaged=null,exhausted=false){
+  if(c.conditionMonster&&cards[c.key].tts===51800&&engaged!==c.engaged)return
   c.engaged=engaged;c.exhausted=exhausted;c.side=ready(c)?'back':'front'
  }
  function autoEngage(g,c,i){
@@ -127,7 +136,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  // Uma escolha pendente nunca refaz compras, rolagens ou passos anteriores.
  function step(g,t,pick){
   const all=monsters(g),c=all.find(x=>x.id===t.id)
-  const label=x=>cards[x.key].name.split(' - ')[0]
+  const label=x=>x.name||cards[x.key].name.split(' - ')[0]
   const choose=(title,options)=>pick((c?label(c)+' · ':'')+title,options)
   const prepend=(...tasks)=>g.steps.unshift(...tasks)
   const at=(c,spot)=>{c.spot=spot;prepend({type:'engage',id:c.id,forced:t.forced})}
@@ -184,7 +193,8 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    g.log.push({i:g.turn,text:label(c)+' apareceu em '+dest})
   }else if(t.type==='activate'){
    if(!ready(c))return
-   const silas=g.players.findIndex((p,i)=>!p.defeated&&p.hero==='silas-marsh'&&availableUse(g,i,'Sangue Maculado'))
+   if(c.bribed===g.round)return
+   const silas=g.players.findIndex((p,i)=>!p.defeated&&people[p.hero].identity==='silas-marsh'&&availableUse(g,i,'Sangue Maculado'))
    if(m.prey&&silas>=0&&!t.checked){
     prepend({type:'prey',i:silas,id:c.id},{...t,checked:true});return
    }
@@ -213,5 +223,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    at(c,dest);report(g,label(c)+' → '+dest)
   }
  }
- return {closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {adjacent,closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

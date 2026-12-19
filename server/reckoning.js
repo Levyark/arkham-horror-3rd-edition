@@ -1,10 +1,11 @@
+import {condition} from './effects.js'
 // Guia 204.12c. A lista contém somente os efeitos presentes ao retirar
 // a ficha. A fila em pausa aguarda todas as decisões do efeito escolhido.
 export const debts={
  589801:'doom',589802:'sacrifice',589803:'devoured',
  589804:'alliance',589805:'destiny',589806:'clues'
 }
-export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs}){
+export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs}){
  const available=(g,i)=>g.players[i]&&!g.players[i].defeated
  function begin(g){
   const effects=[]
@@ -18,6 +19,12 @@ export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,
    if(kit.has(g,i,'Olhar de Innsmouth'))add('reckonFocus','Olhar de Innsmouth')
    for(const c of g.table)if(c.owner===i&&cards[c.key].deck==='pactos'&&c.side==='back')add('pact','Pacto Obscuro',c.id)
    if(p.assets.includes('Maldição Imortal'))add('curse','Maldição Imortal')
+   if(p.assets.includes('Moedas Amaldiçoadas'))add('coins','Moedas Amaldiçoadas')
+   for(const c of g.table)if(c.owner===i){
+    const {deck,name}=cards[c.key]
+    if(['procurados','maculados'].includes(deck)&&c.side==='back')add('status',name,c.id)
+    if(c.penalty&&c.revealed!==g.round+'/'+g.phase)add('fear','Assustado',c.id)
+   }
    if(p.counters?.Herança!=null)add('money','Herança de Família')
    const s=p.gear?.['Até o Fim dos Tempos']
    if(s&&(s.damage||s.horror))add('heal','Até o Fim dos Tempos')
@@ -52,10 +59,17 @@ export function reckoning({cards,kit,creatures,rumor,draw,useCard,defeat,mythos,
    if(seat>=0)return ask(g,t,{type:'holdDarkness',seat,personal:true,title:'Manter a Escuridão Afastada',target:title})
   }
   switch(kind){
+  case 'status':case 'fear':{
+   const c=g.table.find(c=>c.owner===i&&c.id===id)
+   if(c&&kind==='fear')useCard(g,i,{id,op:'discard'})
+   else if(c&&c.side==='back')status.start(g,i,c)
+   break
+  }
   case 'scenario':creatures.reckon(g);break
   case 'rumor':rumor.reckon(g);break
   case 'pact':case 'reckonFocus':g.steps.unshift({type:kind,i,id});break
-  case 'curse':if(!kit.has(g,i,'Benção Sombria'))p.condition='Amaldiçoado';break
+  case 'coins':p.stats.Dinheiro+=3;condition(p,'Amaldiçoado',kit.has(g,i,'Benção Sombria'));break
+  case 'curse':condition(p,'Amaldiçoado',kit.has(g,i,'Benção Sombria'));break
   case 'money':p.stats.Dinheiro+=1+p.counters.Herança;p.counters.Herança=0;break
   case 'heal':{
    const s=p.gear?.['Até o Fim dos Tempos']

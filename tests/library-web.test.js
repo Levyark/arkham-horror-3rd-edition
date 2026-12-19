@@ -72,3 +72,152 @@ test('Custo alternativo de pista ou espólio e pacto por dois feitiços',{skip:!
  assert.equal(g.piles.pactos.length,7)
  assert.equal(g.piles.feiticos.length,16)
 })
+
+const ability=(g,source,value,seat=0)=>{
+ const option=view(g,seat).opportunities.find(o=>o.key.startsWith(source))
+ assert.ok(option,source)
+ return play(g,'opportunity',{key:option.key,value:value??option.options[0][0],expected:g.revision},seat)
+}
+const answer=(g,value)=>play(g,'answer',{nonce:g.question.nonce,value},g.question.seat)
+function equip(g,tts,deck){
+ const key='tts-'+tts,pile=g.piles[deck],j=pile.indexOf(key)
+ if(j<0){
+  const c=g.table.find(c=>c.key===key)
+  assert.ok(c,key);return play(g,'card',{id:c.id,op:'hand'})
+ }
+ pile.unshift(...pile.splice(j,1))
+ if(deck==='especiais'){
+  pile.shift()
+  g.table.push({key,id:'test'+tts,zone:'Mão',owner:0,side:'front'})
+  return g
+ }
+ return play(g,'draw',{deck,hand:true})
+}
+test('Bob · limite por itens, bênção, empreendedor, validação de oferta e compra',{skip:!installed},()=>{
+ let g=game()
+ assert.equal(view(g,0).focusLimit,1)
+ g=play(g,'condition',{name:'Abençoado'})
+ assert.equal(g.players[0].stats.Dinheiro,8)
+ assert.equal(g.players[0].condition,null)
+ const o=view(g,0).opportunities.find(o=>o.key.startsWith('992600'))
+ const cmd={key:o.key,value:'ok',expected:g.revision}
+ assert.throws(()=>play(g,'opportunity',cmd,1))
+ assert.throws(()=>play(g,'opportunity',{...cmd,value:'fora'}))
+ g=ability(g,'992600')
+ assert.equal(g.roll.skill,'Influência')
+ assert.equal(g.players[0].used.length,1)
+ g.roll.hits=1
+ g=play(g,'resolve')
+ const id=g.question.options[0][0],price=view(g,0).table.find(c=>c.id===id).price
+ assert.equal(view(g,1).question.type,'waiting')
+ g=answer(g,id)
+ assert.equal(g.players[0].stats.Dinheiro,8-price)
+ assert.equal(view(g,0).focusLimit,2)
+ assert.throws(()=>play(g,'opportunity',cmd))
+})
+test('Nathaniel · acertos pares, luvas, cura de 4 e virada nas falhas',{skip:!installed},()=>{
+ let g=game('nathaniel-cho',1)
+ assert.equal(view(g,0).focusLimit,2)
+ const c=g.table.find(c=>c.zone==='Mapa')
+ c.spot=g.players[0].spot;c.hpModifier=8
+ g.players[0].stats.Vida=5
+ g=play(g,'guided',{name:'Atacar',id:c.id})
+ assert.deepEqual(g.roll.faces,[2,4,6])
+ assert.equal(g.roll.hits,g.roll.dice.filter(n=>n%2===0).length)
+ g.roll.dice=[2,4,6,5];g.roll.hits=3
+ g=play(g,'resolve')
+ assert.equal(g.table.find(x=>x.id===c.id).damage,3)
+ g=answer(g,'life')
+ assert.equal(g.players[0].stats.Vida,6)
+ g=play(g,'roll',{skill:'Força',mod:0});g.roll.hits=0
+ g=play(g,'endRoll')
+ assert.equal(g.players[0].mood,'Fatigado')
+ assert.ok(g.players[0].assets.includes('Derrotado'))
+ g=play(g,'roll',{skill:'Força',mod:0})
+ assert.deepEqual(g.roll.faces,[2,6])
+ g.roll.hits=1;g=play(g,'endRoll')
+ assert.ok(g.players[0].assets.includes('Campeão'))
+})
+test('Pimenta e Elixir validam o alvo e vão ao fundo. Suborno não cobra uma ação',{skip:!installed},()=>{
+ let g=equip(equip(game(),51600,'itens'),51700,'itens')
+ const c=g.table.find(x=>x.zone==='Mapa')
+ c.spot=g.players[0].spot;c.engaged=0
+ g=ability(g,'51600')
+ assert.equal(g.piles.itens.at(-1),'tts-51600')
+ assert.equal(g.players[0].used.length,0)
+ g.players[1].stats.Vida=1
+ g=ability(g,'51700','1')
+ assert.equal(g.players[1].stats.Vida,catalog.people[g.players[1].hero].health)
+ assert.equal(g.piles.itens.at(-1),'tts-51700')
+ assert.equal(g.players[0].used.length,1)
+ const human=g.table.find(x=>x.zone==='Mapa'&&view(g,0).table.find(y=>y.id===x.id)?.monster?.human)
+ assert.ok(human)
+ human.spot=g.players[0].spot;human.engaged=0;human.exhausted=false
+ g=ability(g,'992800')
+ assert.equal(g.players[0].stats.Dinheiro,2)
+ assert.equal(g.players[0].used.length,1)
+ assert.ok(!view(g,0).opportunities.some(o=>o.key.startsWith('992800')))
+})
+
+function hidden(tts){
+ const g=game('agnes-baker')
+ g.table=g.table.filter(c=>c.zone!=='Mapa')
+ const deck=tts<30000?'procurados':tts>60000?'maculados':'pactos'
+ g.piles[deck].unshift(...g.piles[deck].splice(g.piles[deck].indexOf('tts-'+tts),1))
+ g.phase=3;g.bag=[5]
+ return play(g,'draw',{deck,hand:true})
+}
+test('Procurado · seis consequências e sigilo antes do teste de Influência',{skip:!installed},()=>{
+ for(let t=27500;t<=28000;t+=100){
+  let g=hidden(t),id=g.table.at(-1).id
+  assert.equal(g.table.at(-1).side,'back')
+  assert.ok(!view(g,1).table.some(c=>c.id===id))
+  g=play(g,'myth')
+  assert.equal(g.roll.skill,'Influência')
+  const pass=structuredClone(g);pass.roll.hits=2
+  assert.equal(play(pass,'resolve').piles.procurados.length,6)
+  g.roll.hits=0;g=play(g,'resolve')
+  if(t===27500)assert.equal(g.players[0].stats.Vida,4)
+  if(t===27600)assert.equal(g.players[0].stats.Atraso,1)
+  if(t===27800){
+   g=answer(g,'Força')
+   assert.equal(g.table.find(c=>c.id===id).penalty,'Força')
+  }
+  if(t===27900)assert.equal(g.players[0].stats.Dinheiro,0)
+  if(t===28000)assert.equal(view(g,1).table.find(c=>c.id===id).monster.hp,3)
+ }
+})
+test('Maculado · ficha em branco, acerto, seis consequências e retorno à pilha',{skip:!installed},()=>{
+ for(let t=62100;t<=62105;t++){
+  let g=hidden(t)
+  const n=g.tokens.length
+  g.bag.push(6)
+  g=play(g,'myth')
+  assert.ok(g.tokens.length>n)
+  g=play(g,'myth')
+  assert.equal(g.roll.skill,'Determinação')
+  g.roll.hits=0;g=play(g,'resolve')
+  if(t===62100){g=answer(g,'1');assert.equal(g.players[1].stats.Vida,catalog.people[g.players[1].hero].health-2)}
+  if(t===62101)assert.equal(g.players[0].condition,'Amaldiçoado')
+  if(t===62102)assert.equal(g.players[0].stats.Vida,4)
+  if(t===62103)assert.equal(g.piles.pactos.length,7)
+  if(t===62104)assert.ok(g.table.some(c=>c.zone==='Mapa'))
+  assert.equal(g.piles.maculados.length,6)
+ }
+})
+test('Dívidas adicionais · Espectro é exclusivo e Praga afeta os dois jogadores',{skip:!installed},()=>{
+ for(const t of [51800,51900]){
+  let g=play(hidden(t),'myth')
+  g=answer(g,'roll');g.steps[0].dice=[1]
+  g=answer(g,'keep');g=answer(g,'resolve')
+  if(t===51900){
+   assert.equal(g.players[0].stats.Vida,5)
+   assert.equal(g.players[1].stats.Vida,catalog.people[g.players[1].hero].health-2)
+  }else{
+   const c=view(g,0).table.find(x=>x.zone==='Mapa')
+   assert.equal(c.monster.hp,4);assert.equal(c.monster.locked,true);assert.equal(c.engaged,0)
+   assert.equal(view(g,0).blocked,false)
+   assert.ok(view(g,0).restrictions.Evadir.length)
+  }
+ }
+})

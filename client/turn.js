@@ -55,7 +55,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
  function test(g,i){
   const t=g.test,p=g.players[i],r=g.roll
   const dice=renderDice(r,t.i===i)
-  const engaged=enemies(g).filter(c=>c.engaged===i)
+  const engaged=enemies(g).filter(c=>c.engaged===i&&!c.monster.locked)
   const optionsForCost=[...p.focus.map(k=>[k,'Concentração · '+k]),...(p.stats.Pistas?[['Pistas','Uma pista']]:[]),['manual','Efeito de carta ou custo manual']]
   const mayChoose=t.name==='Defender'||t.name==='Analisar'
   const max=Math.min(r.hits,t.name==='Defender'?g.tokens.filter(x=>x.spot===p.spot&&x.type==='Perdição').length:p.stats.Pistas)
@@ -79,7 +79,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <p>Aguardando ${esc(g.players[b.seat].name)} decidir se quer realizar a ação ${esc(b.name)}.</p>
    ${i===0?btn('passBonus','Dispensar como anfitrião'):''}`]
   const skills=Object.keys(h.skills).map(k=>[k,k+' · '+g.skills[k]])
-  const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(g.resources.some(r=>r.name==='Superar Todas as Adversidades')?2:1))
+  const focus=skills.filter(([k])=>p.focus.filter(n=>n===k).length<(1+g.resources.filter(r=>['Superar Todas as Adversidades','Miles Crown'].includes(r.name)).length))
   const others=g.players.flatMap((q,j)=>j!==i&&!q.defeated?[[j,q.name+(q.spot===p.spot?'':' · '+q.spot)]]:[])
   const state=(name,label,cmd='guided',v=name,fields='')=>{
    const reasons=restrictions[name]||[]

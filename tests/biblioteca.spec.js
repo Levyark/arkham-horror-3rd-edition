@@ -15,7 +15,7 @@ test('Biblioteca offline · lados, programas, cenários, consulta e privacidade'
   const click=async name=>page.getByRole('button',{name,exact:true}).click()
   await expect(heading).toHaveText('Agnes Baker')
   await expect(page.locator('.prose')).toContainText('Observação: 2')
-  await expect(page.locator('.entry')).toHaveCount(1343)
+  await expect(page.locator('.entry')).toHaveCount(1352)
   await expect.poll(()=>page.locator('.art img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(300)
   await page.screenshot({path:'artifacts/biblioteca-agnes.jpg',quality:90})
   await page.locator('.art button').click()
@@ -89,7 +89,8 @@ test('Biblioteca offline · lados, programas, cenários, consulta e privacidade'
     await expect(page.locator('.entry')).toHaveCount(0)
     await page.locator('#scene').selectOption('')
     await expect(page.locator('#count')).toContainText('imagens')
-    await expect(page.locator('.badge')).toContainText('OCR')
+    await expect(page.locator('.entry')).toHaveCount(0)
+    await expect(page.locator('.badge')).toHaveCount(0)
   }
   await click('Cenários')
   await search.fill('tiranos')

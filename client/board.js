@@ -235,7 +235,14 @@ export function board(root,C,select,move,loadCard,warn){
     }
     mesh(obj,shape('CylinderGeometry',.88,.96,.23,40),material(entry.color),.12)
     mesh(obj,shape('CylinderGeometry',.76,.8,.15,40),material(0x201f1b),.29)
-    const hero=!!entry.hero,front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,`/art/${entry.hero}-stand.webp`):material(0xb34131),1.65)
+    const hero=!!entry.hero,h=C.people[entry.hero]
+    const useSheet=hero&&h.portrait===h.faces[0].image
+    const stand=hero&&(useSheet?h.portrait:(h.expansion==='Mod'?h.identity:h.id)+'-stand.webp')
+    const front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,'/art/'+stand):material(0xb34131),1.65)
+    if(useSheet){
+     front.material.map.offset.x=.425
+     front.material.map.repeat.x=.575
+    }
     front.rotation.x=entry.exhausted?-Math.PI/2:-.42
     if(entry.exhausted)front.position.y=.42
     if(hero)placeFigure(obj,front,entry.hero).then(idle)

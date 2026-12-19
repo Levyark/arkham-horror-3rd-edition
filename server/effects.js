@@ -26,6 +26,8 @@ export function mark(g,i,key,period='round'){(g.players[i].usage??={})[key]=stam
 add('minh-thi-phan-re','focusValue',2,{stack:'replace'})
 add('dexter-drake','focusLimit','Feitiço',{stack:'count'})
 add('charlie-kane','focusLimit','Aliado',{stack:'count'})
+add('bob-jenkins','focusLimit','Item',{stack:'count'})
+add('Peter Sylvestre','hands',1)
 add('Coragem de Veterano','Força',1)
 add('Coragem de Veterano','Determinação',1)
 add('Espírito Aventureiro','skill',1,{condition:'encounter'})
@@ -55,7 +57,7 @@ export function modifier(g,i,key,base,items){
 
 export function focusChoices(g,i,kit,people,{only,over=false,suffix=''}={}){
  const p=g.players[i],options=[],limit=kit.focusLimit(g,i)
- const max=kit.has(g,i,'Superar Todas as Adversidades')?2:1
+ const max=1+Number(kit.has(g,i,'Superar Todas as Adversidades'))+Number(kit.has(g,i,'Miles Crown'))
  for(const key in people[p.hero].skills){
   if(only&&only!==key||p.focus.filter(k=>k===key).length>=max)continue
   if(over||p.focus.length<limit)options.push([key,'Concentrar · '+key+suffix])
@@ -95,6 +97,8 @@ on('Antecipação','concentrated','Antecipação','clueFocus')
 on('Vida de Privilégios','concentrated','Vida de Privilégios','double',true,{cost:'$1'})
 on('peter-chamine-promocional','collect','Pechincha','shop')
 on('peter-chamine','collect','Pechincha','shop')
+on('bob-jenkins','start','Negociador','sellItem')
+on('Campeão','defeat','Campeão','champion',false)
 on('Violino de Patrice','collect','Violino de Patrice','violin',false)
 on('Violão do Peter','collect','Violão do Peter','guitar')
 on('patrice-hathaway','scenarioDoom','Pelos Olhos do Observador','over')
@@ -119,6 +123,18 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   const {i}=t,p=g.players[i],h=people[p.hero],s=p.stats,op=e.result
   if(e.cost==='$1'&&!funds(p))return []
   const options=[]
+  if(op==='banish')for(const spot of creatures.unstable(g))options.push([spot,spot])
+  if(op==='grim')options.push(['doom','Colocar 1 perdição'],['horror','Sofrer 1 horror'])
+  if(op==='push'){
+   const c=creatures.monsters(g).find(x=>x.id===e.id)
+   if(c)for(const x of creatures.adjacent[c.spot]||[])options.push([x,x])
+  }
+  if(op==='sellItem')for(const r of kit.list(g,i))if(r.type==='Item'&&r.name!=='Moedas Amaldiçoadas')options.push([r.id,r.name+' · +$'+Math.max(2,(r.price||0)+1)])
+  if(op==='champion'||op==='boxing')options.push(['life','Recuperar 1 vida'],['mind','Recuperar 1 sanidade'])
+  if(op==='buyItem')for(const c of g.table)if(c.zone==='Vitrine'){
+   const price=kit.definition(c.key).price+surcharge(g,i)
+   if(price<=funds(p))options.push([c.id,cards[c.key].name+' · $'+price])
+  }
   if(['focus','research','over','mindFocus','early','manyFocus','clueFocus','twice'].includes(op)){
    if(op==='manyFocus'&&!t.value||op==='clueFocus'&&!kit.clues(g,i))return []
    options.push(...focusChoices(g,i,kit,people,{only:e.only,over:op==='over'||op==='twice',suffix:op==='research'?' e +1 espólio':''}))
@@ -177,6 +193,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     return prompt(e.title+extra+(e.cost?' · '+e.cost:''),options)
    }
    const key=t.answer
+   if(op==='champion')p.stats.Dinheiro++
    if(op==='guitar'){
     if(key){
      ;(t.targets??=[]).push(Number(key))
@@ -219,7 +236,20 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     else if(key==='analyse'){
      if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
      p.stats.Pistas--;g.track.Pistas++
-    }else if(op==='shop'){
+    }else if(op==='grim'){
+     if(key==='doom')doom(g,p.spot)
+     else creatures.queue(g,{type:'harm',i,damage:0,horror:1,source:e.title})
+    }else if(op==='push'){
+     const c=creatures.monsters(g).find(x=>x.id===e.id)
+     if(c)c.spot=key
+    }else if(op==='banish'){
+     const c=creatures.monsters(g).find(x=>x.id===e.id)
+     if(c){creatures.setState(c);c.spot=key;creatures.engage(g,c)}
+    }else if(op==='sellItem'){
+     const r=kit.list(g,i).find(r=>r.id===key)
+     p.stats.Dinheiro+=Math.max(2,(r.price||0)+1);kit.discard(g,i,r)
+    }else if(op==='shop'||op==='buyItem'){
+     if(op==='buyItem')spendCash(p,kit.definition(g.table.find(x=>x.id===key).key).price+surcharge(g,i))
      const c=g.table.find(x=>x.id===key);c.owner=i;c.zone='Mão';received(g,c)
      if(g.piles.itens.length)draw(g,'itens',i,'Vitrine')
     }else if(['anywhere','move','shortcut'].includes(op))creatures.relocate(g,i,key)
@@ -240,12 +270,27 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
  }
  return step
 }
+export function champion(p,up){
+ const index=p.assets.indexOf(up?'Derrotado':'Campeão')
+ if(index!==-1)p.assets[index]=up?'Campeão':'Derrotado'
+ p.mood=up?'Motivado':'Fatigado'
+}
 export function condition(p,name,immune=false){
  if(name==='Motivado'||name==='Fatigado'){
   if(name==='Fatigado'||p.mood!=='Fatigado')p.mood=name
   return
  }
  if(immune){p.condition=null;return}
+ if(p.hero==='nathaniel-cho'){
+  if(name==='Abençoado'){
+   if(p.assets.includes('Derrotado'))champion(p,true)
+   else if(p.assets.includes('Campeão')){
+    p.stats.Vida=Math.min(7,p.stats.Vida+3);p.stats.Sanidade=Math.min(5,p.stats.Sanidade+3)
+   }
+  }else if(p.assets.includes('Campeão'))champion(p,false)
+  return
+ }
+ if(name==='Abençoado'&&p.assets?.includes('Moedas Amaldiçoadas')){p.stats.Dinheiro+=5;return}
  if(p.hero==='rex-murphy')return
  p.condition=p.condition&&p.condition!==name?null:name
 }

@@ -35,7 +35,7 @@ const answer=(g,m={},i=g.question.seat)=>play(g,'answer',{nonce:g.question.nonce
 test('Catálogo cobre os bens e as cartas privadas do jogo base e os bônus não expõem a mão',()=>{
  const kit=inventory(catalog,cards,decks)
  const keys=[...Object.keys(catalog.assets),...['itens','aliados','feiticos','especiais'].flatMap(d=>decks[d])]
- assert.equal(keys.length,catalog.expansions?183:175)
+ assert.equal(keys.length,catalog.expansions?184:175)
  for(const k of keys)assert.ok(kit.definition(k)?.hint,k)
  let g=add(add(game(2),'Gabriel Carillo'),'Relógio de Bolso')
  assert.equal(view(g,0).actionLimit,4)

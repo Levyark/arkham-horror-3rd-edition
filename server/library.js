@@ -48,6 +48,7 @@ export function integrate(catalog,cards,decks){
   assets[def.nome]={tts:t.tts,name:def.nome,image:art(t,'Face',true),text:t.sides.Face.text,type:def.atributos.tipo_impresso.split(' —')[0],traits:def.atributos.tracos}
   if(t.tts===993100)assets[def.nome].reverse={name:'Derrotado',type:'Talento',image:art(t,'Back',true),text:t.sides.Back.text}
  }
+ assets.Derrotado={...assets['Campeão'].reverse,tts:993100}
  const types={item:'itens',aliado:'aliados','feitiço':'feiticos',especial:'especiais',manchete:'manchetes'}
  Object.assign(labels,{procurados:'Procurados',maculados:'Maculados',motivacao:'Motivado / Fatigado'})
  for(const t of Object.values(data)){

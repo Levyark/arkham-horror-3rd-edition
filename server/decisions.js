@@ -4,7 +4,7 @@ import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
+export function decisions({status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -86,6 +86,7 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finish
   const count=kit.has(g,i,'Benção Sombria')?2:1
   const prompt=(title,options)=>ask(g,t,{seat:i,type:'pick',personal:true,title,options,pact:{id:c.id,dice:t.dice||[]}})
   if(choice==='resolve'){
+   if([51800,51900].includes(cards[c.key].tts)&&c.side==='front'&&t.dice?.includes(1))return status.debt(g,i,c)
    const kind=debts[cards[c.key].tts]
    check(kind&&c.side==='front'&&t.dice?.includes(1),'A dívida continua oculta.')
    g.steps.unshift({type:'debt',kind,i,id:c.id})
@@ -123,7 +124,13 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finish
    const t=g.steps.shift()
    if(t.type==='extraMyth'){g.log.push({i:t.i,text:mythos(g,t.i,true)});continue}
    if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
-   if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);continue}
+   if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);if(g.test?.statusCard)break;continue}
+   if(t.type==='statusChoice'){status.choose(g,t,ask);continue}
+   if(t.type==='immediateAttack'){
+    const c=creatures.monsters(g).find(c=>c.id===t.id)
+    if(c?.engaged!=null)g.steps.unshift({type:'attack',id:c.id,i:c.engaged})
+    continue
+   }
    if(t.type==='debt'){reckoner.debt(g,t,ask);continue}
    if(t.type==='pactHarm'){reckoner.harm(g,t);continue}
    if(t.type==='pact'){pact(g,t);continue}
@@ -248,7 +255,7 @@ export function decisions({reckoner,draw,cards,useCard,resolveMyth,mythos,finish
     }
     return q.title+' · '+option[1]
    }
-   if([...social,'molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
+   if([...social,'statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
     t.passed=true
     if(m.value){

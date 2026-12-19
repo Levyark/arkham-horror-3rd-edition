@@ -15,7 +15,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
   if(name==='Defender'&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição')&&!(kit.has(g,i,'Melodia Cativante')&&here.some(c=>!c.exhausted)))issues.push('Não há perdição no seu espaço.')
   if(name==='Analisar'&&!p.stats.Pistas)issues.push('Obtenha uma pista antes de analisar.')
   if(name==='Atacar'&&!here.length)issues.push('Não há monstro no seu espaço.')
-  if(name==='Evadir'&&!creatures.engaged(g,i).length)issues.push('Não há monstros engajados.')
+  if(name==='Evadir'&&!creatures.engaged(g,i).some(c=>!creatures.info(g,c).locked))issues.push('Não há monstros engajados dos quais seja possível evadir.')
   if(name==='Concentrar'&&!kit.focusLimit(g,i))issues.push('Seu limite de concentração é zero.')
   if(name==='Trocar'&&!g.players.some((q,j)=>i!==j&&!q.defeated&&(q.spot===p.spot||kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,j))))issues.push('Não há outro investigador ao alcance.')
   return issues
@@ -45,6 +45,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Moveu · '+(move.path.join(' → ')||move.spot)+(cost?' · −$'+cost:'')
   }
   if(name==='Concentrar'){
+   if(p.mood==='Fatigado')p.mood=null
    powers.focus(g,i,m);emit(g,i,'concentrated',m.key);return 'Concentração · '+m.key
   }
   let skill='Observação',mod=m.mod??0,id=null
@@ -63,7 +64,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
    if(!c.exhausted)creatures.setState(c,i)
   }
   if(name==='Evadir'){
-   const enemies=creatures.engaged(g,i)
+   const enemies=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
    if(!enemies.length&&g.house)return 'Evadir · resolva manualmente'
    check(enemies.length,'Não há monstros engajados.')
    mod+=Math.min(...enemies.map(c=>creatures.info(g,c).evade))
@@ -76,6 +77,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
  function resolve(g,i,m){
   const t=g.test,p=g.players[i],hits=g.roll?.hits
   check(t&&t.i===i&&g.roll.i===i,'Não há teste seu para resolver.')
+  const boxing=g.liveRoll?.selected?.includes('base:Luvas de Boxe')
   if(!m.manual)powers.finishRoll(g,i)
   if(g.suspended)return powers.resumeTest(g,i,m.manual?0:hits,!!m.manual)
   g.test=null;g.liveRoll=null
@@ -87,6 +89,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
   if(t.name==='Analisar'){
    const n=Math.min(count,p.stats.Pistas)
    p.stats.Pistas-=n;g.track.Pistas+=n
+   if(n)powers.trigger(g,i,'analysisSuccess')
    powers.trigger(g,i,'analysed');emit(g,i,'analysed',n)
    return 'Analisar · '+n+' pista(s) para o cenário'
   }
@@ -107,14 +110,16 @@ export function actions({people,check,creatures,remove,kit,powers}){
    const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted))
    check(c,'Alvo alterado. Resolva manualmente.')
    const monster=creatures.info(g,c)
-   if(!powers.damageMonster(g,i,c,hits,true))return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
+   if(boxing)for(const face of g.roll.dice)if(face===4)creatures.queue(g,{type:'effects',i,batch:[{title:'Luvas de Boxe',result:'boxing'}]})
+   const damage=boxing?g.roll.dice.reduce((n,x)=>n+(x===6?2:x===2?1:0),0):hits
+   if(!powers.damageMonster(g,i,c,damage,true))return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
    let reward=monster.loot?' · +1 espólio':''
    if(monster.cultist&&monster.hp===2)reward+=' · verifique os feitiços da mão'
    if(monster.speed===3)reward+=' · veja a recompensa de movimento do Byakhee'
    return 'Monstro derrotado'+reward
   }
   if(t.name==='Evadir'){
-   const enemies=creatures.engaged(g,i),n=Math.min(hits,enemies.length)
+   const enemies=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked),n=Math.min(hits,enemies.length)
    const ids=m.ids??enemies.slice(0,n).map(c=>c.id)
    check(Array.isArray(ids)&&ids.length===n&&new Set(ids).size===n,'Escolha um monstro por sucesso.')
    for(const id of ids){
@@ -123,6 +128,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
     if(creatures.info(g,c).cultist)powers.trigger(g,i,'human',id)
    }
    if(n&&n===enemies.length){p.limit=(p.limit??2)+1;emit(g,i,'evaded')}
+   if(n)powers.trigger(g,i,'evadedIds',ids)
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')
   }
   if(t.name==='Carta 9'){
