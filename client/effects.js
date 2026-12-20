@@ -13,9 +13,9 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  const opt=(key,text,value='1')=>`<label class="check"><input type="checkbox" data-field="${key}" value="${esc(value)}">${esc(text)}</label>`
  const cover=(g,r)=>r.lender!=null?'<b class="sigil">⇄</b>':r.type==='Habilidade'?'<b class="sigil">✦</b>':r.id.startsWith('base:')?btn('asset',img(C.assets[r.name].image),r.name,'cover'):btn('card',cardImage(g.table.find(c=>c.id===r.id)),r.id,'cover')
  const stat=r=>[r.hp?'Dano '+r.damage+'/'+r.hp:'',r.san?'Horror '+r.horror+'/'+r.san:''].filter(Boolean).join(' · ')
- function pay(p,r){
+ function pay(p,r,g){
   const n=Math.min(p.stats.Espólios,r.cost)
-  return `<div class="row"><strong>Custo · ${r.cost} horror</strong>${n?select('loot',Array.from({length:n+1},(_,j)=>[j,j+' espólio(s)']),'Substituir por'):''}${p.hero==='agnes-baker'?opt('blood','Magia de Sangue · sofrer dano'):''}</div>`
+  return `<div class="row"><strong>Custo · ${r.cost} horror</strong>${n?select('loot',Array.from({length:n+1},(_,j)=>[j,j+' espólio(s)']),'Substituir por'):''}${g.resources.some(x=>x.tts===89500&&!x.spent&&x.lender==null)?opt('book','Livro das Sombras · 1 mão, dobro do horror se falhar'):''}${p.hero==='agnes-baker'?opt('blood','Magia de Sangue · sofrer dano'):''}</div>`
  }
  function patient(g,i,allies=true){
   const p=g.players[i]
@@ -27,7 +27,8 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  function controls(g,i,r){
   if(!fast(r)&&!r.review)return ''
   const p=g.players[i],op=r.op
-  let fields=r.cost?pay(p,r):''
+  let fields=r.cost?pay(p,r,g):''
+  if(r.combat)fields+=select('action',r.combat.map(k=>[k,k]),'Ação')
   if(r.when==='dice'&&g.roll){
    if(p.mood==='Fatigado'&&!['plus','districtPlus','doomPlus','blast','cat','rain','extraDie','reckless','shirt'].includes(op))fields+=removeDie(g,'Fatigado')
    if(r.tts===88600)fields+=removeDie(g,r.name)
@@ -95,13 +96,13 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(q.peek)return [esc(q.title),`<div class="decision">${q.options.map(([,title],j)=>btn('pick',esc(title),j)).join('')}</div>${q.peek.map(c=>'<h3>'+esc(c.name)+'</h3>'+cardImage(c,'read')).join('')}`]
   if(q.type==='lure'||q.type==='courage'){
    const r=rs.find(r=>r.op===q.type&&!r.spent)
-   return [esc(q.title),`<h3>${esc(q.label)}</h3><p>${esc(r.hint)}</p>${pay(p,r)}${btn('shield','Conjurar','yes','primary')} ${btn('shield','Passar','no')}`]
+   return [esc(q.title),`<h3>${esc(q.label)}</h3><p>${esc(r.hint)}</p>${pay(p,r,g)}${btn('shield','Conjurar','yes','primary')} ${btn('shield','Passar','no')}`]
   }
   if(q.type==='holdDarkness')return [esc(q.title),`<div class="reader storyReader">
    ${img(C.assets[q.title].image,'read')}
    <div><small>ACERTO DE CONTAS</small><h3>${esc(q.target)}</h3>
    <p>Teste Conhecimento −1 para impedir este efeito até o fim da fase do Mito. Uma mão e um uso por rodada.</p>
-   ${pay(p,rs.find(r=>r.op==='holdDarkness'))}
+   ${pay(p,rs.find(r=>r.op==='holdDarkness'),g)}
    ${btn('holdDarkness','Conjurar','yes','primary wide')}${btn('holdDarkness','Deixar o efeito acontecer','no','wide')}</div></div>`]
   if(q.pact){
    const {id,dice}=q.pact,card=g.table.find(c=>c.id===id)
@@ -113,7 +114,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    </div></div>`]
   }
   if(q.type==='pick')return [esc(q.title),`<div class="decision${q.showCards?' spellChoice':''}"><p>${q.personal?'Escolha uma opção.':'Decisão da mesa · líder '+esc(g.players[q.seat].name)}</p>${q.options.map(([id,label],j)=>btn('pick',(q.showCards?cardImage(g.table.find(c=>c.id===id),'read')+'<br>':'')+esc(label),j,'wide')).join('')}</div>`]
-  if(q.type==='shield')return [esc(q.title),`<p>${esc(g.players[q.target].name)} vai sofrer ${q.damage} dano(s).</p>${pay(p,rs.find(r=>r.op==='shield'&&!r.spent))}${btn('shield','Lançar proteção','yes','primary')} ${btn('shield','Passar','no')}`]
+  if(q.type==='shield')return [esc(q.title),`<p>${esc(g.players[q.target].name)} vai sofrer ${q.damage} dano(s).</p>${pay(p,rs.find(r=>r.op==='shield'&&!r.spent),g)}${btn('shield','Lançar proteção','yes','primary')} ${btn('shield','Passar','no')}`]
   const rows=rs.filter(r=>q.damage&&r.hp>r.damage||q.horror&&r.san>r.horror)
   const avoid=rs.some(r=>!r.spent&&r.name==='Amuleto da Mamãe')
   const limit=(k,cap,max)=>`<label>${k==='damage'?'Dano':'Horror'}<input data-field="${k}" value="0" type="number" min="0" max="${Math.min(cap,max)}" ${cap&&max?'':'disabled'}></label>`
@@ -128,7 +129,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const value=key=>el.querySelector('[data-field="'+key+'"]')?.value
   const checked=k=>!!el.querySelector('[data-field="'+k+'"]:checked')
   const patient=value('patient')
-  return {place:value('place'),target:value('monster'),loot:+value('loot')||0,blood:checked('blood'),direct:checked('direct'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
+  return {place:value('place'),target:value('monster'),loot:+value('loot')||0,book:checked('book'),blood:checked('blood'),direct:checked('direct'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
    player:patient&&!patient.startsWith('a')?+patient:undefined,ally:patient?.startsWith('a')?patient.slice(1):undefined,
    alice:!!document.querySelector('[data-field="alice"]:checked'),skip:[...document.querySelectorAll('[data-field="skip"]:checked')].map(x=>x.value),
    drops:[...el.querySelectorAll('[data-field="removeDie"]'),...(el.matches?.('.multiple')?document.querySelectorAll('#fatigue select'):[])].map(x=>+x.value),

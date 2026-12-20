@@ -106,6 +106,9 @@ export function reactions({kit,creatures,cards,people,spots,remove,draw,doom,eve
   const options=[]
   const option=(value,text,fn)=>options.push([String(value),text,fn])
   const yes=(text,fn)=>option('yes',text,fn)
+  if(id===708300)for(const {label,seat,weapon} of powers.weapons(g,i)){
+   option(options.length,'Associar a '+label,()=>Object.assign(kit.state(g,i,r),{seat,weapon}))
+  }
   if(id===713000){
    if(t.answer==='skip'){
     if(t.owners.length)g.steps.unshift(step(t.owners.shift(),id,{owners:t.owners}))

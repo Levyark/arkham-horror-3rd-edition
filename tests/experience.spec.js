@@ -1124,3 +1124,28 @@ test('Expansões · Nathaniel inicia como Campeão com seus bens e textura próp
  await shot(page,'nathaniel-recursos')
  expect(errors).toEqual([])
 })
+test('Cérebro · Luz Ofuscante com o Livro reserva uma mão e persiste o custo na recarga',async({page:p})=>{
+ const log=[];await errors(p,log)
+ const [s]=seededRoom(g=>{
+  g.players[0].assets=['Luz Ofuscante']
+  g.table.push({id:'book',key:'tts-89500',zone:'Mão',side:'front',owner:0})
+  const enemy=g.table.find(c=>c.zone==='Mapa')
+  enemy.spot=g.players[0].spot;enemy.engaged=0
+  return g
+ })
+ await resume(p,s)
+ await p.locator('#tray [data-v="resources"]').click()
+ const spell=p.locator('.resource').filter({hasText:'Luz Ofuscante'}).filter({has:p.locator('[data-field="book"]')}).first()
+ await spell.locator('[data-field="book"]').check()
+ await spell.locator('[data-field="action"]').selectOption('Evadir')
+ await shot(p,'livro-ofuscante')
+ await spell.locator('[data-cmd="activate"]').click()
+ await expect(p.locator('#modal')).toContainText('1 mão(s) reservada(s)')
+ await click(p,'throw')
+ await expect(button(p,'resolve')).toBeVisible()
+ await p.reload()
+ await expect(button(p,'resolve')).toBeVisible()
+ await click(p,'resolve')
+ await expect(p.locator('#side')).toContainText('Ações · 1/2')
+ expect(log).toEqual([])
+})

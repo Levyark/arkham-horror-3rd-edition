@@ -1,6 +1,6 @@
 import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
-import {focusChoices,condition} from './effects.js'
+import {focusChoices,condition,ready,mark} from './effects.js'
 import {headlineResult} from './headlines.js'
 import {randomInt} from 'node:crypto'
 import {section,clue,bandFor} from './sections.js'
@@ -108,7 +108,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    view.options.push(['skip',e.spell?'Ficar Maculado':'Fazer aparecer o monstro'])
   }
   if(e.op==='refresh'){
-   view.title='Substituir até '+e.n+' item(ns) da vitrine'
+   view.title=(e.eye?'Olho Bom · ':'')+'Substituir até '+e.n+' item(ns) da vitrine'
    view.options=g.table.filter(c=>c.zone==='Vitrine'&&!e.added?.includes(c.id)).map(c=>[c.id,cards[c.key].name])
    view.options.push(['skip','Concluir'])
   }
@@ -164,6 +164,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   if(e.op==='shop'){
    view.title='Vitrine · '+traits[e.trait]+(e.half?' · metade do preço':'')
+   view.reputation=e.reputation||0
    view.single=e.single;view.onBuy=e.onBuy;view.cash=funds(p)
    view.strike=!!surcharge(g,i)&&!e.tried
    view.discounts=e.half?[]:kit.list(g,i).filter(r=>r.when==='shop'&&!r.spent).map(r=>[r.id,r.name])
@@ -201,6 +202,16 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   while(s.steps.length){
    const e=s.steps[0]
+   if(['shop','item'].includes(e.op)&&!e.offered){
+    e.offered=true
+    const owned=kit.list(g,s.i,false)
+    if(e.op==='shop'&&ready(g,s.i,'reputation')&&owned.some(r=>r.tts===44300)){
+     s.steps.unshift({op:'newsPick',title:'Bem Conceituado · reduzir o preço de um item?',routes:[
+      ['yes','Testar Influência',[{op:'test',skill:'Influência',mod:0,reputation:true,pass:[],fail:[]}]],['skip','Passar',[]]]})
+    }
+    if(e.trait==='curiosity'&&owned.some(r=>r.tts===62302)&&g.piles.itens.length)s.steps.unshift({op:'refresh',n:1,eye:true})
+    if(s.steps[0]!==e)continue
+   }
    switch(e.op){
    case 'news':
     s.steps.shift();paper.step(g,e)
@@ -307,7 +318,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   for(const id of chosen){
    const c=stock.find(c=>c.id===id)
    check(c,'Item de outro tipo ou fora da oferta.')
-   const price=powers.buy(g,i,c,{discount:id===m.discountItem?m.discount:null},e.half)
+   const price=powers.buy(g,i,c,{discount:id===m.discountItem?m.discount:null},e.half,id===(m.preferred||chosen[0])?e.reputation:0)
    receive(g,i,c);g.story.notes.push(cards[c.key].name+' · −$'+price)
   }
   for(const id of discard){
@@ -331,6 +342,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   check(prompt(g).options.some(([k])=>k===key),'Escolha indisponível.')
   if(key==='test'){
    const skill=e.skill||e.alternative
+   if(e.reputation)mark(g,i,'reputation')
    g.test={i,story:true,name:context,spot:s.spot}
    powers.roll(g,i,skill,e.mod||0,context,m)
    return context+' · teste de '+skill
@@ -424,6 +436,11 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   g.test=null;g.liveRoll=null
   if(m.manual){finish(g,true);return 'Teste assumido pela mesa'}
   const e=s.steps.shift()
+  if(e.reputation){
+   s.steps[0].reputation=g.roll.hits
+   s.notes.push('Bem Conceituado · '+g.roll.hits+' sucesso(s)')
+   return s.notes.at(-1)
+  }
   s.hits=g.roll.hits
   const effects=e.tiers||e.avoid?headlineResult(e,s.hits):s.hits?e.pass||e.then:e.fail||[]
   s.steps.unshift(...effects)

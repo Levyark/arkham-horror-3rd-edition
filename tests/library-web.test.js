@@ -436,3 +436,156 @@ test('Cérebro v11 · contagem real das pilhas e recompensas sem duplicação',{
   assert.equal(ops.filter(op=>op.op==='alterar_espolio'&&op.fonte==='regra_403_7').length,Number(m.espolio),m.nome)
  }
 })
+test('Livro das Sombras · evita o custo, reserva mão e cobra em dobro na falha',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),89500,'especiais')
+ g.players[0].assets=['Luz Ofuscante']
+ const c=g.table.find(x=>x.zone==='Mapa')
+ c.spot=g.players[0].spot;c.engaged=0
+ const start=g.players[0].stats.Sanidade
+ const options={book:true,target:c.id,action:'Evadir'}
+ assert.throws(()=>cast(g,711800,{...options,blood:true}),/Livro/)
+ g=cast(g,711800,options)
+ assert.equal(g.liveRoll.hands,1)
+ assert.equal(g.players[0].stats.Sanidade,start)
+ assert.equal(g.test.ability.op,'flash')
+ const success=resolve(g,1)
+ assert.equal(success.players[0].stats.Sanidade,start)
+ assert.ok(!success.test)
+ assert.equal(success.players[0].used.length,1)
+ g=resolve(g,0)
+ assert.equal(g.players[0].stats.Sanidade,start-2)
+ assert.equal(g.test.name,'Evadir')
+ assert.equal(g.players[0].used.length,1)
+ assert.ok(view(g,0).resources.find(r=>r.tts===89500).spent)
+})
+test('Arma Enfeitiçada · associação à arma de um parceiro e rerrolagem privada',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Arma Enfeitiçada']
+ g.players[1].assets=['Arpão']
+ g=resolve(cast(g,708300),1)
+ assert.match(g.question.title,/Arma Enfeitiçada/)
+ g=answer(g,'0')
+ g.turn=1
+ const c=g.table.find(x=>x.zone==='Mapa')
+ c.spot=g.players[1].spot
+ g=play(g,'guided',{name:'Atacar',id:c.id},1)
+ const spell=view(g,1).resources.find(r=>r.id.startsWith('enchantment:'))
+ assert.ok(spell?.available)
+ g=play(g,'activate',{id:spell.id,indices:[0]},1)
+ assert.ok(!view(g,1).resources.find(r=>r.id===spell.id).available)
+ assert.throws(()=>play(g,'activate',{id:spell.id,indices:[0]},1))
+})
+test('Olho Bom e Bem Conceituado · reposição única antes da compra e preço mínimo',{skip:!installed},()=>{
+ let g=equip(equip(game('agnes-baker'),62302,'especiais'),44300,'especiais')
+ const {cards}=JSON.parse(readFileSync('private/game.json','utf8'))
+ const j=g.piles.itens.findIndex(k=>cards[k]?.tts&&/^itens-(0|1|3|4|7|9)-/.test(k))
+ if(j>=0)g.piles.itens.unshift(...g.piles.itens.splice(j,1))
+ g.players[0].stats.Dinheiro=10
+ g=encounter(g,'zona_norte','tts-32700','Botica de Curiosidades')
+ const first=view(g,0).story
+ assert.match(first.title,/Olho Bom/)
+ const discard=first.options[0][0]
+ g=pick(g,discard)
+ assert.ok(!g.table.some(c=>c.id===discard&&c.zone==='Vitrine'))
+ assert.match(view(g,0).story.title,/Bem Conceituado/)
+ g=resolve(pick(pick(g,'yes'),'test'),6)
+ const sale=view(g,0).story
+ assert.equal(sale.op,'shop')
+ assert.equal(sale.reputation,6)
+ assert.ok(sale.items.length)
+ g=play(g,'storyChoice',{expected:g.revision,ids:[sale.items[0].id]})
+ assert.equal(g.players[0].stats.Dinheiro,9)
+ assert.ok(!g.story)
+})
+test('204 trechos extras de Azathoth · resolver até o recibo com e sem sucessos',{skip:!installed},()=>{
+ const start=game('agnes-baker')
+ const p=start.players[0]
+ p.assets=[];p.stats.Dinheiro=10;p.stats.Pistas=1;p.stats.Espólios=2
+ let count=0
+ for(const d of [...Object.keys(catalog.locs),'ruas'])for(const k of start.piles[d].filter(k=>k.startsWith('tts-'))){
+  for(const {rotulo} of scripts[k.slice(4)].secoes)for(const hits of [0,2]){
+   const spot=d==='ruas'?'Rua '+(rotulo==='Ponte'?'com ':'')+rotulo+' 1':rotulo
+   let g=encounter(start,d,k,spot)
+   try{
+    for(let n=0;n<35&&(g.story||g.test||g.question);n++){
+     if(g.question){
+      const q=g.question
+      if(q.type==='pick')g=answer(g,q.options[0][0])
+      else if(q.type==='harm')g=play(g,'answer',{nonce:q.nonce,rows:[]},q.seat)
+      else throw Error('Escolha sem resposta · '+q.type)
+     }else if(g.test)g=resolve(g,hits)
+     else{
+      const s=view(g,0).story
+      if(s.op==='shop')g=play(g,'storyChoice',{expected:g.revision,ids:hits?s.items.slice(0,1).map(c=>c.id):[]})
+      else{
+       const options=s.options
+       const action=s.op==='remoteTrade'?'skip':(!hits&&options.some(([x])=>x==='test'))?'test':!hits&&options.some(([x])=>x==='skip')?'skip':options[0][0]
+       g=pick(g,action)
+      }
+     }
+    }
+    assert.ok(!g.question&&!g.test&&!g.story)
+    assert.ok(g.receipts?.[0]&&!g.receipts[0].manual)
+   }catch(err){throw Error([k,spot,hits,g.question?.type,g.story?.steps[0]?.op,err.message].join(' · '),{cause:err})}
+   count++
+  }
+ }
+ assert.equal(count,408)
+})
+test('Preparação · cada opção das 36 fichas alcança os bens iniciais do acervo',{skip:!installed},()=>{
+ const investigators=new Set(),seen=new Set()
+ for(const [hero,h] of Object.entries(catalog.people))for(let choice=0;choice<h.choices.length;choice++){
+  let g=lobby('ZZ')
+  join(g,'Um')
+  g=play(play(g,'hero',{hero,choice}),'start',{expanded:true})
+  const rs=view(g,0).resources
+  investigators.add(h.tts)
+  for(const n of [...h.fixed,...h.choices[choice]])assert.ok(rs.some(r=>r.name===n),hero+' · '+n)
+  for(const r of rs)if(r.id.startsWith('base:'))seen.add(r.tts)
+  if(g.piles.monstros.includes('observador'))seen.add(catalog.assets['O Observador'].tts)
+ }
+ assert.equal(investigators.size,36)
+ assert.deepEqual([...seen].sort(),[...new Set(Object.values(catalog.assets).map(r=>r.tts))].sort())
+})
+test('Signum Crucis · substitui o encontro, aplica cada sucesso e mantém o baralho',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Signum Crucis'];g.phase=2
+ g.players[1].stats.Vida-=2
+ const life=g.players[1].stats.Vida
+ g=resolve(ability(g,'706400'),2)
+ g=answer(answer(g,'0'),'0')
+ assert.equal(g.players[1].stats.Vida,life+2)
+ assert.ok(g.players[0].encounter)
+ assert.ok(!view(g,0).opportunities.some(o=>o.key.startsWith('706400')))
+})
+test('Dedos Leves · ficar Procurado antes do teste e devolver a condição só em sucesso',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Dedos Leves']
+ g=ability(play(g,'action',{name:'Coletar recursos'}),'709800')
+ assert.equal(g.piles.procurados.length,5)
+ const id=g.test.target
+ assert.equal(resolve(g,0).piles.procurados.length,5)
+ g=resolve(g,8)
+ assert.equal(g.piles.procurados.length,6)
+ assert.equal(g.table.find(c=>c.id===id).owner,0)
+ assert.equal(g.table.filter(c=>c.zone==='Vitrine').length,5)
+})
+test('Persiga o Furo · paga uma concentração sem consumir o encontro da fase',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Persiga o Furo'];g.players[0].focus=['Força']
+ g=ability(g,'712600')
+ assert.equal(g.players[0].focus.length,0)
+ assert.equal(g.players[0].used.length,1)
+ assert.ok(g.story||g.receipts?.[0])
+ assert.ok(!g.players[0].encounter)
+})
+test('Bloco de Notas · recupera foco gasto pelo parceiro e transfere em uma ação',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Bloco de Notas'];g.players[1].focus=['Força']
+ g=answer(play(g,'focus',{key:'Força',player:1}),'yes')
+ g=ability(g,'712300','1')
+ g=answer(g,'Força')
+ assert.deepEqual(g.players[1].focus,['Força'])
+ assert.equal(g.players[0].used.length,1)
+ assert.ok(!g.question)
+})

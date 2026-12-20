@@ -47,6 +47,9 @@ rule('Intuição de Caçador','No começo do turno, associe o feitiço a um mons
 rule('Atrair Monstro','Ao ativar um monstro preparado, teste para movê-lo dois espaços em sua direção.',{when:'interrupt',op:'lure',cost:1,once:true})
 rule('Induzir Coragem','Evite um horror por sucesso, inclusive para outro investigador.',{when:'interrupt',op:'courage',cost:1,once:true})
 rule('A Fera Interior','Ataque após testar Conhecimento. Se passar, use exatamente cinco dados no ataque.',{when:'attack',op:'beast',cost:1})
+rule('Luz Ofuscante','Teste Conhecimento −1 ao atacar ou evadir. Um sucesso exaure e causa 1 dano antes da ação.',{when:'combat',op:'flash',cost:1})
+rule('Arma Enfeitiçada','No começo do turno, associe este feitiço a uma arma. Ao atacar, rerrole um dado ou todos.',{when:'opening',op:'enchant',period:'turn',cost:1})
+rule('Livro das Sombras','Ao lançar um feitiço, reserve uma mão para evitar o horror. Uma falha custa o dobro.',{hands:1,once:true})
 rule('Liturgia Desconhecida','Coloque uma perdição no espaço escolhido e cure vida e sanidade de um investigador ali.',{when:'action',op:'liturgy',cost:1})
 rule('Projeção Astral','Se passar, realize uma ação adicional em outro espaço, sem se deslocar.',{when:'action',op:'astral',cost:2})
 rule('Faca Enfeitiçada','Pode usar +1 como modificador de ataque do monstro.',{during:'Atacar',bonus:'knife'})
@@ -214,6 +217,13 @@ export function inventory(catalog,cards,decks){
    if(!r||!own.some(r=>r.tts===992900))continue
    result.push({...r,id:'loan:'+r.id,sourceId:r.id,lender:loan.from,spent:false,hint:'Exposição · '+g.players[loan.from].name+' · '+r.hint})
   }
+  if(includeLoans)for(const [owner,q] of g.players.entries()){
+   const link=q.gear?.['Arma Enfeitiçada']
+   if(!link?.weapon||q.defeated||!q.assets?.includes('Arma Enfeitiçada'))continue
+   const weapon=result.find(r=>r.weapon&&r.id===link.weapon&&(link.seat===i||!r.id.startsWith('base:')))
+   if(weapon)result.push({id:'enchantment:'+owner,owner,name:'Arma Enfeitiçada · '+weapon.name,when:'dice',op:'all',during:'Atacar',once:true,
+    spent:link.roundUsed===g.round,hands:0,type:'Habilidade',hint:'Rerrole um dado ou todos os dados deste ataque.'})
+  }
   return result
  }
  function talent(g,i){
@@ -223,6 +233,7 @@ export function inventory(catalog,cards,decks){
   return [{id:'hero:'+p.hero,name,op,hint,when,hands:0,hp:0,san:0,type:'Habilidade',once:when==='dice'&&op!=='districtPlus',spent:p.gear?.[name]?.roundUsed===g.round}]
  }
  function state(g,i,r){
+  if(r.id.startsWith('enchantment:'))return g.players[r.owner].gear['Arma Enfeitiçada']
   if(r.lender!=null)return state(g,r.lender,{name:r.name,id:r.sourceId})
   if(r.id.startsWith('hero:'))return (g.players[i].gear??={})[r.name]??={}
   if(!r.id.startsWith('base:'))return g.table.find(c=>c.id===r.id&&c.owner===i)

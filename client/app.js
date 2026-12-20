@@ -234,6 +234,7 @@ function encounterPanel(){
   const all=g.table.filter(c=>c.zone==='Vitrine')
   form=`<p>Disponível · $${s.cash}. ${s.single?'Escolha até um item.':'Escolha os itens antes da reposição.'} ${s.onBuy?'Uma compra concede a pista.':''}</p>
   ${s.strike?btn('strike','Greve · testar Influência −1'):''}
+  ${s.reputation&&s.items.length?`<label>Bem Conceituado · −$${s.reputation} (mínimo $1)<select id="preferred">${options(s.items.map(c=>[c.id,c.name]))}</select></label>`:''}
   <div class="market">${s.items.map(c=>`<label><input type="${s.single?'radio':'checkbox'}" name="acquire" value="${c.id}">${esc(c.name)} <b>$${c.price}</b></label>`).join('')||'<p>Sem item do tipo pedido.</p>'}</div>
   ${s.discounts.length&&s.items.length?`<label>Desconto<select id="rebate">${options([['','Sem desconto'],...s.discounts])}</select></label><select id="rebateItem">${options(s.items.map(c=>[c.id,c.name]))}</select>`:''}
   <details><summary>Sem compra · descartar até dois</summary><div class="market">${all.map(c=>`<label><input type="checkbox" name="refreshStock" value="${c.id}">${esc(c.name)}</label>`).join('')}</div></details>
@@ -468,7 +469,7 @@ document.addEventListener('click',async e=>{
  case 'storyChoice':return (v==='test'?prepare:send)(a,{value:v,expected:g.revision})
  case 'storyShop':{
   const checked=name=>[...modal.querySelectorAll('[name="'+name+'"]:checked')].map(input=>input.value)
-  return send('storyChoice',{ids:checked('acquire'),discard:checked('refreshStock'),discount:$('rebate')?.value,discountItem:$('rebateItem')?.value,expected:g.revision})
+  return send('storyChoice',{ids:checked('acquire'),discard:checked('refreshStock'),preferred:$('preferred')?.value,discount:$('rebate')?.value,discountItem:$('rebateItem')?.value,expected:g.revision})
  }
  case 'storyManual':
   if(confirm('Continuar pela mesa? Custos e ganhos já aplicados serão mantidos.'))send('storyManual',{expected:g.revision})
