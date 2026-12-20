@@ -643,3 +643,71 @@ test('270 recursos · valor, mãos, vida e sanidade correspondem ao acervo priva
   for(const k of ['price','hands','hp','san','common','curiosity'])assert.equal(r[k],printed[k],r.name+' · '+k)
  }
 })
+const reserve=Object.values(world.monstros).filter(m=>!Object.values(JSON.parse(readFileSync('private/game.json')).cards).some(c=>c.tts===m.tts))
+function specimen(m,local=true){
+ let g=game('agnes-baker')
+ g.players[0].assets=[];g.players[0].focus=['Conhecimento','Força']
+ g.players[1].spot='Gazeta de Arkham'
+ g.table=g.table.filter(c=>c.zone!=='Mapa')
+ g.bag=[6,6,6,6]
+ g.table.push({key:'reserve-'+m.tts,id:'enemy',spot:local?g.players[0].spot:'Caverna Negra',zone:'Mapa',side:'back',owner:null,damage:0,angle:0})
+ return g
+}
+function settle(g,hits=1){
+ for(let n=0;n<35;n++){
+  const q=g.question
+  if(q){
+   if(q.type==='pick')g=answer(g,q.options[0][0])
+   else if(q.type==='harm')g=play(g,'answer',{nonce:q.nonce,rows:[]},q.seat)
+   else throw Error(q.type)
+  }else if(g.test){
+   g.roll.hits=hits;g=play(g,'resolve',{},g.test.i)
+  }else return g
+ }
+ throw Error('Fila em ciclo')
+}
+test('Reserva · sigilo da face, autoridade do anfitrião e pilha de Azathoth preservada',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ const initial=[...g.piles.monstros]
+ const args={name:'Morto Assombroso',spot:g.players[0].spot}
+ assert.throws(()=>play(g,'reserve',args,1))
+ for(let n=0;n<3;n++)g=play(g,'reserve',args)
+ assert.throws(()=>play(g,'reserve',args))
+ const hidden=view(g,0).table.filter(c=>c.monster?.concealed)
+ assert.equal(hidden.length,3)
+ for(const c of hidden){
+  assert.equal(c.name,args.name)
+  assert.equal(c.monster.hp,undefined)
+  assert.throws(()=>play(g,'card',{id:c.id,op:'flip'}))
+  assert.ok(existsSync(cardFile(image(g,0,c))))
+  g=play(g,'card',{id:c.id,op:'discard'})
+ }
+ assert.deepEqual(g.piles.monstros,initial)
+})
+test('82 monstros de reserva · ativar, atacar, evadir, sofrer ataques e resolver a fila',{skip:!installed},()=>{
+ assert.equal(reserve.length,82)
+ for(const m of reserve){
+  try{
+   const initial=specimen(m,false)
+   initial.phase=1
+   const end=settle(play(initial,'monsters'))
+   assert.ok(!end.steps?.length)
+   const attack=play(specimen(m),'guided',{name:'Atacar',id:'enemy'})
+   const killed=settle(structuredClone(attack),20)
+   assert.ok(!killed.table.some(c=>c.id==='enemy'&&c.zone==='Mapa'),m.nome)
+   assert.ok(!killed.piles.monstros.some(k=>k.startsWith('reserve-')))
+   const failed=settle(attack,0)
+   assert.ok(!failed.steps?.length)
+   if(m.forma_face!=='monstro')continue
+   const g=specimen(m)
+   const c=g.table.at(-1);c.engaged=0;c.side='front'
+   for(const hits of [0,1]){
+    const evaded=settle(play(g,'guided',{name:'Evadir'}),hits)
+    assert.ok(!evaded.steps?.length)
+   }
+   g.phase=1
+   const after=settle(play(g,'monsters'))
+   assert.ok(!after.steps?.length)
+  }catch(err){throw Error(m.tts+' '+m.nome+' · '+err.message,{cause:err})}
+ }
+})

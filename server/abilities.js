@@ -73,7 +73,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else restore(g,target,mind?'Sanidade':'Vida',amount)
  }
  const losses=(i,damage,horror,source,extra={})=>({type:'harm',i,damage,horror,source,...extra})
- function defeatMonster(g,i,c){
+ function defeatMonster(g,i,c,attack=false){
   const info=creatures.info(g,c)
   for(const bound of g.table.filter(x=>x.attached===c.id)){
    delete bound.attached;bound.zone='Mão';bound.owner=i
@@ -83,7 +83,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(c.conditionMonster){
    const pile=g.piles[cards[c.key].deck]
    pile.splice(randomInt(pile.length+1),0,c.key)
-  }else g.piles.monstros.unshift(c.key)
+  }else if(!cards[c.key].reserve)g.piles.monstros.unshift(c.key)
+  creatures.events.enqueue(g,i,c,'apos_derrotar',attack)
+  if(c.engaged===i)for(const other of creatures.engaged(g,i))creatures.events.enqueue(g,i,other,'apos_derrotar_outro_monstro')
   emit(g,i,'defeat')
   const traits=world.monstros[cards[c.key].tts]?.atributos_lista||[]
   for(const id of [43800,44600])if(list(g,i,false).some(r=>r.tts===id)){
@@ -93,24 +95,32 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(info.elite)emit(g,i,'elite')
  }
  function damageMonster(g,i,c,n,attack=false){
-  if(n<=0)return false
+  if(n<=0||!g.table.includes(c))return false
   const info=creatures.info(g,c)
+  const far=c.spot!==g.players[i].spot
+  if(far&&info.keywords?.includes('implacavel'))return false
+  if(attack)creatures.events.enqueue(g,i,c,'apos_dano_monstro',true)
   if(g.players.some((p,j)=>p.spot===c.spot&&kit.has(g,j,'Lita Chantler')))n++
   c.damage+=n
+  if(info.concealed)return false
   trigger(g,i,'monsterDamage',c.id)
   if(attack)trigger(g,i,'attackDamage',c.id)
   if(c.damage<info.hp){
+   if(far&&!c.exhausted&&info.keywords?.includes('perseguidor')){
+    creatures.setState(c)
+    creatures.queue(g,{type:'walk',id:c.id,dest:g.players[i].spot,left:info.speed,pursuit:true})
+   }
    if(info.cultist)trigger(g,i,'human',c.id)
    if(c.engaged==null&&!c.exhausted&&!info.elusive&&!g.astral&&c.spot===g.players[i].spot)creatures.setState(c,i)
    return false
   }
-  defeatMonster(g,i,c)
+  defeatMonster(g,i,c,attack)
   if(attack){
    const ops=monsterOps(cards[c.key].tts,'apos_derrotar',c.damage)
    const loot=ops?ops.filter(x=>x.op==='alterar_espolio'&&x.acao==='ganhar').reduce((n,x)=>n+x.quantidade,0):info.loot
    if(loot){g.players[i].stats.Espólios+=loot;emit(g,i,'loot')}
    const reward=k=>ops?ops.some(x=>x.origem_tipo===k):info.rewards?.includes(k)
-   if((reward('recompensa_carta')||!ops&&!info.rewards&&info.cultist&&info.hp===2)&&g.piles.feiticos.length)draw(g,'feiticos',i,'Mão')
+   if(!cards[c.key].reserve&&(reward('recompensa_carta')||!ops&&!info.rewards&&info.cultist&&info.hp===2)&&g.piles.feiticos.length)draw(g,'feiticos',i,'Mão')
    if(reward('recompensa_movimento'))creatures.queue(g,{type:'effects',i,batch:[{title:'Byakhee Ágil',result:'byakhee',optional:true}]})
    trigger(g,i,'kill');emit(g,i,'kill')
   }
@@ -290,6 +300,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const base=skill==='Livre'?0:kit.skill(g,i,skill)
   const walker=skill!=='Livre'&&kit.walking(g,i)
   if(walker){mod--;l.names.push('Andarilho · −1 dado em '+walker.encounter)}
+  if(skill!=='Livre')for(const c of creatures.engaged(g,i))if(creatures.info(g,c).rewards?.includes('penalidade_dados')){
+   mod--;l.names.push(cards[c.key].name+' · −1 dado')
+  }
   if(g.table.some(c=>c.owner===i&&c.penalty===skill)){mod--;l.names.push('Assustado · −1 dado')}
   check(Number.isInteger(base)&&Number.isInteger(mod))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
@@ -628,6 +641,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    return 'Repetição liberada · '+m.action
   }
   if(when==='action')spend(g,i,actionName(r))
+  if(op==='specter'){doom(g,p.spot);condition(p,'Fatigado');kit.discard(g,i,r);return 'Espectro descartado'}
   const state=kit.state(g,i,r)
   if(op==='net'){
    const c=targets(g,i,r).find(c=>c.id===m.target)

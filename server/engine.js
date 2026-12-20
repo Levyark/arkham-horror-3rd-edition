@@ -14,6 +14,7 @@ import {creatures as createCreatures} from './monsters.js'
 import {actions} from './actions.js'
 import {windows} from './windows.js'
 import {reactions} from './reactions.js'
+import {monsterEvents} from './monster-events.js'
 import {statuses} from './status.js'
 import {chapter,ending} from './scenario.js'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
@@ -34,6 +35,8 @@ const expanded=integrate(catalog,cards,decks)
 const kit=inventory(catalog,cards,expanded)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
+const monsterRules=monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,remove,check,locs})
+creatures.events=monsterRules
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
 const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter})
 function extraEncounter(g,i){
@@ -51,7 +54,7 @@ const partner=partners({kit,people,creatures,check,spend,restrictions})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
 const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
-const flow=decisions({responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -288,7 +291,14 @@ function useCard(g,i,m){
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
  const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const price=m.op==='buy'?powers.buy(g,i,c,m):0,op=price?'hand':m.op
  if(c.id===g.rumor?.id&&op!=='flip')g.rumor=null
- if(op==='flip'){c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'}
+ if(op==='flip'){
+  check(!g.auto||!cards[c.key].hidden||c.engaged!=null||c.exhausted,'Um monstro encoberto preparado mantém a face oculta.')
+  c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'
+ }
+ if(cards[c.key].reserve&&['discard','top','bottom'].includes(op)){
+  g.table.splice(g.table.indexOf(c),1)
+  return 'Monstro devolvido à reserva'
+ }
  check(d!=='cenario')
  if(op==='hand'||op==='public'||op==='give'){
   const owner=op==='public'?null:op==='give'?m.player:i;check(owner===null||Number.isInteger(owner)&&g.players[owner]);
@@ -498,6 +508,7 @@ function act(g,i,m){
   if(g.test.rumor)return rumor.resolve(g,g.test.i,m)
   if(g.test.story)return story.resolve(g,g.test.i,m)
   if(g.test.library)return opportunities.resolve(g,g.test.i,m)
+  if(g.test.monsterEvent)return monsterRules.resolve(g,g.test.i,m)
   if(g.test.statusCard)return status.resolve(g,g.test.i,m)
   return resolve(g,g.test.i,m)
  case 'monsters':{
@@ -507,10 +518,11 @@ function act(g,i,m){
  }
  case 'monsterState':{
   const c=creatures.monsters(g).find(x=>x.id===m.id);check(c)
+  if(g.auto&&m.state==='exhausted')check(!creatures.info(g,c).concealed&&!creatures.info(g,c).keywords?.some(k=>['enorme','implacavel'].includes(k)),'Este monstro não pode ficar exausto.')
   if(g.auto&&c.net!=null)check(m.state==='exhausted','Monstro preso na Rede de Pesca.')
   if(m.state==='engaged'){check(Number.isInteger(target)&&q&&!q.defeated&&q.spot===c.spot,'Escolha um investigador no mesmo espaço.');creatures.setState(c,target)}
   else{check(['ready','exhausted'].includes(m.state));creatures.setState(c,null,m.state==='exhausted')}
-  return cards[c.key].name+' · '+(c.exhausted?'exausto':c.engaged==null?'preparado':'engajado a '+q.name)
+  return (creatures.info(g,c).concealed?cards[c.key].backName:cards[c.key].name)+' · '+(c.exhausted?'exausto':c.engaged==null?'preparado':'engajado a '+q.name)
  }
  case 'turn':admin();control();if(g.auto&&g.phase===0)check(!g.done.includes(target),'O investigador já concluiu o turno.')
   if(target!==g.turn){g.turn=target;startTurn(g)}return `Vez de ${q.name}`
@@ -567,6 +579,16 @@ function act(g,i,m){
    if(t.chapter===4&&t.type==='Azul')g.ritualSpot=t.spot
   }
   return `${t.name||t.type||cards[t.key].name} · ${old} → ${t.spot}`
+ }
+ case 'reserve':{
+  admin()
+  check(g.expanded&&g.auto&&!g.test&&catalog.reserve?.includes(m.name),'Monstro indisponível na reserva.')
+  check(adjacent[m.spot]&&Object.hasOwn(adjacent,m.spot)&&m.spot!==creatures.closedSpot(g),'Escolha um local aberto.')
+  const available=Object.keys(cards).filter(k=>cards[k].reserve&&cards[k].backName===m.name&&!g.table.some(c=>c.key===k))
+  check(available.length,'Todos os exemplares já estão na mesa.')
+  const c=put(g,available[randomInt(available.length)],'Mapa',null,m.spot)
+  creatures.engage(g,c)
+  return 'Reserva · '+m.name+' em '+m.spot
  }
  case 'draw':{turn();return draw(g,m.deck,i,m.hand?'Mão':m.shop&&m.deck==='itens'?'Vitrine':'Mesa',!!m.bottom)}
  case 'encounter':{
@@ -634,6 +656,7 @@ export function apply(g,i,m){
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
  next.history=g.history||[]
  let text=act(next,i,m)
+ if(g.table&&next.table&&next.auto&&(g.turn!==next.turn||g.phase!==next.phase||next.players[i].used.length>g.players[i].used.length))creatures.reengage(next,g.turn)
  if(g.bonusAction?.driveAfter&&!next.bonusAction){
   const seat=g.bonusAction.seat
   const spaces=creatures.moves(next,seat,2).map(m=>m.spot)
@@ -758,7 +781,14 @@ export function view(g,i){
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>({...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,name:c.name||cards[key].name,deck:c.conditionMonster?'monstros':cards[key].deck,nb:cards[key].nb,band:bandFor(cards[key].tts,c.encounterDoom),monster:c.conditionMonster||cards[key].deck==='monstros'?creatures.info(g,{key,...c}):undefined}))
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>{
+  const card=cards[key],monster=!c.converted&&(c.conditionMonster||card.deck==='monstros')?creatures.info(g,{key,...c}):undefined
+  if(monster?.keywords?.includes('enorme'))monster.engagedHere=creatures.engaged(g,i).some(x=>x.id===c.id)
+  const hidden=monster?.concealed&&g.auto
+  return {...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,
+   name:hidden?card.backName:c.name||card.name,deck:c.conditionMonster?'monstros':card.deck,nb:card.nb,band:bandFor(card.tts,c.encounterDoom),
+   monster:hidden?{concealed:true,speed:monster.speed,elusive:monster.elusive,spawn:monster.spawn}:monster}
+ })
  return visible
 }
 export function image(g,i,msg){

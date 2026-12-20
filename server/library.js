@@ -33,6 +33,18 @@ export function integrate(catalog,cards,decks){
  const data=read('biblioteca').cards
  const expanded=structuredClone(decks)
  const active=new Set(Object.values(cards).map(c=>c.tts))
+ // Baralho separado. O anfitrião pode testar um exemplar sem vazar a face encoberta.
+ const reserve=new Map()
+ for(const m of Object.values(world.monstros)){
+  if(active.has(m.tts))continue
+  const t=data[m.tts],key='reserve-'+m.tts,hidden=m.palavras_chave.includes('encoberto')
+  const name=hidden?t.sides.Back.text.split('\n')[0].trim():m.nome
+  cards[key]={tts:m.tts,deck:'monstros',name:m.nome,backName:name,reserve:true,hidden,
+   front:art(t,'Face'),back:art(t,'Back')}
+  if(!reserve.has(name))reserve.set(name,[])
+  reserve.get(name).push(key)
+ }
+ catalog.reserve=[...reserve.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR'))
  const {people,assets,locs,labels}=catalog
  for(const h of Object.values(people))h.tts=lookup('investigador',h.name)
  for(const a of Object.values(assets))a.tts=lookup('bem inicial',a.name)

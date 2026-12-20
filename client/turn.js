@@ -55,7 +55,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
  function test(g,i){
   const t=g.test,p=g.players[i],r=g.roll
   const dice=renderDice(r,t.i===i)
-  const engaged=enemies(g).filter(c=>c.engaged===i&&!c.monster.locked)
+  const engaged=enemies(g).filter(c=>(c.engaged===i||c.monster.engagedHere)&&!c.monster.locked)
   const optionsForCost=[...p.focus.map(k=>[k,'Concentração · '+k]),...(p.stats.Pistas?[['Pistas','Uma pista']]:[]),['manual','Efeito de carta ou custo manual']]
   const mayChoose=t.name==='Defender'||t.name==='Analisar'
   const max=Math.min(r.hits,t.name==='Defender'?g.tokens.filter(x=>x.spot===p.spot&&x.type==='Perdição').length:p.stats.Pistas)
@@ -96,8 +96,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${state('Concentrar','Concentrar',focus.length&&g.focusLimit?'guided':'action','Concentrar',select('focusKey',focus)+(p.focus.length>=g.focusLimit&&p.focus.length?select('drop',p.focus.map(k=>[k,'Trocar '+k])):''))}
    ${state('Defender',g.wardEngaged?'Defender · Melodia':'Defender · Conhecimento')}
    ${state('Analisar','Analisar · Observação')}
-   ${state('Evadir','Evadir · Observação',here.some(c=>c.engaged===i)?'guided':'action')}
-   ${state('Atacar','Atacar · Força',here.length?'guided':'action','Atacar',here.length?select('target',here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.hp-c.damage)+' vida'])):'')}
+   ${state('Evadir','Evadir · Observação',here.some(c=>c.engaged===i||c.monster.engagedHere)?'guided':'action')}
+   ${state('Atacar','Atacar · Força',here.length?'guided':'action','Atacar',here.length?select('target',here.map(c=>[c.id,c.name.split(' - ')[0]+' · '+(c.monster.concealed?'Encoberto':(c.monster.hp-c.damage)+' vida')])):'')}
    ${state('Trocar',others.length?'Trocar · entregar':'Trocar',others.length?'trade':'action','Trocar',trade)}
    ${state('Componente','Componente','action')}
   </div>`
@@ -131,9 +131,14 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   return ['Monstros · '+enemies(g).length,`
    <div class="row">${control}${g.phase===1&&turn&&!done?btn('next','Já resolvi manualmente'):''}${btn('spawn','Comprar do fundo')}</div>
    <p>Espaço instável · ${esc(g.unstable.join(' e '))}</p>
+   ${i===0&&g.auto&&g.expanded&&C.reserve?.length?`<details><summary>Reserva das expansões · regra da mesa</summary>
+    <p>Coloque um monstro avulso. O baralho de Azathoth fica intacto. Para encobertos, o servidor sorteia uma das faces disponíveis.</p>
+    <label>Monstro<select id="reserveName">${opts(C.reserve)}</select></label>
+    <label>Espaço<select id="reserveSpot">${options(Object.keys(C.adjacent).map(k=>[k,k]),g.players[i].spot)}</select></label>
+    ${btn('reserve','Colocar no mapa')}</details>`:''}
    ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
    <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}${c.monster.elusive?' · Elusivo':c.monster.observer?' · Sem restrição de ações':''}
-    <p>Vida ${c.monster.remaining}/${c.monster.hp} · Base ${c.monster.base}${c.monster.elite?' + Elite '+c.monster.elite+' × '+c.monster.count:''}${c.monster.other?' + '+c.monster.other:''} · Sofreu ${c.damage}</p><p>Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>
+    ${c.monster.concealed?'<p>Encoberto · atributos ocultos até engajar</p>':`<p>Vida ${c.monster.remaining}/${c.monster.hp} · Base ${c.monster.base}${c.monster.elite?' + Elite '+c.monster.elite+' × '+c.monster.count:''}${c.monster.other?' + '+c.monster.other:''} · Sofreu ${c.damage}</p><p>Dano ${c.monster.damage} · Horror ${c.monster.horror}</p>`}
     ${(c.monster.effects||[]).map(text=>'<p>'+esc(text)+'</p>').join('')}
     ${g.table.filter(card=>card.attached===c.id).map(card=>btn('card','Associado · '+esc(card.name),card.id)).join('')}
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]

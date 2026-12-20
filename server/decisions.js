@@ -4,7 +4,7 @@ import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll}){
+export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -50,11 +50,20 @@ export function decisions({responses,locs,labels,status,reckoner,draw,cards,useC
    state.damage=r.damage+actualD;state.horror=r.horror+actualH
    if(actualH&&r.name==='Gato Preto'&&t.spell)blackCat++
    if(actualD&&r.name==='Cão de Rua')dogHit=true
-   applied.push({r,state,actualH})
+   applied.push({r,state,actualH,actualD})
+  }
+  const attacker=t.attack&&creatures.monsters(g).find(x=>x.id===t.id)
+  if(attacker&&creatures.info(g,attacker).rewards?.includes('alocar_dano_itens')){
+   const left=items.filter(r=>r.type==='Item').some(r=>r.hp>(kit.state(g,i,r)?.damage||0))
+   check(!left||!damage&&!applied.some(x=>x.actualD&&x.r.type!=='Item'),'Fungo Ávido · atribua o dano a itens enquanto houver capacidade.')
   }
   p.stats.Vida=Math.max(0,p.stats.Vida-damage)
   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-horror)
   for(const {r,state,actualH} of applied){
+   if(actualH&&r.tts===91700){
+    const token=g.tokens.find(x=>x.type==='Perdição'&&x.spot===p.spot)
+    if(token)remove(g,token)
+   }
    if(r.name!=='Até o Fim dos Tempos'&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san))kit.discard(g,i,r)
    if(actualH&&r.name==='Amuleto de Fé'&&p.stats.Sanidade)p.stats.Sanidade=Math.min(people[p.hero].sanity,p.stats.Sanidade+1)
    if(actualH&&r.tts===42200)creatures.queue(g,{type:'effects',i,batch:[{title:r.name,result:'over',optional:true,frequency:'always'}]})
@@ -65,6 +74,13 @@ export function decisions({responses,locs,labels,status,reckoner,draw,cards,useC
   if(t.attack){
    creatures.report(g,p.name+' · '+damage+' dano / '+horror+' horror · '+applied.length+' recurso(s)')
    const enemy=creatures.monsters(g).find(x=>x.id===t.id)
+   if(enemy){
+    if(creatures.info(g,enemy).keywords?.includes('alimentar_se')){
+     const ally=applied.filter(x=>x.r.type==='Aliado').reduce((n,x)=>n+x.actualD,0)
+     enemy.damage=Math.max(0,enemy.damage-damage-ally)
+    }
+    creatures.events.enqueue(g,i,enemy,'apos_ataque_monstro')
+   }
    if(enemy&&damage&&creatures.info(g,enemy).cultist)trigger(g,i,'human',t.id)
    if(enemy&&damage&&kit.has(g,i,'Cruzado')&&ready(g,i,'Cruzado'))g.steps.unshift({type:'counterpunch',i,id:t.id})
    if(enemy&&(damage||dogHit)&&items.some(r=>r.name==='Cão de Rua'))damageMonster(g,i,enemy,1)
@@ -125,9 +141,33 @@ export function decisions({responses,locs,labels,status,reckoner,draw,cards,useC
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
-   if(t.type==='response'){
-    responses.run(g,t,ask)
-    if(g.test?.library){
+   if(t.type==='afterEngageAttack'||t.type==='defeatOnReveal'){
+    const enemy=creatures.engaged(g,t.i).find(c=>c.id===t.id)
+    if(!enemy||g.players[t.i].defeated)continue
+    if(t.type==='defeatOnReveal'){creatures.events.defeat(g,t.i,enemy);continue}
+    g.test={i:t.i,name:'Atacar',spot:enemy.spot,id:t.id}
+    roll(g,t.i,t.skill,t.mod,'Atacar',t.options)
+    break
+   }
+   if(t.type==='shiftDoom'){
+    const doomHere=g.tokens.find(x=>x.type==='Perdição'&&x.spot===t.spot)
+    if(doomHere){remove(g,doomHere);g.track.Perdição++}
+    continue
+   }
+   if(t.type==='dropFocus'){
+    const focus=g.players[t.i].focus
+    if(!focus.length)continue
+    if(!t.answer){
+     ask(g,t,{type:'pick',seat:t.i,title:t.title,personal:true,options:[...new Set(focus)].map(k=>[k,'Descartar '+k])})
+     break
+    }
+    focus.splice(focus.indexOf(t.answer),1)
+    continue
+   }
+   if(t.type==='response'||t.type==='monsterEvent'){
+    if(t.type==='monsterEvent')creatures.events.run(g,t,ask)
+    else responses.run(g,t,ask)
+    if(g.test?.library||g.test?.monsterEvent){
      if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
      break
     }
@@ -346,7 +386,7 @@ export function decisions({responses,locs,labels,status,reckoner,draw,cards,useC
     }
     return q.title+' · '+option[1]
    }
-   if(t.type==='response'){t.answer=m.value;return 'Reação · decisão privada'}
+   if(['response','monsterEvent','dropFocus'].includes(t.type)){t.answer=m.value;return 'Reação · decisão privada'}
    if(t.type==='scry'){t.answer=m.value;return 'Clarividência · escolha privada'}
    if([...social,'prudence','aquinnah','counterpunch','statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){

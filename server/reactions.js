@@ -24,6 +24,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
  }
  function collect(before,g,m,actor){
   if(!g.auto||!before.table||g.status!=='game'||!before.auto)return
+  creatures.events.collect(before,g)
   const tasks=[]
   const changed=g.table.filter(c=>c.zone==='Códice'&&!before.table.some(x=>x.id===c.id&&x.zone===c.zone&&x.side===c.side))
   const newDoom=g.tokens.filter(c=>c.type==='Perdição'&&!before.tokens.some(x=>x.id===c.id))
@@ -93,7 +94,10 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(p.stats.Espólios>old.stats.Espólios){add(62309);add(90500)}
    if(before.test?.i===i&&before.liveRoll?.context==='Feitiço'&&m.a==='resolve'&&!m.manual)add(90800)
    if(before.phase===1&&g.phase===2)add(44900)
-   if(before.phase===0&&before.turn===i&&(g.turn!==i||g.phase!==0)){add(90000);add(710700)}
+   if(before.phase===0&&before.turn===i&&(g.turn!==i||g.phase!==0)){
+    add(90000);add(710700)
+    if(inv.has(92300))tasks.push({type:'doom',spot:p.spot})
+   }
    for(const change of healed)if(g.players[change.j].spot===p.spot){
     if(change.key==='Sanidade')add(44000,change)
     add(712200,change)

@@ -33,6 +33,15 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     espaco_monstro_nao_epico:!!here.length,vizinhanca_monstro_nao_epico:!!local.length,vizinhanca_monstro_humano_nao_epico:!!humans.length,
     vitrine_itens:stock.length,vitrine_item_comum:stock.some(c=>kit.definition(c.key).common),nao_possui_pacto:!owned('pactos')}}
   const dice=rolling?g.roll.dice:[]
+  if(rolling&&g.test?.name==='Evadir'&&s.Espólios&&!g.liveRoll.used.includes('wolf')&&creatures.engaged(g,i).some(c=>cards[c.key].tts===952600)){
+   const options=dice.flatMap((n,j)=>n<6?[[String(j),'Dado '+(j+1)+' · '+n+' → '+(n+1)]]:[])
+   if(options.length)all.push({key:'wolf',name:'Servo Lupino',hint:'Gaste 1 espólio para somar 1 a um dado da evasão.',options,run(k){
+    check(options.some(([v])=>k===v),'Escolha um dado.')
+    powers.spendLoot(g,i,1);g.liveRoll.used.push('wolf');dice[Number(k)]++
+    g.roll.changed=[Number(k)];g.roll.sequence=g.revision+1;powers.score(g)
+    return 'Servo Lupino · +1 ao dado de evasão'
+   }})
+  }
   // O dono escolhe o item. A mão inteira nunca é exposta a quem recebe.
   if(!rolling&&inv.some(r=>r.tts===992900)){
    const loans=(g.loans||[]).filter(l=>l.round===g.round)

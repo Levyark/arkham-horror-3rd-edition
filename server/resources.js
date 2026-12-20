@@ -187,6 +187,12 @@ const abilities={
 export function inventory(catalog,cards,decks){
  const {people,assets,spots}=catalog
  const entries=new Map()
+ for(const [k,c] of Object.entries(cards))if(c.reserve&&[91700,92300].includes(c.tts)){
+  const ally=c.tts===91700
+  entries.set(k,{tts:c.tts,type:ally?'Aliado':'Condição',san:ally?2:0,hp:0,hands:0,
+   hint:ally?'Depois de alocar horror, remova 1 perdição aqui.':'Fim do turno · coloque 1 perdição. Ação para descartar, colocar 1 perdição e ficar Fatigado.',
+   ...(ally?{}:{op:'specter',when:'action'})})
+ }
  for(const [name,a] of Object.entries(assets)){
   if(a.reverse&&name==='Princípio Esotérico')entries.set(a.reverse.name,{type:'Talento',hp:0,san:0,hands:0,hint:a.reverse.text})
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
@@ -261,7 +267,7 @@ export function inventory(catalog,cards,decks){
   const c=state(g,i,r)
   if(!c)return
   g.table.splice(g.table.indexOf(c),1)
-  g.piles[cards[c.key].deck].push(c.key)
+  if(!cards[c.key].reserve)g.piles[cards[c.key].deck].push(c.key)
   if(c.stored)g.piles.itens.push(...c.stored)
  }
  const has=(g,i,name)=>list(g,i).some(r=>r.name===name)

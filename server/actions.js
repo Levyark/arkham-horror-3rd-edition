@@ -46,6 +46,7 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Moveu · '+(move.path.join(' → ')||move.spot)+(cost?' · −$'+cost:'')
   }
   if(name==='Concentrar'){
+   for(const c of creatures.engaged(g,i))creatures.events.enqueue(g,i,c,'apos_concentrar')
    if(p.mood==='Fatigado')p.mood=null
    powers.focus(g,i,m);emit(g,i,'concentrated',m.key);return 'Concentração · '+m.key
   }
@@ -60,9 +61,18 @@ export function actions({people,check,creatures,remove,kit,powers}){
    const c=creatures.monsters(g).find(c=>c.id===m.id&&c.spot===p.spot)
    if(!c&&g.house)return 'Atacar · resolva o alvo manualmente'
    check(c,'Escolha um monstro no seu espaço.')
+   if(g.preview&&creatures.info(g,c).concealed)check(false,'Ataque a carta encoberta para revelar a face de engajamento.')
+   if(creatures.info(g,c).form&&creatures.info(g,c).form!=='monstro'){
+    creatures.events.transfer(g,i,c)
+    return 'Monstro transformado ao engajar'
+   }
    skill=creatures.info(g,c).attackSkill||'Força';mod+=creatures.info(g,c).attack;id=c.id
    // Guia 403.6 · atacar um exausto não provoca engajamento.
    if(!c.exhausted&&!g.astral)creatures.setState(c,i)
+   if(c.engaged===i&&!g.preview&&creatures.events.enter(g,i,c,true)){
+    creatures.queue(g,{type:'afterEngageAttack',i,id:c.id,skill,mod,options:{selected:m.selected,skip:m.skip}})
+    return 'Engajamento antes do ataque'
+   }
   }
   if(name==='Evadir'){
    const enemies=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
@@ -108,11 +118,13 @@ export function actions({people,check,creatures,remove,kit,powers}){
    return 'Defender · removeu '+tokens.length+' perdição(ões)'+(ids.length?' · exaustos '+ids.length:'')+(tokens.length>=2?' · +1 espólio':'')
   }
   if(t.name==='Atacar'){
-   const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(c.engaged===i||c.exhausted||g.astral?.i===i))
+   const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(creatures.engaged(g,i).includes(c)||c.exhausted||g.astral?.i===i))
    check(c,'Alvo alterado. Resolva manualmente.')
    const monster=creatures.info(g,c)
    if(boxing)for(const face of g.roll.dice)if(face===4)creatures.queue(g,{type:'effects',i,batch:[{title:'Luvas de Boxe',result:'boxing'}]})
    const damage=boxing?g.roll.dice.reduce((n,x)=>n+(x===6?2:x===2?1:0),0):hits
+   for(const enemy of creatures.engaged(g,i))if((enemy!==c||!damage)&&creatures.info(g,enemy).keywords?.includes('retaliar'))
+    creatures.queue(g,{type:'attack',id:enemy.id,i})
    if(!powers.damageMonster(g,i,c,damage,true)){
     if(damage&&!monster.human&&kit.has(g,i,'Água Benta')&&!monster.locked)creatures.setState(c,null,true)
     return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
@@ -127,13 +139,15 @@ export function actions({people,check,creatures,remove,kit,powers}){
    check(Array.isArray(ids)&&ids.length===n&&new Set(ids).size===n,'Escolha um monstro por sucesso.')
    for(const id of ids){
     const c=enemies.find(c=>c.id===id);check(c,'Monstro não engajado.')
-    creatures.setState(c,null,true)
+    creatures.evade(g,c,i)
+    creatures.events.enqueue(g,i,c,'apos_evadir')
     if(creatures.info(g,c).cultist)powers.trigger(g,i,'human',id)
    }
    if(n&&n===enemies.length){p.limit=(p.limit??2)+1;emit(g,i,'evaded')}
    if(n)powers.trigger(g,i,'evadedIds',ids)
    const dragger=enemies.find(c=>creatures.info(g,c).rewards?.includes('arrastar_para_instavel'))
    if(!hits&&dragger)creatures.drag(g,i,dragger)
+   if(!hits)for(const c of enemies)creatures.events.enqueue(g,i,c,'apos_falhar_evadir')
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')
   }
   if(t.name==='Carta 9'){
