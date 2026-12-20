@@ -4,7 +4,7 @@ import {randomUUID,randomInt} from 'node:crypto'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
-export function decisions({locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll}){
+export function decisions({responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -125,6 +125,14 @@ export function decisions({locs,labels,status,reckoner,draw,cards,useCard,resolv
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='response'){
+    responses.run(g,t,ask)
+    if(g.test?.library){
+     if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
+     break
+    }
+    continue
+   }
    if(t.type==='counterpunch'||t.type==='counterTest'){
     const {i,id}=t,p=g.players[i],c=creatures.monsters(g).find(c=>c.id===id)
     if(!c||p.defeated||p.spot!==c.spot||t.answer==='skip')continue
@@ -338,6 +346,7 @@ export function decisions({locs,labels,status,reckoner,draw,cards,useCard,resolv
     }
     return q.title+' · '+option[1]
    }
+   if(t.type==='response'){t.answer=m.value;return 'Reação · decisão privada'}
    if(t.type==='scry'){t.answer=m.value;return 'Clarividência · escolha privada'}
    if([...social,'prudence','aquinnah','counterpunch','statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){

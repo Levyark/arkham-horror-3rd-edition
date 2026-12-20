@@ -13,6 +13,7 @@ import {decisions} from './decisions.js'
 import {creatures as createCreatures} from './monsters.js'
 import {actions} from './actions.js'
 import {windows} from './windows.js'
+import {reactions} from './reactions.js'
 import {statuses} from './status.js'
 import {chapter,ending} from './scenario.js'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
@@ -34,15 +35,23 @@ const kit=inventory(catalog,cards,expanded)
 const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
 const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers})
-const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin})
+const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter})
+function extraEncounter(g,i){
+ const spot=g.players[i].spot,nb=spots[spot][2],deck=anomaly(g,nb)?'anomalias':nb
+ draw(g,deck,i,'Mão')
+ const c=g.table.at(-1);c.encounter=spot;c.extraEncounter=true
+ if(deck==='anomalias')c.encounterDoom=count(g,nb,spot)
+ story.start(g,i,c.id)
+}
 const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,check,cards,spots,locs,...powers})
 const rumor=rumors({cards,check,event,doom,roll:powers.roll,finishRoll:powers.finishRoll,draw})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
+const responses=reactions({kit,creatures,cards,people,spots,remove,draw,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
-const flow=decisions({locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
+const flow=decisions({responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -248,10 +257,12 @@ function resolveMyth(g,p,i,extra=false){
  }
  let detail=''
  if(g.auto){
-  if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
+  if(i===0&&responses.doomDraw(g,p))detail='Amuleto de Proteção · aguardando decisão'
+  else if(i===0||i===2||i===4)detail=event(g,['doom','','clue','','burst'][i])
   if(i===1&&g.piles.monstros.length){detail=draw(g,'monstros',p,'Mapa',true);if(g.steps?.at(-1)?.type==='spawn')g.steps.at(-1).myth=true}
   if(i===3)detail=draw(g,'manchetes',p,'Mesa',false,{myth:true})
   if(i===5)detail=reckoner.begin(g)
+  if(i===6&&kit.has(g,p,'Sonhos Sombrios'))creatures.queue(g,{type:'response',i:p,id:705400})
   if((i===2||i===6)&&g.table.some(c=>c.owner===p&&cards[c.key].deck==='maculados'&&c.side==='back')){
    doom(g,g.players[p].spot);detail=[detail,'Maculado · perdição no local'].filter(Boolean).join(' · ')
   }
@@ -406,7 +417,7 @@ function act(g,i,m){
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
   if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
-  check(b.seat===i&&(a==='guided'&&m.name===b.name||a==='action'&&m.name==='Coletar recursos'&&b.name===m.name),'Aguardando a ação adicional.')
+  check(b.seat===i&&(a==='guided'&&m.name===b.name||a==='action'&&m.name==='Coletar recursos'&&b.name===m.name||b.name==='Trocar'&&(a==='trade'||a==='action'&&m.name==='Trocar')),'Aguardando a ação adicional.')
  }
  if(a==='mode'){admin();g.auto=!g.auto;return g.auto?'Automação parcial':'Resolução manual'}
  if(a==='leader'){admin();control();check(!g.test,'Conclua o teste antes de mudar o líder.');g.leader=target;if(g.turn!==target){g.turn=target;if(g.table)startTurn(g)}return `Líder · ${q.name}`}
@@ -654,6 +665,7 @@ export function apply(g,i,m){
  notifyDoom()
  // Um acerto pode abrir outra compra, um teste ou uma manchete inteira.
  // Retomar a fila anterior só quando todas as decisões internas terminarem.
+ let collected=false
  while(next.status==='game'){
   syncTable()
   if(next.steps?.length&&!next.question&&!next.test?.rumor&&!next.test?.statusCard){
@@ -661,15 +673,22 @@ export function apply(g,i,m){
    syncTable()
    notifyDoom()
   }
-  if(next.question||next.test||next.bonusAction||next.status!=='game')break
+  if(next.question||next.test||next.bonusAction||next.status!=='game'){
+   if(!collected)responses.collect(g,next,m,i)
+   break
+  }
   if(next.steps?.length)continue
   if(next.story){
    story.advance(next)
    syncTable()
    notifyDoom()
    if(next.steps?.length)continue
-   if(next.story)break
+   if(next.story){
+    if(!collected)responses.collect(g,next,m,i)
+    break
+   }
   }
+  if(!collected){collected=true;responses.collect(g,next,m,i)}
   if(!next.afterEffects?.length)break
   next.steps=next.afterEffects.pop()
   if(!next.afterEffects.length)delete next.afterEffects

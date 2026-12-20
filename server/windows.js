@@ -1,17 +1,18 @@
-import {installed,skills} from './library.js'
+import {skills} from './library.js'
 import {funds,pay} from './funds.js'
 import {grant,mark,ready,condition} from './effects.js'
 import {surcharge} from './rumors.js'
-const motor=installed?await import('./abilities_engine.js'):null
+import {randomInt} from 'node:crypto'
+import {compile} from './brain-web.js'
 // As opções contêm referências apenas enquanto são calculadas. Persistem somente
 // IDs e números. Cada comando recalcula a oferta usando o assento autenticado.
-export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin}){
+export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter}){
  const {spots,people,adjacent,labels}=catalog
  const label=c=>cards[c.key].name+' · '+c.spot
  const queued=(g,i,title,result,optional=true,extra={})=>creatures.queue(g,{type:'effects',i,batch:[{title,result,optional,...extra}]})
  function offers(g,i){
   const p=g.players[i],s=p.stats,h=people[p.hero],all=[]
-  if(!motor||!g.auto||g.status!=='game'||p.defeated||g.question||g.bonusAction||g.suspended)return all
+  if(!compile||!g.auto||g.status!=='game'||p.defeated||g.question||g.bonusAction||g.suspended)return all
   const rolling=g.liveRoll&&g.roll.i===i&&g.roll.skill!=='Livre'
   if(!rolling&&(g.test||g.story))return all
   const turn=g.turn===i&&!g.phase&&!rolling
@@ -24,7 +25,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   const other=g.players.flatMap((q,j)=>!q.defeated&&p.spot===q.spot?[j]:[])
   const active=key=>{const t=g.triggers?.[i]?.[key];return t?.round===g.round&&t.phase===g.phase?t:null}
   const owned=deck=>g.table.some(c=>c.owner===i&&cards[c.key].deck===deck)
-  const ctx={investigador:h.tts,cartas:inv.filter(r=>r.tts).map(r=>({tts:r.tts,dano:r.damage,horror:r.horror,lado:r.name==='Derrotado'?'Back':'Face'})),
+  const ctx={investigador:h.tts,cartas:inv.filter(r=>r.tts).map(r=>({tts:r.tts,dano:r.damage,horror:r.horror,concentracoes_carta:r.tts===712300?p.gear?.[r.name]?.notes?.length:0,lado:r.name==='Derrotado'?'Back':'Face'})),
    recursos:{dinheiro:funds(p),pistas:s.Pistas,espolios:s.Espólios,concentracoes:p.focus,vida:s.Vida,vida_max:h.health,sanidade:s.Sanidade,sanidade_max:h.sanity,
     acoes_restantes:kit.limit(g,i)-p.used.length,acoes_realizadas:p.used.length,maos_usadas:rolling?g.liveRoll.hands:0},
    estado:{engajado:creatures.blocks(g,i),atrasado:!!s.Atraso,condicoes:[p.condition,p.mood,owned('procurados')&&'Procurado',owned('maculados')&&'Maculado'].filter(Boolean),
@@ -57,15 +58,18 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     const t=trigger&&active(trigger)
     if(period&&!ready(g,i,key,period)||trigger&&(!t||t.used?.includes(key)))return
     const janela=window||info.janelas[0],action=janela==='acao'
-    if(!trigger&&!rolling&&!turn||rolling&&!['apos_rolar_dados','apos_rerrolar_dado'].includes(janela))return
+    const encounter=janela==='fase_encontros'
+    if(encounter&&(g.phase!==2||g.turn!==i||p.encounter||creatures.blocks(g,i)))return
+    if(!trigger&&!rolling&&!turn&&!encounter||rolling&&!['apos_rolar_dados','apos_rerrolar_dado'].includes(janela))return
     if(!rolling&&['apos_rolar_dados','apos_rerrolar_dado'].includes(janela))return
     if(janela==='inicio_turno'&&p.used.length||action&&p.used.includes(info.nome_habilidade))return
-    const [plan]=motor.ativarHabilidade(key,{...ctx,evento:{janela,ator:'proprio',dados_rolados:dice.length,dado_menor_que_6:dice.some(x=>x<6),sucessos:g.roll?.hits,monstro_epico:false,tipo_acao:attack?'atacar':undefined}})
+    const [plan]=compile(key,{...ctx,evento:{janela,ator:'proprio',dados_rolados:dice.length,dado_menor_que_6:dice.some(x=>x<6),sucessos:g.roll?.hits,monstro_epico:false,tipo_acao:attack?'atacar':undefined}})
     if(!plan?.ok)return
-    all.push({key:key+'@'+r.id,name:info.nome_habilidade,hint:info.aviso,options:options.map(([value,text])=>[String(value),text]),run(value,m){
+    all.push({key:key+'@'+r.id,name:plan.nome_habilidade||info.nome_habilidade,hint:plan.aviso||info.aviso,options:options.map(([value,text])=>[String(value),text]),run(value,m){
      const chosen=options.find(([v])=>String(v)===value)
      check(chosen,'Alvo indisponível para esta carta.')
      if(action)spend(g,i,info.nome_habilidade,!!info.prerequisitos.permite_engajado)
+     if(encounter)p.encounter=true
      if(period)mark(g,i,key,period)
      if(t)(t.used??=[]).push(key)
      apply(chosen[0],m)
@@ -79,6 +83,53 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    const test=(skill,mod=0,target=null)=>{g.test={i,name:r.name,spot:p.spot,library:id,target};powers.roll(g,i,skill,mod,r.name)}
    const patients=other.map(j=>[j,g.players[j].name])
    if(id===992600)one('Testar Influência',()=>test('Influência'),{index:1})
+   if(id===706400)one('Substituir encontro · Determinação −1',()=>test('Determinação',-1))
+   if(id===62308){
+    const routes=[]
+    for(const [j,q] of g.players.entries())if(!q.defeated&&!creatures.engaged(g,j).length){
+     for(const dest of Object.keys(adjacent))if(spots[q.spot][2]!==spots[dest][2]&&catalog.locs[spots[dest][2]]&&dest!==creatures.closedSpot(g))routes.push([j+'|'+dest,q.name+' → '+dest])
+    }
+    offer(routes,k=>{const [j,x]=k.split('|');creatures.relocate(g,Number(j),x)})
+   }
+   if(id===712600&&g.piles[nb]?.length)offer([...new Set(p.focus)].map(k=>[k,'Descartar '+k]),k=>{
+    p.focus.splice(p.focus.indexOf(k),1);extraEncounter(g,i)
+   })
+   if(id===709800&&g.piles.procurados?.length&&!owned('procurados'))offer(stock.map(c=>[c.id,cards[c.key].name+' · $'+kit.definition(c.key).price]),k=>{
+    draw(g,'procurados',i,'Mão');test('Observação',1,k)
+   },{trigger:'collect'})
+   if(id===711400&&rolling&&g.roll.hits&&p.mood!=='Fatigado')one('Rerrolar todos os dados',()=>{
+    g.roll.dice=dice.map(()=>randomInt(1,7));g.liveRoll.one||=g.roll.dice.includes(1)
+    g.roll.sequence=g.revision+1;powers.score(g)
+    if(p.mood==='Motivado')queued(g,i,r.name,'boxing')
+    else condition(p,'Motivado')
+   })
+   if(id===712300){
+    const stored=p.gear?.[r.name]?.notes||[]
+    const recipients=other.filter(j=>g.players[j].focus.length<kit.focusLimit(g,j)&&stored.some(k=>!g.players[j].focus.includes(k)))
+    offer(recipients.map(j=>[j,g.players[j].name+' · '+stored.join(', ')]),j=>creatures.queue(g,{type:'response',i,id,deliver:j}),{index:1})
+   }
+   if(id===707700){
+    const paths=creatures.moves(g,i,2).map(x=>[x.spot,x.spot])
+    offer(paths,k=>{creatures.relocate(g,i,k);g.bonusAction={seat:i,name:'Trocar',source:r.name}},{index:1})
+   }
+   if(id===43300&&p.used.at(-1)==='Trocar'){
+    const gifts=[]
+    for(const j of other.filter(j=>j!==i)){
+     const q=g.players[j]
+     if(q.focus.length<kit.focusLimit(g,j))for(const k of new Set(p.focus))if(!q.focus.includes(k))gifts.push([j+'|'+k,q.name+' · '+k])
+     for(const c of g.table)if(c.owner===i&&kit.definition(c.key)?.type==='Talento')gifts.push([j+'|'+c.id,q.name+' · '+cards[c.key].name])
+    }
+    offer(gifts,k=>{const [j,key]=k.split('|')
+     if(p.focus.includes(key)){p.focus.splice(p.focus.indexOf(key),1);g.players[j].focus.push(key)}
+     else useCard(g,i,{id:key,op:'give',player:Number(j)})
+    })
+   }
+   if(id===62310){
+    const repairs=[]
+    for(const j of other)for(const item of kit.list(g,j,false).filter(x=>x.type==='Item'&&x.damage))
+     for(let n=1;n<=Math.min(3,funds(p),item.damage);n++)repairs.push([repairs.length,g.players[j].name+' · '+(i===j?item.name:'item')+' · $'+n,j,item,n])
+    offer(repairs,index=>{const [,,j,x,n]=repairs[index];pay(p,n);kit.state(g,j,x).damage=x.damage-n})
+   }
    if(id===992800)targets(humans,c=>{pay(p,1);creatures.setState(c);c.bribed=g.round})
    if(id===991200||id===62306){
     if(p.used.length<kit.limit(g,i)&&!p.used.includes('Atacar')&&p.hero!=='nathaniel-cho')
@@ -170,6 +221,19 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   g.test=null;g.liveRoll=null
   if(m.manual)return 'Efeito assumido pela mesa'
   if(id===992600&&hits)queued(g,i,'Empreendedor','buyItem')
+  if(id===706400&&hits)creatures.queue(g,{type:'response',i,id,left:hits})
+  if(id===709800){
+   const c=g.table.find(c=>c.zone==='Vitrine'&&c.id===t.target)
+   if(c&&hits>=kit.definition(c.key).price+surcharge(g,i)){
+    useCard(g,i,{id:c.id,op:'hand'})
+    const wanted=g.table.find(c=>c.owner===i&&cards[c.key].deck==='procurados')
+    if(wanted)useCard(g,i,{id:wanted.id,op:'discard'})
+   }
+  }
+  if(id===708200&&hits){
+   const c=creatures.monsters(g).find(x=>x.id===t.target)
+   if(c)powers.damageMonster(g,i,c,hits)
+  }
   if(id===45300&&hits&&p.stats.Pistas){p.stats.Pistas--;g.track.Pistas++}
   if(id===43000&&hits){
    for(let n=0;n<2;n++)receive(g,i,k=>kit.definition(k).curiosity)

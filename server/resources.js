@@ -50,6 +50,7 @@ rule('A Fera Interior','Ataque após testar Conhecimento. Se passar, use exatame
 rule('Liturgia Desconhecida','Coloque uma perdição no espaço escolhido e cure vida e sanidade de um investigador ali.',{when:'action',op:'liturgy',cost:1})
 rule('Projeção Astral','Se passar, realize uma ação adicional em outro espaço, sem se deslocar.',{when:'action',op:'astral',cost:2})
 rule('Faca Enfeitiçada','Pode usar +1 como modificador de ataque do monstro.',{during:'Atacar',bonus:'knife'})
+rule('Água Benta','Trate modificadores de monstros não humanos como +1. Ao causar dano atacando, exaura o alvo não humano.',{during:'Atacar|Evadir',bonus:'water',hands:1})
 dice('Cigarreira da Sorte','plus','Some 1 a um dado à escolha.')
 dice('Pé de Coelho|Arthur Johnson','one','Rerrole um dado.')
 dice('A Torre','all','Rerrole um dado ou todos.')

@@ -124,7 +124,9 @@ test('Rumores 29 e 32 · vitrine, troca, contador, explosão e pagamento',()=>{
  g=headline(g,589910)
  assert.equal(g.discards.manchetes.length,1)
  g=reckon(reckon(g));assert.equal(g.rumor.count,2)
- g=reckon(g);assert.equal(g.rumor,null);assert.equal(g.discards.eventos.length,0)
+ g=reckon(g)
+ if(g.steps?.[0]?.type==='doomOrder')g=choose(g,g.question.options[0][0])
+ assert.equal(g.rumor,null);assert.equal(g.discards.eventos.length,0)
  g=headline(g,589910);g.players[0].stats.Pistas=1
  g=choose(reckon(g),'pay');assert.equal(g.rumor,null);assert.equal(g.players[0].stats.Pistas,0)
 })

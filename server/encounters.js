@@ -51,7 +51,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
   const steps=c&&program(g,c)
-  check(g.auto&&!g.story&&!g.test&&g.phase===2&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
+  check(g.auto&&!g.story&&!g.test&&(g.phase===2||c?.extraEncounter)&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
   check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
   g.liveRoll=null
   const n=amount(g,c)

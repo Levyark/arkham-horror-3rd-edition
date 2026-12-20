@@ -113,7 +113,10 @@ export function actions({people,check,creatures,remove,kit,powers}){
    const monster=creatures.info(g,c)
    if(boxing)for(const face of g.roll.dice)if(face===4)creatures.queue(g,{type:'effects',i,batch:[{title:'Luvas de Boxe',result:'boxing'}]})
    const damage=boxing?g.roll.dice.reduce((n,x)=>n+(x===6?2:x===2?1:0),0):hits
-   if(!powers.damageMonster(g,i,c,damage,true))return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
+   if(!powers.damageMonster(g,i,c,damage,true)){
+    if(damage&&!monster.human&&kit.has(g,i,'Água Benta')&&!monster.locked)creatures.setState(c,null,true)
+    return 'Ataque · '+c.damage+'/'+monster.hp+' dano'
+   }
    let reward=monster.loot?' · +1 espólio':''
    if(monster.rewards?.includes('recompensa_carta'))reward+=' · verifique os feitiços da mão'
    return 'Monstro derrotado'+reward

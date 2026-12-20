@@ -381,3 +381,58 @@ test('Byakhee e Serviçal usam recompensas impressas, sem ação de movimento',{
  }
 })
 import {readFileSync} from 'node:fs'
+test('Tortas e espelho · cura encadeada respeita o dono e o limite da rodada',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ for(const id of [42300,43500,44000])g=equip(g,id,'especiais')
+ const p=g.players[0]
+ p.stats.Vida-=2;p.stats.Sanidade-=3
+ g=play(g,'action',{name:'Coletar recursos'})
+ assert.match(g.question.title,/Cereja/)
+ assert.ok(!JSON.stringify(view(g,1)).includes('Torta de Cereja'))
+ g=answer(g,'0')
+ assert.equal(g.players[0].stats.Vida,p.stats.Vida+1)
+ assert.match(g.question.title,/Maçã/)
+ g=answer(g,'0')
+ assert.match(g.question.title,/Espelho/)
+ g=answer(g,'0')
+ assert.equal(g.players[0].stats.Sanidade,p.stats.Sanidade+2)
+ assert.ok(!g.question)
+})
+test('Amuleto · Perdição de outro jogador pode ser recusada ou ignorada uma vez',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets.push('Amuleto de Proteção')
+ g.phase=3;g.turn=1;g.bag=[0,0]
+ const n=g.discards.eventos.length
+ const q=play(g,'myth',{},1)
+ assert.equal(q.question.seat,0)
+ assert.equal(answer(q,'skip').discards.eventos.length,n+1)
+ g=answer(q,'yes')
+ assert.equal(g.discards.eventos.length,n)
+ assert.equal(g.players[1].myth,1)
+ while(g.question)g=answer(g,g.question.options[0][0])
+ g=play(g,'myth',{},1)
+ assert.equal(g.discards.eventos.length,n+1)
+})
+test('Água Benta altera o modificador de ataque e exaure depois do dano',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ const c=g.table.find(x=>x.zone==='Mapa')
+ const {cards}=JSON.parse(readFileSync('private/game.json','utf8'))
+ const j=g.piles.monstros.findIndex(k=>cards[k].tts===952500)
+ assert.ok(j>=0)
+ ;[c.key,g.piles.monstros[j]]=[g.piles.monstros[j],c.key]
+ c.spot=g.players[0].spot
+ g.players[0].assets=['Água Benta']
+ g=play(g,'guided',{name:'Atacar',id:c.id})
+ assert.equal(g.roll.dice.length,catalog.people['agnes-baker'].skills.Força+1)
+ g=resolve(g,1)
+ assert.equal(g.table.find(x=>x.id===c.id).exhausted,true)
+})
+import {coverage,brain,monsterOps} from '../server/brain-web.js'
+test('Cérebro v11 · contagem real das pilhas e recompensas sem duplicação',{skip:!brain},()=>{
+ const r=coverage()
+ assert.deepEqual([r.monstros,r.condicoes,r.manchetes,r.habilidades,r.encontros_cartas,r.janelas_conectadas],[92,22,47,377,696,64])
+ for(const m of Object.values(world.monstros)){
+  const ops=monsterOps(m.tts,'apos_derrotar',0)
+  assert.equal(ops.filter(op=>op.op==='alterar_espolio'&&op.fonte==='regra_403_7').length,Number(m.espolio),m.nome)
+ }
+})

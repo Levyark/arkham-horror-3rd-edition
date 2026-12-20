@@ -3,6 +3,7 @@ import {surcharge} from './rumors.js'
 import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects.js'
 import {randomInt} from 'node:crypto'
 import {skills} from './library.js'
+import {monsterOps} from './brain-web.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
 export function abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend,remove,draw,put,shuffle}){
@@ -100,10 +101,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   defeatMonster(g,i,c)
   if(attack){
-   g.players[i].stats.Espólios+=info.loot
-   if(info.loot)emit(g,i,'loot')
-   if((info.rewards?.includes('recompensa_carta')||!info.rewards&&info.cultist&&info.hp===2)&&g.piles.feiticos.length)draw(g,'feiticos',i,'Mão')
-   if(info.rewards?.includes('recompensa_movimento'))creatures.queue(g,{type:'effects',i,batch:[{title:'Byakhee Ágil',result:'byakhee',optional:true}]})
+   const ops=monsterOps(cards[c.key].tts,'apos_derrotar',c.damage)
+   const loot=ops?ops.filter(x=>x.op==='alterar_espolio'&&x.acao==='ganhar').reduce((n,x)=>n+x.quantidade,0):info.loot
+   if(loot){g.players[i].stats.Espólios+=loot;emit(g,i,'loot')}
+   const reward=k=>ops?ops.some(x=>x.origem_tipo===k):info.rewards?.includes(k)
+   if((reward('recompensa_carta')||!ops&&!info.rewards&&info.cultist&&info.hp===2)&&g.piles.feiticos.length)draw(g,'feiticos',i,'Mão')
+   if(reward('recompensa_movimento'))creatures.queue(g,{type:'effects',i,batch:[{title:'Byakhee Ágil',result:'byakhee',optional:true}]})
    trigger(g,i,'kill');emit(g,i,'kill')
   }
   return true
@@ -113,10 +116,15 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  function value(g,i,r){
   const p=g.players[i]
   if(r.bonus==='clues'||r.name==='Alice Luxley')return p.stats.Pistas+kit.clues(g,i)
-  if(r.bonus==='human'||r.bonus==='knife'){
+  if(r.bonus==='water'&&g.test?.name==='Evadir'){
+   const enemies=creatures.engaged(g,i).map(c=>creatures.info(g,c)).filter(m=>!m.locked)
+   return enemies.length?Math.min(...enemies.map(m=>m.human?m.evade:Math.max(1,m.evade)))-Math.min(...enemies.map(m=>m.evade)):0
+  }
+  if(['human','knife','water'].includes(r.bonus)){
    const c=creatures.monsters(g).find(x=>x.id===g.test?.id)
    if(!c)return 0
    const m=creatures.info(g,c)
+   if(r.bonus==='water')return m.human?0:Math.max(0,1-m.attack)
    return r.bonus==='human'?(m.human?2:0):1-m.attack
   }
   if(r.bonus==='loot')return creatures.monsters(g).some(c=>c.id===g.test?.id&&creatures.info(g,c).loot)?3:2
@@ -212,7 +220,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   for(const r of candidates){
    const alice=r.when==='before',fixed=carried.includes(r.id)
    const amount=r.bonus===undefined&&!alice?0:value(g,i,r)
-   const compatible=fits(r,context)&&!(skill==='Conhecimento'&&context==='Atacar')&&
+   const compatible=fits(r,context)&&(r.bonus!=='water'||amount>0)&&!(skill==='Conhecimento'&&context==='Atacar')&&
     !(p.hero==='nathaniel-cho'&&context==='Atacar'&&r.weapon&&r.tts!==993200)
    const reason=fixed?'':!compatible?'Incompatível com '+context:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
    const optional=!fixed&&(alice||r.hands>0)
