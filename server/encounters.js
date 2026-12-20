@@ -313,6 +313,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   const chosen=m.ids||[],discard=m.discard||[]
   check(Array.isArray(chosen)&&Array.isArray(discard)&&chosen.length<=(e.single?1:5)&&new Set(chosen).size===chosen.length,'Confira a seleção da vitrine.')
   check(!m.discount||!e.half&&chosen.includes(m.discountItem),'Descontos pela metade não se acumulam.')
+  check(!chosen.length||!e.reputation||!m.preferred||chosen.includes(m.preferred),'Escolha um dos itens comprados para o desconto de Bem Conceituado.')
   check(!discard.length||!chosen.length&&discard.length<=2&&new Set(discard).size===discard.length,'Descarte até dois itens apenas se não comprar.')
   const stock=items(g,e)
   for(const id of chosen){

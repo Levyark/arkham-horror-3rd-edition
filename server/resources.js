@@ -6,7 +6,7 @@ const rules=new Map()
 function rule(names,hint,props={}){
  for(const name of names.split('|'))rules.set(name,{...rules.get(name),hint,...props})
 }
-const prices=[1,5,4,2,3,2,1,3,5,2,6,4,5,4,2,6,4,1,3,6,4,2,5,3,1,4,4,3]
+const prices=[1,5,4,2,3,2,1,3,5,3,6,4,5,4,2,6,4,1,3,6,4,3,5,3,1,5,4,4]
 const curiosity=[0,1,3,4,7,9,10,11,12,13,14,15,16,18,20,22,23,24,27]
 // Atributos independentes na linha de tipo de cada face (Guia 420).
 const common=[0,1,2,3,5,6,8,9,14,15,16,17,18,19,21,24,25,26,27]
@@ -106,7 +106,7 @@ rule('Algemas','Derrote um humano após dano ou desengajamento.',{when:'human',o
 rule('Caldeira Velha','Após mover, cause dois danos a esta carta e a um monstro engajado.',{when:'moved',op:'car'})
 for(const [names,during,bonus,hands] of [
  ['Lupa|Bico como Repórter','Analisar',1,1],['Escritura do Oculto','Analisar',2,1],
- ['Casaco de Couro','Evadir',1,0],['Página Secreta','Defender',2,1],['Códice de Outro Mundo','Defender',3,1],
+ ['Casaco de Couro','Evadir',1,0],['Página Secreta','Defender',2,1],['Códice de Outro Mundo','Defender',3,2],
  ['Grace Bechman','Defender',2,0],['Astrolábio','Defender','clues',2],
  ['Lewis Hayes','Feitiço',2,0],['Pergaminho Místico','Feitiço',2,0],['Tomo Místico','Feitiço',3,1],
  ['Bengala de Mágico','Feitiço',2,1],['Faca da Grand-mère','Atacar|Feitiço',2,1],
@@ -134,7 +134,7 @@ rule('Uísque Contrabandeado','Coloque um horror nesta carta para ganhar $2.',{w
 rule('Membro do Clube Clover','No Centro, pague $2 e ganhe o resultado de um dado.',{when:'collect',op:'club',nb:'centro'})
 for(const [n,op,cost,hands,hint,when='action'] of [
  ['Aprisionar','bind',1,0,'Teste Conhecimento com a evasão do alvo para esgotá-lo.'],
- ['Secagem','wither',2,0,'Conhecimento −1 contra monstro aqui ou adjacente.'],
+ ['Secagem','wither',1,0,'Conhecimento −1 contra monstro aqui ou adjacente.'],
  ['Intervenção','assist',2,2,'Some sucessos de Conhecimento −1 ao teste de outro investigador.','assist'],
  ['Processo Alquímico','gold',1,0,'Ganhe $1 por sucesso de Conhecimento.'],
  ['Perda de Vigor','boost',1,1,'Some sucessos de Conhecimento −1 ao ataque.','attack'],
@@ -190,16 +190,21 @@ export function inventory(catalog,cards,decks){
  for(const [name,a] of Object.entries(assets)){
   if(a.reverse&&name==='Princípio Esotérico')entries.set(a.reverse.name,{type:'Talento',hp:0,san:0,hands:0,hint:a.reverse.text})
   const read=key=>Number(a.text.match(new RegExp(key+': (\\d+)'))?.[1]||0)
-  entries.set(name,{tts:a.tts,weapon:printedStats(a.tts).weapon,type:name==='O Observador'?'Condição':a.type,traits:a.traits,hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name)})
+  const printed=printedStats(a.tts)
+  entries.set(name,{tts:a.tts,weapon:printed.weapon,type:name==='O Observador'?'Condição':a.type,traits:a.traits,
+   hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name),
+   ...(printed.tts?{hp:printed.hp,san:printed.san,hands:printed.hands,common:printed.common,curiosity:printed.curiosity,price:printed.price}:{}),
+   ...(printed.cost?{cost:printed.cost}:{})})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
   const name=cards[key].name,[hp,san]=capacity[name]||[0,0]
   const type=deck==='aliados'||allies.includes(name)?'Aliado':deck==='feiticos'?'Feitiço':talents.includes(name)?'Talento':'Item'
-  if(cards[key].extra){
-   entries.set(key,{...printedStats(cards[key].tts),...rules.get(name)})
+  const printed=printedStats(cards[key].tts)
+  if(printed.tts){
+   entries.set(key,{...printed,...rules.get(name),hands:printed.hands,...(printed.cost?{cost:printed.cost}:{})})
    continue
   }
-  entries.set(key,{tts:cards[key].tts,weapon:printedStats(cards[key].tts).weapon,type,hp,san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
+  entries.set(key,{tts:cards[key].tts,type,hp,san:name==='A Lua'?3:san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
  }
  function list(g,i,includeLoans=true){
   const p=g.players[i]

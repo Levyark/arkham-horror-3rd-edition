@@ -108,9 +108,13 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     const recipients=other.filter(j=>g.players[j].focus.length<kit.focusLimit(g,j)&&stored.some(k=>!g.players[j].focus.includes(k)))
     offer(recipients.map(j=>[j,g.players[j].name+' · '+stored.join(', ')]),j=>creatures.queue(g,{type:'response',i,id,deliver:j}),{index:1})
    }
-   if(id===707700){
-    const paths=creatures.moves(g,i,2).map(x=>[x.spot,x.spot])
-    offer(paths,k=>{creatures.relocate(g,i,k);g.bonusAction={seat:i,name:'Trocar',source:r.name}},{index:1})
+   if(id===707700&&!g.astral){
+    const paths=creatures.moves(g,i,2).map(x=>[x.spot,'Mover até '+x.spot+' e depois trocar'])
+    if(other.length>1&&!p.used.includes('Trocar'))paths.unshift(['before','Trocar aqui e depois mover até 2 espaços'])
+    offer(paths,k=>{
+     if(k!=='before')creatures.relocate(g,i,k)
+     if(!p.used.includes('Trocar'))g.bonusAction={seat:i,name:'Trocar',source:r.name,driveAfter:k==='before'}
+    },{index:1})
    }
    if(id===43300&&p.used.at(-1)==='Trocar'){
     const gifts=[]
@@ -221,6 +225,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   g.test=null;g.liveRoll=null
   if(m.manual)return 'Efeito assumido pela mesa'
   if(id===992600&&hits)queued(g,i,'Empreendedor','buyItem')
+  if(id===62301&&hits&&g.piles.feiticos.length)draw(g,'feiticos',i,'Mão')
   if(id===706400&&hits)creatures.queue(g,{type:'response',i,id,left:hits})
   if(id===709800){
    const c=g.table.find(c=>c.zone==='Vitrine'&&c.id===t.target)

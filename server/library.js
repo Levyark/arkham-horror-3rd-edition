@@ -70,6 +70,7 @@ export function printedStats(tts){
  if(!a)return {}
  const line=a.tipo_impresso||''
  return {tts,type:line.split(' —')[0],hp:a.vida||0,san:a.sanidade||0,hands:a.maos||0,
+  ...(a.custo_horror?{cost:a.custo_horror}:{}),
   common:line.includes('Comum'),curiosity:line.includes('Curiosidade'),weapon:line.includes('Arma'),price:a.custo||0,
   hint:c.habilidades.map(id=>skills.habilidades[id].aviso).join(' ')}
 }

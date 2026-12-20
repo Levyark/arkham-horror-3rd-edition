@@ -4,7 +4,7 @@ import {mark,ready,condition,focusChoices} from './effects.js'
 import {funds,pay} from './funds.js'
 import {skills} from './library.js'
 import {dispatch,oncePerRound} from './brain-web.js'
-export function reactions({kit,creatures,cards,people,spots,remove,draw,doom,event,powers,check,useCard}){
+export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard}){
  const group=(a,b)=>a===b||spots[a]?.[2]!=='ruas'&&spots[a]?.[2]===spots[b]?.[2]
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
  const resource=(g,i,id)=>kit.list(g,i,false).find(r=>r.tts===id)
@@ -53,9 +53,15 @@ export function reactions({kit,creatures,cards,people,spots,remove,draw,doom,eve
    const here=creatures.monsters(g).filter(c=>c.spot===p.spot)
    const add=(id,extra)=>{if(inv.has(id)&&can(g,i,id))tasks.push(step(i,id,extra))}
    if(i===actor&&m.a==='action'&&m.name==='Coletar recursos'){
-    const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'})
+    const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'},
+     {vizinhanca:labels[spots[p.spot]?.[2]],mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
     if(plans){
-     for(const plan of plans)if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
+     for(const plan of plans){
+      if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
+      if(plan.tts===62307)p.stats.Dinheiro+=p.focus.length
+      if(plan.tts===62301||plan.tts===90400)add(plan.tts)
+      if(plan.tts===43600)for(const [j,q] of g.players.entries())if(!q.defeated&&group(p.spot,q.spot))tasks.push(step(j,43600,{owner:i}))
+     }
     }else{add(42300);add(43500)}
     if(spots[p.spot]?.[2]==='zona_sul')add(42400)
    }
@@ -106,6 +112,29 @@ export function reactions({kit,creatures,cards,people,spots,remove,draw,doom,eve
   const options=[]
   const option=(value,text,fn)=>options.push([String(value),text,fn])
   const yes=(text,fn)=>option('yes',text,fn)
+  if(id===43800){
+   if(s.Vida<kit.health(g,i))option('life','Recuperar 1 vida',()=>powers.restore(g,i,'Vida'))
+   option('money','Receber $1',()=>s.Dinheiro++)
+  }
+  if(id===44600||id===43600){
+   if(id===44600&&s.Sanidade<people[p.hero].sanity)option('mind','Recuperar 1 sanidade',()=>powers.restore(g,i,'Sanidade'))
+   for(const [k,label] of focusChoices(g,i,kit,people,{only:id===43600?'Conhecimento':null}))option(k,label,()=>{
+    const [key,drop]=k.split('|');powers.focus(g,i,{key,drop})
+   })
+  }
+  if(id===62301&&g.piles.feiticos.length)yes('Testar Conhecimento −1 para receber um feitiço',()=>{
+   g.test={i,name:source,spot:p.spot,library:id}
+   powers.roll(g,i,'Conhecimento',-1,source)
+  })
+  if(id===90400){
+   const tokens=g.tokens.filter(x=>x.type==='Perdição')
+   if(!t.origin)for(const origin of new Set(tokens.map(x=>x.spot)))option(origin,'Retirar de '+origin,()=>g.steps.unshift(step(i,id,{origin})))
+   else for(const dest of Object.keys(creatures.adjacent))if(dest!==t.origin)option(dest,'Colocar em '+dest,()=>{
+    const batch=tokens.filter(x=>x.spot===t.origin)
+    for(const token of batch)remove(g,token)
+    for(const token of batch)doom(g,dest)
+   })
+  }
   if(id===708300)for(const {label,seat,weapon} of powers.weapons(g,i)){
    option(options.length,'Associar a '+label,()=>Object.assign(kit.state(g,i,r),{seat,weapon}))
   }
@@ -121,7 +150,7 @@ export function reactions({kit,creatures,cards,people,spots,remove,draw,doom,eve
      creatures.queue(g,{type:'walk',id:c.id,dest:p.spot,left:1})
    })
   }
-  if(id===62304)for(const item of kit.list(g,i,false).filter(x=>x.price&&x.tts!==993200)){
+  if(id===62304)for(const item of kit.list(g,i,false).filter(x=>x.type==='Item'&&x.price&&x.tts!==993200)){
    for(const c of g.table.filter(c=>c.zone==='Vitrine')){
     if(!(kit.definition(c.key)?.price<=item.price))continue
     option(options.length,item.name+' → '+cards[c.key].name,()=>{

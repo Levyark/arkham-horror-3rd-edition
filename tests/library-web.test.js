@@ -589,3 +589,57 @@ test('Bloco de Notas · recupera foco gasto pelo parceiro e transfere em uma aç
  assert.equal(g.players[0].used.length,1)
  assert.ok(!g.question)
 })
+test('Caminhão · troca antes do movimento, carona pessoal e custo de uma só ação',{skip:!installed},()=>{
+ let g=game('agnes-baker')
+ g.players[0].assets=['Caminhão de Entrega']
+ g.players[0].stats.Dinheiro=2
+ g=ability(g,'707700','before')
+ assert.equal(g.bonusAction.name,'Trocar')
+ const cash=g.players[1].stats.Dinheiro
+ g=play(g,'trade',{key:'Dinheiro',player:1,amount:1})
+ assert.equal(g.players[1].stats.Dinheiro,cash+1)
+ assert.match(g.question.title,/Caminhão/)
+ const dest=g.question.destinations[1]
+ g=answer(g,dest)
+ assert.equal(g.question.seat,1)
+ g=answer(g,'yes')
+ assert.ok(g.players.every(p=>p.spot===dest))
+ assert.equal(view(g,0).actionLimit-g.players[0].used.length,1)
+})
+test('Talentos regionais · os requisitos geográficos do cérebro não acionam na Estação',{skip:!brain},()=>{
+ let g=game('agnes-baker')
+ for(const id of [43600,62307,90400,62301])g=equip(g,id,'especiais')
+ g.players[0].focus=['Conhecimento']
+ const start=g.players[0].stats.Dinheiro
+ g=play(g,'action',{name:'Coletar recursos'})
+ assert.equal(g.players[0].stats.Dinheiro,start+1)
+ assert.ok(!g.question)
+})
+test('Amigo de um Amigo · uma troca sem cobrar dinheiro após o encontro de rua',{skip:!installed},()=>{
+ let g=equip(game('agnes-baker'),62304,'especiais')
+ const slot=view(g,0).table.filter(c=>c.zone==='Vitrine').sort((a,b)=>b.price-a.price)[0]
+ g=play(g,'card',{id:slot.id,op:'hand'})
+ g=pick(encounter(g,'ruas','tts-36300','Rua com Ponte 1'),'skip')
+ assert.match(g.question.title,/Amigo de um Amigo/)
+ const cash=g.players[0].stats.Dinheiro
+ g=answer(g,g.question.options[0][0])
+ assert.ok(!g.table.some(c=>c.id===slot.id))
+ assert.equal(g.table.filter(c=>c.zone==='Vitrine').length,5)
+ assert.equal(g.players[0].stats.Dinheiro,cash)
+})
+import {skills,printedStats} from '../server/library.js'
+test('270 recursos · valor, mãos, vida e sanidade correspondem ao acervo privado',{skip:!installed},()=>{
+ const g=game('agnes-baker')
+ g.players[0].assets=Object.keys(catalog.assets).filter(x=>x!=='Derrotado')
+ for(const deck of ['itens','especiais','aliados','feiticos'])for(const key of g.piles[deck])g.table.push({key,id:key,owner:0,zone:'Mão',side:'front'})
+ for(const c of g.table.filter(c=>c.zone==='Vitrine')){c.zone='Mão';c.owner=0}
+ const rs=view(g,0).resources
+ const ids=Object.values(skills.cartas).filter(x=>x.tipo_carta!=='investigador').map(x=>x.tts)
+ assert.equal(ids.length,270)
+ assert.deepEqual(new Set(rs.map(r=>r.tts)),new Set(ids))
+ for(const r of rs){
+  const printed=printedStats(r.tts)
+  if(printed.cost)assert.equal(r.cost,printed.cost,r.name+' · horror')
+  for(const k of ['price','hands','hp','san','common','curiosity'])assert.equal(r[k],printed[k],r.name+' · '+k)
+ }
+})

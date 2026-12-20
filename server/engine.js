@@ -49,7 +49,7 @@ const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
-const responses=reactions({kit,creatures,cards,people,spots,remove,draw,doom,event,powers,check,useCard})
+const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs})
 const flow=decisions({responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
@@ -634,6 +634,11 @@ export function apply(g,i,m){
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
  next.history=g.history||[]
  let text=act(next,i,m)
+ if(g.bonusAction?.driveAfter&&!next.bonusAction){
+  const seat=g.bonusAction.seat
+  const spaces=creatures.moves(next,seat,2).map(m=>m.spot)
+  if(spaces.length)creatures.queue(next,{type:'pickMove',i:seat,range:2,title:'Caminhão de Entrega · destino depois da troca',spaces:[next.players[seat].spot,...spaces]})
+ }
  for(const loan of next.loans||[]){
   if(loan.used||loan.round!==next.round)continue
   const id='loan:'+loan.item

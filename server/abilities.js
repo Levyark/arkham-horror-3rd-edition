@@ -2,7 +2,7 @@ import {funds,pay} from './funds.js'
 import {surcharge} from './rumors.js'
 import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects.js'
 import {randomInt} from 'node:crypto'
-import {skills} from './library.js'
+import {skills,world} from './library.js'
 import {monsterOps} from './brain-web.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
@@ -85,6 +85,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    pile.splice(randomInt(pile.length+1),0,c.key)
   }else g.piles.monstros.unshift(c.key)
   emit(g,i,'defeat')
+  const traits=world.monstros[cards[c.key].tts]?.atributos_lista||[]
+  for(const id of [43800,44600])if(list(g,i,false).some(r=>r.tts===id)){
+   const ability=skills.habilidades[skills.cartas[id].habilidades[0]]
+   if(traits.includes(ability.prerequisitos.monstro_subtipo))creatures.queue(g,{type:'response',i,id})
+  }
   if(info.elite)emit(g,i,'elite')
  }
  function damageMonster(g,i,c,n,attack=false){
@@ -678,7 +683,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(half)price=half==='floor'?Math.floor(price/2):Math.ceil(price/2)
   else if(m.discount){
    const card=get(g,i,m.discount)
-   check(card?.when==='shop'&&!card.spent)
+   check(card?.when==='shop'&&!card.spent&&!reputation,'Descontos não são cumulativos no mesmo item.')
    price=Math.ceil(price/2);use(g,i,card)
   }
   if(reputation)price=Math.max(1,price-reputation)
