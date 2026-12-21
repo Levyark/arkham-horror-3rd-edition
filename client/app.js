@@ -370,6 +370,7 @@ function content(){
  }
 }
 function refresh(){
+ const reserve=panel==='monsters'&&modal.open&&$('reserveName')?[$('reserveName').value,$('reserveSpot').value]:null
  const stock=panel==='story'&&g.story?.op==='shop'&&modal.dataset.story===g.story.id
  const selected=stock?[...modal.querySelectorAll('.market input:checked')].map(x=>x.name+':'+x.value):[]
  const rebate=stock?[$('rebate')?.value,$('rebateItem')?.value]:[]
@@ -378,6 +379,9 @@ function refresh(){
  const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
  modal.dataset.nonce=panel==='decision'?g.question?.nonce||'':''
  modal.dataset.story=panel==='story'?g.story?.id||'':''
+ if(reserve){
+  for(const [j,id] of ['reserveName','reserveSpot'].entries())if($(id)&&[...$(id).options].some(x=>x.value===reserve[j]))$(id).value=reserve[j]
+ }
  if(stock){
   for(const x of modal.querySelectorAll('.market input'))x.checked=selected.includes(x.name+':'+x.value)
   for(const [j,id] of ['rebate','rebateItem'].entries())if($(id)&&[...$(id).options].some(x=>x.value===rebate[j]))$(id).value=rebate[j]

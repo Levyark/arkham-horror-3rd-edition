@@ -1155,18 +1155,23 @@ test('Reserva · dois assentos veem apenas o verso preparado antes e depois da r
  const contexts=await Promise.all(sessions.map(()=>browser.newContext({baseURL,viewport:{width:1366,height:800}})))
  try{
   const log=[],[a,b]=await Promise.all(contexts.map(c=>c.newPage()))
-  for(const [i,p] of [a,b].entries()){
-   await errors(p,log);await resume(p,sessions[i]);await p.keyboard.press('n')
-   await expect(p.locator('.monsterList')).toBeVisible()
-  }
-  await expect(b.locator('#reserveName')).toHaveCount(0)
+  await errors(a,log);await resume(a,sessions[0]);await a.keyboard.press('n')
+  await expect(a.locator('.monsterList')).toBeVisible()
   await a.locator('#modal summary').filter({hasText:'Reserva das expansões'}).click()
   await a.selectOption('#reserveName','Morto Assombroso')
   await a.selectOption('#reserveSpot','Estação Ferroviária')
+  // A entrada de outro jogador atualiza o painel enquanto o anfitrião escolhe.
+  await a.locator('#reserveSpot').focus()
+  await errors(b,log);await resume(b,sessions[1]);await b.keyboard.press('n')
+  await expect(b.locator('.monsterList')).toBeVisible()
+  await expect(b.locator('#reserveName')).toHaveCount(0)
+  await expect(a.locator('#reserveName')).toHaveValue('Morto Assombroso')
+  await expect(a.locator('#reserveSpot')).toHaveValue('Estação Ferroviária')
   await click(a,'reserve')
   const checkBack=async p=>{
    await expect(p.locator('.monsterList')).toContainText('Morto Assombroso')
    await expect(p.locator('.monsterList')).toContainText('atributos ocultos')
+   await expect.poll(()=>p.locator('.monsterList img[data-card]').evaluateAll(nodes=>nodes.filter(n=>n.complete&&n.naturalWidth>0).length)).toBe(3)
    await expect(p.locator('.monsterList')).not.toContainText(/Assombro (Lamentador|Berrante|Cacofônico)|undefined|NaN/)
   }
   await checkBack(a);await checkBack(b)
