@@ -2,7 +2,7 @@ import {skills} from './library.js'
 import {funds,pay} from './funds.js'
 import {grant,mark,ready,condition} from './effects.js'
 import {surcharge} from './rumors.js'
-import {randomInt} from 'node:crypto'
+import {randomInt} from './random.js'
 import {compile} from './brain-web.js'
 // As opções contêm referências apenas enquanto são calculadas. Persistem somente
 // IDs e números. Cada comando recalcula a oferta usando o assento autenticado.

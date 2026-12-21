@@ -2,7 +2,7 @@ import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
 import {focusChoices,condition,ready,mark} from './effects.js'
 import {headlineResult} from './headlines.js'
-import {randomInt} from 'node:crypto'
+import {randomInt} from './random.js'
 import {section,clue,bandFor} from './sections.js'
 import {expansionSection} from './programs.js'
 export {section}

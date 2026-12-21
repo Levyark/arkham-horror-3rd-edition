@@ -1,7 +1,7 @@
 import {funds,pay} from './funds.js'
 import {surcharge} from './rumors.js'
 import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects.js'
-import {randomInt} from 'node:crypto'
+import {randomInt} from './random.js'
 import {skills,world} from './library.js'
 import {monsterOps} from './brain-web.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))

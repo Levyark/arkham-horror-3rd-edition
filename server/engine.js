@@ -18,7 +18,8 @@ import {reactions} from './reactions.js'
 import {monsterEvents} from './monster-events.js'
 import {statuses} from './status.js'
 import {chapter,ending} from './scenario.js'
-import {randomInt,randomBytes,createHash} from 'node:crypto'
+import {createHash} from 'node:crypto'
+import {randomInt,pieceID as id} from './random.js'
 import {readFileSync,existsSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(resourcePath(`private/${name}.json`),'utf8'))
 export const catalog=read('catalog')
@@ -77,7 +78,6 @@ export function migrate(g){
 }
 export function check(ok,message='Operação indisponível'){if(!ok)throw new Error(message)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const id=()=>randomBytes(10).toString('hex')
 const stats=['Vida','Sanidade','Dinheiro','Espólios','Pistas','Atraso']
 export function lobby(code){return {schema:saveSchema,code,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}}
 export function join(g,name){

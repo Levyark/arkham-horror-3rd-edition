@@ -1,4 +1,4 @@
-import {randomUUID} from 'node:crypto'
+import {randomUUID} from './random.js'
 
 // O histórico e a medição de tempo não entram nos próprios instantâneos.
 export function snapshot(g){

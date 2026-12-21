@@ -47,3 +47,37 @@ test('Save futuro não é migrado nem rebaixado',()=>{
  assert.throws(()=>migrate(g),/incompatível/)
  assert.deepEqual(g,prev)
 })
+
+import {join,view} from '../server/engine.js'
+import {recordCommand,replayCommand} from '../server/replay.js'
+test('Reprodução local · embaralhamento, peças, dados, decisão, resposta e desfazer',()=>{
+ let g=lobby('LOCAL')
+ join(g,'Um')
+ function run(command){
+  const initial=JSON.stringify(g)
+  const {game,trace}=recordCommand(g,0,command)
+  const serialized=JSON.parse(JSON.stringify(trace))
+  const copy=replayCommand(JSON.parse(initial),serialized)
+  assert.equal(JSON.stringify(g),initial)
+  assert.equal(JSON.stringify(copy),JSON.stringify(game))
+  assert.ok(!JSON.stringify(view(game,0)).includes('"samples"'))
+  assert.throws(()=>replayCommand(game,trace),/Estado inicial/)
+  if(trace.samples.length){
+   serialized.samples.pop()
+   assert.throws(()=>replayCommand(g,serialized),/Sequência aleatória/)
+  }
+  g=game
+  return trace
+ }
+ const start=run({a:'start'})
+ assert.ok(start.samples.some(x=>x.kind==='piece'))
+ assert.ok(start.samples.some(x=>x.kind.startsWith('int/')))
+ run({a:'roll',skill:'Força',mod:1})
+ run({a:'endRoll'})
+ g.players[0].assets=['Duque']
+ const harm=run({a:'injury',player:0,damage:1,horror:0})
+ assert.ok(harm.samples.some(x=>x.kind==='nonce'))
+ run({a:'answer',nonce:g.question.nonce,rows:[]})
+ run({a:'undo',expected:g.revision,step:g.revision,confirm:true})
+ assert.ok(g.question?.nonce)
+})

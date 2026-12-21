@@ -1,5 +1,5 @@
 import {funds} from './funds.js'
-import {randomInt} from 'node:crypto'
+import {randomInt} from './random.js'
 import {world} from './library.js'
 import {ready as availableUse} from './effects.js'
 // Valores conferidos nas duas faces das dez cartas distintas do baralho do cenário.

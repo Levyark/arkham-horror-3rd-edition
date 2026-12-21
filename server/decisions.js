@@ -1,6 +1,6 @@
 import {debts} from './reckoning.js'
 import {emit,mark,ready} from './effects.js'
-import {randomUUID,randomInt} from 'node:crypto'
+import {randomUUID,randomInt} from './random.js'
 
 // A fila é privada. A vista pública só informa quem deve decidir e as escolhas
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.

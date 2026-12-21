@@ -1,5 +1,5 @@
 import {expansionNews} from './programs.js'
-import {randomInt} from 'node:crypto'
+import {randomInt} from './random.js'
 
 // O título da notícia e o texto jornalístico são decorativos (Guia 464).
 // As quatro manchetes de rumor têm duração própria em rumors.js.
