@@ -1,5 +1,7 @@
 # Arkham Horror Experimental
 
+Consulte a [arquitetura atual](ARCHITECTURE.md), o [contrato da mesa](CORE_API.md) e o [plano de migração para Tauri](TAURI_MIGRATION.md). A aplicação disponível continua sendo a Web.
+
 Cliente 3D jogável em modo assistido/manual, criado a partir da cópia local do save **Versão 1.1 v8** e do Acervo do Projeto Arkham. O cenário piloto é **Azathoth se Aproxima**. O cliente usa JavaScript, Three.js e WebGL. O servidor usa Node.js e WebSocket. A mesa é um aplicativo independente. Não usa Tabletop Simulator, Steam, Unity nem serviço de nuvem durante a partida. O servidor mantém o estado e os dados persistidos em SQLite. Até seis jogadores entram por código/link de convite.
 
 > Projeto experimental, privado, não oficial e não comercial. Arkham Horror, seus textos, imagens, nomes e componentes são de seus respectivos titulares. A associação atual com o mod de Levyark e o acervo local não implica licença para redistribuição. Os recursos protegidos estão intencionalmente fora dos commits do motor.
@@ -44,11 +46,11 @@ Também é possível usar `npm.cmd start`. A mesa requer os dados privados impor
 - Clique na **rodada** para ver tempo de jogo, jogadores, ações, registro e o resumo privado do seu último encontro. O anfitrião pode desfazer até 12 comandos. Todos recebem o novo estado. Informações reveladas já podem ter sido vistas.
 - Selecione Agnes e clique em **Miniatura** para aproximar a câmera e testar os cinco clipes do mod em qualidade alta. **Sala → Configurações** permite usar o modelo local ou o peão ilustrado, escolher a qualidade e ajustar áudio, velocidade e movimento. O áudio é sintetizado localmente depois de uma interação. O jogo respeita a preferência do sistema por movimento reduzido.
 
-## Validação de 15/12/2026
+## Validação local
 
-- `npm.cmd test` executa 76 testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
+- `npm.cmd test` executa os testes locais. Inclui as imagens do códice, ações, privacidade, desfechos, decisões, custos, efeitos de cartas e alocação.
 - `npm.cmd run browser` usa duas sessões para a partida e outra sala isolada para as cartas. Para testar o Edge no PowerShell, defina `$env:BROWSER='msedge'` na sessão antes de rodar o comando. Chrome e Edge passaram em 1440 × 900, 1280 × 720 e na simulação de toque em 390 × 844.
-- `npm.cmd run e2e` executa 20 cenários do Playwright Test, incluindo miniatura, dados, reações de Patrice e Peter, Bonnie e Voz da Autoridade, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
+- `npm.cmd run e2e` executa os cenários do Playwright Test, incluindo miniatura, dados, reações de Patrice e Peter, Bonnie e Voz da Autoridade, desfazer entre perfis, compras, seis contextos simultâneos, reconexão durante uma escolha ou rolagem e os três desfechos a partir de posições preparadas.
 - Os testes usam banco separado e guardam capturas em `artifacts/`. Os PDFs são acessíveis pelo Compêndio em `/art/` a quem tiver acesso ao servidor. As imagens de cartas da mão são servidas pelo WebSocket após verificação do jogador.
 
 ## Documentos
