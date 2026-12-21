@@ -117,6 +117,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
   return [...map.safe.keys()].slice(1).map(spot=>journey(g,i,spot,range,options,map)).filter(m=>!m.issues.length)
  }
  const ready=c=>c.engaged==null&&!c.exhausted
+ const displayName=c=>cards[c.key].hidden&&!c.converted&&ready(c)?cards[c.key].backName:cards[c.key].name
  function targets(g,c,at){
   const {prey}=info(g,c)
   const candidates=g.players.map((p,i)=>({p,i})).filter(({p,i})=>!kit.has(g,i,'Manto Esfarrapado')&&!kit.mod(g,i,'hidden')&&!p.defeated&&p.stats.Vida&&p.stats.Sanidade&&(!at||p.spot===at&&!(streets.includes(at)&&kit.has(g,i,'Mapa de Arkham'))))
@@ -136,6 +137,7 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
  }
  function autoEngage(g,c,i){
   setState(c,i)
+  if(cards[c.key].reserve)(g.steps??=[]).unshift({type:'onEngage',id:c.id})
   const tommy=g.players.findIndex((p,j)=>p.hero==='tommy-muldoon'&&!p.defeated&&j!==i&&p.spot===c.spot)
   if(tommy>=0)(g.steps??=[]).unshift({type:'intercept',i:tommy,target:i,id:c.id})
  }
@@ -315,5 +317,5 @@ export function creatures({people,adjacent,spots,locs},cards,doom,initial,kit){
    report(g,label(c)+' → '+dest)
   }
  }
- return {evade,reengage,mostDoom,drag,adjacent,closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
+ return {displayName,evade,reengage,mostDoom,drag,adjacent,closedSpot,isSpace:s=>!!adjacent[s],monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,spawn,phase,reckon,closestStreets,queue,step,report}
 }

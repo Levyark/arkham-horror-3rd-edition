@@ -711,3 +711,47 @@ test('82 monstros de reserva · ativar, atacar, evadir, sofrer ataques e resolve
   }catch(err){throw Error(m.tts+' '+m.nome+' · '+err.message,{cause:err})}
  }
 })
+
+test('A transformação de Poltergeist antecede os ataques e permanece privada',{skip:!installed},()=>{
+ const g=specimen(world.monstros[92300])
+ g.phase=1
+ const result=play(g,'monsters')
+ assert.ok(view(result,0).resources.some(r=>r.tts===92300&&r.type==='Condição'))
+ assert.ok(!view(result,1).table.some(c=>c.id==='enemy'))
+ assert.deepEqual(result.players[0].stats,g.players[0].stats)
+ assert.ok(!result.monsterReport?.includes('Espectro Dominador'))
+})
+test('Andarilho Aterrorizado · resolve o teste de engajamento antes dos ataques',{skip:!installed},()=>{
+ const g=specimen(world.monstros[951600])
+ g.phase=1
+ const pending=play(g,'monsters')
+ assert.equal(pending.test.monsterEvent,'teste_engajar')
+ assert.deepEqual(pending.players[0].stats,g.players[0].stats)
+ const result=resolve(JSON.parse(JSON.stringify(pending)),1)
+ assert.ok(!result.table.some(c=>c.id==='enemy'))
+ assert.equal(result.players[0].stats.Vida,g.players[0].stats.Vida)
+ assert.ok(!result.steps.length&&!result.question)
+})
+test('Encoberto mantém nome do verso em opções, dano, histórico e ao mover',{skip:!installed},()=>{
+ let g=specimen(world.monstros[91500])
+ g.players[0].assets=['Arpão']
+ g=play(g,'card',{id:'enemy',op:'damage',delta:1})
+ g=play(g,'move',{id:'enemy',spot:catalog.adjacent[g.players[0].spot][0]})
+ for(const seat of [0,1]){
+  const visible=view(g,seat)
+  assert.equal(visible.table.find(c=>c.id==='enemy').name,'Morto Assombroso')
+  assert.ok(!JSON.stringify(visible).includes(world.monstros[91500].nome))
+ }
+})
+test('Evadir um Enorme ou Implacável libera o investigador até a próxima ação',{skip:!installed},()=>{
+ for(const tts of [23600,950900]){
+  let g=specimen(world.monstros[tts])
+  if(tts===950900)g.table.at(-1).engaged=0
+  assert.ok(view(g,0).blocked)
+  g=resolve(play(g,'guided',{name:'Evadir'}),1)
+  assert.ok(!view(g,0).blocked)
+  assert.ok(!g.table.find(c=>c.id==='enemy').exhausted)
+  g=play(g,'action',{name:'Coletar recursos'})
+  assert.ok(view(g,0).blocked)
+ }
+})

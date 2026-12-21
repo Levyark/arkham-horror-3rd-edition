@@ -294,6 +294,7 @@ function useCard(g,i,m){
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
  const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const price=m.op==='buy'?powers.buy(g,i,c,m):0,op=price?'hand':m.op
  if(c.id===g.rumor?.id&&op!=='flip')g.rumor=null
+ if(cards[c.key].reserve&&g.auto&&!c.converted)check(['discard','bottom','top','damage'].includes(op),'Use o estado do monstro ou devolva-o à reserva.')
  if(op==='flip'){
   check(!g.auto||!cards[c.key].hidden||c.engaged!=null||c.exhausted,'Um monstro encoberto preparado mantém a face oculta.')
   c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'
@@ -312,7 +313,7 @@ function useCard(g,i,m){
   if(price)return 'Comprou '+name+' · −$'+price
   return owner==null?`Revelou ${name}`:`Carta para ${g.players[owner].name}`
  }
- if(op==='damage'){check(d==='monstros');c.damage=adjust(c.damage,m.delta);return `${name} · dano ${c.damage}`}
+ if(op==='damage'){check(d==='monstros');c.damage=adjust(c.damage,m.delta);return `${creatures.displayName(c)} · dano ${c.damage}`}
  if(op==='map'){check(d==='monstros');c.zone='Mapa';c.spot=g.players[i].spot;c.owner=null;if(g.auto)creatures.engage(g,c);return `No mapa · ${name}`}
  if(op==='retry'){check(d==='eventos');mix(g,c.key)}
  else if(op==='gain'){
@@ -581,7 +582,7 @@ function act(g,i,m){
    if(t.chapter===4&&t.type==='Vermelho')g.epicenter=t.spot
    if(t.chapter===4&&t.type==='Azul')g.ritualSpot=t.spot
   }
-  return `${t.name||t.type||cards[t.key].name} · ${old} → ${t.spot}`
+  return `${t.name||t.type||creatures.displayName(t)} · ${old} → ${t.spot}`
  }
  case 'reserve':{
   admin()
@@ -800,5 +801,5 @@ export function image(g,i,msg){
   if(index>=0)return cards[g.piles[g.steps[0].seen[index]][0]].front
  }
  if(g.discards&&msg.id&&msg.id===eventTop(g)?.id)return cards[g.discards.eventos.at(-1)].front
- const c=g.table?.find(t=>t.id===msg.id&&(t.owner===null||t.owner===i));check(c);const card=cards[c.key];return card[c.side]
+ const c=g.table?.find(t=>t.id===msg.id&&(t.owner===null||t.owner===i));check(c);const card=cards[c.key];return g.auto&&card.hidden&&!c.converted&&c.engaged==null&&!c.exhausted?card.back:card[c.side]
 }

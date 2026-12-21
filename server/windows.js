@@ -8,7 +8,7 @@ import {compile} from './brain-web.js'
 // IDs e números. Cada comando recalcula a oferta usando o assento autenticado.
 export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter}){
  const {spots,people,adjacent,labels}=catalog
- const label=c=>cards[c.key].name+' · '+c.spot
+ const label=c=>creatures.displayName(c)+' · '+c.spot
  const queued=(g,i,title,result,optional=true,extra={})=>creatures.queue(g,{type:'effects',i,batch:[{title,result,optional,...extra}]})
  function offers(g,i){
   const p=g.players[i],s=p.stats,h=people[p.hero],all=[]
@@ -165,7 +165,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    },{trigger:'monsterDamage'})
    if(id===36900)targets(here,c=>powers.damageMonster(g,i,c,1),{trigger:'attackDamage',attack:true})
    if(id===88500)targets(here.filter(c=>active('evadedIds')?.value.includes(c.id)),c=>{
-    g.table.splice(g.table.indexOf(c),1);g.piles.monstros.push(c.key)
+    g.table.splice(g.table.indexOf(c),1);if(!cards[c.key].reserve)g.piles.monstros.push(c.key)
    },{trigger:'evadedIds',index:1})
    if(id===62312&&g.piles.pactos.length&&!owned('pactos'))one('Receber pacto e limpar o espaço',()=>{
     discard();draw(g,'pactos',i,'Mão')

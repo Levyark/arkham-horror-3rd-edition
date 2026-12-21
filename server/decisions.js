@@ -141,6 +141,11 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
   while(g.status==='game'&&!g.question&&g.steps?.length){
    if(g.bonusAction||g.test?.bonus)break
    const t=g.steps.shift()
+   if(t.type==='onEngage'){
+    const c=creatures.monsters(g).find(x=>x.id===t.id)
+    if(c?.engaged!=null)creatures.events.enter(g,c.engaged,c,!g.test)
+    continue
+   }
    if(t.type==='afterEngageAttack'||t.type==='defeatOnReveal'){
     const enemy=creatures.engaged(g,t.i).find(c=>c.id===t.id)
     if(!enemy||g.players[t.i].defeated)continue
@@ -195,7 +200,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     const targets=creatures.monsters(g).filter(c=>c.spot===p.spot||!a&&creatures.adjacent[p.spot]?.includes(c.spot))
     if(p.defeated||!targets.length||t.answer==='skip')continue
     if(!t.answer){
-     ask(g,t,{seat:i,type:'pick',personal:true,title:a?'Aquinnah · alocar 1 horror à aliada e evitar o ataque':'Prudence Douglas · causar 1 dano',options:[...targets.map(c=>[c.id,cards[c.key].name+' · '+c.spot]),['skip','Passar']]})
+     ask(g,t,{seat:i,type:'pick',personal:true,title:a?'Aquinnah · alocar 1 horror à aliada e evitar o ataque':'Prudence Douglas · causar 1 dano',options:[...targets.map(c=>[c.id,creatures.displayName(c)+' · '+c.spot]),['skip','Passar']]})
      break
     }
     if(a){
@@ -227,7 +232,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     const c=creatures.monsters(g).find(x=>x.id===t.id)
     const seat=g.players.findIndex((p,j)=>!p.defeated&&!t.lurePassed?.includes(j)&&kit.list(g,j).some(r=>r.op==='lure'&&!r.spent))
     if(c&&seat>=0&&!c.exhausted&&c.engaged==null&&c.bribed!==g.round){
-     ask(g,t,{type:'lure',seat,personal:true,title:'Atrair Monstro',label:cards[c.key].name})
+     ask(g,t,{type:'lure',seat,personal:true,title:'Atrair Monstro',label:creatures.displayName(c)})
      break
     }
    }

@@ -157,7 +157,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
   if(id===62304)for(const item of kit.list(g,i,false).filter(x=>x.type==='Item'&&x.price&&x.tts!==993200)){
    for(const c of g.table.filter(c=>c.zone==='Vitrine')){
     if(!(kit.definition(c.key)?.price<=item.price))continue
-    option(options.length,item.name+' → '+cards[c.key].name,()=>{
+    option(options.length,item.name+' → '+creatures.displayName(c),()=>{
      kit.discard(g,i,item)
      c.zone='Mão';c.owner=i;powers.received(g,c)
      if(g.piles.itens.length)draw(g,'itens',i,'Vitrine')
@@ -208,7 +208,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
   if(id===709000){
    const c=creatures.monsters(g).find(c=>c.id===t.monster)
    const tok=g.tokens.find(x=>x.id===t.token)
-   if(c)yes('Descartar '+cards[c.key].name,()=>useCard(g,i,{id:c.id,op:'discard'}))
+   if(c)yes('Descartar '+creatures.displayName(c),()=>useCard(g,i,{id:c.id,op:'discard'}))
    if(tok)yes('Cancelar perdição · '+tok.spot,()=>{
     remove(g,tok)
     const nb=spots[tok.spot][2],anomaly=g.tokens.find(x=>x.type==='Anomalia'&&x.spot===nb)
@@ -250,14 +250,14 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    for(const c of g.table.filter(c=>c.owner===j&&['maculados','procurados','pactos'].includes(cards[c.key].deck)))
     add('Descartar condição',()=>useCard(g,j,{id:c.id,op:'discard'}))
   }
-  if(id===709900&&enemy)yes('Causar 1 dano a '+cards[enemy.key].name,()=>powers.damageMonster(g,i,enemy,1))
+  if(id===709900&&enemy)yes('Causar 1 dano a '+creatures.displayName(enemy),()=>powers.damageMonster(g,i,enemy,1))
   if(id===44900&&funds(p))for(const c of local.filter(x=>!x.exhausted&&!creatures.info(g,x).locked))
-   option(c.id,'Gastar $1 e exaurir '+cards[c.key].name,()=>{pay(p,1);creatures.setState(c,null,true)})
+   option(c.id,'Gastar $1 e exaurir '+creatures.displayName(c),()=>{pay(p,1);creatures.setState(c,null,true)})
   if(id===710700&&creatures.engaged(g,i).length)for(let n=2;n<=s.Vida;n++)option(n,'Sofrer '+n+' danos diretos e causar '+(n-1)+' a cada monstro',()=>{
    creatures.queue(g,harm(i,source,n,0))
    for(const c of creatures.engaged(g,i))powers.damageMonster(g,i,c,n-1)
   })
-  if(id===710500&&!s.Atraso)for(const c of local)option(c.id,'Ficar atrasado e atacar '+cards[c.key].name,()=>{
+  if(id===710500&&!s.Atraso)for(const c of local)option(c.id,'Ficar atrasado e atacar '+creatures.displayName(c),()=>{
    s.Atraso=1;if(!c.exhausted)creatures.setState(c,i)
    g.steps.unshift({type:'counterTest',i,id:c.id})
   })

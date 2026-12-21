@@ -13,7 +13,7 @@ async function create(p,hero){
 }
 const shot=(p,name)=>p.screenshot({path:'artifacts/'+name+'.jpg',quality:90})
 // Só a preparação é semeada. Cada interação subsequente usa a sala via WebSocket.
-function seededRoom(setup,count=1){
+function seededRoom(setup,count=1,expanded=false){
  const db=store('artifacts/playwright.sqlite')
  try{
   const {room,seat,token}=db.enter({a:'create',name:'Aurora'})
@@ -22,7 +22,7 @@ function seededRoom(setup,count=1){
    const {seat,token}=db.enter({a:'join',code,name:'Convidado '+i})
    sessions.push({code,seat,token})
   }
-  db.save(room,setup(apply(room.game,0,{a:'start'})))
+  db.save(room,setup(apply(room.game,0,{a:'start',expanded})))
   return sessions
  }finally{db.close()}
 }
@@ -1148,4 +1148,33 @@ test('Cérebro · Luz Ofuscante com o Livro reserva uma mão e persiste o custo 
  await click(p,'resolve')
  await expect(p.locator('#side')).toContainText('Ações · 1/2')
  expect(log).toEqual([])
+})
+
+test('Reserva · dois assentos veem apenas o verso preparado antes e depois da reconexão',async({browser,baseURL})=>{
+ const sessions=seededRoom(g=>g,2,true)
+ const contexts=await Promise.all(sessions.map(()=>browser.newContext({baseURL,viewport:{width:1366,height:800}})))
+ try{
+  const log=[],[a,b]=await Promise.all(contexts.map(c=>c.newPage()))
+  for(const [i,p] of [a,b].entries()){
+   await errors(p,log);await resume(p,sessions[i]);await p.keyboard.press('n')
+   await expect(p.locator('.monsterList')).toBeVisible()
+  }
+  await expect(b.locator('#reserveName')).toHaveCount(0)
+  await a.locator('#modal summary').filter({hasText:'Reserva das expansões'}).click()
+  await a.selectOption('#reserveName','Morto Assombroso')
+  await a.selectOption('#reserveSpot','Estação Ferroviária')
+  await click(a,'reserve')
+  const checkBack=async p=>{
+   await expect(p.locator('.monsterList')).toContainText('Morto Assombroso')
+   await expect(p.locator('.monsterList')).toContainText('atributos ocultos')
+   await expect(p.locator('.monsterList')).not.toContainText(/Assombro (Lamentador|Berrante|Cacofônico)|undefined|NaN/)
+  }
+  await checkBack(a);await checkBack(b)
+  await b.reload()
+  await expect(b.locator('#side')).toBeVisible()
+  await b.keyboard.press('n')
+  await checkBack(b)
+  await shot(b,'reserva-encoberto')
+  expect(log).toEqual([])
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
 })

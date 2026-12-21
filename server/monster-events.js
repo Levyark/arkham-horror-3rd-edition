@@ -13,7 +13,9 @@ export function monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,r
    .map(h=>({type:'monsterEvent',key:c.key,id:c.id,i,event,kind:h.tipo,spot:c.spot}))
  }
  function enqueue(g,i,c,event,attack){
-  creatures.queue(g,...tasks(i,c,event,attack))
+  const batch=tasks(i,c,event,attack)
+  if(event==='apos_ataque_monstro')(g.steps??=[]).unshift(...batch)
+  else creatures.queue(g,...batch)
  }
  function enter(g,i,c,immediate=false){
   if(!cards[c.key].reserve||c.entered===i)return false
@@ -31,7 +33,7 @@ export function monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,r
    if(!cards[c.key].reserve)continue
    const prior=before.table.find(x=>x.id===c.id)
    if(prior?.engaged!=null&&c.engaged!==prior.engaged)pending.push(...tasks(prior.engaged,c,'ao_desengajar'))
-   if(c.engaged!=null&&c.engaged!==prior?.engaged)enter(g,c.engaged,c)
+   if(c.engaged!=null&&c.engaged!==prior?.engaged&&!g.steps?.some(x=>x.type==='onEngage'&&x.id===c.id))enter(g,c.engaged,c)
    if(c.exhausted&&!prior?.exhausted)pending.push(...tasks(prior?.engaged??g.turn,c,'ao_exaurir'))
   }
   if(pending.length)(g.afterEffects??=[]).push(pending)
