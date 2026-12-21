@@ -1,3 +1,4 @@
+import {settings,artURL,isArtURL,loadData} from './platform.js'
 import {minimal,speed} from './presentation.js'
 import * as T from 'three'
 import {GLTFLoader} from '/GLTFLoader.js'
@@ -36,7 +37,7 @@ export function board(root,C,select,move,loadCard,warn){
  }
  function preview(canvas,spot){previewTarget={canvas,spot,until:performance.now()+2300};render()}
  controls.addEventListener('change',render)
- function quality(){const low=localStorage.quality==='low';renderer.shadowMap.enabled=!low;renderer.setPixelRatio(low?1:Math.min(1.65,devicePixelRatio));resize()}
+ function quality(){const low=settings.quality==='low';renderer.shadowMap.enabled=!low;renderer.setPixelRatio(low?1:Math.min(1.65,devicePixelRatio));resize()}
  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
  function view(mode){
   root.dataset.view=mode
@@ -55,7 +56,7 @@ export function board(root,C,select,move,loadCard,warn){
  const sun=new T.DirectionalLight(0xffedd2,1.58);sun.position.set(-12,35,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:28,bottom:-28,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=4;scene.add(sun)
  const textures=new Map(),loader=new T.TextureLoader()
  function tex(url){if(!textures.has(url)){
-  const t=loader.load(url,()=>{if(url.startsWith('/art/'))el.dataset.loaded=String(1+Number(el.dataset.loaded||0));render()},undefined,()=>warn('Textura indisponível. Use a lista de peças.'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;textures.set(url,t)
+  const t=loader.load(url,()=>{if(isArtURL(url))el.dataset.loaded=String(1+Number(el.dataset.loaded||0));render()},undefined,()=>warn('Textura indisponível. Use a lista de peças.'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;textures.set(url,t)
  }return textures.get(url)}
  const mats=new Map(),shapes=new Map()
  function material(color,url){const k=color+':'+url;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,map:url?tex(url):null,roughness:.88,side:T.DoubleSide,alphaTest:.35}));return mats.get(k)}
@@ -70,8 +71,8 @@ export function board(root,C,select,move,loadCard,warn){
  }
  const models={};const objloader=new OBJLoader()
  for(const tile of C.tiles){
-  const url='/art/'+tile.guid+'.webp';const mat=material(0xffffff,url)
-  models[tile.model]??=objloader.loadAsync('/art/'+tile.model)
+  const url=artURL(tile.guid+'.webp');const mat=material(0xffffff,url)
+  models[tile.model]??=objloader.loadAsync(artURL(tile.model))
   models[tile.model].then(model=>{
    const obj=model.clone();obj.traverse(m=>{if(m.isMesh){m.material=mat;m.receiveShadow=true;m.castShadow=true}})
    obj.rotation.y=tile.angle*Math.PI/180;obj.scale.set(1.15,1,1.15);obj.position.set(tile.x,.03,tile.z);terrain.add(obj);el.dataset.tiles=terrain.children.length;render()
@@ -108,7 +109,7 @@ export function board(root,C,select,move,loadCard,warn){
   if(down){preset='';moving.add(key);wake()}else moving.delete(key)
  }
  function animate(ms,run){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.motion==='off')return run(1)
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||settings.motion==='off')return run(1)
   animations.add({ms:ms/speed()*(minimal()?.52:1),run,start:performance.now()});wake()
  }
  const unstable=new T.Group();scene.add(unstable)
@@ -196,7 +197,7 @@ export function board(root,C,select,move,loadCard,warn){
    }
    lastStats.set(p.hero,{delay:p.stats.Atraso,mind:p.stats.Sanidade,seq:g.roll?.sequence})
   }
-  if(localStorage.figures==='off')selector.hidden=true
+  if(settings.figures==='off')selector.hidden=true
   const changed=game?.revision!==g.revision
   seat=me;game={revision:g.revision,question:g.question,auto:g.auto}
   routes=g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]
@@ -223,7 +224,7 @@ export function board(root,C,select,move,loadCard,warn){
     }
     const palette={Oculto:0x9e874d,Perdição:0x9a3542,Pista:0x59c99b,Anomalia:0x795195,Terror:0xa96135,Vermelho:0xd22a37,Azul:0x5386ca,Verde:0x56ad65,Branco:0xfdfbf1}
     mesh(obj,shape('CylinderGeometry',.61,.65,.18,32),material(palette[entry.type]),.11)
-    if(C.icons[entry.type])mesh(obj,shape('CircleGeometry',.6,40),material(0xffffff,'/art/'+C.icons[entry.type]),.21).rotation.x=-Math.PI/2
+    if(C.icons[entry.type])mesh(obj,shape('CircleGeometry',.6,40),material(0xffffff,artURL(C.icons[entry.type])),.21).rotation.x=-Math.PI/2
    }else{
     const before=places?.get(entry.key)
     if(places&&!before){
@@ -238,7 +239,7 @@ export function board(root,C,select,move,loadCard,warn){
     const hero=!!entry.hero,h=C.people[entry.hero]
     const useSheet=hero&&h.portrait===h.faces[0].image
     const stand=hero&&(useSheet?h.portrait:(h.expansion==='Mod'?h.identity:h.id)+'-stand.webp')
-    const front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,'/art/'+stand):material(0xb34131),1.65)
+    const front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,artURL(stand)):material(0xb34131),1.65)
     if(useSheet){
      front.material.map.offset.x=.425
      front.material.map.repeat.x=.575
@@ -255,7 +256,7 @@ export function board(root,C,select,move,loadCard,warn){
  }
  // Uma única ficha por identidade na mesa. O mesmo grafo e esqueleto
  // são religados à base quando a distribuição das peças muda.
- const available=fetch('/figures.json').then(r=>r.json()).catch(()=>[])
+ const available=loadData('figures').catch(()=>[])
  const figures=new Map(),glb=new GLTFLoader(),playing=new Map(),lastStats=new Map()
  const selector=document.createElement('select')
  selector.setAttribute('aria-label','Animação da miniatura');selector.id='motionClip';selector.hidden=true
@@ -276,7 +277,7 @@ export function board(root,C,select,move,loadCard,warn){
  }
  selector.onchange=()=>{if(inspected)play(inspected,selector.value,['idle','Respiracao_local'].includes(selector.value))}
  function model(id){
-  if(!figures.has(id))figures.set(id,available.then(ids=>ids.includes(id+'-anim')?glb.loadAsync('/art/'+id+'-anim.glb').catch(()=>glb.loadAsync('/art/'+id+'.glb')):glb.loadAsync('/art/'+id+'.glb')).then(({scene:figure,animations})=>{
+  if(!figures.has(id))figures.set(id,available.then(ids=>ids.includes(id+'-anim')?glb.loadAsync(artURL(id+'-anim.glb')).catch(()=>glb.loadAsync(artURL(id+'.glb'))):glb.loadAsync(artURL(id+'.glb'))).then(({scene:figure,animations})=>{
    figure.updateMatrixWorld(true)
    const bounds=new T.Box3().setFromObject(figure,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
    if(!size.y||!Number.isFinite(size.y))throw Error('escala')
@@ -293,7 +294,7 @@ export function board(root,C,select,move,loadCard,warn){
  let idleTimer,figureVersion=0
  async function placeFigure(obj,stand,id){
   const version=figureVersion
-  if(localStorage.figures==='off'||!(await available).includes(id))return
+  if(settings.figures==='off'||!(await available).includes(id))return
   const m=await model(id)
   if(!m||version!==figureVersion||obj.parent!==pieces)return
   obj.remove(stand);obj.add(m.figure);el.dataset.model=id

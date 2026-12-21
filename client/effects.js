@@ -1,3 +1,4 @@
+import {settings} from './platform.js'
 const $=id=>document.getElementById(id)
 export const keys={r:'dice',b:'decks',m:'myth',c:'library',f:'actions',e:'resources',t:'tokens',n:'monsters',x:'codex',i:'unstable',h:'shortcuts','?':'shortcuts',v:'injury'}
 const labels={dice:'Rolar dados',decks:'Baralhos',myth:'Mito',library:'Compêndio',actions:'Ações',resources:'Recursos e efeitos',tokens:'Peças',monsters:'Monstros',codex:'Códice',unstable:'Espaço instável',shortcuts:'Atalhos',injury:'Dano e horror'}
@@ -154,7 +155,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
 }
 
 let audio
-export const soundOn=()=>localStorage.arkhamSound!=='off'
+export const soundOn=()=>settings.arkhamSound!=='off'
 function initAudio(){
  if(!soundOn()||!window.AudioContext)return
  audio??=new AudioContext()

@@ -1,3 +1,4 @@
+import {resourcePath} from './paths.js'
 import {funds,favors} from './funds.js'
 import {reckoning} from './reckoning.js'
 import {newspapers} from './headlines.js'
@@ -19,12 +20,12 @@ import {statuses} from './status.js'
 import {chapter,ending} from './scenario.js'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
 import {readFileSync,existsSync} from 'node:fs'
-const read=name=>JSON.parse(readFileSync(`private/${name}.json`,'utf8'))
+const read=name=>JSON.parse(readFileSync(resourcePath(`private/${name}.json`),'utf8'))
 export const catalog=read('catalog')
 const {people,spots,locs,labels,myth,adjacent}=catalog
 const {cards,decks}=read('game')
 // A mesa continua utilizável em uma instalação sem a biblioteca de estudo.
-if(existsSync('private/manchetes.json')){
+if(existsSync(resourcePath('private/manchetes.json'))){
  const titles=read('manchetes')
  for(const key of decks.manchetes)cards[key].name=titles[cards[key].tts]||cards[key].name
 }
@@ -59,8 +60,10 @@ const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
 // outra carta para #2 e #3. Preservamos a posição, o id e o lado em jogo.
+export const saveSchema=2
 export function migrate(g){
- if(g.schema>=2)return g
+ check(g.schema==null||Number.isInteger(g.schema)&&g.schema>=0&&g.schema<=saveSchema,'Versão de partida incompatível. O arquivo foi preservado.')
+ if(g.schema===saveSchema)return g
  if(g.table){
   const [two,three]=['2','3'].map(n=>decks.arquivo.find(k=>cards[k].name===n))
   const swap=k=>k===two?three:k===three?two:k
@@ -69,14 +72,14 @@ export function migrate(g){
   g.epicenter??=g.tokens.find(t=>t.chapter===4&&t.type==='Vermelho')?.spot??null
   g.retired=[];g.test=null;g.ending=null
  }
- g.schema=2
+ g.schema=saveSchema
  return g
 }
 export function check(ok,message='Operação indisponível'){if(!ok)throw new Error(message)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const id=()=>randomBytes(10).toString('hex')
 const stats=['Vida','Sanidade','Dinheiro','Espólios','Pistas','Atraso']
-export function lobby(code){return {schema:2,code,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}}
+export function lobby(code){return {schema:saveSchema,code,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}}
 export function join(g,name){
  check(g.status==='lobby'&&g.players.length<6,'Partida iniciada ou sala cheia')
  check(typeof name==='string'&&name.trim()&&name.length<=30,'Digite seu nome')

@@ -1,6 +1,7 @@
-const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.motion==='off'
-export const speed=()=>Number(localStorage.speed)||1
-export const minimal=()=>reduce()||localStorage.motion==='reduced'||localStorage.quality==='low'
+import {settings} from './platform.js'
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||settings.motion==='off'
+export const speed=()=>Number(settings.speed)||1
+export const minimal=()=>reduce()||settings.motion==='reduced'||settings.quality==='low'
 const pips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]]
 export function dice(r,can=true){
  return r.dice.map((n,j)=>{

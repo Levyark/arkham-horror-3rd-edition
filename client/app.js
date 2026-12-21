@@ -1,22 +1,23 @@
+import {settings,connectTable,sessions as vault,remember,artURL,loadData,invitation} from './platform.js'
 import {changes,dice,deal,rollAnimation,speed} from './presentation.js'
 import {effects,keys,shortcuts,sound,soundOn} from './effects.js'
 import {guide} from './turn.js'
 import {board,colors} from './board.js'
 const $=id=>document.getElementById(id),app=$('app'),modal=$('modal')
-const C=await fetch('/catalog.json').then(r=>r.json()),heroes=Object.keys(C.people),phases=['Ação','Monstros','Encontros','Mito']
+const C=await loadData('catalog'),heroes=Object.keys(C.people),phases=['Ação','Monstros','Encontros','Mito']
 C.assets['Método Científico']=C.assets['Princípio Esotérico'].reverse
 C.assets['O Observador']={...C.assets['O Observador'].reverse,reverse:C.assets['O Observador']}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const btn=(cmd,label,v='',cl='')=>`<button class="${cl}" data-cmd="${cmd}" data-v="${esc(v)}">${label}</button>`
 const options=(entries,value)=>entries.map(([k,label])=>`<option value="${esc(k)}" ${k==value?'selected':''}>${esc(label)}</option>`).join('')
 const opts=(list,v)=>options(list.map(x=>[x,x]),v)
-const img=(file,cl='')=>`<img class="${cl}" loading="lazy" src="/art/${encodeURIComponent(file)}" alt="">`
-const vault=()=>JSON.parse(localStorage.rooms||'{}'),own=()=>g.players[me],host=()=>me===0,hero=()=>C.people[own().hero]
+const img=(file,cl='')=>`<img class="${cl}" loading="lazy" src="${artURL(file)}" alt="">`
+const own=()=>g.players[me],host=()=>me===0,hero=()=>C.people[own().hero]
 const title='<div class="wordmark">ARKHAM <span>HORROR</span></div>'
-let ws,g={},me,session,scene,noticeTimer,roomTab='log',panel='',arg='',tab='Minha mão',deck='itens',spot,skill='Força',mod=0,rules,filter='Tudo',query='',editPlayer,tokenKind='Perdição'
+let channel,retry,g={},me,session,scene,noticeTimer,roomTab='log',panel='',arg='',tab='Minha mão',deck='itens',spot,skill='Força',mod=0,rules,filter='Tudo',query='',editPlayer,tokenKind='Perdição'
 let clockBase=0
 function showTime(){
- const t=Math.floor(((g.elapsed||0)+(g.status==='game'&&ws?.readyState===1?performance.now()-clockBase:0))/1000)
+ const t=Math.floor(((g.elapsed||0)+(g.status==='game'&&channel?.connected?performance.now()-clockBase:0))/1000)
  const value=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
  document.querySelectorAll('[data-clock]').forEach(el=>el.textContent=value)
 }
@@ -32,7 +33,7 @@ function timeline(){
 }
 function dashboard(p,h){
  const focused=Object.entries(h.skills).map(([k,v])=>`<span title="${k} · base ${v} · atual ${g.skills[k]}" class="${p.focus.includes(k)?'focused':''}">${ui.badge(k)}${g.skills[k]}</span>`).join('')
- return `<details id="profile" ${localStorage.profile==='open'?'open':''}><summary>Concentrações ${p.focus.length}/${g.focusLimit===99?'∞':g.focusLimit}</summary>
+ return `<details id="profile" ${settings.profile==='open'?'open':''}><summary>Concentrações ${p.focus.length}/${g.focusLimit===99?'∞':g.focusLimit}</summary>
  <div class="skillbar">${focused}</div><p>${esc(p.focus.join(' · ')||'Sem concentração')}</p>
  <small>${h.health-p.stats.Vida} dano · ${h.sanity-p.stats.Sanidade} horror · ${g.moveLimit} espaços grátis</small>
  <p>${esc(h.ability)}</p>${btn('open','Habilidades e bens','resources')}</details>
@@ -69,26 +70,25 @@ const fx=effects(C,{btn,esc,options,opts,img,cardImage:(...args)=>cardImage(...a
 const ui=guide(C,{btn,esc,options,opts,img,cardButton,fx})
 const pending=new Map(),pics=new Map()
 function warn(t){(modal.open?modal:document.body).append($('notice'));$('notice').textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',4600)}
-function send(a,data={}){if(ws?.readyState!==1)return warn('Sem conexão com a mesa');ws.send(JSON.stringify({a,...data}))}
+function send(a,data={}){if(!channel?.send({a,...data}))warn('Sem conexão com a mesa')}
 function connect(data){
- if(ws){ws.onclose=null;ws.close()}
- const sock=ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/mesa`)
- sock.onopen=()=>send(data.a,data)
- sock.onmessage=({data})=>{
-  const m=JSON.parse(data)
+ channel?.close()
+ clearTimeout(retry)
+ channel=connectTable(data,m=>{
   if(m.review){review={...m.review,command:m.command,preview:m.preview,from:[panel,arg]};open('review');return}
   if(m.plan){
    if(m.request===request&&draft){Object.assign(draft,{requestPending:false,plan:m.plan,revision:m.revision});if(panel==='plan')refresh();else open('plan')}
    return
   }
-  if(m.error){if(draft)draft.requestPending=false;warn(m.error);if(!session)sock.close();return}
-  if(m.welcome){session=m.welcome;me=session.seat;g={};const saves=vault();saves[session.code]={...session,name:localStorage.player};localStorage.rooms=JSON.stringify(saves);history.replaceState(null,'','#'+session.code);close();return}
+  if(m.error){if(draft)draft.requestPending=false;warn(m.error);if(!session)channel.close();return}
+  if(m.welcome){session=m.welcome;me=session.seat;g={};remember(session);close();return}
   if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/'+(m.png?'png':'webp')+';base64,'+m.data:'';if(url)pics.set(k,url);else warn('Imagem indisponível. A carta continua na mesa.');pending.get(k)?.(url);pending.delete(k);return}
   if(m.reset){g={};close();back=null;draft=null;request++;pics.clear()}
   const prev={...g}
   if(m.patch.elapsed!=null)clockBase=performance.now()
   const seen=g.table?.map(c=>c.id),oldTest=g.test,previous=g.status
   const oldQuestion=g.question,oldBurst=g.burst,oldTokens=g.tokens,oldTop=g.eventTop,prevCards=g.table
+  for(const key of m.removed||[])delete g[key]
   Object.assign(g,m.patch)
   if(g.table){g.resources??=[];g.actionLimit??=own().limit??2;g.focusLimit??=hero().focusLimit}
   const hadModal=modal.open
@@ -107,7 +107,7 @@ function connect(data){
    sound(type||(m.patch.roll?'dice':shown||top?'card':''))
    if(shown||top){
     const card=shown||g.eventTop
-    if(card&&localStorage.motion!=='reduced'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.motion!=='off')
+    if(card&&settings.motion!=='reduced'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&settings.motion!=='off')
      for(const el of document.querySelectorAll('[data-card="'+card.id+'"]'))el.animate([{transform:'perspective(700px) translateY(-16px) rotateY(88deg)'},{transform:'none'}],{duration:410/speed(),easing:'ease-out'})
    }
    if(type&&modal.open&&!g.question){
@@ -140,11 +140,11 @@ function connect(data){
   if(previous==='lobby'&&g.table)deal()
   if(m.patch.roll)rollAnimation(g.roll)
   if(previous==='game'&&g.status!=='game')open('codex')
- }
- sock.onclose=()=>{
+ },()=>{
   for(const done of pending.values())done('');pending.clear()
-  if(session){warn('Reconectando à mesa…');setTimeout(()=>connect({a:'resume',...session}),1200)}else if(!sock.protocol)warn('Não foi possível acessar a sala. Confira o código e a conexão.')
- }
+  if(session){warn('Reconectando à mesa…');retry=setTimeout(()=>connect({a:'resume',...session}),1200)}
+  else warn('Não foi possível acessar a sala. Confira o código e a conexão.')
+ })
 }
 function picture(c){
  const k=c.id+c.side;if(pics.has(k))return Promise.resolve(pics.get(k))
@@ -198,8 +198,8 @@ function render(){
    }
    button.title=r.hint
   }
-  for(const id of ['side','tray'])document.querySelector('.game').classList.toggle('hide-'+id,localStorage['fold-'+id]==='yes')
-  $('profile').ontoggle=()=>{if($('profile'))localStorage.profile=$('profile').open?'open':'closed'}
+  for(const id of ['side','tray'])document.querySelector('.game').classList.toggle('hide-'+id,settings['fold-'+id]==='yes')
+  $('profile').ontoggle=()=>{if($('profile'))settings.profile=$('profile').open?'open':'closed'}
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
@@ -298,7 +298,7 @@ const eventsTools=()=>`<div class="row">${btn('event','Espalhar perdição','doo
 function book(){
  const entries=[...Object.values(C.people).map(h=>[h.name,'Investigadores',h.faces.map(f=>f.text).join('\n'),'sheet',h.id]),...Object.values(C.assets).map(b=>[b.name,'Bens',b.text,'asset',b.name]),...C.myth.map(m=>[m.name,'Mito',m.text]),...Object.entries(C.locs).map(([k,l])=>[C.labels[k],'Locais',l.join(' · ')]),...(g.table||[]).map(c=>[c.name,'Em jogo',C.labels[c.deck],'card',c.id]),...(rules?.pages||[]).map(p=>[p.name,'Manuais',p.text,'pdf',p]),...(rules?.glossary||[]).map(t=>[t.term,'Glossário',t.definition])]
  const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- return entries.filter(e=>(filter==='Tudo'||filter===e[1])&&norm(e.slice(0,3).join(' ')).includes(norm(query))).map(([name,kind,text,cmd,v])=>`<details><summary>${esc(name)} <small>${kind}</small></summary>${cmd==='pdf'?`<a href="/art/${v.pdf}.pdf#page=${v.page}" target="_blank">${esc(v.book)} · p. ${v.page}</a>`:cmd?btn(cmd,'Inspecionar',v):''}<p class="prose">${esc(text)}</p></details>`).join('')||'Nenhum resultado.'
+ return entries.filter(e=>(filter==='Tudo'||filter===e[1])&&norm(e.slice(0,3).join(' ')).includes(norm(query))).map(([name,kind,text,cmd,v])=>`<details><summary>${esc(name)} <small>${kind}</small></summary>${cmd==='pdf'?`<a href="${artURL(v.pdf+'.pdf')}#page=${v.page}" target="_blank">${esc(v.book)} · p. ${v.page}</a>`:cmd?btn(cmd,'Inspecionar',v):''}<p class="prose">${esc(text)}</p></details>`).join('')||'Nenhum resultado.'
 }
 function rumorPanel(){
  const r=g.rumor
@@ -338,9 +338,9 @@ function content(){
  case 'injury':return fx.injury()
  case 'shortcuts':return shortcuts()
  case 'unstable':return ['Espaço instável',`<div class="reader">${g.eventTop?cardImage(g.eventTop,'read'):'<p>Sem eventos descartados. O espaço instável volta ao local inicial.</p>'}<div><small>${esc(g.unstableArea)}</small><h3>${esc(g.unstable.join(' · '))}</h3><p>${g.discard.eventos} evento(s) no descarte</p>${btn('center','Centralizar',g.unstable[0],'primary')}${g.eventTop?btn('zoom','Ampliar'):''}</div></div>`]
- case 'create':case 'join':return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(localStorage.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:'<label>Cenário<select><option>Azathoth se Aproxima</option></select></label>'}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
+ case 'create':case 'join':return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(settings.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:'<label>Cenário<select><option>Azathoth se Aproxima</option></select></label>'}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
  case 'resume':return ['Continuar partida',Object.entries(vault()).reverse().map(([code,x])=>btn('resume',`Sala ${code} · ${esc(x.name)}`,code,'wide')).join('')||'Ainda não há salas neste navegador.']
- case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.</p>${btn('open','Atalhos','shortcuts')} ${btn('sound',soundOn()?'Som ligado':'Som desligado')} <label>Miniaturas<select id="figures">${options([['on','Modelo 3D quando disponível'],['off','Peça de papel']],localStorage.figures||'on')}</select></label><label>Animações<select id="motion">${options([['on','Completas'],['reduced','Reduzidas'],['off','Desativadas']],localStorage.motion||'on')}</select></label><label>Velocidade<select id="speed">${options([[.65,'0,65×'],[1,'Normal'],[1.5,'1,5×'],[2,'2×']],speed())}</select></label>`]
+ case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.</p>${btn('open','Atalhos','shortcuts')} ${btn('sound',soundOn()?'Som ligado':'Som desligado')} <label>Miniaturas<select id="figures">${options([['on','Modelo 3D quando disponível'],['off','Peça de papel']],settings.figures||'on')}</select></label><label>Animações<select id="motion">${options([['on','Completas'],['reduced','Reduzidas'],['off','Desativadas']],settings.motion||'on')}</select></label><label>Velocidade<select id="speed">${options([[.65,'0,65×'],[1,'Normal'],[1.5,'1,5×'],[2,'2×']],speed())}</select></label>`]
  case 'credits':return ['Créditos',`<p>Projeto experimental privado e não oficial. Arkham Horror, arte, textos e componentes pertencem aos respectivos titulares. Fantasy Flight Games e Galápagos. Design da terceira edição de Nikki Valens.</p><p>Mod brasileiro de Levyark · versão 1.1 v8. Acervo do Projeto Arkham. Motor web com Three.js e ws.</p>`]
  case 'heroes':return ['Investigadores',heroGrid()]
  case 'sheet':{const h=C.people[arg];return [h.name,h.faces.map(f=>img(f.image,'wide')).join('')+h.assets.filter(n=>C.assets[n]).map(n=>btn('asset',esc(n),n)).join(' ')]}
@@ -356,7 +356,7 @@ function content(){
  }
  case 'chat':return ['Conversa',chatForm+events(g.chat)]
  case 'notes':return ['Diário da mesa',`<textarea id="notes" rows="12" maxlength="3000" placeholder="Efeitos ativos, correções e decisões da mesa">${esc(g.notes)}</textarea>${btn('notes','Registrar','','primary')}`]
- case 'library':if(!rules)fetch('/rules.json').then(r=>r.json()).then(data=>{rules=data;if($('results'))$('results').innerHTML=book()});return ['Compêndio',`<div class="row"><input id="query" autofocus placeholder="Pesquisar regras, cartas e locais" value="${esc(query)}"><select id="filter">${opts(['Tudo','Investigadores','Bens','Locais','Em jogo','Mito','Manuais','Glossário'],filter)}</select></div><div id="results">${book()}</div>`]
+ case 'library':if(!rules)loadData('rules').then(data=>{rules=data;if($('results'))$('results').innerHTML=book()});return ['Compêndio',`<div class="row"><input id="query" autofocus placeholder="Pesquisar regras, cartas e locais" value="${esc(query)}"><select id="filter">${opts(['Tudo','Investigadores','Bens','Locais','Em jogo','Mito','Manuais','Glossário'],filter)}</select></div><div id="results">${book()}</div>`]
  case 'admin':return ['Sala '+g.code,`<div class="row">${btn('invite','Copiar convite')}${btn('save','Salvar agora')}${btn('open','Partida e histórico','timeline')}${btn('open','Configurações','config')}${btn('leave','Sair para o menu')}</div><div class="row">${avatars()}</div><p>${g.auto?'Automação parcial. Mito, pistas, perdição e anomalias com regras básicas.':'Modo manual. Ajuste a mesa e resolva os efeitos do Mito pelas cartas.'} O anfitrião pode clicar em um jogador para corrigir o turno ou a ficha.</p>${host()?`<div class="row">${btn('mode',g.auto?'Usar modo manual':'Ativar automação parcial')}${btn('phase','Avançar fase')}${g.status==='game'?btn('finish','Vitória','Vitória')+btn('finish','Derrota','Derrota'):btn('finish','Retomar','game')}</div>`:''}`]
  case 'player':{const p=g.players[arg];return [esc(p.name),`${btn('sheet',C.people[p.hero].name,p.hero)} ${g.table?btn('piece','Mover','p'+arg):''}<p>${g.online.includes(+arg)?'Conectado':'Desconectado'} · ${arg==g.leader?'Líder':'Investigador'}</p>${g.table?counters(p.stats,arg):''}${host()?`<div class="row">${btn('leader','Definir líder',arg)}${g.table?btn('turn','Passar a vez',arg):''}</div>`:''}${g.table&&(host()||p.defeated&&me==arg)?replaceControls(p):''}`]}
  case 'piece':return piece(arg)
@@ -391,7 +391,7 @@ modal.addEventListener('cancel',()=>{document.body.append($('notice'));panel='';
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}})
 document.addEventListener('submit',e=>{
  e.preventDefault();if(e.target.id==='connect'){
-  const name=$('name').value.trim(),code=$('code')?.value.trim().toUpperCase().split('#').at(-1);localStorage.player=name
+  const name=$('name').value.trim(),code=$('code')?.value.trim().toUpperCase().split('#').at(-1);settings.player=name
   if(code&&vault()[code])resume(code);else connect({a:panel,name,code})
  }else if(e.target.id==='chatForm'){send('chat',{text:$('message').value});$('message').value=''}
 })
@@ -404,7 +404,7 @@ document.addEventListener('change',e=>{
   draft.requestPending=true
   send('preview',{command:draft.command,request:++request})
  }
- if(['motion','speed','figures'].includes(id)){localStorage[id]=value;if(id==='figures')scene?.rebuild(g);scene?.idle()}
+ if(['motion','speed','figures'].includes(id)){settings[id]=value;if(id==='figures')scene?.rebuild(g);scene?.idle()}
  if(e.target.matches('.melody input'))$('amount').value=Math.min(+$('amount').value,Math.max(0,g.roll.hits-modal.querySelectorAll('.melody input:checked').length))
  if(id==='replace'&&$('newChoice'))$('newChoice').innerHTML=options(C.people[value].choices.map((n,i)=>[i,n.join(' + ')||'Sem o bem opcional']))
  if(id==='deck'){deck=value;refresh()}if(id==='filter'){filter=value;$('results').innerHTML=book()}if(id==='skill'){skill=value;mod=skill==='Livre'?1:0;if(panel==='card')$('mod').value=0;else refresh()}if(id==='place')spot=value;if(id==='type')tokenKind=value
@@ -433,7 +433,7 @@ document.addEventListener('click',async e=>{
   return (r.preview?prepare:send)(cmd,{...data,expected:r.revision,confirmRule:true})
  }
  case 'showMoves':close();scene?.showMoves();return warn('Arraste sua miniatura · verde grátis, dourado pago.')
- case 'fold':localStorage['fold-'+v]=localStorage['fold-'+v]==='yes'?'no':'yes';render();showTime();return
+ case 'fold':settings['fold-'+v]=settings['fold-'+v]==='yes'?'no':'yes';render();showTime();return
  case 'undo':{
   const q=g.undo
   if(q&&confirm('Desfazer “'+q.label+'”?'+(q.sensitive?' A informação já revelada continuará conhecida. Confirme apenas se a mesa concordar.':'')))send('undo',{expected:g.revision,step:q.revision,confirm:true})
@@ -480,8 +480,8 @@ document.addEventListener('click',async e=>{
  case 'exchange':return send(a,{player:+$('partner').value.replace(/^a/,''),ally:$('partner').value.startsWith('a'),damage:+$('transferD').value,horror:+$('transferH').value})
  case 'passBonus':return send(a)
  case 'passAstral':case 'endRoll':return send(a)
- case 'sound':localStorage.arkhamSound=soundOn()?'off':'on';refresh();return
- case 'motion':localStorage.motion=localStorage.motion==='off'?'on':'off';refresh();return
+ case 'sound':settings.arkhamSound=soundOn()?'off':'on';refresh();return
+ case 'motion':settings.motion=settings.motion==='off'?'on':'off';refresh();return
  case 'open':return open(v)
  case 'injury':send('injury',{damage:+$('damage').value,horror:+$('horror').value,direct:fx.collect().direct});return close()
  case 'pick':return send('answer',{nonce:g.question.nonce,value:g.question.options[+v][0]})
@@ -499,8 +499,8 @@ document.addEventListener('click',async e=>{
  case 'leave':return location.replace(location.pathname+'?menu')
  case 'resume':return resume(v)
  case 'sheet':case 'asset':case 'player':case 'piece':case 'card':return open(a,v)
- case 'invite':{const link=location.origin+'/#'+g.code;try{await navigator.clipboard.writeText(link);warn('Convite copiado')}catch{prompt('Convite',link)}return}
- case 'quality':localStorage.quality=v;scene?.quality();return warn('Qualidade atualizada')
+ case 'invite':{const link=invitation(g.code);try{await navigator.clipboard.writeText(link);warn('Convite copiado')}catch{prompt('Convite',link)}return}
+ case 'quality':settings.quality=v;scene?.quality();return warn('Qualidade atualizada')
  case 'full':return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>warn('Tela cheia indisponível'))
  case 'start':return send(a,{expanded:!!$('expanded')?.checked})
  case 'choose':return send('hero',{hero:v})

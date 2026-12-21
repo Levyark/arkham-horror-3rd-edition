@@ -1,7 +1,8 @@
+import {resourcePath} from './paths.js'
 // Projeção em memória. Nunca alteramos o catálogo importado, os arquivos do mod ou
 // as pilhas de salas existentes. Só as fichas e os bens iniciais têm uma URL pública.
 import {existsSync,readFileSync} from 'node:fs'
-const root='private/biblioteca/'
+const root=resourcePath('private/biblioteca')+'/'
 const read=name=>JSON.parse(readFileSync(root+name+'.json','utf8'))
 export const installed=['biblioteca','habilidades','encontros','mundo'].every(n=>existsSync(root+n+'.json'))
 export const skills=installed?read('habilidades'):{cartas:{},habilidades:{}}
@@ -9,7 +10,7 @@ export const world=installed?read('mundo'):{monstros:{},condicoes:{},manchetes:{
 export const scripts=installed?read('encontros').cartas:{}
 export const publicArt=new Map()
 const images=new Map()
-export const cardFile=file=>images.get(file)||'private/cards/'+file
+export const cardFile=file=>images.get(file)||resourcePath('private/cards/'+file)
 const printed=Object.values(skills.cartas)
 const lookup=(kind,name)=>printed.find(x=>x.tipo_carta===kind&&x.nome===name)?.tts
 const heroes=[

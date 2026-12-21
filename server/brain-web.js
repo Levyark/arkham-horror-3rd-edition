@@ -1,8 +1,9 @@
+import {resourcePath} from './paths.js'
 // O cérebro planeja. A transação Web aplica o plano uma única vez no estado da sala.
 import {existsSync} from 'node:fs'
 import {installed,world,skills} from './library.js'
 const present=name=>existsSync(new URL('./'+name+'.js',import.meta.url))
-const current=installed&&existsSync('private/biblioteca/orquestrador.json')&&existsSync('private/biblioteca/codice.json')&&
+const current=installed&&existsSync(resourcePath('private/biblioteca/orquestrador.json'))&&existsSync(resourcePath('private/biblioteca/codice.json'))&&
  ['orchestrator','abilities_engine','world_engine','encounters_engine','codex'].every(present)
 const api=current?await import('./orchestrator.js'):null
 export const brain=api?.resumoCoberturaTotal?.().versao>=11?api:null
