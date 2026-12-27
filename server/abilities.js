@@ -4,6 +4,7 @@ import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects
 import {randomInt} from './random.js'
 import {skills,world} from './library.js'
 import {monsterOps} from './brain-web.js'
+import {onMonsterDefeated} from './scenario.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
 export function abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend,remove,draw,put,shuffle}){
@@ -83,9 +84,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(c.conditionMonster){
    const pile=g.piles[cards[c.key].deck]
    pile.splice(randomInt(pile.length+1),0,c.key)
-  }else if(!cards[c.key].reserve)g.piles.monstros.unshift(c.key)
+  }else{
+   const scenRes=onMonsterDefeated(g,i,c,cards,{put,shuffle,creatures,draw})
+   if(!scenRes.removeFromPlay&&!cards[c.key].reserve)g.piles.monstros.unshift(c.key)
+  }
   creatures.events.enqueue(g,i,c,'apos_derrotar',attack)
-  if(c.engaged===i)for(const other of creatures.engaged(g,i))creatures.events.enqueue(g,i,other,'apos_derrotar_outro_monstro')
+  for(const other of creatures.engaged(g,i))creatures.events.enqueue(g,i,other,'apos_derrotar_outro_monstro')
   emit(g,i,'defeat')
   const traits=world.monstros[cards[c.key].tts]?.atributos_lista||[]
   for(const id of [43800,44600])if(list(g,i,false).some(r=>r.tts===id)){
@@ -126,7 +130,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   return true
  }
- function area(g,i){return spots[kit.location(g,i)][2]}
+ function area(g,i){return creatures.map(g).spots[kit.location(g,i)][2]}
  const countDoom=(g,i)=>g.tokens.filter(t=>t.type==='Perdição'&&t.spot===kit.location(g,i)).length
  function value(g,i,r){
   const p=g.players[i]
@@ -227,7 +231,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function targets(g,i,r){
   const p=g.players[i]
-  return creatures.monsters(g).filter(c=>['hunt','lure'].includes(r.op)||!creatures.info(g,c).locked&&(r.op==='bind'||r.op==='banish')||!['bind','banish'].includes(r.op)&&(c.spot===p.spot||r.op==='wither'&&adjacent?.[p.spot]?.includes(c.spot)))
+  return creatures.monsters(g).filter(c=>['hunt','lure'].includes(r.op)||!creatures.info(g,c).locked&&(r.op==='bind'||r.op==='banish')||!['bind','banish'].includes(r.op)&&(c.spot===p.spot||r.op==='wither'&&creatures.map(g).adjacent?.[p.spot]?.includes(c.spot)))
  }
  function talents(g,i){return kit.talent(g,i).map(r=>({...r,available:canUse(g,i,r)}))}
  function view(g,i){
@@ -263,7 +267,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   check(!explicit||m.selected.every(id=>selected.includes(id))&&new Set(m.selected).size===m.selected.length,'Seleção incompatível com o teste.')
   check(hands<=capacity,'Limite de mãos excedido.')
   if(names.includes('Chave Inglesa')&&hands===1){bonus+=2;names.push('Mão livre +2')}
-  if(p.studyActive&&g.turn===i&&g.phase===0){bonus+=p.studyActive;names.push('Enciclopédia +'+p.studyActive)}
+  const study=(p.study||0)+(p.studyActive||0)
+  if(study){bonus+=study;names.push('Enciclopédia +'+study)}
   if(['Conhecimento','Observação'].includes(skill)&&p.focus.length>=kit.focusLimit(g,i)&&kit.has(g,i,'Mente Analítica')){bonus++;names.push('Mente Analítica')}
   const threshold=p.hero==='rex-murphy'||p.condition==='Amaldiçoado'?6:p.condition==='Abençoado'||kit.has(g,i,'Benção Sombria')?4:5
   const faces=p.hero==='nathaniel-cho'?(p.assets.includes('Derrotado')?[2,6]:[2,4,6]):undefined
@@ -296,7 +301,12 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     if(source.op==='smoke')creatures.queue(g,losses(i,0,1,source.name))
    }
   }
-  const l=skill==='Livre'||!g.auto?{selected:[],hands:0,bonus:0,used:[],context,threshold:5}:prepare(g,i,skill,context,m,spell)
+  const raw=context==='Carta 57'
+  const l=skill==='Livre'||!g.auto?{selected:[],hands:0,bonus:0,used:[],context,threshold:5,names:[]}:prepare(g,i,skill,context,m,spell)
+  if(raw&&g.auto){
+   l.threshold=p.condition==='Abençoado'?4:p.condition==='Amaldiçoado'?6:5
+   l.names=p.condition?[p.condition]:[]
+  }
   const base=skill==='Livre'?0:kit.skill(g,i,skill)
   const walker=skill!=='Livre'&&kit.walking(g,i)
   if(walker){mod--;l.names.push('Andarilho · −1 dado em '+walker.encounter)}
@@ -306,6 +316,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(g.table.some(c=>c.owner===i&&c.penalty===skill)){mod--;l.names.push('Assustado · −1 dado')}
   check(Number.isInteger(base)&&Number.isInteger(mod))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
+  if(skill!=='Livre'&&g.auto&&(p.study||p.studyActive)){p.study=0;p.studyActive=0}
   delete l.options
   g.liveRoll=l
   g.roll={i,skill,dice:dice(base+mod+l.bonus),mod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
@@ -314,7 +325,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   score(g)
  }
  function finishRoll(g,i){
-  if(!g.liveRoll||g.roll.skill==='Livre')return
+  if(!g.liveRoll||g.roll.skill==='Livre'&&g.test?.name!=='Carta 57')return
   if(g.liveRoll.bookPenalty&&!g.roll.hits)creatures.queue(g,losses(i,0,g.liveRoll.bookPenalty,'Livro das Sombras',{noShield:true}))
   if(kit.has(g,i,'O Observador')){
    check(g.liveRoll.used.includes('base:O Observador')||!g.roll.dice.some(n=>n+g.roll.adjust>=g.roll.threshold),'O Observador exige rerrolar um sucesso.')
@@ -431,7 +442,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const loot=m.loot??0
   check(loot<=r.cost)
   spendLoot(g,i,loot)
-  const cost=r.cost-loot,agnes=p.hero==='agnes-baker',blood=agnes&&m.blood
+  const cost=r.cost-loot,agnes=p.hero==='agnes-baker',blood=agnes&&!!m.blood&&cost>0
   if(m.book){
    const book=list(g,i,false).find(x=>x.tts===89500&&!x.spent)
    check(book&&cost>0&&!blood,'O Livro exige horror a pagar e só pode ser usado uma vez por rodada.')

@@ -14,10 +14,10 @@ export function store(path){
   tick(room,game,!!room.clients?.size)
   write.run(game.code,JSON.stringify({game,keys:room.keys}),Date.now());room.game=game
  }
- function enter({a,code,name,token}){
+ function enter({a,code,name,token,scenario}){
   let room,seat
   if(a==='create'){
-   do{code=randomBytes(5).toString('hex').toUpperCase()}while(find.get(code));room={game:lobby(code),keys:[]}
+   do{code=randomBytes(5).toString('hex').toUpperCase()}while(find.get(code));room={game:lobby(code,scenario),keys:[]}
   }else{
    check(typeof code==='string'&&/^[A-F0-9]{10}$/.test(code),'Código inválido');const data=find.get(code)?.data;check(data,'Sala não encontrada');room=active.get(code)||JSON.parse(data)
   }

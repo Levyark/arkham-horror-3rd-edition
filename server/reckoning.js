@@ -1,16 +1,16 @@
 import {condition} from './effects.js'
+import {scenarioReckoning,executeScenarioReckoning} from './scenario.js'
 // Guia 204.12c. A lista contém somente os efeitos presentes ao retirar
 // a ficha. A fila em pausa aguarda todas as decisões do efeito escolhido.
 export const debts={
  589801:'doom',589802:'sacrifice',589803:'devoured',
  589804:'alliance',589805:'destiny',589806:'clues'
 }
-export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs}){
+export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs,put,shuffle,remove}){
  const available=(g,i)=>g.players[i]&&!g.players[i].defeated
  function begin(g){
   const effects=[]
-  if(creatures.monsters(g).some(c=>creatures.info(g,c).cultist))
-   effects.push({kind:'scenario',title:'Azathoth · cultistas'})
+  for(const e of scenarioReckoning(g,cards,creatures))effects.push(e)
   if(g.rumor&&!['strike','market'].includes(g.rumor.kind))effects.push({kind:'rumor',id:g.rumor.id,title:g.rumor.name})
   for(let n=0;n<g.players.length;n++){
    const i=(g.leader+n)%g.players.length,p=g.players[i]
@@ -65,7 +65,7 @@ export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,
    else if(c&&c.side==='back')status.start(g,i,c)
    break
   }
-  case 'scenario':creatures.reckon(g);break
+  case 'scenario':executeScenarioReckoning(g,creatures,t.effect,{cards,kit,draw,useCard,defeat,spots,locs,put,shuffle,remove});break
   case 'rumor':rumor.reckon(g);break
   case 'pact':case 'reckonFocus':g.steps.unshift({type:kind,i,id});break
   case 'coins':p.stats.Dinheiro+=3;condition(p,'Amaldiçoado',kit.has(g,i,'Benção Sombria'));break

@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1419;
+  --panel: #172028;
+  --border: #2a3744;
+  --text: #e5ebf0;
+  --muted: #98a9b8;
+  --accent: #d9b66c;
+  --err-bg: #3b191d;
+  --err-fg: #ff9fa8;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+#layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: 100%;
+}
+#sidebar {
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: #121920;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--accent);
+}
+.sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: -6px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+label {
+  font-size: 12px;
+  color: var(--muted);
+}
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  cursor: pointer;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+select, button, input[type="range"] {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+}
+select, button {
+  padding: 5px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #1f2b36;
+  color: var(--text);
+}
+button {
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--accent);
+}
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.btn-grid.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+#errorBox {
+  background: var(--err-bg);
+  border-color: #7c2d36;
+  color: var(--err-fg);
+}
+#errorText {
+  margin: 0;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.telemetry dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+  font-size: 11px;
+}
+.telemetry dt { color: var(--muted); }
+.telemetry dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+#viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #151c22;
+}
+#viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

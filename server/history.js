@@ -16,9 +16,9 @@ export function record(g,next,m,i,text){
  next.history=[...(g.history||[]).slice(-11),step]
  next.lastAction={code,i,revision:next.revision}
 }
-export function undo(g,i,m,check){
+export function undo(g,i,m,check,isHost=i===0){
  const step=g.history?.at(-1)
- check(i===0&&step,'Somente o anfitrião pode desfazer.')
+ check(isHost&&step,'Somente o anfitrião pode desfazer.')
  check(m.expected===g.revision&&m.step===step.revision,'O histórico mudou. Confira a última ação.')
  check(!step.sensitive||m.confirm===true,'Confirmar a reversão. Informações reveladas permanecem conhecidas.')
  const restored=structuredClone(step.before)
@@ -29,9 +29,9 @@ export function undo(g,i,m,check){
  restored.log=[...restored.log,{i,text:'Desfez · '+step.label+(step.sensitive?' · informação já revelada':'')}].slice(-100)
  return restored
 }
-export function historyView(g,i){
+export function historyView(g,i,isHost=i===0){
  const step=g.history?.at(-1)
- if(i!==0||!step)return null
+ if(!isHost||!step)return null
  const {label,revision,sensitive}=step
  return {label,revision,sensitive,count:g.history.length}
 }

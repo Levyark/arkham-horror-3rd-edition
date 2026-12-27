@@ -34,7 +34,7 @@ export const invitation=code=>location.origin+'/#'+code
 export const artURL=name=>'/art/'+encodeURIComponent(name)
 export const isArtURL=url=>url.startsWith('/art/')
 export async function loadData(key){
- if(!['catalog','figures','rules'].includes(key))throw Error('Conjunto de dados desconhecido.')
+ if(!['catalog','figures','rules','cards'].includes(key))throw Error('Conjunto de dados desconhecido.')
  const response=await fetch('/'+key+'.json')
  if(!response.ok)throw Error('Dados indisponíveis · '+key)
  return response.json()

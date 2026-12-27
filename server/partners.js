@@ -2,7 +2,7 @@ import {mark,ready} from './effects.js'
 
 // A transferência move fichas existentes. Não cria um novo evento de dano.
 export function partners({kit,people,creatures,check,spend,restrictions}){
- const allies=(g,i)=>kit.list(g,i).filter(r=>r.type==='Aliado')
+ const allies=(g,i)=>kit.list(g,i,false).filter(r=>r.type==='Aliado')
  function exchange(g,i,m){
   check(g.players[i].hero==='calvin-wright'&&Number.isInteger(m.player)&&g.players[m.player]&&!g.players[m.player].defeated)
   check(Number.isInteger(m.damage)&&Number.isInteger(m.horror)&&(m.damage||m.horror),'Informe a troca de fichas.')
@@ -21,7 +21,9 @@ export function partners({kit,people,creatures,check,spend,restrictions}){
    const n=t[k]
    if(!n)continue
    const own=p.stats[stat]-n,other=r?r[k]-n:q.stats[stat]+n
-   check(own>=0&&own<=people[p.hero][max]&&other>=0&&other<=(r?r[capacity]:people[q.hero][max]),'Troca excede o limite ou as fichas disponíveis.')
+   const maxOwn=stat==='Vida'?kit.health(g,t.i):people[p.hero][max]
+   const maxOther=r?r[capacity]:stat==='Vida'?kit.health(g,t.target):people[q.hero][max]
+   check(own>=0&&own<=maxOwn&&other>=0&&other<=maxOther,'Troca excede o limite ou as fichas disponíveis.')
    p.stats[stat]=own
    if(r)state[k]=other
    else q.stats[stat]=other
@@ -50,6 +52,7 @@ export function partners({kit,people,creatures,check,spend,restrictions}){
   }
   if(p.defeated||answer==='')return
   if(t.type==='exchange'){
+   if(g.players[t.target]?.defeated)return
    const options=allies(g,t.target)
    if(answer===undefined)return prompt(t.target,'Amigo de Verdade · Calvin recebe '+t.damage+' dano e '+t.horror+' horror',options.map(r=>[r.id,r.name+' · '+r.damage+'/'+r.hp+' dano · '+r.horror+'/'+r.san+' horror']))
    const ally=options.find(r=>r.id===answer);check(ally);transfer(g,t,ally);return
@@ -69,8 +72,10 @@ export function partners({kit,people,creatures,check,spend,restrictions}){
   const c=creatures.monsters(g).find(c=>c.id===t.id)
   if(!c)return
   if(t.type==='intercept'){
+   if(c.spot!==p.spot||c.engaged!==t.target)return
    if(answer===undefined)return prompt(i,'Escudo do Mal · proteger '+g.players[t.target].name,[['yes','Engajar o monstro']])
    creatures.setState(c,i)
+   c.interceptedFrom=t.target
   }
   if(t.type==='prey'){
    if(answer===undefined)return prompt(i,'Sangue Maculado · substituir a presa',g.players.flatMap((q,j)=>q.defeated?[]:[[String(j),q.name]]))

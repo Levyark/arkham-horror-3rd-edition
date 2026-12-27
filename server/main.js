@@ -4,7 +4,7 @@ import {readFile,readFileSync,readdirSync} from 'node:fs'
 import {extname} from 'node:path'
 import {WebSocketServer} from 'ws'
 import {publicArt,cardFile} from './library.js'
-import {catalog} from './engine.js'
+import {catalog,cardIndex} from './engine.js'
 import {openSession} from './session.js'
 import {store} from './store.js'
 const db=store(databasePath())
@@ -20,6 +20,7 @@ const mime={'.png':'image/png','.glb':'model/gltf-binary','.html':'text/html; ch
 const server=createServer((req,res)=>{
  let path;try{path=files.get(decodeURIComponent(req.url.split('?')[0]))}catch{}
  if(req.url.split('?')[0]==='/catalog.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(catalog))
+ if(req.url==='/cards.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(cardIndex))
  if(req.url==='/figures.json')return res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-cache'}).end(JSON.stringify(figures))
  if(!path)return res.writeHead(404).end()
  readFile(resourcePath(path),(err,data)=>{

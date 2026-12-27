@@ -220,7 +220,7 @@ function cardView(c){
   make(copy,'h3','Transcrição')
   make(copy,'p',record.text || 'Verso ilustrado, sem texto.','prose')
   for(const [i,title] of ['Windows OCR','Tesseract'].entries()){
-    make(fold(copy,'Leitura bruta · '+title),'div',raw[record.image][i]||'Sem texto detectado','code')
+    make(fold(copy,'Leitura bruta · '+title),'div',raw?.[record.image]?.[i]||'Sem texto detectado','code')
   }
   const all=copies[c.tts]
   const provenance=fold(copy,'Origem no Tabletop · '+all.length+(all.length===1?' ocorrência':' ocorrências'))

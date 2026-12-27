@@ -16,10 +16,10 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   const rolling=g.liveRoll&&g.roll.i===i&&g.roll.skill!=='Livre'
   if(!rolling&&(g.test||g.story))return all
   const turn=g.turn===i&&!g.phase&&!rolling
-  const inv=kit.list(g,i),monsters=creatures.monsters(g),nb=spots[p.spot]?.[2]
+  const inv=kit.list(g,i),monsters=creatures.monsters(g),mctx=creatures.map(g),nb=mctx.spots[p.spot]?.[2]
   const here=monsters.filter(c=>c.spot===p.spot)
-  const local=monsters.filter(c=>c.spot===p.spot||nb!=='ruas'&&spots[c.spot]?.[2]===nb)
-  const near=monsters.filter(c=>adjacent[p.spot]?.includes(c.spot))
+  const local=monsters.filter(c=>c.spot===p.spot||nb!=='ruas'&&mctx.spots[c.spot]?.[2]===nb)
+  const near=monsters.filter(c=>mctx.adjacent[p.spot]?.includes(c.spot))
   const humans=local.filter(c=>creatures.info(g,c).human)
   const stock=g.table.filter(c=>c.zone==='Vitrine')
   const other=g.players.flatMap((q,j)=>!q.defeated&&p.spot===q.spot?[j]:[])
@@ -94,9 +94,9 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    if(id===992600)one('Testar Influência',()=>test('Influência'),{index:1})
    if(id===706400)one('Substituir encontro · Determinação −1',()=>test('Determinação',-1))
    if(id===62308){
-    const routes=[]
+    const routes=[],mctx=creatures.map(g)
     for(const [j,q] of g.players.entries())if(!q.defeated&&!creatures.engaged(g,j).length){
-     for(const dest of Object.keys(adjacent))if(spots[q.spot][2]!==spots[dest][2]&&catalog.locs[spots[dest][2]]&&dest!==creatures.closedSpot(g))routes.push([j+'|'+dest,q.name+' → '+dest])
+     for(const dest of Object.keys(mctx.adjacent))if(mctx.spots[q.spot][2]!==mctx.spots[dest][2]&&mctx.locs[mctx.spots[dest][2]]&&dest!==creatures.closedSpot(g))routes.push([j+'|'+dest,q.name+' → '+dest])
     }
     offer(routes,k=>{const [j,x]=k.split('|');creatures.relocate(g,Number(j),x)})
    }
@@ -172,7 +172,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     for(const c of here)powers.defeatMonster(g,i,c)
     for(const token of g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot))remove(g,token)
    })
-   if(id===90100&&catalog.locs[nb]&&g.piles[nb].length)one('Descartar o topo de '+labels[nb],()=>{
+   if(id===90100&&creatures.map(g).locs[nb]&&g.piles[nb]?.length)one('Descartar o topo de '+labels[nb],()=>{
     const k=g.piles[nb].shift()
     if(cards[k].deck==='eventos'){
      g.discards.eventos.push(k)
@@ -182,7 +182,8 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     }else g.piles[nb].push(k)
    })
    if(id===90200){
-    const pairs=[...new Set(p.focus)].flatMap(skill=>Object.keys(adjacent).filter(x=>spots[x][2]==='ruas'&&x!==creatures.closedSpot(g)).map(x=>[skill+'|'+x,skill+' → '+x]))
+    const mctx=creatures.map(g)
+    const pairs=[...new Set(p.focus)].flatMap(skill=>Object.keys(mctx.adjacent).filter(x=>mctx.spots[x][2]==='ruas'&&x!==creatures.closedSpot(g)).map(x=>[skill+'|'+x,skill+' → '+x]))
     offer(pairs,k=>{const [skill,x]=k.split('|');p.focus.splice(p.focus.indexOf(skill),1);creatures.relocate(g,i,x)})
    }
    if(id===42900||id===37000){

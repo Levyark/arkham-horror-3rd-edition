@@ -5,7 +5,7 @@ import {funds,pay} from './funds.js'
 import {skills} from './library.js'
 import {dispatch,oncePerRound} from './brain-web.js'
 export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard}){
- const group=(a,b)=>a===b||spots[a]?.[2]!=='ruas'&&spots[a]?.[2]===spots[b]?.[2]
+ const group=(g,a,b)=>{const s=creatures.map(g).spots;return a===b||s[a]?.[2]!=='ruas'&&s[a]?.[2]===s[b]?.[2]}
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
  const resource=(g,i,id)=>kit.list(g,i,false).find(r=>r.tts===id)
  const limited=id=>oncePerRound(id)
@@ -55,16 +55,16 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    const add=(id,extra)=>{if(inv.has(id)&&can(g,i,id))tasks.push(step(i,id,extra))}
    if(i===actor&&m.a==='action'&&m.name==='Coletar recursos'){
     const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'},
-     {vizinhanca:labels[spots[p.spot]?.[2]],mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
+     {vizinhanca:labels[creatures.map(g).spots[p.spot]?.[2]],mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
     if(plans){
      for(const plan of plans){
       if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
       if(plan.tts===62307)p.stats.Dinheiro+=p.focus.length
       if(plan.tts===62301||plan.tts===90400)add(plan.tts)
-      if(plan.tts===43600)for(const [j,q] of g.players.entries())if(!q.defeated&&group(p.spot,q.spot))tasks.push(step(j,43600,{owner:i}))
+      if(plan.tts===43600)for(const [j,q] of g.players.entries())if(!q.defeated&&group(g,p.spot,q.spot))tasks.push(step(j,43600,{owner:i}))
      }
     }else{add(42300);add(43500)}
-    if(spots[p.spot]?.[2]==='zona_sul')add(42400)
+    if(creatures.map(g).spots[p.spot]?.[2]==='zona_sul')add(42400)
    }
    if(i===actor&&m.a==='guided'&&m.name==='Mover'){
     if(p.distance-old.distance>2)add(42600)
@@ -76,19 +76,20 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    }
    if(changed.length)add(62300)
    const receipt=g.receipts?.[i]
-   if(receipt&&!receipt.manual&&!receipt.headline&&receipt.id!==before.receipts?.[i]?.id&&spots[receipt.spot]?.[2]==='ruas')add(62304)
+   if(receipt&&!receipt.manual&&!receipt.headline&&receipt.id!==before.receipts?.[i]?.id&&creatures.map(g).spots[receipt.spot]?.[2]==='ruas')add(62304)
    if(g.bag.length>before.bag.length)add(42700)
    if(!old.stats.Atraso&&p.stats.Atraso)add(90900)
    if(removed.some(t=>t.spot===p.spot)&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))add(90300)
    if(inv.has(709000)){
-    for(const t of newDoom)if(group(t.spot,p.spot))add(709000,{token:t.id,newAnomaly:!before.tokens.some(x=>x.type==='Anomalia'&&x.spot===spots[t.spot][2])})
-    for(const c of spawned)if(group(c.spot,p.spot))add(709000,{monster:c.id})
+    const sp=creatures.map(g).spots
+    for(const t of newDoom)if(group(g,t.spot,p.spot))add(709000,{token:t.id,newAnomaly:!before.tokens.some(x=>x.type==='Anomalia'&&x.spot===sp[t.spot][2])})
+    for(const c of spawned)if(group(g,c.spot,p.spot))add(709000,{monster:c.id})
    }
    for(const c of spawned)if(!creatures.info(g,c).human)add(89800)
    for(const c of here){
     const prior=before.table.find(x=>x.id===c.id)
     if(c.engaged===i&&prior?.engaged!==i)add(708200,{monster:c.id})
-    if(prior?.engaged===i&&c.engaged!==i)add(709900,{monster:c.id})
+    if(prior?.engaged===i&&c.engaged!==i&&c.interceptedFrom!==i)add(709900,{monster:c.id})
    }
    if(here.length&&!g.astral&&!before.astral&&(old.spot!==p.spot||here.some(c=>before.table.find(x=>x.id===c.id)?.spot!==p.spot)))add(710500)
    if(p.stats.Espólios>old.stats.Espólios){add(62309);add(90500)}
@@ -107,6 +108,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
     tasks.push({type:'extraMyth',i},{type:'extraMyth',i})
    }
   }
+  for(const c of creatures.monsters(g))delete c.interceptedFrom
   if(tasks.length)(g.afterEffects??=[]).push(tasks)
  }
  function run(g,t,ask){
@@ -133,7 +135,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
   if(id===90400){
    const tokens=g.tokens.filter(x=>x.type==='Perdição')
    if(!t.origin)for(const origin of new Set(tokens.map(x=>x.spot)))option(origin,'Retirar de '+origin,()=>g.steps.unshift(step(i,id,{origin})))
-   else for(const dest of Object.keys(creatures.adjacent))if(dest!==t.origin)option(dest,'Colocar em '+dest,()=>{
+   else for(const dest of Object.keys(creatures.map(g).adjacent))if(dest!==t.origin)option(dest,'Colocar em '+dest,()=>{
     const batch=tokens.filter(x=>x.spot===t.origin)
     for(const token of batch)remove(g,token)
     for(const token of batch)doom(g,dest)
@@ -211,8 +213,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(c)yes('Descartar '+creatures.displayName(c),()=>useCard(g,i,{id:c.id,op:'discard'}))
    if(tok)yes('Cancelar perdição · '+tok.spot,()=>{
     remove(g,tok)
-    const nb=spots[tok.spot][2],anomaly=g.tokens.find(x=>x.type==='Anomalia'&&x.spot===nb)
-    const rest=g.tokens.filter(x=>x.type==='Perdição'&&spots[x.spot][2]===nb)
+    const nb=creatures.map(g).spots[tok.spot][2],anomaly=g.tokens.find(x=>x.type==='Anomalia'&&x.spot===nb)
+    const rest=g.tokens.filter(x=>x.type==='Perdição'&&creatures.map(g).spots[x.spot][2]===nb)
     if(t.newAnomaly&&anomaly&&rest.length<5&&!rest.some(x=>rest.filter(y=>x.spot===y.spot).length>=3))remove(g,anomaly)
    })
   }

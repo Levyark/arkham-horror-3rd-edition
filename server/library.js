@@ -2,11 +2,23 @@ import {resourcePath} from './paths.js'
 // Projeção em memória. Nunca alteramos o catálogo importado, os arquivos do mod ou
 // as pilhas de salas existentes. Só as fichas e os bens iniciais têm uma URL pública.
 import {existsSync,readFileSync} from 'node:fs'
+import {SCENARIO_SPECS,ADORADOR_TTS,LODGE_TTS,SPIRIT_TTS,OBANNION_TTS,SHELDON_TTS,DEEP_ONE_TTS,MOON_BEAST_TTS,THRALL_TTS,EPIC_SET,BASE_DISTRICT_LABELS,loadScenarioCatalog} from './scenarios-data.js'
 const root=resourcePath('private/biblioteca')+'/'
 const read=name=>JSON.parse(readFileSync(root+name+'.json','utf8'))
 export const installed=['biblioteca','habilidades','encontros','mundo'].every(n=>existsSync(root+n+'.json'))
 export const skills=installed?read('habilidades'):{cartas:{},habilidades:{}}
 export const world=installed?read('mundo'):{monstros:{},condicoes:{},manchetes:{}}
+export const scenarioPools={}
+// Compatibilidade com bibliotecas já compiladas antes da revisão de Declan.
+const declan=world.monstros[950400]
+if(declan){
+ const reaction=declan.habilidades.find(h=>h.tipo==='desengajar_salvo_concentracao')
+ if(reaction?.gatilho==='apos_ataque_monstro'){
+  reaction.gatilho='apos_ataque_investigador'
+  reaction.aviso='Declan Pearce: após sua ação de ataque, desengaja a menos que você gaste 1 concentração.'
+ }
+ if(!declan.palavras_chave.includes('nao_exaure'))declan.palavras_chave.push('nao_exaure')
+}
 export const scripts=installed?read('encontros').cartas:{}
 export const publicArt=new Map()
 const images=new Map()
@@ -34,6 +46,10 @@ export function integrate(catalog,cards,decks){
  const data=read('biblioteca').cards
  const expanded=structuredClone(decks)
  const active=new Set(Object.values(cards).map(c=>c.tts))
+ // Marcar cartas de monstros épicos do arquivo (#19, #28, #39, #40)
+ for(const c of Object.values(cards)){
+  if(c.deck==='arquivo'&&EPIC_SET.has(c.tts))c.epic=true
+ }
  // Baralho separado. O anfitrião pode testar um exemplar sem vazar a face encoberta.
  const reserve=new Map()
  for(const m of Object.values(world.monstros)){
@@ -47,6 +63,7 @@ export function integrate(catalog,cards,decks){
  }
  catalog.reserve=[...reserve.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR'))
  const {people,assets,locs,labels}=catalog
+ Object.assign(labels,BASE_DISTRICT_LABELS)
  for(const h of Object.values(people))h.tts=lookup('investigador',h.name)
  for(const a of Object.values(assets))a.tts=lookup('bem inicial',a.name)
  for(const [tts,id,identity,money,fixed,options] of heroes){
@@ -75,6 +92,104 @@ export function integrate(catalog,cards,decks){
   cards[key]={tts:t.tts,deck,name:hidden[deck]||t.name,front:art(t,'Face'),back:art(t,'Back'),extra:true}
   ;(expanded[deck]??=[]).push(key)
  }
+ // Registrar baralhos dos 3 bairros adicionais do jogo base + 5 baralhos de Segredos da Ordem + 7 baralhos de Sob Ondas Tenebrosas (inclui Rotas de Viagem).
+ const extraDistricts=['cidade_alta','zona_sul','universidade_do_miskatonic','french_hill','underworld','witch_house','unnamable','umbrais','village','shore','harbor','central','high_house','devil_reef','rotas_viagem']
+ const extraDistrictBase={},extraDistrictExpanded={}
+ for(const area of extraDistricts){
+  extraDistrictBase[area]=[]
+  extraDistrictExpanded[area]=[]
+  for(const t of Object.values(data)){
+   const isMatch=area==='umbrais'
+    ?(t.kind==='encontro'&&t.deck==='Vizinhança - Os Umbrais')
+    :area==='rotas_viagem'
+    ?(t.kind==='encontro'&&t.deck==='Vizinhança - Rotas de Viagem')
+    :(t.kind==='encontro'&&t.area===area)
+   if(!isMatch)continue
+   const key='tts-'+t.tts
+   cards[key]??={tts:t.tts,deck:area,name:t.name,front:art(t,'Face'),back:art(t,'Back'),extra:true}
+   const isExp=/\((CdN|SOT|SdO)\)/.test(t.deck||'')
+   if(!isExp)extraDistrictBase[area].push(key)
+   extraDistrictExpanded[area].push(key)
+  }
+ }
+ // Registrar cenários (fichas, eventos, anomalias, terrores, monstros e reservados).
+ const {scenarios,allSpots}=loadScenarioCatalog(catalog)
+ catalog.scenarios=scenarios
+ catalog.allSpots=allSpots
+ catalog.extraMyth={8:{name:'Espalhar Terror',text:'Espalhe terror na vizinhança do espaço instável colocando uma ficha de terror e anexando a carta de cima do baralho de terrores à vizinhança.',count:0,image:'mito-8.webp'}}
+ const isExpansionMonster=()=>false
+ for(const [id,spec] of Object.entries(SCENARIO_SPECS)){
+  if(spec.useBaseGameDecks)continue
+  const sheet=data[spec.sheetTts]
+  cards[spec.sheetKey]={tts:spec.sheetTts,deck:'cenario',name:spec.name,front:art(sheet,'Face'),back:art(sheet,'Back')}
+  const eventos=[],setAsideEvents=[],innsmouthEvents=[],kingsportEvents=[]
+  const asideEvSet=new Set(spec.setAsideEvents||[])
+  const innSet=new Set(spec.innsmouthEvents||[])
+  const kingSet=new Set(spec.kingsportEvents||[])
+  for(const t of Object.values(data)){
+   if(t.scenario!==spec.bookId||!t.event)continue
+   const key='scen-'+id+'-ev-'+t.tts
+   const doomSpaces=t.event.doom.flatMap(([sp,cnt])=>Array(Number(cnt)).fill(sp))
+   cards[key]={tts:t.tts,deck:'eventos',name:t.name,nb:t.event.area,doom:doomSpaces,front:art(t,'Face'),back:art(t,'Back'),scenario:id}
+   if(innSet.has(t.tts))innsmouthEvents.push(key)
+   if(kingSet.has(t.tts))kingsportEvents.push(key)
+   if(asideEvSet.has(t.tts))setAsideEvents.push(key)
+   else eventos.push(key)
+  }
+  const anomalias=[]
+  if(spec.anomalyDeck){
+   const deckName='Anomalias - '+spec.anomalyDeck
+   for(const t of Object.values(data)){
+    if(t.kind!=='anomalia'||t.deck!==deckName)continue
+    const key='scen-'+id+'-anom-'+t.tts
+    cards[key]={tts:t.tts,deck:'anomalias',name:t.name,front:art(t,'Face'),back:art(t,'Back'),scenario:id}
+    anomalias.push(key)
+   }
+  }
+  const terrores=[]
+  if(spec.terrorDeck){
+   const deckName='Terror - '+spec.terrorDeck
+   for(const t of Object.values(data)){
+    if(t.kind!=='terror'||t.deck!==deckName)continue
+    const key='scen-'+id+'-ter-'+t.tts
+    cards[key]={tts:t.tts,deck:'terrores',name:t.name,front:art(t,'Face'),back:art(t,'Back'),scenario:id}
+    terrores.push(key)
+   }
+  }
+  const monsters=[]
+  spec.monsterDeck.forEach((tts,idx)=>{
+   const t=data[tts],m=world.monstros[tts],hidden=!!m?.palavras_chave?.includes('encoberto')
+   const backName=hidden?(t.sides?.Back?.text||'').split('\n')[0].trim():(m?.nome||t.name)
+   const key='scen-'+id+'-mon-'+idx+'-'+tts
+   cards[key]={tts,deck:'monstros',name:m?.nome||t.name,backName,hidden,front:art(t,'Face'),back:art(t,'Back'),scenarioMonster:true,lodge:LODGE_TTS.has(tts),spirit:SPIRIT_TTS.has(tts),obannion:OBANNION_TTS.has(tts),sheldon:SHELDON_TTS.has(tts),deepOne:DEEP_ONE_TTS.has(tts),moonBeast:MOON_BEAST_TTS.has(tts),thrall:THRALL_TTS.has(tts),scenario:id}
+   monsters.push(key)
+  })
+  const setAside={}
+  for(const [group,list] of Object.entries(spec.setAsideMonsters||{})){
+   setAside[group]=list.map((tts,idx)=>{
+    const t=data[tts],m=world.monstros[tts],hidden=!!m?.palavras_chave?.includes('encoberto')
+    const backName=hidden?(t.sides?.Back?.text||'').split('\n')[0].trim():(m?.nome||t.name)
+    const key='scen-'+id+'-'+group+'-'+idx+'-'+tts
+    cards[key]={tts,deck:'monstros',name:m?.nome||t.name,backName,hidden,front:art(t,'Face'),back:art(t,'Back'),scenarioMonster:true,adorador:ADORADOR_TTS.has(tts),lodge:LODGE_TTS.has(tts),spirit:SPIRIT_TTS.has(tts),obannion:OBANNION_TTS.has(tts),sheldon:SHELDON_TTS.has(tts),deepOne:DEEP_ONE_TTS.has(tts),moonBeast:MOON_BEAST_TTS.has(tts),thrall:THRALL_TTS.has(tts),scenario:id}
+    return key
+   })
+  }
+  const extraSpecials=(spec.extraSpecials||[]).map(tts=>'tts-'+tts).filter(key=>cards[key])
+  scenarioPools[id]={
+   sheetKey:spec.sheetKey,
+   eventos,
+   setAsideEvents,
+   ...(innsmouthEvents.length||kingsportEvents.length?{setAsideEventGroups:{innsmouth:innsmouthEvents,kingsport:kingsportEvents}}:{}),
+   anomalias,
+   terrores,
+   monsters,
+   setAside,
+   extraSpecials,
+   districts:extraDistrictBase,
+   districtsExpanded:extraDistrictExpanded,
+  }
+  void isExpansionMonster
+ }
  catalog.expansions=true
  return expanded
 }
@@ -84,6 +199,6 @@ export function printedStats(tts){
  const line=a.tipo_impresso||''
  return {tts,type:line.split(' —')[0],hp:a.vida||0,san:a.sanidade||0,hands:a.maos||0,
   ...(a.custo_horror?{cost:a.custo_horror}:{}),
-  common:line.includes('Comum'),curiosity:line.includes('Curiosidade'),weapon:line.includes('Arma'),price:a.custo||0,
+  common:line.includes('Comum'),curiosity:line.includes('Curiosidade'),tome:line.includes('Tomo')||(a.tracos||[]).includes('Tomo'),weapon:line.includes('Arma'),price:a.custo||0,
   hint:c.habilidades.map(id=>skills.habilidades[id].aviso).join(' ')}
 }

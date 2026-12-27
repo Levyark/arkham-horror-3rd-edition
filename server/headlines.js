@@ -61,7 +61,7 @@ export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,po
    steps:[{op:'read'},...structuredClone(effect)]}
  }
  function step(g,e){
-  const {i,notes,spot,steps}=g.story,p=g.players[i],nb=spots[spot][2]
+  const {i,notes,spot,steps}=g.story,p=g.players[i],mctx=creatures.map(g),nb=mctx.spots[spot][2]
   const list=()=>kit.list(g,i)
   const choose=(title,routes)=>{
    if(routes.length)steps.unshift({op:'newsPick',title,routes})
@@ -92,7 +92,7 @@ export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,po
    break
   case 'doom':{
    if(nb==='ruas'&&!e.dest){
-    const places=adjacent[spot].filter(s=>locs[spots[s][2]])
+    const places=mctx.adjacent[spot].filter(s=>mctx.locs[mctx.spots[s][2]])
     choose('Colocar '+e.n+' de perdição em um espaço adjacente',
      places.map(s=>[s,s,[news('doom',{n:e.n,dest:s})]]))
     break
@@ -108,8 +108,8 @@ export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,po
   }
   case 'count':{
    const n=e.what==='doom'?g.tokens.filter(t=>t.type==='Perdição'&&t.spot===spot).length:
-    !locs[nb]?0:e.what==='clues'?g.tokens.filter(t=>t.type==='Pista'&&t.spot===nb).length:
-    creatures.monsters(g).filter(c=>spots[c.spot]?.[2]===nb).length
+    !mctx.locs[nb]?0:e.what==='clues'?g.tokens.filter(t=>t.type==='Pista'&&t.spot===nb).length:
+    creatures.monsters(g).filter(c=>mctx.spots[c.spot]?.[2]===nb).length
    if(e.kind==='split')split(n)
    else if(n)steps.unshift(e.kind==='damage'?harm(n):harm(0,n))
    else notes.push('Sem perdas')

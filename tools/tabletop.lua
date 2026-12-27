@@ -94,4 +94,70 @@ end
 -- BANQUETE
 -- VEU
 -- ECOS
+-- CODICE_GLOBAL
+-- TIROS
+-- TSATHOGGUA
+-- TIRANOS
+-- LANTERNA
+-- ITHAQUA
+-- SONHOS
+-- OBRIGADOS
+-- LAMENTO
+-- CHAVE
+
+-- API universal de automação do códice (paridade com server/codex.js).
+local despachantes = {
+    global=M.global,
+    approach_of_azathoth=M.azathoth,
+    feast_for_umordhoth=M.banquete,
+    veil_of_twilight=M.veu,
+    echoes_of_the_deep=M.ecos,
+    shots_in_the_dark=M.tiros,
+    silence_of_tsathoggua=M.tsathoggua,
+    tyrants_of_ruin=M.tiranos,
+    the_pale_lantern=M.lanterna,
+    ithaquas_children=M.ithaqua,
+    dreams_of_rlyeh=M.sonhos,
+    bound_to_serve=M.obrigados,
+    dead_cry_out=M.lamento,
+    key_and_the_gate=M.chave,
+}
+
+function M.codice(chave, mesa)
+    local fn = despachantes[chave]
+    if not fn then return nil, "Cenário desconhecido" end
+    return fn(mesa)
+end
+
+function M.regra_codice(numero)
+    local n = tonumber(numero)
+    local r = n and base.codice_regras[tostring(n)]
+    if not r then return nil, "Carta do códice desconhecida" end
+    return copia(r)
+end
+
+function M.grafo_codice(chave)
+    if chave == nil then return copia(base.codice_grafos) end
+    local g = base.codice_grafos[chave]
+    if not g then return nil, "Grafo desconhecido" end
+    return copia(g)
+end
+
+function M.externos(filtro)
+    local out = {}
+    for _,e in ipairs(base.codice_externos) do
+        if filtro == nil or (type(filtro)=="number" and e.number==filtro) or
+           (type(filtro)=="string" and (e.scenario==filtro or e.categoria==filtro)) then
+            table.insert(out, copia(e))
+        end
+    end
+    return out
+end
+
+-- HABILIDADES
+-- MUNDO
+-- ENCONTROS_DADOS
+-- ENCONTROS
+-- ORQUESTRADOR
+
 return M

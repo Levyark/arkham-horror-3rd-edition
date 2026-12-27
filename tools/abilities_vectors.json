@@ -1,0 +1,859 @@
+[
+  {
+    "id": "pe_de_coelho_falha_5_dados_aviso",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565006:rerrolar_um_dado"],
+    "contexto": {
+      "investigador": 700100,
+      "cartas": [565006],
+      "evento": {
+        "janela": "ao_falhar_teste",
+        "ator": "proprio",
+        "proficiencia": "Observação",
+        "dados_rolados": 5,
+        "sucessos": 0,
+        "falhou": true,
+        "dado_menor_que_6": true,
+        "tem_dado_falha": true
+      }
+    }
+  },
+  {
+    "id": "pe_de_coelho_falha_5_dados_ativar",
+    "modo": "ativar",
+    "habilidade_id": "565006:rerrolar_um_dado",
+    "expect_ok": true,
+    "expect_ativar_ok": true,
+    "contexto": {
+      "cartas": [565006],
+      "evento": {
+        "janela": "ao_falhar_teste",
+        "dados_rolados": 5,
+        "sucessos": 0,
+        "falhou": true
+      }
+    }
+  },
+  {
+    "id": "pe_de_coelho_ja_usado_rodada",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [565006],
+      "usos": {"rodada": {"565006:rerrolar_um_dado": 1}},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "sucessos": 0, "falhou": true}
+    }
+  },
+  {
+    "id": "pe_de_coelho_ativar_bloqueado_limite",
+    "modo": "ativar",
+    "habilidade_id": "565006:rerrolar_um_dado",
+    "expect_ok": true,
+    "expect_ativar_ok": false,
+    "contexto": {
+      "cartas": [565006],
+      "usos": {"rodada": {"565006:rerrolar_um_dado": 1}},
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "falhou": true}
+    }
+  },
+  {
+    "id": "pe_de_coelho_ausente_ativar",
+    "modo": "ativar",
+    "habilidade_id": "565006:rerrolar_um_dado",
+    "expect_ok": true,
+    "expect_ativar_ok": false,
+    "contexto": {
+      "cartas": [565013],
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "falhou": true}
+    }
+  },
+  {
+    "id": "pe_de_coelho_apos_rolar_dados",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565006:rerrolar_um_dado"],
+    "contexto": {
+      "cartas": [565006],
+      "evento": {"janela": "apos_rolar_dados", "dados_rolados": 4, "sucessos": 1}
+    }
+  },
+  {
+    "id": "combo_falha_multiplas_cartas",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565006:rerrolar_um_dado", "565013:somar_um_dado", "707800:garantir_sucesso_determinacao", "711200:talentosa_demais"],
+    "contexto": {
+      "investigador": 711200,
+      "cartas": [565006, 565013, 707800],
+      "recursos": {"concentracoes": ["Determinação"]},
+      "incluir_indisponiveis": true,
+      "evento": {
+        "janela": "ao_falhar_teste",
+        "dados_rolados": 5,
+        "sucessos": 0,
+        "falhou": true,
+        "dado_menor_que_6": true,
+        "tem_dado_falha": true
+      }
+    }
+  },
+  {
+    "id": "cigarreira_bloqueada_todos_6",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565006:rerrolar_um_dado"],
+    "contexto": {
+      "cartas": [565006, 565013],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_rolar_dados", "dados_rolados": 3, "dado_menor_que_6": false}
+    }
+  },
+  {
+    "id": "faca_chuva_sem_determinacao",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [707800],
+      "recursos": {"concentracoes": ["Força"]},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 3, "falhou": true}
+    }
+  },
+  {
+    "id": "dinheiro_fala_sem_dinheiro",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [711000],
+      "recursos": {"dinheiro": 0},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 4, "falhou": true}
+    }
+  },
+  {
+    "id": "dinheiro_fala_com_dinheiro",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["711000:comprar_rerrolagem"],
+    "contexto": {
+      "cartas": [711000],
+      "recursos": {"dinheiro": 2},
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 4, "falhou": true}
+    }
+  },
+  {
+    "id": "amuleto_sorte_1_dado_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [88600],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 1, "falhou": true}
+    }
+  },
+  {
+    "id": "amuleto_sorte_3_dados_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["88600:rerrolar_removendo_dado"],
+    "contexto": {
+      "cartas": [88600],
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 3, "falhou": true}
+    }
+  },
+  {
+    "id": "dexter_base_conhecimento",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["701300:dom_da_magia"],
+    "contexto": {
+      "investigador": 701300,
+      "evento": {"janela": "apos_rolar_dados", "proficiencia": "Conhecimento", "dados_rolados": 4}
+    }
+  },
+  {
+    "id": "dexter_base_forca_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 701300,
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_rolar_dados", "proficiencia": "Força", "dados_rolados": 4}
+    }
+  },
+  {
+    "id": "dexter_re_substituir_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["711600:cortina_de_fumaca_substituir"],
+    "contexto": {
+      "investigador": 711600,
+      "recursos": {"sanidade": 3},
+      "evento": {"janela": "antes_teste", "proficiencia": "Força"}
+    }
+  },
+  {
+    "id": "dexter_re_limite_compartilhado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 711600,
+      "recursos": {"sanidade": 3},
+      "usos": {"rodada": {"711600:cortina_de_fumaca_substituir": 1}},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_rolar_dados", "proficiencia": "Conhecimento", "dados_rolados": 4}
+    }
+  },
+  {
+    "id": "agnes_magia_sangue_vida_paga_feitico",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["564901:lancar_secagem"],
+    "contexto": {
+      "investigador": 700100,
+      "cartas": [564901],
+      "recursos": {"sanidade": 0, "espolios": 0, "vida": 4, "acoes_restantes": 1},
+      "estado": {"engajado": true, "espaco_ou_adjacente_monstros": 1},
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "agnes_sangue_e_poder",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["700100:magia_de_sangue", "700100:sangue_e_poder"],
+    "contexto": {
+      "investigador": 700100,
+      "evento": {"janela": "ao_lancar_feitico", "tipo_acao": "feitico", "dano_ou_espolio_no_feitico": true}
+    }
+  },
+  {
+    "id": "livro_sombras_cobre_custo_feitico",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["564901:lancar_secagem"],
+    "contexto": {
+      "cartas": [564901, 89500],
+      "recursos": {"sanidade": 0, "espolios": 0, "vida": 1, "maos_usadas": 0, "acoes_restantes": 1},
+      "estado": {"espaco_ou_adjacente_monstros": 1},
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "encontrar_portal_bloqueado_engajado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [564907],
+      "recursos": {"sanidade": 5, "acoes_restantes": 1},
+      "estado": {"engajado": true, "mapa_perdicao": true},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "charlie_kane_custo_dinamico_ok",
+    "modo": "ativar",
+    "habilidade_id": "705900:forca_tarefa",
+    "expect_ok": true,
+    "expect_ativar_ok": true,
+    "contexto": {
+      "investigador": 705900,
+      "cartas": [565700, 565701],
+      "recursos": {"dinheiro": 4, "acoes_restantes": 1},
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "charlie_kane_custo_dinamico_falta",
+    "modo": "ativar",
+    "habilidade_id": "705900:forca_tarefa",
+    "expect_ok": true,
+    "expect_ativar_ok": false,
+    "contexto": {
+      "investigador": 705900,
+      "cartas": [565700, 565701],
+      "recursos": {"dinheiro": 3, "acoes_restantes": 1},
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "jenny_fundo_fiduciario_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["701700:fundo_fiduciario"],
+    "contexto": {
+      "investigador": 701700,
+      "recursos": {"dinheiro": 2, "acoes_restantes": 1},
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "jenny_fundo_fiduciario_dinheiro_alto",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 701700,
+      "recursos": {"dinheiro": 3, "acoes_restantes": 1},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "acao"}
+    }
+  },
+  {
+    "id": "nathaniel_bloqueia_faca_permite_luvas",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["993000:mano_a_mano", "993200:ataque_luvas"],
+    "contexto": {
+      "investigador": 993000,
+      "cartas": [565019, 993200],
+      "recursos": {"maos_usadas": 0},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_atacar", "tipo_acao": "atacar"}
+    }
+  },
+  {
+    "id": "peter_sylvestre_mao_extra",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565000:tiro_espingarda", "565000:seis_duplo_espingarda"],
+    "contexto": {
+      "cartas": [43100, 565000],
+      "recursos": {"maos_usadas": 1},
+      "evento": {"janela": "ao_atacar", "tipo_acao": "atacar"}
+    }
+  },
+  {
+    "id": "chave_inglesa_mao_livre",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["701200:ataque_chave_inglesa_livre"],
+    "contexto": {
+      "cartas": [701200],
+      "recursos": {"maos_usadas": 0},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_atacar", "tipo_acao": "atacar"}
+    }
+  },
+  {
+    "id": "chave_inglesa_mao_ocupada",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["701200:ataque_chave_inglesa"],
+    "contexto": {
+      "cartas": [701200],
+      "recursos": {"maos_usadas": 1},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_atacar", "tipo_acao": "atacar"}
+    }
+  },
+  {
+    "id": "revolver_38_especial_monstro_espolio",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["709300:ataque_38_especial_espolio"],
+    "contexto": {
+      "cartas": [709300],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_atacar", "tipo_acao": "atacar", "monstro_espolio": true}
+    }
+  },
+  {
+    "id": "observador_face_passou_com_pista",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["707100:descartar_observador"],
+    "contexto": {
+      "cartas": [{"tts": 707100, "lado": "Face"}],
+      "recursos": {"pistas": 1},
+      "evento": {"janela": "apos_passar_teste", "passou": true, "sucessos": 1}
+    }
+  },
+  {
+    "id": "observador_back_ativo",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["707100:monstro_cacador_patrice"],
+    "contexto": {
+      "cartas": [{"tts": 707100, "lado": "Back"}],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_ativar_monstro"}
+    }
+  },
+  {
+    "id": "principio_esoterico_face",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["710100:principio_esoterico"],
+    "contexto": {
+      "cartas": [{"tts": 710100, "lado": "Face"}],
+      "evento": {"janela": "apos_receber_pista", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "metodo_cientifico_back_2_sucessos",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["710100:metodo_cientifico"],
+    "contexto": {
+      "cartas": [{"tts": 710100, "lado": "Back"}],
+      "recursos": {"pistas": 1},
+      "evento": {"janela": "apos_defender", "ator": "proprio", "sucessos": 2}
+    }
+  },
+  {
+    "id": "metodo_cientifico_back_1_sucesso_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [{"tts": 710100, "lado": "Back"}],
+      "recursos": {"pistas": 1},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_defender", "ator": "proprio", "sucessos": 1}
+    }
+  },
+  {
+    "id": "campeao_face_falha_vira",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["993100:campeao_virar_falha"],
+    "contexto": {
+      "cartas": [{"tts": 993100, "lado": "Face"}],
+      "evento": {"janela": "apos_falhar_teste", "ator": "proprio", "falhou": true}
+    }
+  },
+  {
+    "id": "campeao_face_bencao_cura",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["993000:forca_de_vontade", "993100:campeao_substituir_abencoado"],
+    "contexto": {
+      "investigador": 993000,
+      "cartas": [{"tts": 993100, "lado": "Face"}],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_receber_condicao", "ator": "proprio", "condicao_recebida": "Abençoado"}
+    }
+  },
+  {
+    "id": "derrotado_back_falha_penalidade",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["993100:derrotado_penalidade_falha"],
+    "contexto": {
+      "cartas": [{"tts": 993100, "lado": "Back"}],
+      "evento": {"janela": "apos_falhar_teste", "ator": "proprio", "falhou": true}
+    }
+  },
+  {
+    "id": "derrotado_back_passou_vira",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["993100:derrotado_virar_sucesso"],
+    "contexto": {
+      "cartas": [{"tts": 993100, "lado": "Back"}],
+      "evento": {"janela": "apos_passar_teste", "ator": "proprio", "passou": true}
+    }
+  },
+  {
+    "id": "colete_dano_1_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [565120],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_sofrer_dano", "ator": "proprio", "alvo_tts": 565120, "dano": 1}
+    }
+  },
+  {
+    "id": "colete_dano_2_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565120:evitar_dano_colete"],
+    "contexto": {
+      "cartas": [565120],
+      "evento": {"janela": "ao_sofrer_dano", "ator": "proprio", "alvo_tts": 565120, "dano": 2}
+    }
+  },
+  {
+    "id": "analgesicos_nao_direto_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565004:absorver_dano"],
+    "contexto": {
+      "cartas": [{"tts": 565004, "dano": 1}],
+      "evento": {"janela": "ao_sofrer_dano", "ator": "proprio", "dano": 1, "direto": false}
+    }
+  },
+  {
+    "id": "analgesicos_direto_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [{"tts": 565004, "dano": 0}],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_sofrer_dano", "ator": "proprio", "dano": 1, "direto": true}
+    }
+  },
+  {
+    "id": "diana_stanley_horror_direto_evita",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["708400:praticas_proibidas"],
+    "contexto": {
+      "investigador": 708400,
+      "evento": {"janela": "ao_sofrer_horror", "ator": "proprio", "horror": 2, "direto": true}
+    }
+  },
+  {
+    "id": "coragem_liquida_esgotada",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [{"tts": 565014, "horror": 2}],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_sofrer_horror", "ator": "proprio", "horror": 1, "direto": false}
+    }
+  },
+  {
+    "id": "intervencao_outro_investigador_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["564904:lancar_intervencao"],
+    "contexto": {
+      "cartas": [564904],
+      "recursos": {"sanidade": 4, "maos_usadas": 0},
+      "evento": {"janela": "ao_falhar_teste", "ator": "outro_distante", "dados_rolados": 3, "falhou": true}
+    }
+  },
+  {
+    "id": "intervencao_proprio_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [564904],
+      "recursos": {"sanidade": 4, "maos_usadas": 0},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "ator": "proprio", "dados_rolados": 3, "falhou": true}
+    }
+  },
+  {
+    "id": "minh_thi_phan_outro_espaco",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["702900:tudo_ao_seu_redor"],
+    "contexto": {
+      "investigador": 702900,
+      "estado": {"vizinhanca_pistas": 2},
+      "evento": {"janela": "apos_rolar_dados", "ator": "outro_espaco", "dados_rolados": 4}
+    }
+  },
+  {
+    "id": "minh_thi_phan_outro_distante_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 702900,
+      "estado": {"vizinhanca_pistas": 2},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_rolar_dados", "ator": "outro_distante", "dados_rolados": 4}
+    }
+  },
+  {
+    "id": "carson_sinclair_mapa_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["705500:discretamente_indispensavel"],
+    "contexto": {
+      "investigador": 705500,
+      "recursos": {"concentracoes": ["Influência"]},
+      "evento": {"janela": "ao_falhar_teste", "ator": "outro_distante", "dados_rolados": 2, "falhou": true}
+    }
+  },
+  {
+    "id": "tommy_muldoon_engajar_outro_espaco",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["704200:escudo_do_mal"],
+    "contexto": {
+      "investigador": 704200,
+      "evento": {"janela": "ao_engajar_monstro", "ator": "outro_espaco"}
+    }
+  },
+  {
+    "id": "lita_chantler_dano_no_espaco",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565608:dano_extra_lita"],
+    "contexto": {
+      "cartas": [565608],
+      "evento": {"janela": "apos_causar_dano_monstro", "ator": "outro_espaco"}
+    }
+  },
+  {
+    "id": "amuleto_protecao_perdicao_mapa",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["713000:ignorar_perdicao_mito"],
+    "contexto": {
+      "cartas": [713000],
+      "evento": {"janela": "ao_comprar_mito", "ator": "outro_distante", "ficha_mito": "perdicao"}
+    }
+  },
+  {
+    "id": "rede_de_pesca_nao_associada",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["707300:associar_rede"],
+    "contexto": {
+      "cartas": [{"tts": 707300, "associada": false}],
+      "estado": {"espaco_monstro_nao_epico": true},
+      "evento": {"janela": "durante_turno"}
+    }
+  },
+  {
+    "id": "arma_enfeiticada_associada_ataque",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["708300:rerrolar_arma_enfeiticada"],
+    "contexto": {
+      "cartas": [{"tts": 708300, "associada": true}],
+      "evento": {"janela": "ao_falhar_teste", "ator": "proprio", "tipo_acao": "atacar", "dados_rolados": 4, "falhou": true}
+    }
+  },
+  {
+    "id": "intuicao_cacador_recompensa",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["60100:recompensa_intuicao"],
+    "contexto": {
+      "cartas": [{"tts": 60100, "associada": true}],
+      "evento": {"janela": "apos_derrotar_monstro"}
+    }
+  },
+  {
+    "id": "torta_cereja_sem_vida_bloqueada",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [{"tts": 42300, "dano": 3}],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "uisque_centro_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565621:vender_uisque"],
+    "contexto": {
+      "cartas": [{"tts": 565621, "horror": 1}],
+      "estado": {"vizinhanca": "Centro"},
+      "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "uisque_zona_norte_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [{"tts": 565621, "horror": 0}],
+      "estado": {"vizinhanca": "Zona Norte"},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "bob_negociador_so_moedas_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 992600,
+      "cartas": [992700],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "inicio_turno"}
+    }
+  },
+  {
+    "id": "bob_negociador_com_item_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["992600:negociador"],
+    "contexto": {
+      "investigador": 992600,
+      "cartas": [992700, 565006],
+      "evento": {"janela": "inicio_turno"}
+    }
+  },
+  {
+    "id": "terra_de_cova_nao_amaldicoado_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["44200:seis_terra_de_cova"],
+    "contexto": {
+      "cartas": [44200],
+      "recursos": {"sanidade": 3},
+      "estado": {"condicoes": []},
+      "evento": {"janela": "ao_falhar_teste", "ator": "proprio", "dado_menor_que_6": true, "falhou": true}
+    }
+  },
+  {
+    "id": "terra_de_cova_amaldicoado_bloqueado",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "cartas": [44200],
+      "recursos": {"sanidade": 3},
+      "estado": {"condicoes": ["Amaldiçoado"]},
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "ao_falhar_teste", "ator": "proprio", "dado_menor_que_6": true, "falhou": true}
+    }
+  },
+  {
+    "id": "moeda_da_sorte_ativar",
+    "modo": "ativar",
+    "habilidade_id": "62311:mudar_qualquer_dado",
+    "expect_ok": true,
+    "expect_ativar_ok": true,
+    "contexto": {
+      "cartas": [62311],
+      "evento": {"janela": "ao_falhar_teste", "ator": "proprio", "dados_rolados": 3, "falhou": true}
+    }
+  },
+  {
+    "id": "quatro_de_copas_sozinho_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["62303:rerrolar_sozinho"],
+    "contexto": {
+      "cartas": [62303],
+      "estado": {"unico_na_vizinhanca": true},
+      "evento": {"janela": "apos_rolar_dados", "ator": "proprio", "dados_rolados": 3}
+    }
+  },
+  {
+    "id": "o_hierofante_sem_perdicao_restante",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["90300:curar_hierofante"],
+    "contexto": {
+      "cartas": [90300],
+      "estado": {"restam_perdicoes_espaco": 0},
+      "evento": {"janela": "apos_remover_perdicao", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "aquinnah_antes_ataque",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["89300:sacrificar_aquinnah"],
+    "contexto": {
+      "cartas": [{"tts": 89300, "horror": 1}],
+      "evento": {"janela": "antes_ataque_monstro", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "pele_distorcida_ao_descartar",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["62313:ao_descartar_pele"],
+    "contexto": {
+      "cartas": [62313],
+      "evento": {"janela": "ao_descartar_carta", "ator": "proprio", "alvo_tts": 62313}
+    }
+  },
+  {
+    "id": "morte_ao_alterar_codice",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["62300:reacao_morte"],
+    "contexto": {
+      "cartas": [62300],
+      "evento": {"janela": "ao_alterar_codice"}
+    }
+  },
+  {
+    "id": "amuleto_fe_alvo_especifico",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565003:fe_restauradora"],
+    "contexto": {
+      "cartas": [565003, 42200],
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_sofrer_horror", "ator": "proprio", "alvo_tts": 565003, "horror": 1}
+    }
+  },
+  {
+    "id": "zoey_monstro_elite_ok",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["708000:graca_de_sao_jorge", "708000:atender_ao_chamado"],
+    "contexto": {
+      "investigador": 708000,
+      "evento": {"janela": "apos_derrotar_monstro", "ator": "proprio", "monstro_elite": true, "monstro_epico": false}
+    }
+  },
+  {
+    "id": "zoey_monstro_comum_sem_elite",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["708000:graca_de_sao_jorge"],
+    "contexto": {
+      "investigador": 708000,
+      "incluir_indisponiveis": true,
+      "evento": {"janela": "apos_derrotar_monstro", "ator": "proprio", "monstro_elite": false}
+    }
+  },
+  {
+    "id": "sonhos_agourentos_ao_descartar",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["707000:devolver_observador"],
+    "contexto": {
+      "cartas": [707000],
+      "evento": {"janela": "ao_descartar_carta", "ator": "proprio", "alvo_tts": 707000}
+    }
+  },
+  {
+    "id": "falha_5_dados_minima_inferencia",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["565006:rerrolar_um_dado", "565013:somar_um_dado", "711500:dados_extras_falhas"],
+    "contexto": {
+      "cartas": [565006, 565013, 711500],
+      "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "sucessos": 0}
+    }
+  },
+  {
+    "id": "erro_sem_evento",
+    "modo": "avisos",
+    "expect_ok": false,
+    "contexto": {"cartas": [565006]}
+  },
+  {
+    "id": "erro_habilidade_inexistente",
+    "modo": "ativar",
+    "habilidade_id": "999999:inexistente",
+    "expect_ok": false,
+    "contexto": {"cartas": [565006], "evento": {"janela": "acao"}}
+  }
+]

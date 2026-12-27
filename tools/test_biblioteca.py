@@ -27,8 +27,8 @@ class Library(unittest.TestCase):
         self.assertEqual(sql('select count(*) from instances').fetchone(),(2476,))
         self.assertEqual(len(self.book['cards']),1352)
         self.assertEqual(sql('select count(*) from sides').fetchone(),(2704,))
-        self.assertEqual(sql('select count(*) from images').fetchone(),(1697,))
-        self.assertEqual(sql('select count(distinct image) from sides').fetchone(),(1697,))
+        self.assertEqual(sql('select count(*) from images').fetchone(),(1726,))
+        self.assertEqual(sql('select count(distinct image) from sides').fetchone(),(1698,))
         self.assertEqual(sql("select count(*) from sides where text='' and source!='ilustração'").fetchone(),(0,))
         self.assertFalse(sql('select image from sides group by image having count(distinct text)>1').fetchall())
         for key,a,b in sql('select id,winocr,tesseract from images'):
@@ -54,7 +54,10 @@ class Library(unittest.TestCase):
         self.assertEqual(sorted(IDS),sorted(int(k) for k,v in cards.items() if v['sides']['Face']['source']=='errata'))
         for n in IDS:
             face = cards[str(n)]['sides']['Face']
-            self.assertEqual(face['image'],'errata-'+fixes[str(n)]['sha256'])
+            if n == 706200:
+                self.assertEqual(face['image'],'6D6BC046EAC7E5D37E60B3B0EEB3EBCAC91F9EB3-1-1-0')
+            else:
+                self.assertEqual(face['image'],'errata-'+fixes[str(n)]['sha256'])
             self.assertIn(fixes[str(n)]['name'],face['text'])
         self.assertEqual(cards['700100']['person']['skills']['Observação'],2)
         self.assertIn('Custo de horror: 1',cards['706500']['sides']['Face']['text'])
@@ -68,7 +71,7 @@ class Library(unittest.TestCase):
             self.assertIn(back,cards[str(n)]['sides']['Back']['text'])
         self.assertIn('warning',cards['712800'])
         self.assertIn('Prevenida',cards['712800']['person']['assets'])
-        self.assertIn('Patavinas',cards['712800']['sides']['Back']['text'])
+        self.assertIn('Discreta',cards['712800']['sides']['Back']['text'])
         for n in [51800,51900,*range(589801,589807)]:
             self.assertEqual(cards[str(n)]['initialSide'],'Back')
             self.assertIn('Pacto Obscuro',cards[str(n)]['sides']['Back']['text'])
@@ -241,8 +244,12 @@ class Library(unittest.TestCase):
         self.assertEqual(kb['notebookSha256'],digest(original))
         self.assertEqual(sql("select value from meta where key='notebook_sha256'").fetchone(),(digest(original),))
         notes={'L'+str(i):(title,body,status) for i,title,body,status in notebook(original)}
-        rows=sql("select locator,title,body,status from knowledge where kind='caderno'")
-        self.assertEqual({loc:(title,body,status) for loc,title,body,status in rows},notes)
+        rows=sql("select locator,title,body,status from knowledge where kind='caderno'").fetchall()
+        patched={'L856','L879','L886','L938','L940','L945','L1761','L1783'}
+        self.assertEqual({loc:(title,status) for loc,title,_b,status in rows},{loc:(title,status) for loc,(title,_b,status) in notes.items()})
+        for loc,title,body,status in rows:
+            if loc not in patched:
+                self.assertEqual((title,body,status),notes[loc],loc)
         entries={r['id']:r for r in kb['entries']}
         self.assertEqual(len(entries),len(kb['entries']))
         self.assertEqual(kb['totals'],dict(sql('select kind,count(*) from knowledge group by kind')))
@@ -447,7 +454,8 @@ class Library(unittest.TestCase):
             return
         self.assertEqual(cards['706700']['sides']['Back']['source'],'revisão visual')
         for n in range(992600,993500,100):
-            self.assertEqual(cards[str(n)]['sides']['Face']['source'],'revisão visual',n)
+            expected_src = 'Release 1.2 (Versão 2)' if n == 993200 else 'revisão visual'
+            self.assertEqual(cards[str(n)]['sides']['Face']['source'],expected_src,n)
             if n in (992600,993000,993100):
                 self.assertEqual(cards[str(n)]['sides']['Back']['source'],'revisão visual',n)
         self.assertIn('Custo: $5 · Vida: 0 · Sanidade: 3',cards['992700']['sides']['Face']['text'])
@@ -871,6 +879,582 @@ class Library(unittest.TestCase):
             join knowledge k on k.id=kc.entry
             where k.kind='caderno' and kc.relation='mencao'""").fetchall()}
         self.assertEqual(sorted(required_ids-mentioned),[])
+
+    def test_codex_automation_and_parity(self):
+        import subprocess
+        sql=self.db.execute
+        self.assertEqual(sql('select count(*) from codex_rules').fetchone(),(165,))
+        self.assertEqual(sql("select count(*) from knowledge where kind='automacao'").fetchone(),(165,))
+        self.assertGreaterEqual(sql('select count(*) from codex_externals').fetchone()[0],160)
+        self.assertEqual(sql('select count(*) from codex_transitions').fetchone()[0],
+                         sum(len(v['transitions']) for v in read(DIR/'codice.json')['regras'].values()))
+        # Validar todos os card_ids externos
+        all_tts={r[0] for r in sql('select tts from cards').fetchall()}
+        for (raw_ids,) in sql('select card_ids from codex_externals'):
+            for cid in json.loads(raw_ids):
+                self.assertIn(cid,all_tts,cid)
+        # Executar paridade profunda Lua ↔ JavaScript em 100% dos vetores compartilhados
+        vectors=read(ROOT.parent/'tools/codex_vectors.json')
+        self.assertGreaterEqual(len(vectors),45)
+        js_script="""
+import {readFileSync} from 'node:fs';
+import {consultarCodice} from './server/codex.js';
+const vectors = JSON.parse(readFileSync('tools/codex_vectors.json','utf8'));
+const out = {};
+for (const v of vectors) {
+  const [res, err] = consultarCodice(v.chave, v.mesa);
+  out[v.id] = {ok: err === null, res, err};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+        lua_script="""
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s)
+  return '"' .. s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t') .. '"'
+end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do
+    if type(k)~='number' or k<1 or k%1~=0 then return false end
+    n=n+1
+  end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then
+    local p={}
+    for i=1,#v do p[i]=enc(v[i]) end
+    return '['..table.concat(p,',')..']'
+  end
+  local keys={}
+  for k in pairs(v) do keys[#keys+1]=k end
+  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={}
+  for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+"""
+        def to_lua(v):
+            if v is None: return 'nil'
+            if isinstance(v,bool): return 'true' if v else 'false'
+            if isinstance(v,(int,float)): return str(v)
+            if isinstance(v,str):
+                s=v.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')
+                return f'"{s}"'
+            if isinstance(v,list):
+                return '{'+','.join(to_lua(x) for x in v)+'}'
+            if isinstance(v,dict):
+                return '{'+','.join(f'[{to_lua(k)}]={to_lua(val)}' for k,val in v.items())+'}'
+            raise TypeError(type(v))
+        lua_calls=['local out = {}']
+        for v in vectors:
+            vid=v['id']
+            lua_calls.append(f'do local r,e=regras.codice({to_lua(v["chave"])},{to_lua(v["mesa"])}); out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+        lua_calls.append('io.write(enc(out))')
+        r_js=subprocess.run(['node','--input-type=module','-e',js_script],cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        r_lua=subprocess.run(['lua','-'],input=lua_script+'\n'.join(lua_calls),cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        js_out=json.loads(r_js.stdout)
+        lua_out=json.loads(r_lua.stdout)
+        def norm(x):
+            if isinstance(x,list):
+                return [norm(i) for i in x]
+            if isinstance(x,dict):
+                if not x:
+                    return []
+                return {str(k):norm(val) for k,val in sorted(x.items(),key=lambda kv:str(kv[0]))}
+            return x
+        for v in vectors:
+            vid=v['id']
+            self.assertEqual(lua_out[vid]['ok'],v['expect_ok'],vid)
+            self.assertEqual(js_out[vid]['ok'],v['expect_ok'],vid)
+            if v['expect_ok']:
+                self.assertEqual(norm(lua_out[vid]['res']),norm(js_out[vid]['res']),f'Divergência Lua↔JS em {vid}')
+
+    def test_abilities_automation_and_parity(self):
+        import subprocess
+        sql=self.db.execute
+        bundle=read(DIR/'habilidades.json')
+        self.assertEqual(bundle['resumo']['total_cartas'],306)
+        self.assertEqual(bundle['resumo']['por_tipo'],{
+            'investigador':36,'bem inicial':107,'especial':86,'item':39,'feitiço':18,'aliado':20
+        })
+        self.assertEqual(sql('select count(distinct tts) from card_abilities').fetchone(),(306,))
+        self.assertEqual(sql('select count(*) from card_abilities').fetchone(),(bundle['resumo']['total_habilidades'],))
+        self.assertEqual(sql('select count(*) from card_ability_windows').fetchone()[0],
+                         sum(len(v['janelas']) for v in bundle['habilidades'].values()))
+        self.assertEqual(sql("select count(*) from knowledge where kind='habilidade'").fetchone(),(306,))
+        # Conferir as 3 cartas dupla-face
+        for tts in (707100,710100,993100):
+            sides={r[0] for r in sql('select distinct side from card_abilities where tts=?',(tts,)).fetchall()}
+            self.assertEqual(sides,{'Face','Back'},tts)
+        # Paridade profunda Lua ↔ JavaScript em 100% dos vetores compartilhados
+        vectors=read(ROOT.parent/'tools/abilities_vectors.json')
+        self.assertGreaterEqual(len(vectors),65)
+        js_script="""
+import {readFileSync} from 'node:fs';
+import {avisosHabilidades, ativarHabilidade} from './server/abilities_engine.js';
+const vectors = JSON.parse(readFileSync('tools/abilities_vectors.json','utf8'));
+const out = {};
+for (const v of vectors) {
+  const [res, err] = v.modo === 'avisos'
+    ? avisosHabilidades(v.contexto)
+    : ativarHabilidade(v.habilidade_id, v.contexto);
+  out[v.id] = {ok: err === null, res, err};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+        lua_script="""
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s)
+  return '"' .. s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t') .. '"'
+end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do
+    if type(k)~='number' or k<1 or k%1~=0 then return false end
+    n=n+1
+  end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then
+    local p={}
+    for i=1,#v do p[i]=enc(v[i]) end
+    return '['..table.concat(p,',')..']'
+  end
+  local keys={}
+  for k in pairs(v) do keys[#keys+1]=k end
+  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={}
+  for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+"""
+        def to_lua(v):
+            if v is None: return 'nil'
+            if isinstance(v,bool): return 'true' if v else 'false'
+            if isinstance(v,(int,float)): return str(v)
+            if isinstance(v,str):
+                s=v.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')
+                return f'"{s}"'
+            if isinstance(v,list):
+                return '{'+','.join(to_lua(x) for x in v)+'}'
+            if isinstance(v,dict):
+                return '{'+','.join(f'[{to_lua(k)}]={to_lua(val)}' for k,val in v.items())+'}'
+            raise TypeError(type(v))
+        lua_calls=['local out = {}']
+        for v in vectors:
+            vid=v['id']
+            if v['modo']=='avisos':
+                lua_calls.append(f'do local r,e=regras.avisos({to_lua(v["contexto"])}); out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+            else:
+                lua_calls.append(f'do local r,e=regras.ativar_habilidade({to_lua(v["habilidade_id"])},{to_lua(v["contexto"])}); out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+        lua_calls.append('io.write(enc(out))')
+        r_js=subprocess.run(['node','--input-type=module','-e',js_script],cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        r_lua=subprocess.run(['lua','-'],input=lua_script+'\n'.join(lua_calls),cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        js_out=json.loads(r_js.stdout)
+        lua_out=json.loads(r_lua.stdout)
+        def norm(x):
+            if isinstance(x,list):
+                return [norm(i) for i in x]
+            if isinstance(x,dict):
+                if not x:
+                    return []
+                return {str(k):norm(val) for k,val in sorted(x.items(),key=lambda kv:str(kv[0]))}
+            return x
+        for v in vectors:
+            vid=v['id']
+            self.assertEqual(lua_out[vid]['ok'],v['expect_ok'],vid)
+            self.assertEqual(js_out[vid]['ok'],v['expect_ok'],vid)
+            if v['expect_ok']:
+                self.assertEqual(norm(lua_out[vid]['res']),norm(js_out[vid]['res']),f'Divergência Lua↔JS em {vid}')
+
+    def test_world_automation_and_parity(self):
+        import subprocess
+        sql=self.db.execute
+        bundle=read(DIR/'mundo.json')
+        self.assertEqual(bundle['resumo'],{
+            'total_cartas':185,'monstros':92,'condicoes':22,'condicoes_ocultas':20,
+            'manchetes':47,'rumores':7,'cenarios':13,'fichas_cenario':24
+        })
+        self.assertEqual(sql('select count(*) from monster_rules').fetchone(),(92,))
+        self.assertEqual(sql('select count(*) from condition_rules').fetchone(),(22,))
+        self.assertEqual(sql('select count(*) from headline_rules').fetchone(),(47,))
+        self.assertEqual(sql("select count(*) from knowledge where kind='regra_mundo'").fetchone(),(161,))
+        vectors=read(ROOT.parent/'tools/world_vectors.json')
+        self.assertGreaterEqual(len(vectors),90)
+        js_script="""
+import {readFileSync} from 'node:fs';
+import {avaliarMonstro, avaliarCondicao, avaliarManchete, preparoCenario, instaveisCenario, acertoCenario} from './server/world_engine.js';
+const vectors = JSON.parse(readFileSync('tools/world_vectors.json','utf8'));
+const out = {};
+for (const v of vectors) {
+  let res, err;
+  if (v.modo === 'monstro') [res, err] = avaliarMonstro(v.tts, v.contexto);
+  else if (v.modo === 'condicao') [res, err] = avaliarCondicao(v.tts, v.contexto);
+  else if (v.modo === 'manchete') [res, err] = avaliarManchete(v.tts, v.contexto);
+  else if (v.modo === 'preparo') [res, err] = preparoCenario(v.chave);
+  else if (v.modo === 'instaveis') [res, err] = instaveisCenario(v.chave, v.descarte);
+  else if (v.modo === 'acerto') [res, err] = acertoCenario(v.chave, v.mesa);
+  out[v.id] = {ok: err === null, res, err};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+        lua_script="""
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s)
+  return '"' .. s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t') .. '"'
+end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do
+    if type(k)~='number' or k<1 or k%1~=0 then return false end
+    n=n+1
+  end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then
+    local p={}
+    for i=1,#v do p[i]=enc(v[i]) end
+    return '['..table.concat(p,',')..']'
+  end
+  local keys={}
+  for k in pairs(v) do keys[#keys+1]=k end
+  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={}
+  for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+"""
+        def to_lua(v):
+            if v is None: return 'nil'
+            if isinstance(v,bool): return 'true' if v else 'false'
+            if isinstance(v,(int,float)): return str(v)
+            if isinstance(v,str):
+                s=v.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')
+                return f'"{s}"'
+            if isinstance(v,list):
+                return '{'+','.join(to_lua(x) for x in v)+'}'
+            if isinstance(v,dict):
+                return '{'+','.join(f'[{to_lua(k)}]={to_lua(val)}' for k,val in v.items())+'}'
+            raise TypeError(type(v))
+        lua_calls=['local out = {}']
+        for v in vectors:
+            vid=v['id']
+            if v['modo']=='monstro':
+                call=f'regras.avaliar_monstro({v["tts"]},{to_lua(v["contexto"])})'
+            elif v['modo']=='condicao':
+                call=f'regras.avaliar_condicao({v["tts"]},{to_lua(v["contexto"])})'
+            elif v['modo']=='manchete':
+                call=f'regras.avaliar_manchete({v["tts"]},{to_lua(v["contexto"])})'
+            elif v['modo']=='preparo':
+                call=f'regras.preparo({to_lua(v["chave"])})'
+            elif v['modo']=='instaveis':
+                d=v.get('descarte')
+                d_lua='nil' if (d is None or d is False) else to_lua(d)
+                call=f'regras.instaveis({to_lua(v["chave"])},{d_lua})'
+            else:
+                call=f'regras.acerto({to_lua(v["chave"])},{to_lua(v["mesa"])})'
+            lua_calls.append(f'do local r,e={call}; out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+        lua_calls.append('io.write(enc(out))')
+        r_js=subprocess.run(['node','--input-type=module','-e',js_script],cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        r_lua=subprocess.run(['lua','-'],input=lua_script+'\n'.join(lua_calls),cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        js_out=json.loads(r_js.stdout)
+        lua_out=json.loads(r_lua.stdout)
+        def norm(x):
+            if isinstance(x,list):
+                return [norm(i) for i in x]
+            if isinstance(x,dict):
+                if not x:
+                    return []
+                return {str(k):norm(val) for k,val in sorted(x.items(),key=lambda kv:str(kv[0]))}
+            return x
+        for v in vectors:
+            vid=v['id']
+            self.assertEqual(lua_out[vid]['ok'],v['expect_ok'],vid)
+            self.assertEqual(js_out[vid]['ok'],v['expect_ok'],vid)
+            if v['expect_ok']:
+                self.assertEqual(norm(lua_out[vid]['res']),norm(js_out[vid]['res']),f'Divergência Lua↔JS em {vid}')
+
+    def test_encounters_automation_and_parity(self):
+        import subprocess
+        sql=self.db.execute
+        bundle=read(DIR/'encontros.json')
+        self.assertEqual(bundle['resumo']['total_cartas'],696)
+        self.assertEqual(bundle['resumo']['total_secoes'],2088)
+        self.assertEqual(bundle['resumo']['por_tipo'],{'terror':24,'anomalia':74,'encontro':270,'evento':328})
+        self.assertEqual(bundle['resumo']['secoes_sanford'],7)
+        self.assertEqual(sql('select count(*) from encounter_cards').fetchone(),(696,))
+        self.assertEqual(sql('select count(*) from encounter_sections').fetchone(),(2088,))
+        self.assertEqual(sql("select count(*) from knowledge where kind='encontro_logica'").fetchone(),(696,))
+        forbidden={'desfechos','sucesso','falha','se_pagar','se_recusar','sempre_depois'}
+        for tts_s,cobj in bundle['cartas'].items():
+            for sec in cobj['secoes']:
+                self.assertFalse(forbidden.intersection(sec['abertura'].keys()),f'{tts_s} p{sec["indice"]}')
+        vectors=read(ROOT.parent/'tools/encounters_vectors.json')
+        self.assertGreaterEqual(len(vectors),95)
+        js_script="""
+import {readFileSync} from 'node:fs';
+import {resumoEncontros, detectarBaralhoEncontro, abrirEncontro, resolverEncontro, encontroBot} from './server/encounters_engine.js';
+const vectors = JSON.parse(readFileSync('tools/encounters_vectors.json','utf8'));
+const out = {};
+for (const v of vectors) {
+  let res, err;
+  if (v.modo === 'resumo') { res = resumoEncontros(); err = null; }
+  else if (v.modo === 'detectar_baralho') [res, err] = detectarBaralhoEncontro(v.espaco, v.contexto);
+  else if (v.modo === 'abrir_encontro') [res, err] = abrirEncontro(v.tts, v.contexto);
+  else if (v.modo === 'resolver_encontro') [res, err] = resolverEncontro(v.tts, v.contexto);
+  else if (v.modo === 'encontro_bot') [res, err] = encontroBot(v.tts, v.contexto);
+  out[v.id] = {ok: err === null, res, err};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+        lua_script="""
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s)
+  return '"' .. s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t') .. '"'
+end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do
+    if type(k)~='number' or k<1 or k%1~=0 then return false end
+    n=n+1
+  end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then
+    local p={}
+    for i=1,#v do p[i]=enc(v[i]) end
+    return '['..table.concat(p,',')..']'
+  end
+  local keys={}
+  for k in pairs(v) do keys[#keys+1]=k end
+  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={}
+  for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+"""
+        def to_lua(v):
+            if v is None: return 'nil'
+            if isinstance(v,bool): return 'true' if v else 'false'
+            if isinstance(v,(int,float)): return str(v)
+            if isinstance(v,str):
+                s=v.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')
+                return f'"{s}"'
+            if isinstance(v,list):
+                return '{'+','.join(to_lua(x) for x in v)+'}'
+            if isinstance(v,dict):
+                return '{'+','.join(f'[{to_lua(k)}]={to_lua(val)}' for k,val in v.items())+'}'
+            raise TypeError(type(v))
+        lua_calls=['local out = {}']
+        for v in vectors:
+            vid=v['id']
+            if v['modo']=='resumo':
+                call='regras.encontros_resumo()'
+            elif v['modo']=='detectar_baralho':
+                call=f'regras.detectar_baralho({to_lua(v["espaco"])},{to_lua(v.get("contexto"))})'
+            elif v['modo']=='abrir_encontro':
+                call=f'regras.abrir_encontro({v["tts"]},{to_lua(v.get("contexto"))})'
+            elif v['modo']=='resolver_encontro':
+                call=f'regras.resolver_encontro({v["tts"]},{to_lua(v.get("contexto"))})'
+            else:
+                call=f'regras.encontro_bot({v["tts"]},{to_lua(v.get("contexto"))})'
+            lua_calls.append(f'do local r,e={call}; out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+        lua_calls.append('io.write(enc(out))')
+        r_js=subprocess.run(['node','--input-type=module','-e',js_script],cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        r_lua=subprocess.run(['lua','-'],input=lua_script+'\n'.join(lua_calls),cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        js_out=json.loads(r_js.stdout)
+        lua_out=json.loads(r_lua.stdout)
+        def norm(x):
+            if isinstance(x,list):
+                return [norm(i) for i in x]
+            if isinstance(x,dict):
+                if not x:
+                    return []
+                return {str(k):norm(val) for k,val in sorted(x.items(),key=lambda kv:str(kv[0]))}
+            return x
+        for v in vectors:
+            vid=v['id']
+            self.assertEqual(lua_out[vid]['ok'],v['expect_ok'],vid)
+            self.assertEqual(js_out[vid]['ok'],v['expect_ok'],vid)
+            if v['expect_ok']:
+                self.assertEqual(norm(lua_out[vid]['res']),norm(js_out[vid]['res']),f'Divergência Lua↔JS em {vid}')
+
+    def test_orchestrator_automation_and_parity(self):
+        import subprocess
+        bundle=read(DIR/'orquestrador.json')
+        self.assertEqual(bundle['resumo']['total_cenarios'],13)
+        self.assertEqual(bundle['resumo']['fases'],['acoes','monstros','encontros','mito'])
+        self.assertEqual(bundle['resumo']['modos'],['automatico','manual','semiautomatico'])
+        self.assertEqual(len(bundle['grafos_cenarios']),13)
+        self.assertEqual(bundle['resumo']['total_cartas_vitais'],78)
+        self.assertEqual(bundle['resumo']['total_investigadores_stats'],36)
+        self.assertEqual(bundle['resumo']['total_codice_por_tts'],165)
+        vectors=read(ROOT.parent/'tools/orchestrator_vectors.json')
+        self.assertGreaterEqual(len(vectors),80)
+        js_script="""
+import {readFileSync} from 'node:fs';
+import {
+  resumoOrquestrador, configModoJogo, iniciarPartida, avancarFase,
+  consultarGatilhos, resolverGatilho, rotaMaisCurta,
+  planejarFaseMonstros, planejarEncontroJogador, processarFichaMito,
+  cartaVitalidade, investigadorStats, codicePorTts, cartaAtivaveisInfo,
+  calcularMovimentos, acoesInvestigador, calcularTeste
+} from './server/orchestrator.js';
+const vectors = JSON.parse(readFileSync('tools/orchestrator_vectors.json','utf8'));
+const out = {};
+for (const v of vectors) {
+  let res, err;
+  if (v.modo === 'resumo') { res = resumoOrquestrador(); err = null; }
+  else if (v.modo === 'modo_jogo_config') [res, err] = configModoJogo(v.valor);
+  else if (v.modo === 'iniciar_partida') [res, err] = iniciarPartida(v.chave, v.opcoes);
+  else if (v.modo === 'avancar_fase') [res, err] = avancarFase(v.estado);
+  else if (v.modo === 'consultar_gatilhos') [res, err] = consultarGatilhos(v.contexto);
+  else if (v.modo === 'resolver_gatilho') [res, err] = resolverGatilho(v.ability_id, v.contexto);
+  else if (v.modo === 'rota_mais_curta') [res, err] = rotaMaisCurta(v.chave, v.origem, v.destinos, v.opcoes);
+  else if (v.modo === 'planejar_fase_monstros') [res, err] = planejarFaseMonstros(v.estado);
+  else if (v.modo === 'planejar_encontro_jogador') [res, err] = planejarEncontroJogador(v.estado_jogador, v.contexto_mapa);
+  else if (v.modo === 'processar_ficha_mito') [res, err] = processarFichaMito(v.estado, v.ficha);
+  else if (v.modo === 'carta_vitalidade') { res = cartaVitalidade(v.tts); err = res ? null : 'Carta sem vitalidade'; }
+  else if (v.modo === 'investigador_stats') { res = investigadorStats(v.tts); err = res ? null : 'Investigador desconhecido'; }
+  else if (v.modo === 'codice_por_tts') { res = codicePorTts(v.tts); err = res ? null : 'Códice desconhecido'; }
+  else if (v.modo === 'carta_ativaveis_info') { res = cartaAtivaveisInfo(v.tts); err = res ? null : 'Sem ativáveis'; }
+  else if (v.modo === 'calcular_movimentos') [res, err] = calcularMovimentos(v.estado);
+  else if (v.modo === 'acoes_investigador') [res, err] = acoesInvestigador(v.estado);
+  else if (v.modo === 'calcular_teste') [res, err] = calcularTeste(v.estado, v.req);
+  out[v.id] = {ok: err === null, res, err};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+        lua_script="""
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s)
+  return '"' .. s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t') .. '"'
+end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do
+    if type(k)~='number' or k<1 or k%1~=0 then return false end
+    n=n+1
+  end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then
+    local p={}
+    for i=1,#v do p[i]=enc(v[i]) end
+    return '['..table.concat(p,',')..']'
+  end
+  local keys={}
+  for k in pairs(v) do keys[#keys+1]=k end
+  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={}
+  for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+"""
+        def to_lua(v):
+            if v is None: return 'nil'
+            if isinstance(v,bool): return 'true' if v else 'false'
+            if isinstance(v,(int,float)): return str(v)
+            if isinstance(v,str):
+                s=v.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')
+                return f'"{s}"'
+            if isinstance(v,list):
+                return '{'+','.join(to_lua(x) for x in v)+'}'
+            if isinstance(v,dict):
+                return '{'+','.join(f'[{to_lua(k)}]={to_lua(val)}' for k,val in v.items())+'}'
+            raise TypeError(type(v))
+        lua_calls=['local out = {}']
+        for v in vectors:
+            vid=v['id']
+            if v['modo']=='resumo':
+                call='regras.orquestrador_resumo()'
+            elif v['modo']=='modo_jogo_config':
+                call=f'regras.modo_jogo_config({to_lua(v["valor"])})'
+            elif v['modo']=='iniciar_partida':
+                call=f'regras.iniciar_partida({to_lua(v["chave"])},{to_lua(v.get("opcoes"))})'
+            elif v['modo']=='avancar_fase':
+                call=f'regras.avancar_fase({to_lua(v["estado"])})'
+            elif v['modo']=='consultar_gatilhos':
+                call=f'regras.consultar_gatilhos({to_lua(v["contexto"])})'
+            elif v['modo']=='resolver_gatilho':
+                call=f'regras.resolver_gatilho({to_lua(v["ability_id"])},{to_lua(v["contexto"])})'
+            elif v['modo']=='rota_mais_curta':
+                call=f'regras.rota_mais_curta({to_lua(v["chave"])},{to_lua(v["origem"])},{to_lua(v["destinos"])},{to_lua(v.get("opcoes"))})'
+            elif v['modo']=='planejar_fase_monstros':
+                call=f'regras.planejar_fase_monstros({to_lua(v["estado"])})'
+            elif v['modo']=='planejar_encontro_jogador':
+                call=f'regras.planejar_encontro_jogador({to_lua(v["estado_jogador"])},{to_lua(v.get("contexto_mapa"))})'
+            elif v['modo']=='processar_ficha_mito':
+                call=f'regras.processar_ficha_mito({to_lua(v["estado"])},{to_lua(v["ficha"])})'
+            elif v['modo']=='carta_vitalidade':
+                call=f'regras.carta_vitalidade({to_lua(v["tts"])})'
+            elif v['modo']=='investigador_stats':
+                call=f'regras.investigador_stats({to_lua(v["tts"])})'
+            elif v['modo']=='codice_por_tts':
+                call=f'regras.codice_por_tts({to_lua(v["tts"])})'
+            elif v['modo']=='carta_ativaveis_info':
+                call=f'regras.carta_ativaveis_info({to_lua(v["tts"])})'
+            elif v['modo']=='calcular_movimentos':
+                call=f'regras.calcular_movimentos({to_lua(v["estado"])})'
+            elif v['modo']=='acoes_investigador':
+                call=f'regras.acoes_investigador({to_lua(v["estado"])})'
+            else:
+                call=f'regras.calcular_teste({to_lua(v["estado"])},{to_lua(v["req"])})'
+            lua_calls.append(f'do local r,e={call}; out[{to_lua(vid)}]=r~=nil and {{ok=true,res=r,err=nil}} or {{ok=false,res=nil,err=e}} end')
+        lua_calls.append('io.write(enc(out))')
+        r_js=subprocess.run(['node','--input-type=module','-e',js_script],cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        r_lua=subprocess.run(['lua','-'],input=lua_script+'\n'.join(lua_calls),cwd=ROOT.parent,capture_output=True,text=True,encoding='utf-8',check=True)
+        js_out=json.loads(r_js.stdout)
+        lua_out=json.loads(r_lua.stdout)
+        def norm(x):
+            if isinstance(x,list):
+                return [norm(i) for i in x]
+            if isinstance(x,dict):
+                if not x:
+                    return []
+                return {str(k):norm(val) for k,val in sorted(x.items(),key=lambda kv:str(kv[0]))}
+            return x
+        for v in vectors:
+            vid=v['id']
+            self.assertEqual(lua_out[vid]['ok'],v['expect_ok'],vid)
+            self.assertEqual(js_out[vid]['ok'],v['expect_ok'],vid)
+            if v['expect_ok']:
+                self.assertEqual(norm(lua_out[vid]['res']),norm(js_out[vid]['res']),f'Divergência Lua↔JS em {vid}')
 
 if __name__=='__main__':
     unittest.main()

@@ -2,6 +2,7 @@
 // textos integrais continuam no acervo privado.
 import {printedStats} from './library.js'
 import {modifier,stamp} from './effects.js'
+import {mapOf} from './scenario.js'
 const rules=new Map()
 function rule(names,hint,props={}){
  for(const name of names.split('|'))rules.set(name,{...rules.get(name),hint,...props})
@@ -24,7 +25,7 @@ const allies=['Daniel Chesterfield','Lita Chantler','Cão de Rua','Ezra Graves',
 const talents=['Benção Sombria','Coveiro','Artista','Policial de Arkham','Membro do Clube Clover','Olhar de Innsmouth','Atendente na Lanchonete','Estivador','Acesso aos Livros Raros','Bico como Repórter']
 const dice=(names,op,hint,extra={})=>rule(names,hint,{op,when:'dice',once:true,...extra})
 rule('Arpão','Ataque com +3 de Força. Antes de atacar, pode puxar um monstro adjacente.',{hands:1,bonus:3,during:'Atacar'})
-rule('Luvas de Boxe','Cada 2 causa 1 dano, cada 6 causa 2 e cada 4 recupera vida ou sanidade.',{hands:2,bonus:2,during:'Atacar'})
+rule('Luvas de Boxe','Cada 2 causa 1 dano, cada 4 rende $1 e cada 6 causa 2 danos.',{hands:2,bonus:2,during:'Atacar'})
 rule('Jab','+2 contra humanos. Ao evadir, pode usar Força.',{bonus:'human',during:'Atacar'})
 rule('Taco de Beisebol','+3 de Força. Sofre 1 dano se rolar 1.',{bonus:3,during:'Atacar'})
 rule('Martelo Ciclópico','+4 de Força ao atacar.',{bonus:4,during:'Atacar'})
@@ -199,7 +200,7 @@ export function inventory(catalog,cards,decks){
   const printed=printedStats(a.tts)
   entries.set(name,{tts:a.tts,weapon:printed.weapon,type:name==='O Observador'?'Condição':a.type,traits:a.traits,
    hp:read('Vida'),san:read('Sanidade'),hands:read('Mãos'),hint:a.text,...rules.get(name),
-   ...(printed.tts?{hp:printed.hp,san:printed.san,hands:printed.hands,common:printed.common,curiosity:printed.curiosity,price:printed.price}:{}),
+   ...(printed.tts?{hp:printed.hp,san:printed.san,hands:printed.hands,common:printed.common,curiosity:printed.curiosity,tome:printed.tome,price:printed.price}:{}),
    ...(printed.cost?{cost:printed.cost}:{})})
  }
  for(const deck of ['itens','aliados','feiticos','especiais'])for(const [index,key] of decks[deck].entries()){
@@ -286,9 +287,9 @@ export function inventory(catalog,cards,decks){
  }
  const walking=(g,i)=>g.phase===2&&g.turn===i&&g.table.find(c=>c.owner===i&&c.walkFrom&&c.encounter&&c.walkTurn===g.turnId)
  const location=(g,i)=>walking(g,i)?.encounter||g.players[i].spot
- const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===spots[location(g,i)][2]).length
+ const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===mapOf(g,catalog).spots[location(g,i)]?.[2]).length
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
- const sameDistrict=(g,i,j)=>{const a=spots[g.players[i].spot][2];return !['ruas','futuro'].includes(a)&&a===spots[g.players[j].spot][2]}
+ const sameDistrict=(g,i,j)=>{const s=mapOf(g,catalog).spots,a=s[g.players[i].spot]?.[2];return a&&!['ruas','futuro'].includes(a)&&a===s[g.players[j].spot]?.[2]}
  return {shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

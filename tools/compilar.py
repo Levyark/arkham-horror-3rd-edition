@@ -12,6 +12,11 @@ import conhecimento
 from fontes import Sources, SHEETS
 from preparo import event_groups
 from banquete import ARCHIVE_AREAS, encounter
+import codice_spec
+import habilidades_spec
+import mundo_spec
+import encontros_spec
+import orquestrador_spec
 from trechos import split, hints, test_skills, validate_review
 from tabletop import export as export_tabletop
 
@@ -33,6 +38,19 @@ CREATE TABLE events(tts INT REFERENCES cards, space TEXT, doom INT CHECK(doom>0)
 CREATE TABLE citations(number INT REFERENCES cards(number), side TEXT, target INT REFERENCES cards(number), context TEXT);
 CREATE INDEX by_target ON citations(target);
 CREATE TABLE startup(scenario TEXT REFERENCES scenarios, number INT REFERENCES cards(number), PRIMARY KEY(scenario,number));
+CREATE TABLE codex_rules(number INT PRIMARY KEY REFERENCES cards(number), scenario TEXT, role TEXT, data TEXT);
+CREATE TABLE codex_transitions(number INT REFERENCES cards(number), position INT, side TEXT, gatilho TEXT, tipo TEXT, alvo INT, condicao TEXT, escolha TEXT, PRIMARY KEY(number,position));
+CREATE TABLE codex_externals(number INT REFERENCES cards(number), position INT, categoria TEXT, acao TEXT, alvo TEXT, detalhe TEXT, card_ids TEXT, PRIMARY KEY(number,position));
+CREATE TABLE card_abilities(id TEXT PRIMARY KEY, tts INTEGER NOT NULL REFERENCES cards(tts), side TEXT NOT NULL CHECK(side IN ('Face','Back')), kind TEXT NOT NULL, category TEXT NOT NULL, optional INTEGER NOT NULL CHECK(optional IN (0,1)), limit_type TEXT NOT NULL, aviso TEXT NOT NULL, data TEXT NOT NULL);
+CREATE INDEX abilities_by_tts ON card_abilities(tts);
+CREATE TABLE card_ability_windows(ability_id TEXT NOT NULL REFERENCES card_abilities(id), window TEXT NOT NULL, PRIMARY KEY(ability_id, window));
+CREATE INDEX abilities_by_window ON card_ability_windows(window);
+CREATE TABLE monster_rules(tts INTEGER PRIMARY KEY REFERENCES cards(tts), forma TEXT NOT NULL, subtipo TEXT NOT NULL, ativacao TEXT NOT NULL, aparecimento TEXT NOT NULL, espolio INTEGER NOT NULL CHECK(espolio IN (0,1)), data TEXT NOT NULL);
+CREATE TABLE condition_rules(tts INTEGER PRIMARY KEY REFERENCES cards(tts), grupo TEXT NOT NULL, lado_inicial TEXT NOT NULL, oculta INTEGER NOT NULL CHECK(oculta IN (0,1)), data TEXT NOT NULL);
+CREATE TABLE headline_rules(tts INTEGER PRIMARY KEY REFERENCES cards(tts), categoria TEXT NOT NULL, rumor INTEGER NOT NULL CHECK(rumor IN (0,1)), deck TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE encounter_cards(tts INTEGER PRIMARY KEY REFERENCES cards(tts), kind TEXT NOT NULL, deck TEXT NOT NULL, mode TEXT NOT NULL, scenario TEXT, retorno_carta TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE encounter_sections(tts INTEGER NOT NULL REFERENCES cards(tts), position INTEGER NOT NULL, label TEXT NOT NULL, mode TEXT NOT NULL, interacao_tipo TEXT NOT NULL, desfecho_oculto INTEGER NOT NULL CHECK(desfecho_oculto IN (0,1)), menciona_sanford INTEGER NOT NULL CHECK(menciona_sanford IN (0,1)), data TEXT NOT NULL, PRIMARY KEY(tts, position));
+CREATE INDEX encounter_sections_by_mode ON encounter_sections(mode, interacao_tipo);
 CREATE TABLE rules(book TEXT, page INTEGER, title TEXT, text TEXT, PRIMARY KEY(book,page));
 CREATE TABLE glossary(id TEXT PRIMARY KEY, term TEXT, definition TEXT);
 CREATE TABLE sources(dataset TEXT, position INT, data TEXT, PRIMARY KEY(dataset,position));
@@ -268,7 +286,44 @@ def compile_library():
         db.executemany('INSERT INTO glossary VALUES(:id,:term,:definition)',rules['glossary'])
         for dataset,records in src.db.items():
             db.executemany('INSERT INTO sources VALUES(?,?,?)',[(dataset,i,encode(r)) for i,r in enumerate(records)])
-        study=conhecimento.build(db,cards,src.scenarios,rules)
+        codex_bundle = codice_spec.export_codex_bundle(cards)
+        for num_str,spec in sorted(codex_bundle['regras'].items(),key=lambda kv:int(kv[0])):
+            num=int(num_str)
+            db.execute('INSERT INTO codex_rules VALUES(?,?,?,?)',(num,spec['scenario'],spec['role'],encode(spec)))
+            for pos,t in enumerate(spec['transitions'],1):
+                db.execute('INSERT INTO codex_transitions VALUES(?,?,?,?,?,?,?,?)',
+                    (num,pos,t['side'],t['gatilho'],t['tipo'],t['alvo'],t.get('condicao'),t.get('escolha')))
+            for pos,ext in enumerate(spec['externals'],1):
+                db.execute('INSERT INTO codex_externals VALUES(?,?,?,?,?,?,?)',
+                    (num,pos,ext['categoria'],ext['acao'],ext['alvo'],ext['detalhe'],encode(ext.get('card_ids',[]))))
+        abilities_bundle = habilidades_spec.export_abilities_bundle(cards)
+        for aid,ab in abilities_bundle['habilidades'].items():
+            db.execute('INSERT INTO card_abilities VALUES(?,?,?,?,?,?,?,?,?)',
+                (aid,ab['tts'],ab['lado'],ab['tipo_carta'],ab['categoria'],int(ab['opcional']),ab['limite']['tipo'],ab['aviso'],encode(ab)))
+            for w in ab['janelas']:
+                db.execute('INSERT INTO card_ability_windows VALUES(?,?)',(aid,w))
+        world_bundle = mundo_spec.export_world_bundle(cards,src.scenarios,src.areas)
+        for m in world_bundle['monstros'].values():
+            db.execute('INSERT INTO monster_rules VALUES(?,?,?,?,?,?,?)',
+                (m['tts'],m['forma_face'],m['subtipo'],m['ativacao']['tipo'],m['aparecimento'],int(m['espolio']),encode(m)))
+        for cobj in world_bundle['condicoes'].values():
+            db.execute('INSERT INTO condition_rules VALUES(?,?,?,?,?)',
+                (cobj['tts'],cobj['grupo'],cobj['lado_inicial'],int(cobj['oculta']),encode(cobj)))
+        for hobj in world_bundle['manchetes'].values():
+            db.execute('INSERT INTO headline_rules VALUES(?,?,?,?,?)',
+                (hobj['tts'],hobj['categoria'],int(hobj['rumor']),hobj['deck'],encode(hobj)))
+        encounters_bundle = encontros_spec.export_encounters_bundle(cards,src.areas)
+        for cobj in encounters_bundle['cartas'].values():
+            db.execute('INSERT INTO encounter_cards VALUES(?,?,?,?,?,?,?)',
+                (cobj['tts'],cobj['tipo'],cobj['deck'],cobj['modo'],cobj.get('cenario'),cobj['retorno_carta'],encode(cobj)))
+            for sec in cobj['secoes']:
+                db.execute('INSERT INTO encounter_sections VALUES(?,?,?,?,?,?,?,?)',
+                    (cobj['tts'],sec['indice'],sec['rotulo'],sec['modo'],sec['abertura']['interacao']['tipo'],
+                     int(sec['abertura']['desfecho_oculto']),int(bool(sec.get('menciona_sanford'))),encode(sec)))
+        study=conhecimento.build(db,cards,src.scenarios,rules,codex_bundle,abilities_bundle,world_bundle,encounters_bundle)
+        orchestrator_bundle = orquestrador_spec.export_orchestrator_bundle(
+            cards, src.scenarios, src.areas, abilities=abilities_bundle, codex=codex_bundle, world=world_bundle
+        )
         print('Conhecimento',study['totals'],'· OCR a conferir',study['ocrImages'])
         db.commit()
         assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
@@ -276,10 +331,19 @@ def compile_library():
         print('Fontes',db.execute('SELECT source,count(*) FROM sides GROUP BY source').fetchall())
         print('Trechos, programas',db.execute('SELECT count(*), count(program) FROM sections').fetchone())
         portable = dict(version=1,sha256=inv['sha256'],cards=cards,scenarios=src.scenarios,areas=src.areas,
-                        instances=inv['instances'],rules=rules)
-        save(DIR/'biblioteca.json',dict(portable,knowledge=study))
+                        instances=inv['instances'],rules=rules,codex=codex_bundle,abilities=abilities_bundle,world=world_bundle,
+                        encounters=encounters_bundle,orchestrator=orchestrator_bundle)
+        save(DIR/'codice.json',codex_bundle)
+        save(DIR/'habilidades.json',abilities_bundle)
+        save(DIR/'mundo.json',world_bundle)
+        save(DIR/'encontros.json',encounters_bundle)
+        save(DIR/'orquestrador.json',orchestrator_bundle)
+        biblioteca_out = {k:v for k,v in portable.items() if k not in ('encounters','orchestrator')}
+        biblioteca_out['encountersSummary'] = dict(resumo=encounters_bundle['resumo'],mapa_baralhos=encounters_bundle['mapa_baralhos'])
+        biblioteca_out['orchestratorSummary'] = orchestrator_bundle['resumo']
+        save(DIR/'biblioteca.json',dict(biblioteca_out,knowledge=study))
         save(ROOT/'manchetes.json',{n:c['name'] for n,c in cards.items() if c['kind']=='manchete'})
-        offline_view(portable,db)
+        offline_view(biblioteca_out,db)
         export_tabletop(portable)
     finally:
         db.close()

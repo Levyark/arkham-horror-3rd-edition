@@ -1,0 +1,72 @@
+[
+  {"id": "global_surto", "chave": "global", "mesa": {"evento": {"tipo": "surto", "espaco": "Estação Ferroviária", "vizinhanca": "Zona Norte", "perdicao_espaco": 4}}, "expect_ok": true},
+  {"id": "global_anomalia_limiar", "chave": "global", "mesa": {"evento": {"tipo": "anomalia", "vizinhanca": "Ribeira", "perdicao_espaco": 3, "perdicao_vizinhanca": 3, "anomalia_ativa": false}}, "expect_ok": true},
+  {"id": "global_anomalia_limpeza", "chave": "global", "mesa": {"evento": {"tipo": "anomalia", "vizinhanca": "Ribeira", "perdicao_espaco": 0, "perdicao_vizinhanca": 0, "anomalia_ativa": true}}, "expect_ok": true},
+  {"id": "global_anomalia_desvio", "chave": "global", "mesa": {"evento": {"tipo": "anomalia", "vizinhanca": "Ribeira", "perdicao_espaco": 2, "perdicao_vizinhanca": 2, "anomalia_ativa": true, "nova_perdicao": 1}}, "expect_ok": true},
+  {"id": "global_terror_vazio", "chave": "global", "mesa": {"evento": {"tipo": "terror", "vizinhanca": "Costa de Innsmouth", "perdicao_vizinhanca": 6, "baralho_vazio": true}, "tem_terror": true}, "expect_ok": true},
+
+  {"id": "az_3_pistas_perdicao", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 3], "pistas": 3, "perdicao": 3}, "expect_ok": true},
+  {"id": "az_4_entrada", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 4], "pistas": 0, "perdicao": 1, "lado_4": "face", "espaco_com_marcador": true}, "expect_ok": true},
+  {"id": "az_6_7_barreira", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 6, 7], "pistas": 3, "perdicao": 2, "seis_verso": true, "espaco": "epicentro"}, "expect_ok": true},
+  {"id": "az_8_entrada", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 8], "pistas": 0, "perdicao": 7, "lado_8": "face", "espaco": "epicentro"}, "expect_ok": true},
+  {"id": "az_8_9_vitoria", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 8, 9], "pistas": 1, "perdicao": 8, "pistas_8": 5, "espaco": "O Futuro"}, "expect_ok": true},
+  {"id": "az_8_derrota", "chave": "approach_of_azathoth", "mesa": {"codice": [2, 8, 9], "pistas": 0, "perdicao": 13}, "expect_ok": true},
+
+  {"id": "banq_10_11_ambos", "chave": "feast_for_umordhoth", "mesa": {"codice": [1, 10, 11], "pistas": 4, "perdicao": 8, "marcadores": 0}, "expect_ok": true},
+  {"id": "banq_18_epico", "chave": "feast_for_umordhoth", "mesa": {"codice": [1, 12, 18], "pistas": 3, "perdicao": 10, "marcadores": 4, "iniciais": 3, "derrotado": false}, "expect_ok": true},
+  {"id": "banq_18_vitoria", "chave": "feast_for_umordhoth", "mesa": {"codice": [1, 12, 18], "pistas": 0, "perdicao": 10, "marcadores": 2, "iniciais": 2, "derrotado": true}, "expect_ok": true},
+  {"id": "banq_erro_sem_12", "chave": "feast_for_umordhoth", "mesa": {"codice": [1, 10, 18], "pistas": 0, "perdicao": 0, "marcadores": 0}, "expect_ok": false},
+
+  {"id": "veu_20_entrada", "chave": "veil_of_twilight", "mesa": {"codice": [2, 20, 21], "pistas": 1, "perdicao": 1, "cicatrizes": ["Caverna Negra"]}, "expect_ok": true},
+  {"id": "veu_24_primeira_cura", "chave": "veil_of_twilight", "mesa": {"codice": [2, 21, 24, 25], "pistas": 2, "perdicao": 3, "cicatrizes": [{"espaco": "Caverna Negra", "curada": true}], "espaco": "Caverna Negra", "anomalias": []}, "expect_ok": true},
+  {"id": "veu_27_sanford", "chave": "veil_of_twilight", "mesa": {"codice": [2, 21, 27], "pistas": 0, "perdicao": 8, "iniciais": 2, "derrotado": false, "cicatrizes": [{"espaco": "Caverna Negra", "curada": false}], "evento": {"tipo": "encontro", "trecho": {"rotulo": "Loja do Crepúsculo Prateado", "menciona_sanford": true}}}, "expect_ok": true},
+
+  {"id": "ecos_29_30_ambos", "chave": "echoes_of_the_deep", "mesa": {"codice": [2, 29, 30], "pistas": 3, "perdicao": 4, "marcadores": 0}, "expect_ok": true},
+  {"id": "ecos_38_solo_vida_zero", "chave": "echoes_of_the_deep", "mesa": {"codice": [2, 31, 38], "pistas": 0, "perdicao": 9, "marcadores": 4, "iniciais": 1, "servical_derrotado": true, "dano_cthulhu": 0, "separadas": [], "anexadas": []}, "expect_ok": true},
+
+  {"id": "tiros_41_fichas", "chave": "shots_in_the_dark", "mesa": {"codice": [1, 41, 42, 43], "pistas": 2, "perdicao": 1}, "expect_ok": true},
+  {"id": "tiros_42_escolha", "chave": "shots_in_the_dark", "mesa": {"codice": [1, 42, 43], "pistas": 0, "perdicao": 2, "evento": "obannion_derrotado"}, "expect_ok": true},
+  {"id": "tiros_44_sheldon_dano4", "chave": "shots_in_the_dark", "mesa": {"codice": [1, 44, 45], "pistas": 0, "perdicao": 3, "alianca": "sheldon", "dano_cenario": 4, "espaco": "Fortaleza Sheldon"}, "expect_ok": true},
+  {"id": "tiros_46_desequilibrio", "chave": "shots_in_the_dark", "mesa": {"codice": [1, 46], "pistas": 0, "perdicao": 4, "lado_46": "back", "dano_cenario": 2, "horror_cenario": 0, "marcador_branco_46": true}, "expect_ok": true},
+  {"id": "tiros_50_paz", "chave": "shots_in_the_dark", "mesa": {"codice": [1, 50], "pistas": 0, "perdicao": 2, "pistas_sheldon": 4, "pistas_obannion": 4, "espaco": "Fortaleza Sheldon"}, "expect_ok": true},
+
+  {"id": "tsa_53_54_entrada", "chave": "silence_of_tsathoggua", "mesa": {"codice": [2, 53, 54], "pistas": 2, "perdicao": 2}, "expect_ok": true},
+  {"id": "tsa_57_ciencia_min1", "chave": "silence_of_tsathoggua", "mesa": {"codice": [2, 57], "pistas": 3, "perdicao": 4, "marcadores": 5, "espaco": "Prédio de Ciências"}, "expect_ok": true},
+  {"id": "tsa_59_despertar", "chave": "silence_of_tsathoggua", "mesa": {"codice": [2, 53, 59], "pistas": 0, "perdicao": 9, "marcadores": 2}, "expect_ok": true},
+  {"id": "tsa_58_devorada", "chave": "silence_of_tsathoggua", "mesa": {"codice": [2, 58], "pistas": 0, "perdicao": 0, "iniciais": 2, "espaco_tsathoggua": "Cidade Alta"}, "expect_ok": true},
+
+  {"id": "tir_65_coletivo_lt3", "chave": "tyrants_of_ruin", "mesa": {"codice": [61, 64, 65], "pistas": 0, "perdicao": 4, "reliquias_coletivo": 2, "reliquias_reveladas": 2}, "expect_ok": true},
+  {"id": "tir_65_coletivo_eq3", "chave": "tyrants_of_ruin", "mesa": {"codice": [61, 64, 65], "pistas": 0, "perdicao": 4, "reliquias_coletivo": 3, "reliquias_reveladas": 3}, "expect_ok": true},
+  {"id": "tir_72_impar", "chave": "tyrants_of_ruin", "mesa": {"codice": [61, 72, 73], "pistas": 0, "perdicao": 8, "lado_73": "back", "iniciais": 2, "dagon_em_jogo": true, "hidra_em_jogo": true, "dano_dagon": 6, "dano_hidra": 1, "evento": "acerto"}, "expect_ok": true},
+  {"id": "tir_73_entrada", "chave": "tyrants_of_ruin", "mesa": {"codice": [61, 73], "pistas": 0, "perdicao": 8, "iniciais": 3}, "expect_ok": true},
+
+  {"id": "lan_76_escolha", "chave": "the_pale_lantern", "mesa": {"codice": [2, 76], "pistas": 2, "perdicao": 1, "lado_76": "back"}, "expect_ok": true},
+  {"id": "lan_85_sem_lanterna", "chave": "the_pale_lantern", "mesa": {"codice": [2, 85], "pistas": 0, "perdicao": 12, "epico_em_jogo": true, "lanterna_ativa": false, "pistas_90": 3, "iniciais": 2}, "expect_ok": true},
+  {"id": "lan_88_escolha", "chave": "the_pale_lantern", "mesa": {"codice": [2, 88], "pistas": 2, "perdicao": 5}, "expect_ok": true},
+
+  {"id": "ith_92_wendigo_derrotado", "chave": "ithaquas_children", "mesa": {"codice": [61, 92], "pistas": 2, "perdicao": 2, "wendigo_derrotado": true, "iniciais": 2}, "expect_ok": true},
+  {"id": "ith_93_verdes3", "chave": "ithaquas_children", "mesa": {"codice": [61, 93, 94, 95], "pistas": 1, "perdicao": 3, "verdes_tabuleiro": 3, "azuis_ficha": 1, "brancos_ficha": 0}, "expect_ok": true},
+  {"id": "ith_103_total5", "chave": "ithaquas_children", "mesa": {"codice": [61, 93, 103], "pistas": 2, "perdicao": 10, "pistas_investigadores": 1, "marcadores_jogo": 2, "iniciais": 2}, "expect_ok": true},
+  {"id": "ith_103_total4_derrota", "chave": "ithaquas_children", "mesa": {"codice": [61, 103], "pistas": 2, "perdicao": 10, "pistas_investigadores": 1, "marcadores_jogo": 1, "iniciais": 2}, "expect_ok": true},
+  {"id": "ith_105_elite4", "chave": "ithaquas_children", "mesa": {"codice": [61, 102], "pistas": 1, "perdicao": 10, "ithaqua_em_jogo": true, "iniciais": 3}, "expect_ok": true},
+
+  {"id": "son_107_arquivar", "chave": "dreams_of_rlyeh", "mesa": {"codice": [1, 106, 107], "pistas": 3, "perdicao": 4}, "expect_ok": true},
+  {"id": "son_113_deter_fim", "chave": "dreams_of_rlyeh", "mesa": {"codice": [1, 113, 117], "pistas": 0, "perdicao": 10, "lado_113": "back", "lado_117": "back"}, "expect_ok": true},
+  {"id": "son_118_entrada", "chave": "dreams_of_rlyeh", "mesa": {"codice": [1, 118], "pistas": 0, "perdicao": 4}, "expect_ok": true},
+
+  {"id": "obr_121_desvio", "chave": "bound_to_serve", "mesa": {"codice": [2, 121], "pistas": 0, "perdicao": 1, "pistas_121": 2, "evento": "pista_recebida"}, "expect_ok": true},
+  {"id": "obr_122_apelo_134", "chave": "bound_to_serve", "mesa": {"codice": [2, 122], "pistas": 5, "perdicao": 2, "evento": "revelar_apelo", "apelo_numero": 134, "espaco": "Loja do Crepúsculo Prateado"}, "expect_ok": true},
+  {"id": "obr_123_sacrificio", "chave": "bound_to_serve", "mesa": {"codice": [2, 123, 128], "pistas": 2, "perdicao": 3, "marcadores_ficha": 3}, "expect_ok": true},
+  {"id": "obr_125_entrada", "chave": "bound_to_serve", "mesa": {"codice": [2, 121, 122, 125, 130], "pistas": 5, "perdicao": 9, "evento": "entrada_125"}, "expect_ok": true},
+  {"id": "obr_130_intendente", "chave": "bound_to_serve", "mesa": {"codice": [2, 130], "pistas": 2, "perdicao": 2, "evento": "entrada_130"}, "expect_ok": true},
+
+  {"id": "lam_135_rotacao", "chave": "dead_cry_out", "mesa": {"codice": [1, 135, 136, 137], "pistas": 0, "perdicao": 2, "evento": "ficha_branca", "espectadores_tabuleiro": 0}, "expect_ok": true},
+  {"id": "lam_142_coletivo", "chave": "dead_cry_out", "mesa": {"codice": [1, 142], "pistas": 1, "perdicao": 5, "evento": "azul_para_ficha"}, "expect_ok": true},
+  {"id": "lam_145_146_epicos", "chave": "dead_cry_out", "mesa": {"codice": [1, 138], "pistas": 0, "perdicao": 9, "iniciais": 2, "gug_em_jogo": true, "profeta_em_jogo": true, "evento": "entrada_138"}, "expect_ok": true},
+
+  {"id": "cha_153_gugs", "chave": "key_and_the_gate", "mesa": {"codice": [2, 150, 152, 153], "pistas": 2, "perdicao": 5, "brancos_ficha": 3}, "expect_ok": true},
+  {"id": "cha_155_quatro_pactos", "chave": "key_and_the_gate", "mesa": {"codice": [2, 154, 155], "pistas": 2, "perdicao": 8, "evento": "acerto_final", "total_pactos": 4}, "expect_ok": true},
+  {"id": "cha_160_acerto_d4", "chave": "key_and_the_gate", "mesa": {"codice": [2, 160], "pistas": 0, "perdicao": 6, "evento": "acerto", "lado_160": "back", "dado_160": 4}, "expect_ok": true},
+  {"id": "cha_161_escolha", "chave": "key_and_the_gate", "mesa": {"codice": [2, 161], "pistas": 0, "perdicao": 2, "espaco": "Delegacia de Polícia"}, "expect_ok": true},
+  {"id": "erro_cenario_invalido", "chave": "inexistente", "mesa": {}, "expect_ok": false}
+]

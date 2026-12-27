@@ -115,7 +115,7 @@ export function emit(g,i,event,value=1){
 }
 export function eventQueue({event,doom,kit,people,creatures,remove,draw,received,focus,restore,check,cards,spots,locs}){
  function neighbors(g,i){
-  const district=locs[spots[g.players[i].spot]?.[2]]
+  const m=creatures.map(g),district=m.locs[m.spots[g.players[i].spot]?.[2]]
   return district?g.players.flatMap((p,j)=>!p.defeated&&district.includes(p.spot)?[j]:[]):[]
  }
  const response=(i,source,result,only)=>({type:'effects',i,batch:[{title:source,source,result,only,optional:true,frequency:'always'}]})
@@ -129,7 +129,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(op==='byakhee')options.push(['flight','Desengajar e mover até três espaços'])
   if(op==='push'){
    const c=creatures.monsters(g).find(x=>x.id===e.id)
-   if(c)for(const x of creatures.adjacent[c.spot]||[])options.push([x,x])
+   if(c)for(const x of creatures.map(g).adjacent[c.spot]||[])options.push([x,x])
   }
   if(op==='sellItem')for(const r of kit.list(g,i))if(r.type==='Item'&&r.name!=='Moedas Amaldiçoadas')options.push([r.id,r.name+' · +$'+Math.max(2,(r.price||0)+1)])
   if(op==='champion'||op==='boxing')options.push(['life','Recuperar 1 vida'],['mind','Recuperar 1 sanidade'])
@@ -167,7 +167,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(op==='clueBoard')options.push(['clueBoard','+1 pista para o cenário'])
   if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
   if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price+surcharge(g,i)<=2)options.push([c.id,cards[c.key].name])
-  if(op==='anywhere')for(const x of Object.keys(spots))if(spots[x][2]!=='futuro'&&creatures.isSpace(x))options.push([x,x])
+  if(op==='anywhere'){const m=creatures.map(g);for(const x of Object.keys(m.spots))if(m.spots[x][2]!=='futuro'&&creatures.isSpace(x,g))options.push([x,x])}
   if(['move','shortcut'].includes(op))for(const m of creatures.moves(g,i,op==='move'?1:2))options.push([m.spot,m.spot])
   return options
  }

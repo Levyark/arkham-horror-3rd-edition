@@ -50,8 +50,10 @@ for numero=1,165 do
 end
 local total = 0
 for _ in pairs(cenarios) do total = total + 1 end
-assert(total==13 and eventos==328 and multiplos==34 and erratas==11)
-assert(regras.versao==3 and not regras.preparo("inexistente"))
+assert(total==13 and eventos==328 and multiplos==36 and erratas==11)
+assert(#regras.instaveis("feast_for_umordhoth",39709)==2)
+assert(#regras.instaveis("echoes_of_the_deep",1800)==2)
+assert(regras.versao==11 and not regras.preparo("inexistente"))
 local usados,ativos,reservados = {},0,0
 for chave in pairs(cenarios) do
     local p = assert(regras.preparo(chave))
@@ -388,3 +390,274 @@ assert(#etapas==2 and etapas[1].tipo=="aliado_virado_para_baixo" and etapas[2].t
 assert(etapas[1].rua_mais_proxima_de[1]==estacao and etapas[2].escolher[1]==estacao)
 for chave in pairs(cenarios) do assert(contados[chave],chave) end
 print("Acertos de Contas OK",total,"cenários")
+-- Testes universais do códice (#1-#165)
+do
+    assert(regras.regra_codice(1).scenario=="global")
+    assert(regras.regra_codice(165).scenario=="key_and_the_gate")
+    assert(not regras.regra_codice(166))
+    local g=assert(regras.grafo_codice())
+    local ng=0; for _ in pairs(g) do ng=ng+1 end
+    assert(ng==14)
+    assert(not regras.grafo_codice("inexistente"))
+    assert(#regras.externos(10)>=4)
+    assert(#regras.externos("ithaquas_children")>=4)
+    assert(not regras.codice("inexistente",{}))
+    assert(#assert(regras.codice("global",{evento={tipo="surto",espaco="Estação Ferroviária",vizinhanca="Zona Norte",perdicao_espaco=4}})).reacoes==1)
+    assert(#assert(regras.codice("approach_of_azathoth",{codice={2,3},pistas=3,perdicao=3})).reacoes==2)
+    assert(#assert(regras.codice("shots_in_the_dark",{codice={1,42,43},pistas=0,perdicao=2,evento="obannion_derrotado"})).escolhas==1)
+    assert(assert(regras.codice("silence_of_tsathoggua",{codice={2,57},pistas=2,perdicao=4,marcadores=0,espaco="Prédio de Ciências"})).acoes[1].custo_minimo_pistas==1)
+    assert(#assert(regras.codice("tyrants_of_ruin",{codice={61,64,65},pistas=0,perdicao=4,reliquias_coletivo=3})).escolhas[1].opcoes==2)
+    assert(#assert(regras.codice("the_pale_lantern",{codice={2,76},pistas=2,perdicao=1,lado_76="back"})).escolhas==1)
+    assert(assert(regras.codice("ithaquas_children",{codice={61,102},pistas=0,perdicao=10,ithaqua_em_jogo=true,iniciais=3})).epicos[105].vida==20)
+    assert(#assert(regras.codice("dreams_of_rlyeh",{codice={1,113,117},pistas=0,perdicao=10,lado_113="back",lado_117="back"})).escolhas==1)
+    assert(#assert(regras.codice("bound_to_serve",{codice={2,122},pistas=5,perdicao=2,evento="revelar_apelo",apelo_numero=134})).reacoes==1)
+    assert(#assert(regras.codice("dead_cry_out",{codice={1,142},pistas=1,perdicao=5,evento="azul_para_ficha"})).reacoes==1)
+    assert(assert(regras.codice("key_and_the_gate",{codice={2,153},pistas=0,perdicao=5})).reacoes[1].passos[3].espaco=="Cidade dos Gugs")
+    for chave in pairs(cenarios) do
+        assert(regras.grafo_codice(chave),chave)
+    end
+    print("Códice Universal OK",165,"cartas",14,"grafos")
+end
+-- Testes universais de habilidades e avisos (306 cartas)
+do
+    local resumo = regras.habilidades_resumo()
+    assert(resumo.total_cartas == 306 and resumo.total_habilidades >= 370)
+    assert(resumo.por_tipo.investigador == 36 and resumo.por_tipo["bem inicial"] == 107)
+    assert(resumo.por_tipo.especial == 86 and resumo.por_tipo.item == 39)
+    assert(resumo.por_tipo["feitiço"] == 18 and resumo.por_tipo.aliado == 20)
+    local alvo_tipos = {investigador=true,["bem inicial"]=true,especial=true,item=true,["feitiço"]=true,aliado=true}
+    local contadas = 0
+    for _,id in ipairs(ids) do
+        local c = regras.carta(id)
+        if alvo_tipos[c.tipo] then
+            local hc = assert(regras.habilidades_carta(id))
+            assert(#hc.habilidades >= 1 and #hc.detalhes == #hc.habilidades)
+            contadas = contadas + 1
+        end
+    end
+    assert(contadas == 306)
+    assert(not regras.habilidades_carta(999999))
+    local falha = regras.habilidades_janela("ao_falhar_teste")
+    assert(#falha >= 15)
+    local av = assert(regras.avisos({
+        investigador=700100,
+        cartas={565006},
+        evento={janela="ao_falhar_teste",dados_rolados=5,sucessos=0,falhou=true}
+    }))
+    assert(#av.disponiveis == 1 and av.disponiveis[1].id == "565006:rerrolar_um_dado")
+    local at = assert(regras.ativar_habilidade("565006:rerrolar_um_dado",{
+        cartas={565006},
+        evento={janela="ao_falhar_teste",dados_rolados=5,sucessos=0,falhou=true}
+    }))
+    assert(at.ok == true and at.registrar_uso.escopo == "rodada")
+    local bloq = assert(regras.ativar_habilidade("565006:rerrolar_um_dado",{
+        cartas={565006},
+        usos={rodada={["565006:rerrolar_um_dado"]=1}},
+        evento={janela="ao_falhar_teste",dados_rolados=5,falhou=true}
+    }))
+    assert(bloq.ok == false and bloq.motivos[1] == "limite_atingido")
+    assert(not regras.avisos({cartas={565006}}))
+    assert(not regras.ativar_habilidade("999999:inexistente",{cartas={565006},evento={janela="acao"}}))
+    -- Conferir cópia imutável
+    local pe = regras.habilidades_carta(565006)
+    pe.nome = "ALTERADO"
+    assert(regras.habilidades_carta(565006).nome == "Pé de Coelho")
+    print("Habilidades Universais OK",contadas,"cartas",resumo.total_habilidades,"habilidades",resumo.total_janelas,"janelas")
+end
+-- Testes universais do Bloco 1 (92 monstros, 22 condições, 47 manchetes)
+do
+    local mr = regras.mundo_resumo()
+    assert(mr.total_cartas == 185 and mr.monstros == 92 and mr.condicoes == 22 and mr.manchetes == 47 and mr.rumores == 7 and mr.cenarios == 13)
+    local nm, nc, nh = 0, 0, 0
+    for _,id in ipairs(ids) do
+        local c = regras.carta(id)
+        if c.tipo == "monstro" then assert(regras.monstro(id)); nm = nm + 1
+        elseif c.tipo == "condição" then assert(regras.condicao(id)); nc = nc + 1
+        elseif c.tipo == "manchete" then assert(regras.manchete(id)); nh = nh + 1 end
+    end
+    assert(nm == 92 and nc == 22 and nh == 47)
+    assert(regras.avaliar_monstro(23500,{acao="calcular_vida",iniciais=3}).vida_total == 5)
+    assert(regras.avaliar_monstro(952900,{acao="ativar",preparado=true,engajado=true}).passos[1].horror == 0)
+    assert(regras.avaliar_monstro(950900,{acao="evento",evento="ao_receber_dano_distancia"}).bloqueado == true)
+    assert(regras.avaliar_condicao(589801,{evento="acerto_de_contas",dados={1}}).virar == "Face")
+    assert(regras.avaliar_condicao(27800,{lado="Face",evento="acerto_de_contas",virada_nesta_fase=true}).descartar == false)
+    assert(regras.avaliar_manchete(589910,{evento="acerto_de_contas",perdicoes_carta=2}).escolhas[2].passos[1].tipo == "explosao_de_portais")
+    assert(not regras.monstro(999999) and not regras.condicao(999999) and not regras.manchete(999999))
+    local sumo = regras.monstro(952900)
+    sumo.dano = 99
+    assert(regras.monstro(952900).dano == 1)
+    print("Bloco 1 Universal OK",nm,"monstros",nc,"condições",nh,"manchetes")
+end
+-- Testes universais anti-spoiler do Bloco 2 (696 cartas / 2.088 seções)
+do
+    local er = regras.encontros_resumo()
+    assert(er.total_cartas == 696 and er.total_secoes == 2088 and er.secoes_sanford == 7)
+    assert(er.por_tipo.terror == 24 and er.por_tipo.anomalia == 74 and er.por_tipo.encontro == 270 and er.por_tipo.evento == 328)
+    local proibidas = {desfechos=true, sucesso=true, falha=true, se_pagar=true, se_recusar=true, sempre_depois=true}
+    local function semSpoiler(obj)
+        if type(obj) ~= "table" then return end
+        for k, v in pairs(obj) do
+            assert(not proibidas[k], "Chave proibida vazada: " .. tostring(k))
+            semSpoiler(v)
+        end
+    end
+    local ncartas, nsecoes = 0, 0
+    for _, id in ipairs(ids) do
+        local c = regras.carta(id)
+        if c.tipo == "terror" or c.tipo == "anomalia" or c.tipo == "encontro" or c.tipo == "evento" then
+            ncartas = ncartas + 1
+            local bot = assert(regras.encontro_bot(id))
+            for _, sec in ipairs(bot.secoes) do
+                local ctx
+                if bot.modo == "espaço" then
+                    ctx = {espaco=sec.rotulo}
+                elseif bot.modo == "escolha" then
+                    ctx = sec.indice == 1 and {espaco=bot.secoes[1].rotulo} or {espaco=bot.secoes[1].rotulo, escolha=sec.indice}
+                else
+                    ctx = {quantidade=sec.minimo}
+                end
+                local ab = assert(regras.abrir_encontro(id, ctx))
+                semSpoiler(ab)
+                nsecoes = nsecoes + 1
+            end
+        end
+    end
+    assert(ncartas == 696 and nsecoes == 2088)
+    local det = assert(regras.detectar_baralho("Rua Residencial 2", {cartas_terror_anexadas=1, terrores_na_vizinhanca=3, pistas_na_vizinhanca=1}))
+    assert(det.espaco == "Residencial" and det.baralho_principal.baralho == "As Ruas" and det.baralho_principal.pode_ser_evento == false)
+    assert(assert(regras.detectar_baralho("Manicômio de Arkham", {engajado_monstro=true})).pode_ter_encontro == false)
+    assert(assert(regras.detectar_baralho("Biblioteca Orne", {tem_anomalia=true, perdicao_no_espaco=2})).baralho_principal.baralho == "anomalia")
+    local b35 = assert(regras.abrir_encontro(35200, {espaco="A Vedra Botica de Magia"}))
+    assert(b35.interacao.tipo == "custo_opcional" and b35.passos_iniciais[1].tipo == "concentrar")
+    local r961 = assert(regras.resolver_encontro(961300, {espaco="Docas do Rio", sucessos=3}))
+    assert(r961.ramo == "sucesso" and r961.passos[1].quantidade == 3 and r961.sempre_depois[1].nome == "Estivador")
+    local r619 = assert(regras.resolver_encontro(61900, {espaco="Recife do Diabo", escolha=2, passou=true}))
+    assert(r619.ramo == "sucesso" and r619.indice == 2)
+    assert(assert(regras.abrir_encontro(40316, {espaco="A Vedra Botica de Magia"})).menciona_sanford == true)
+    assert(not regras.abrir_encontro(999999, {espaco="Docas do Rio"}))
+    assert(not regras.resolver_encontro(61900, {espaco="Recife do Diabo"}))
+    local bt = assert(regras.encontro_bot(968500))
+    bt.titulo = "ALTERADO"
+    assert(regras.encontro_bot(968500).titulo == "Fartura Frenética")
+    print("Bloco 2 Universal OK", ncartas, "cartas", nsecoes, "seções")
+end
+-- Testes universais do Orquestrador de Fluxo (Fase 1: 13 grafos, 2 modos, 4 fases)
+do
+    local orq = regras.orquestrador_resumo()
+    assert(orq.total_cenarios == 13 and #orq.fases == 4 and #orq.modos == 3)
+    local cm = assert(regras.modo_jogo_config("manual"))
+    local cs = assert(regras.modo_jogo_config("semiautomatico"))
+    local ca = assert(regras.modo_jogo_config("automatico"))
+    assert(cm.automacao.codice_universal == false and cm.automacao.gatilhos_habilidades == false and cm.automacao.movimento_monstros == false)
+    assert(cs.automacao.codice_universal == true and cs.automacao.gatilhos_habilidades == true and cs.automacao.movimento_monstros == false)
+    assert(ca.automacao.movimento_monstros == true and ca.automacao.acoes_monstros == true)
+    assert(not regras.modo_jogo_config("invalido"))
+
+    local p = assert(regras.iniciar_partida("approach_of_azathoth", {modo="manual"}))
+    assert(p.rodada == 1 and p.fase == "acoes" and p.automacao.movimento_monstros == false)
+
+    local f2 = assert(regras.avancar_fase({fase="mito", rodada=1, modo="manual", investigadores={{id="p1", cartas={37100}}}}))
+    assert(f2.fase == "acoes" and f2.rodada == 2 and f2.virou_rodada == true and f2.reset_usos_rodada == true)
+
+    -- Cenário canônico: Pé de Coelho (565006) ao falhar teste com 5 dados
+    local g = assert(regras.consultar_gatilhos({id="p1", cartas={565006}, evento={janela="ao_falhar_teste", dados_rolados=5, sucessos=0, falhou=true}}))
+    assert(g.pausar_para_decisao == true and g.destaques_cartas[1] == 565006)
+    local rg = assert(regras.resolver_gatilho("565006:rerrolar_um_dado", {cartas={565006}, evento={janela="ao_falhar_teste", dados_rolados=5, sucessos=0, falhou=true}}))
+    assert(rg.ok == true and rg.registrar_uso.escopo == "rodada")
+
+    -- BFS respeitando rotas de viagem do mesmo tipo conectadas entre si
+    local rr = assert(regras.rota_mais_curta("ithaquas_children", "Estrada rural 1", "Estrada rural 3"))
+    assert(rr.alcancavel == true and rr.distancia == 1)
+
+    -- Fase monstros manual (v1.1) vs semiautomático vs automático
+    local mm = assert(regras.planejar_fase_monstros({
+        cenario="approach_of_azathoth", modo="manual",
+        monstros={{id="m1", tts=23600, espaco="Gazeta de Arkham", preparado=true, engajado=false}},
+        investigadores={{id="p1", espaco="Cemitério", cartas={565002}, recursos={dinheiro=5}}}
+    }))
+    assert(#mm.acoes_monstros == 0 and mm.execucao == "manual" and #mm.destaques_cartas == 0)
+    local ms = assert(regras.planejar_fase_monstros({
+        cenario="approach_of_azathoth", modo="semiautomatico",
+        monstros={{id="m1", tts=23600, espaco="Gazeta de Arkham", preparado=true, engajado=false}},
+        investigadores={{id="p1", espaco="Cemitério", cartas={565002}, recursos={dinheiro=5}}}
+    }))
+    assert(#ms.acoes_monstros == 0 and ms.execucao == "semiautomatico" and ms.destaques_cartas[1] == 565002)
+    local ma = assert(regras.planejar_fase_monstros({
+        cenario="approach_of_azathoth", modo="automatico",
+        monstros={{id="m1", tts=23600, espaco="Gazeta de Arkham", preparado=true, engajado=false}},
+        investigadores={{id="p1", espaco="Praça da Independência", recursos={dinheiro=8}}}
+    }))
+    assert(#ma.acoes_monstros >= 1 and ma.acoes_monstros[1].tipo == "mover")
+
+    -- Encontro anti-spoiler + disparo automático de Pé de Coelho na falha
+    local ab = assert(regras.planejar_encontro_jogador({id="p1", espaco="Docas do Rio", cartas={565006}}, {carta_tts=969700, quantidade=0}))
+    assert(ab.estagio == "abertura_segura" and ab.encontro.desfechos == nil and ab.encontro.sucesso == nil)
+    local rs = assert(regras.planejar_encontro_jogador({id="p1", espaco="Docas do Rio", cartas={565006}}, {carta_tts=969700, quantidade=0, confirmacao={passou=false, sucessos=0, dados_rolados=5}}))
+    assert(rs.estagio == "resolvido" and rs.encontro.ramo == "falha" and rs.destaques_cartas[1] == 565006)
+
+    -- Fichas do mito
+    local mt = assert(regras.processar_ficha_mito({cenario="approach_of_azathoth", modo="automatico", investigadores={}}, {tipo="monstro", monstro_tts=23500, iniciais=3}))
+    assert(mt.passos[2].vida_total == 5)
+    local ac = assert(regras.processar_ficha_mito({cenario="feast_for_umordhoth", modo="automatico", investigadores={}}, {tipo="acerto_contas", mesa_acerto={descarte=false}}))
+    assert(ac.passos[1].tipo == "acerto_cenario")
+
+    -- Orquestrador v10: vitalidade, stats, códice por TTS, movimentos, ações e cálculo de teste
+    local v700 = assert(regras.carta_vitalidade(700700))
+    assert(v700.vida == 2 and v700.sanidade == 2 and v700.nao_descartavel == true)
+    assert(not regras.carta_vitalidade(565006))
+    local calv = assert(regras.investigador_stats(700500))
+    assert(calv.vida == 6 and calv.sanidade == 6 and calv.concentracao == 2)
+    local dex = assert(regras.investigador_stats(701300))
+    assert(dex.concentracao_regra == "feiticos")
+    local c13 = assert(regras.codice_por_tts(980300))
+    assert(c13.numero == 13 and c13.externals[1].card_ids[1] == 952200 and c13.externals[1].engajado_investigador == true)
+    local c14 = assert(regras.codice_por_tts(980200))
+    assert(c14.numero == 14 and c14.externals[1].espaco_spawn == "Delegacia de Polícia")
+    local mg = assert(regras.calcular_movimentos({cenario="approach_of_azathoth", origem="Estação Ferroviária", dinheiro=0, cartas={701000}, engajado=false, monstros_ativos={}}))
+    assert(mg.legal == true and mg.alcance_gratis == 3 and #mg.destinos_legais > 0)
+    local mbl = assert(regras.calcular_movimentos({cenario="approach_of_azathoth", origem="Estação Ferroviária", dinheiro=5, cartas={}, engajado=true, monstros_ativos={}}))
+    assert(mbl.legal == false and #mbl.motivos_ilegais > 0)
+    local ai = assert(regras.acoes_investigador({fase="acoes", investigador=700500, cartas={565708}, engajado=true, monstros_espaco=1, monstros_engajados_evadiveis=1, pistas=1, concentracoes=0, acoes_usadas={}}))
+    assert(ai.limite_acoes == 3 and #ai.acoes_proprias >= 1 and ai.acoes_proprias[1].rotulo == "Amigo de Verdade")
+    local ta = assert(regras.calcular_teste({id="p1", investigador=700500, cartas={991200, 705100}, concentracoes=1}, {acao="Atacar", monstro_tts=23500, monstro_exausto=true}))
+    assert(ta.bonus_exausto == 0 and ta.dados_max > ta.dados_base and #ta.destaques_cartas >= 2)
+    -- Regras oficiais 402, 406.4, 407, FAQ Gabriel e 431.6/491.2a
+    local ad = assert(regras.acoes_investigador({fase="acoes", investigador=700900, cartas={701000}, espaco="Estação Ferroviária", engajado=false, monstros_espaco=0, monstros_adjacentes=0, monstros_engajados_evadiveis=0, pistas=0, perdicoes_espaco=0, dinheiro=4, concentracoes=3, acoes_usadas={}}))
+    local by_n = {}
+    for _, x in ipairs(ad.acoes_padrao) do by_n[x.nome] = x end
+    assert(by_n["Analisar"].legal == true and #by_n["Analisar"].avisos_sem_efeito == 1)
+    assert(by_n["Defender"].legal == true and #by_n["Defender"].avisos_sem_efeito == 1)
+    assert(by_n["Concentrar"].legal == true and #by_n["Concentrar"].avisos_sem_efeito == 1)
+    assert(#ad.acoes_cartas >= 1 and ad.acoes_cartas[1].tts == 701000 and ad.acoes_cartas[1].legal == true)
+    local ad_mv = assert(regras.acoes_investigador({fase="acoes", investigador=700900, cartas={701000}, espaco="Estação Ferroviária", engajado=false, monstros_espaco=0, monstros_adjacentes=0, monstros_engajados_evadiveis=0, pistas=0, perdicoes_espaco=0, dinheiro=4, concentracoes=0, acoes_usadas={"Mover"}}))
+    assert(#ad_mv.acoes_cartas >= 1 and ad_mv.acoes_cartas[1].tts == 701000 and ad_mv.acoes_cartas[1].legal == false)
+    local tf_hit = assert(regras.calcular_teste({id="p1", investigador=700500, cartas={}, concentracoes_por_prof={["Força"]=1}}, {acao="Atacar", mod_monstro=0}))
+    local tf_miss = assert(regras.calcular_teste({id="p1", investigador=700500, cartas={}, concentracoes_por_prof={["Conhecimento"]=1}}, {acao="Atacar", mod_monstro=0}))
+    assert(tf_hit.bonus_concentracao == 1 and tf_hit.dados_base == tf_miss.dados_base + 1 and tf_miss.bonus_concentracao == 0)
+    print("Orquestrador Universal OK", orq.total_cenarios, "grafos", #orq.modos, "modos", "v10")
+end
+
+-- Cobertura Total v11 (IR canônico, Códice por lado, Barramento de Eventos)
+do
+    local rc = assert(regras.resumo_cobertura_total())
+    assert(rc.versao == 11 and rc.codice_cartas == 165 and rc.codice_lados == 330)
+    assert(rc.janelas_conectadas == 64 and rc.efeitos_mapeados == 77 and rc.custos_mapeados == 25)
+    assert(rc.passos_codice_lua_mapeados == 95 and rc.espreitadores_mapeados == 14)
+
+    local i10 = assert(regras.inspecionar_carta_codice(10, "Back", {iniciais=4}))
+    assert(i10.numero == 10 and #i10.confirmacoes_pendentes >= 1)
+    local c10 = assert(regras.confirmar_passo_codice(10, "Back", {tipo="entrada_ou_virar"}, {iniciais=4}))
+    assert(c10.ok and #c10.operacoes >= 8)
+
+    local d_fc = assert(regras.despachar_evento({investigadores={{id="p1", cartas={701100}}}}, {tipo="gastar_concentracao"}))
+    assert(#d_fc.habilidades_disponiveis == 1 and d_fc.habilidades_disponiveis[1].id == "701100:sanidade_por_concentracao")
+
+    local d_bc = assert(regras.despachar_evento({investigadores={{id="p1", condicoes_ativas={{tts=589700, lado="Face"}}}}}, {tipo="ao_receber_condicao", condicao="Abençoado"}))
+    assert(#d_bc.reacoes_condicoes == 1 and d_bc.reacoes_condicoes[1].descartar == true)
+
+    local sp = assert(regras.planejar_spawn_monstro(952900, {cenario="feast_for_umordhoth", iniciais=3, espaco_maior_perdicao="Cemitério"}))
+    assert(sp.espaco == "Cemitério" and sp.vida_total == 2)
+
+    local enc = assert(regras.resolver_encontro_canonico({id="p1", espaco="Bar do Hibb", cartas={}}, {carta_tts=30200, confirmacao={passou=false, sucessos=0}}))
+    assert(enc.estagio == "resolvido" and #enc.operacoes_canonicas >= 1 and enc.operacoes_canonicas[1].card_tts_pool ~= nil)
+end

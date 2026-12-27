@@ -14,7 +14,7 @@ async function create(p,hero){
 const shot=(p,name)=>p.screenshot({path:'artifacts/'+name+'.jpg',quality:90})
 // Só a preparação é semeada. Cada interação subsequente usa a sala via WebSocket.
 function seededRoom(setup,count=1,expanded=false){
- const db=store('artifacts/playwright.sqlite')
+ const db=store(process.env.ARKHAM_E2E_DB||'artifacts/playwright.sqlite')
  try{
   const {room,seat,token}=db.enter({a:'create',name:'Aurora'})
   const code=room.game.code,sessions=[{code,seat,token}]
@@ -58,6 +58,89 @@ async function startEvent(p,tts,spot,count=1,origin){
 async function errors(p,list){
  p.on('pageerror',e=>list.push(e.message))
  p.on('console',m=>{if(m.type()==='error')list.push(m.text())})
+}
+for(const [hero,source,idle] of [['patrice-hathaway','patrice-hathaway','Playing'],['dexter-drake-re','dexter-drake','idle'],['nathaniel-cho','nathaniel-cho','Nathaniel_Idle']]){
+ test('Miniatura integrada '+hero,async({page:p})=>{
+  test.skip(!existsSync('private/art/'+source+'-anim.glb'),'Acervo local ausente')
+  const log=[];await errors(p,log)
+  await create(p,hero)
+  const suffix=existsSync('private/art/'+source+'-r2-anim.glb')?'-r2-anim.glb':'-anim.glb'
+  const loaded=p.waitForResponse(r=>new URL(r.url()).pathname==='/art/'+source+suffix&&r.ok())
+  await click(p,'start')
+  await loaded
+  const canvas=p.locator('#world>canvas')
+  await expect(canvas).toHaveAttribute('data-model',hero)
+  if(hero==='dexter-drake-re'&&await p.getByRole('heading',{name:/Molly Maxwell/}).isVisible())
+   await p.getByRole('button',{name:'Passar',exact:true}).click()
+  await click(p,'inspect')
+  await expect(p.locator('#motionClip')).toHaveValue(idle)
+  await p.waitForFunction(()=>Number(document.querySelector('#world canvas').dataset.clipTime)>.1)
+  await shot(p,'mesa-'+hero)
+  expect(log).toEqual([])
+ })
+}
+test('Miniaturas R2 · caixa da Daniela e modo econômico',async({page:p},info)=>{
+ test.skip(!existsSync('private/art/daniela-reyes-r2-anim.glb'),'Acervo R2 ausente')
+ const log=[];await errors(p,log)
+ await create(p,'daniela-reyes')
+ const faithful=p.waitForResponse(r=>r.url().endsWith('/daniela-reyes-r2-anim.glb')&&r.ok())
+ await click(p,'start');await faithful
+ await inspectRevised(p,'daniela-reyes')
+ await expect.poll(()=>propVisible(p,'Box Wood')).toBe(false)
+ await p.selectOption('#motionClip','Sitting')
+ await expect.poll(()=>propVisible(p,'Box Wood')).toBe(true)
+ await p.screenshot({path:info.outputPath('daniela-sitting.jpg')})
+ await p.selectOption('#motionClip','Idle')
+ await expect.poll(()=>propVisible(p,'Box Wood')).toBe(false)
+ await click(p,'open','admin');await click(p,'open','config')
+ const eco=p.waitForResponse(r=>r.url().endsWith('/daniela-reyes-r2-eco-anim.glb')&&r.ok())
+ await p.selectOption('#figures','eco');await eco
+ await click(p,'close')
+ await inspectRevised(p,'daniela-reyes')
+ await expect.poll(()=>propVisible(p,'Box Wood')).toBe(false)
+ expect(log).toEqual([])
+})
+async function inspectRevised(p,hero){
+ await p.waitForFunction(id=>window.__arkhamTest.figure('p0')?.hero===id,hero)
+ await click(p,'inspect')
+ await expect(p.locator('#motionClip')).toBeVisible()
+}
+async function propVisible(p,name){
+ const nodes=await p.evaluate(n=>window.__arkhamTest.figure('p0',n),name)
+ return nodes?.length?nodes.some(n=>n.visible):null
+}
+for(const hero of ['minh-thi-phan-re','peter-chamine','winifred-habbamock']){
+ test('Miniaturas R2 · '+hero,async({page:p},info)=>{
+  const source=hero==='minh-thi-phan-re'?'minh-thi-phan':hero
+  test.skip(!existsSync('private/art/'+source+'-r2-anim.glb'),'Acervo R2 ausente')
+  const log=[];await errors(p,log)
+  await create(p,hero)
+  const loaded=p.waitForResponse(r=>r.url().endsWith('/'+source+'-r2-anim.glb')&&r.ok())
+  await click(p,'start');await loaded
+  if(await p.locator('#modal').isVisible())await click(p,'close')
+  await inspectRevised(p,hero)
+  if(hero==='minh-thi-phan-re'){
+   await expect.poll(()=>propVisible(p,'Poems')).toBe(true)
+   await p.selectOption('#motionClip','death')
+   await expect.poll(()=>propVisible(p,'Poems')).toBe(false)
+   await p.selectOption('#motionClip','idle')
+   await expect.poll(()=>propVisible(p,'Poems')).toBe(true)
+  }else if(hero==='peter-chamine'){
+   await expect.poll(()=>propVisible(p,'RaiderDog_Mesh')).toBe(true)
+   await expect.poll(()=>propVisible(p,'guitar')).toBe(false)
+   await p.selectOption('#motionClip','idle2')
+   await expect.poll(()=>propVisible(p,'guitar')).toBe(true)
+   await p.selectOption('#motionClip','death')
+   await expect.poll(()=>propVisible(p,'RaiderDog_Mesh')).toBe(false)
+   await expect.poll(()=>propVisible(p,'guitar')).toBe(false)
+  }else{
+   await p.waitForFunction(()=>window.__arkhamTest.figure('p0','').some(node=>node.morph?.Piscar>.5),null,{timeout:10000})
+   const nodes=await p.evaluate(()=>window.__arkhamTest.figure('p0',''))
+   expect(nodes.some(node=>node.morph&&'Expressao' in node.morph)).toBe(true)
+  }
+  await p.screenshot({path:info.outputPath(hero+'.jpg')})
+  expect(log).toEqual([])
+ })
 }
 test('Agnes em GLB, modo econômico e standee, dados e relógio',async({page:p})=>{
  const log=[];await errors(p,log)
@@ -222,6 +305,149 @@ test('Seis assentos · sigilo, seleção durante o chat e descarte sincronizado'
   expect(log).toEqual([])
  }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
+test('Seis miniaturas · troca RAF30, ociosidade e eventos sincronizados',async({browser,baseURL},testInfo)=>{
+ test.setTimeout(160000)
+ const heroes=['agnes-baker','daniela-reyes','jenny-barnes','zoey-samaras','patrice-hathaway','agatha-crane']
+ test.skip(!heroes.every(id=>existsSync('private/art/'+id+'-anim.glb')),'Acervo local ausente')
+ const contexts=[],pages=[],log=[]
+ const figure=(p,seat)=>p.evaluate(i=>window.__arkhamTest.figure('p'+i),seat)
+ const waitClip=(p,seat,clip)=>p.waitForFunction(([i,c])=>{
+  const m=window.__arkhamTest.figure('p'+i)
+  return m?.clip===c&&m.time>.04
+ },[seat,clip])
+ const stat=(p,seat,key,delta)=>p.locator('#side [data-cmd="stat"][data-v="'+[seat,key,delta].join('|')+'"]').click()
+ try{
+  for(const hero of heroes){
+   const c=await browser.newContext({baseURL,viewport:{width:1180,height:760},reducedMotion:'no-preference'})
+   contexts.push(c)
+   const p=await c.newPage();await errors(p,log);pages.push(p)
+  }
+  const [host,daniela,jenny]=pages
+  await create(host,heroes[0])
+  const code=new URL(host.url()).hash.slice(1)
+  for(const [i,p] of pages.entries()){
+   if(!i)continue
+   await p.goto('/?e2e')
+   await click(p,'open','join')
+   await p.fill('#name','Jogador '+(i+1));await p.fill('#code',code)
+   await p.locator('#connect button').click()
+   await expect(p.locator('.lobby')).toBeVisible()
+   await click(p,'choose',heroes[i])
+   await expect(button(p,'choose',heroes[i])).toHaveClass(/active/)
+  }
+  await click(host,'start')
+  await Promise.all(pages.map(async p=>{
+   await expect(p.locator('#top .avatar .live')).toHaveCount(6)
+   await p.waitForFunction(ids=>ids.every((id,i)=>window.__arkhamTest?.figure('p'+i)?.hero===id),heroes)
+  }))
+  const scheduler=p=>p.evaluate(()=>window.__arkhamTest.renderStats().scheduler)
+  const settings=async(key,value)=>{
+   await click(host,'open','admin');await click(host,'open','config')
+   await host.selectOption('#'+key,value)
+   await click(host,'close')
+  }
+  expect(await Promise.all(pages.map(scheduler))).toEqual(Array(6).fill('timer'))
+  await settings('animationScheduler','raf30')
+  expect(await Promise.all(pages.map(scheduler))).toEqual(['raf30',...Array(5).fill('timer')])
+  await host.reload()
+  await expect(host.locator('#top .avatar .live')).toHaveCount(6)
+  await host.waitForFunction(ids=>ids.every((id,i)=>window.__arkhamTest?.figure('p'+i)?.hero===id),heroes)
+  expect(await scheduler(host)).toBe('raf30')
+  await click(host,'open','admin');await click(host,'open','config')
+  await expect(host.getByLabel('Cadência das miniaturas')).toHaveValue('raf30')
+  await host.screenshot({path:testInfo.outputPath('cadencia-configuracoes.jpg')})
+  await click(host,'close')
+
+  await host.evaluate(()=>{
+   const stats={frames:0,lastAt:performance.now()}
+   window.__cadenceTest=stats
+   window.__arkhamTest.setRenderProbe((renderer,scene,camera)=>{
+    stats.frames++;stats.lastAt=performance.now()
+    renderer.render(scene,camera)
+   })
+  })
+  const frameCount=()=>host.evaluate(()=>window.__cadenceTest.frames)
+  const expectDrawing=async()=>{
+   const before=await frameCount()
+   await expect.poll(frameCount).toBeGreaterThan(before+6)
+  }
+  const expectQuiet=async()=>{
+   await expect.poll(()=>host.evaluate(()=>performance.now()-window.__cadenceTest.lastAt)).toBeGreaterThan(1800)
+  }
+  await click(host,'view','iso')
+  await expectQuiet()
+  await click(host,'inspect')
+  await expectDrawing()
+  await settings('motion','off')
+  await expectQuiet()
+  await settings('motion','on')
+  await expectDrawing()
+  await settings('animationScheduler','timer')
+  expect(await scheduler(host)).toBe('timer')
+  await expectDrawing()
+  await settings('animationScheduler','raf30')
+  expect(await scheduler(host)).toBe('raf30')
+  await expectDrawing()
+
+  await click(host,'locate')
+  await host.screenshot({path:testInfo.outputPath('seis-miniaturas.jpg')})
+  await dragPlayer(host,'p0','Botica de Curiosidades')
+  await Promise.all(pages.map(p=>expect.poll(async()=> (await figure(p,0))?.spot).toBe('Botica de Curiosidades')))
+
+  await click(host,'open','dice')
+  await host.selectOption('#skill','Livre')
+  await host.fill('#mod','2')
+  await click(host,'roll')
+  await Promise.all([waitClip(host,0,'trigger'),waitClip(jenny,0,'trigger')])
+  const pose=(await figure(jenny,0)).pose
+  await expect.poll(async()=> (await figure(jenny,0))?.pose).not.toEqual(pose)
+  await click(host,'endRoll')
+  await click(host,'close')
+  await expect.poll(async()=> (await figure(jenny,0))?.clip).toBe('idle')
+  await expectQuiet()
+
+  await stat(daniela,1,'Atraso',1)
+  await Promise.all([waitClip(daniela,1,'Sitting'),waitClip(host,1,'Sitting')])
+  await stat(daniela,1,'Atraso',-1)
+  await expect.poll(async()=> (await figure(host,1))?.clip).toBe('Idle')
+
+  await click(jenny,'open','injury')
+  await jenny.fill('#damage','0');await jenny.fill('#horror','1')
+  await jenny.locator('[data-field="direct"]').check({timeout:10000})
+  await click(jenny,'injury')
+  await Promise.all([waitClip(jenny,2,'agony'),waitClip(host,2,'agony')])
+  await expect.poll(async()=> (await figure(host,2))?.clip).toBe('idle')
+
+  await click(jenny,'open','injury')
+  await jenny.fill('#damage','99')
+  await jenny.locator('[data-field="direct"]').check({timeout:10000})
+  await click(jenny,'injury')
+  await Promise.all([waitClip(jenny,2,'death'),waitClip(host,2,'death')])
+  expect((await figure(host,2)).departing).toBe(true)
+  await Promise.all(pages.map(p=>expect.poll(()=>figure(p,2)).toBeNull()))
+  await expect(jenny.locator('#side')).toContainText('Derrotado')
+  expect(log).toEqual([])
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
+})
+test('Miniatura da Zoey usa o clipe de combate em ataque guiado',async({page:p})=>{
+ test.skip(!existsSync('private/art/zoey-samaras-anim.glb'),'Acervo local ausente')
+ const [s]=seededRoom(g=>{
+  g=apply(g,0,{a:'hero',hero:'zoey-samaras'})
+  const c=g.table.find(c=>c.zone==='Mapa')
+  c.spot=g.players[0].spot;c.engaged=0;c.side='front';c.exhausted=false
+  return g
+ })
+ const log=[];await errors(p,log)
+ await resume(p,s)
+ await p.waitForFunction(()=>window.__arkhamTest.figure('p0')?.hero==='zoey-samaras')
+ await p.keyboard.press('f')
+ await click(p,'guided','Atacar');await click(p,'throw')
+ await p.waitForFunction(()=>{
+  const m=window.__arkhamTest.figure('p0')
+  return m?.clip==='combat'&&m.time>.04
+ })
+ expect(log).toEqual([])
+})
 
 test('Violino coletivo e Bonnie na preparação de um teste com a Voz da Autoridade',async({browser,baseURL})=>{
  const log=[],contexts=[]
@@ -303,7 +529,7 @@ test('Arrasto pago e decisão de exceção no menu aberto',async({page:p})=>{
  await p.keyboard.press('f')
  await expect(p.locator('#route')).toHaveCount(0)
  await expect(p.locator('.actionGrid .option')).toHaveCount(9)
- await expect(p.locator('.restricted').filter({hasText:'Mover'})).toContainText('repetida')
+ await expect(p.locator('#modal .restricted').filter({hasText:'Mover'})).toContainText('repetida')
  await shot(p,'acoes-abertas')
  await click(p,'action','Coletar recursos')
  await expect(p.locator('#modal h2')).toContainText('2/2')
@@ -325,8 +551,8 @@ test('Patrice engajada defende com Melodia enquanto a coleta pede confirmação'
   return g
  })
  await resume(p,s);await p.keyboard.press('f')
- await expect(p.locator('.restricted').filter({hasText:'Coletar'})).toContainText('Engajado')
- await expect(p.locator('.restricted').filter({hasText:'Defender'})).toHaveCount(0)
+ await expect(p.locator('#modal .restricted').filter({hasText:'Coletar'})).toContainText('Engajado')
+ await expect(p.locator('#modal .restricted').filter({hasText:'Defender'})).toHaveCount(0)
  await click(p,'guided','Defender')
  await expect(p.locator('.pool')).toContainText('Conhecimento')
 })
@@ -427,7 +653,7 @@ for(const [key,result,title,number] of [
  const card=p.locator('#modal [data-cmd=card]').filter({hasText:'Arquivo #'+number})
  await card.click()
  await expect(p.locator('.finale h3')).toHaveText(title)
- await expect(p.locator('.finale')).toContainText(key==='protect'?'verso da carta 5':key==='loss'?'inferior da carta 9':'superior da carta 9')
+ await expect(p.locator('.finale')).toContainText(key==='protect'?'verso da carta 5':'verso da carta 9')
  await expect(p.locator('#modal [data-cmd=use]')).toHaveCount(0)
  await expect(p.locator('#modal .reader img').first()).toHaveAttribute('src',/^data:/)
  await shot(p,'desfecho-'+key)

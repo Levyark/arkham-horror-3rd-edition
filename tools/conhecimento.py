@@ -79,7 +79,7 @@ def notebook(text):
         yield i,title,body,status or 'anotacao'
 
 
-def build(db,cards,scenarios,rules):
+def build(db,cards,scenarios,rules,codex_bundle=None,abilities_bundle=None,world_bundle=None,encounters_bundle=None):
     archive = {c['number']:c['tts'] for c in cards.values() if 'number' in c}
     ids = set(map(int,cards))
     decks = {}
@@ -119,7 +119,7 @@ def build(db,cards,scenarios,rules):
                      digest=signature,mentions=sorted(refs),scenarios=sorted(groups))
         if card is not None:
             entry['tts']=card
-        if kind in ('caderno','sintese','cabecalho','cenario'):
+        if kind in ('caderno','sintese','cabecalho','cenario','automacao','habilidade','regra_mundo','encontro_logica'):
             entry['text']=body
         records.append(entry)
 
@@ -156,6 +156,96 @@ def build(db,cards,scenarios,rules):
                         setup['reckoning_text'],'Códice inicial '+', '.join('#'+str(x) for x in s['codex'])])
         add('cenario:'+key,'cenario','preparo',s['name'],body,'scenarios',key,scene=key,
             card=s['tts'],related=[archive[x] for x in s['codex']])
+    if codex_bundle:
+        for num_str,spec in sorted(codex_bundle['regras'].items(),key=lambda kv:int(kv[0])):
+            num=int(num_str)
+            n=archive[num]
+            parts=[f"Cenário: {spec['scenario']} · Papel: {spec['role']}"]
+            if spec['transitions']:
+                parts.append('Transições: '+', '.join(
+                    f"{t['side']}:{t['gatilho']}→{t['tipo']}(#{t['alvo']})" for t in spec['transitions']))
+            if spec['choices']:
+                parts.append('Escolhas: '+', '.join(
+                    f"{ch['id']}[{ch['modo']}]({len(ch['opcoes'])} opções)" for ch in spec['choices']))
+            if spec['actions']:
+                parts.append('Ações: '+', '.join(f"{a['espaco']}({a['custo']}/{a['teste']})" for a in spec['actions']))
+            if spec['epico']:
+                e=spec['epico']
+                parts.append(f"Épico: {e['nome']} · Vida {e['vida_base']}+ Elite {e['elite']} · Dano {e['dano']}/Horror {e['horror']}")
+            ext_ids=set()
+            if spec['externals']:
+                parts.append('Externos: '+'; '.join(
+                    f"{x['categoria']}:{x['acao']} {x['alvo']}" for x in spec['externals']))
+                for x in spec['externals']:
+                    ext_ids.update(x.get('card_ids',()))
+            for t in spec['transitions']:
+                if t['alvo'] in archive:
+                    ext_ids.add(archive[t['alvo']])
+            add(f'automacao:{num}','automacao','sintese',f"#{num} · {cards[str(n)]['name']}",
+                '\n'.join(parts),'tools/codice_spec.py',f'SPECS[{num}]',
+                card=n,related=ext_ids)
+    if abilities_bundle:
+        for tts_str,cspec in sorted(abilities_bundle['cartas'].items(),key=lambda kv:int(kv[0])):
+            tts=int(tts_str)
+            lines=[f"Tipo: {cspec['tipo_carta']} · Habilidades: {len(cspec['habilidades'])}"]
+            for aid in cspec['habilidades']:
+                ab=abilities_bundle['habilidades'][aid]
+                janelas=', '.join(ab['janelas'])
+                custos=', '.join(f"{c['tipo']}:{c['quantidade']}" for c in ab['custos']) or 'nenhum'
+                efeitos=', '.join(e['tipo'] for e in ab['efeitos'])
+                lines.append(
+                    f"[{ab['lado']}] {ab['nome_habilidade']} ({ab['categoria']}) · Janelas: {janelas} · "
+                    f"Limite: {ab['limite']['tipo']} · Custos: {custos} · Efeitos: {efeitos} · Aviso: {ab['aviso']}"
+                )
+            add(f'habilidade:{tts}','habilidade','sintese',f"{cspec['nome']} ({tts})",
+                '\n'.join(lines),'tools/habilidades_spec.py',f'CARTAS[{tts}]',
+                card=tts,related=cspec.get('relacionadas',()))
+    if world_bundle:
+        for tts_s,m in sorted(world_bundle['monstros'].items(),key=lambda kv:int(kv[0])):
+            tts=int(tts_s)
+            body=(f"Forma: {m['forma_face']} · Subtipo: {m['subtipo']} · Vida: {m['vida_base']}+{m['elite']} · "
+                  f"Dano/Horror: {m['dano']}/{m['horror']} · Espólio: {'Sim' if m['espolio'] else 'Não'}\n"
+                  f"Aparecimento: {m['aparecimento']} · Ativação: {m['ativacao']['tipo']} · Presa: {m['ativacao']['presa']} · "
+                  f"Keywords: {', '.join(m['palavras_chave']) or 'nenhuma'}")
+            add(f'mundo:monstro:{tts}','regra_mundo','sintese',f"{m['nome']} ({tts})",
+                body,'tools/monstros_spec.py',f'MONSTROS[{tts}]',card=tts,related=m.get('relacionadas',()))
+        for tts_s,co in sorted(world_bundle['condicoes'].items(),key=lambda kv:int(kv[0])):
+            tts=int(tts_s)
+            body=(f"Grupo: {co['grupo']} · Lado inicial: {co['lado_inicial']} · Oculta: {'Sim' if co['oculta'] else 'Não'}\n"
+                  f"Face: {co['lados']['Face']['titulo']} ({co['lados']['Face']['tipo']}) · "
+                  f"Back: {co['lados']['Back']['titulo']} ({co['lados']['Back']['tipo']})")
+            add(f'mundo:condicao:{tts}','regra_mundo','sintese',f"{co['nome']} ({tts})",
+                body,'tools/condicoes_spec.py',f'CONDICOES[{tts}]',card=tts,related=co.get('relacionadas',()))
+        for tts_s,h in sorted(world_bundle['manchetes'].items(),key=lambda kv:int(kv[0])):
+            tts=int(tts_s)
+            body=(f"Baralho: {h['deck']} · Categoria: {h['categoria']} · Rumor: {'Sim' if h['rumor'] else 'Não'}\n"
+                  f"Aviso: {h['aviso']}")
+            add(f'mundo:manchete:{tts}','regra_mundo','sintese',f"{h['nome']} ({tts})",
+                body,'tools/manchetes_spec.py',f'MANCHETES[{tts}]',card=tts)
+    if encounters_bundle:
+        def _collect_refs(obj, out):
+            if isinstance(obj, dict):
+                if 'card_tts' in obj and obj['card_tts'] is not None:
+                    out.add(int(obj['card_tts']))
+                for v in obj.values():
+                    _collect_refs(v, out)
+            elif isinstance(obj, list):
+                for v in obj:
+                    _collect_refs(v, out)
+        for tts_s,cobj in sorted(encounters_bundle['cartas'].items(),key=lambda kv:int(kv[0])):
+            tts=int(tts_s)
+            lines=[f"Tipo: {cobj['tipo']} · Baralho: {cobj['deck']} · Modo: {cobj['modo']} · Retorno: {cobj['retorno_carta']}"]
+            refs=set()
+            for sec in cobj['secoes']:
+                inter=sec['abertura']['interacao']
+                extra=' · Sanford' if sec.get('menciona_sanford') else ''
+                extra+=' · Desfecho oculto (Regra 443.10)' if sec['abertura']['desfecho_oculto'] else ' · Imediato'
+                lines.append(f"[{sec['indice']}] {sec['rotulo']} ({inter['tipo']}){extra}")
+                _collect_refs(sec['abertura'],refs)
+                _collect_refs(sec['desfechos'],refs)
+            refs.discard(tts)
+            add(f'enc:{tts}','encontro_logica','sintese',f"{cobj['titulo']} ({tts})",
+                '\n'.join(lines),'tools/encontros_spec.py',f'enc:{tts}',card=tts,related=sorted(refs))
     original=NOTEBOOK.read_text('utf8')
     db.execute('INSERT INTO meta VALUES(?,?)',('notebook_sha256',digest(original)))
     # Atribuir só menções exatas, com nomes compostos de bens sem homônimos.

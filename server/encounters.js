@@ -1,13 +1,14 @@
 import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
-import {focusChoices,condition,ready,mark} from './effects.js'
+import {focusChoices,condition,ready,mark,emit} from './effects.js'
 import {headlineResult} from './headlines.js'
 import {randomInt} from './random.js'
 import {section,clue,bandFor} from './sections.js'
 import {expansionSection} from './programs.js'
+import {scenarioSpec,districtOf,onBanquetAdoradorCard,isSanfordEncounter,triggerSanford,silenceDeviceAfterEncounter,onDeadPhylacteryCard,onKeyElderCard,onIthaqua94AfterEncounter,onPale87AfterEncounter} from './scenario.js'
 export {section}
-const traits={common:'Comum',curiosity:'Curiosidade'}
-const costs={Atraso:'Ficar atrasado',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro','Pacto Obscuro':'Receber Pacto Obscuro',Maculado:'Ficar Maculado',Fatigado:'Ficar Fatigado',Horror:'Sofrer 1 horror',Aceitar:'Aceitar'}
+const traits={common:'Comum',curiosity:'Curiosidade',tome:'Tomo'}
+const costs={Atraso:'Ficar atrasado',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro','Pacto Obscuro':'Receber Pacto Obscuro',Maculado:'Ficar Maculado',Fatigado:'Ficar Fatigado',Horror:'Sofrer horror',Dano:'Sofrer dano','Atraso+Maculado':'Ficar atrasado e Maculado',Aceitar:'Aceitar'}
 const hidden={Maculado:'maculados',Procurado:'procurados','Pacto Obscuro':'pactos'}
 function describe(e){
  switch(e.op){
@@ -24,40 +25,73 @@ function describe(e){
  case 'exhaustedSpawn':return 'Aparece um monstro exausto no local'
  case 'ride':return e.title||'Carona · até três espaços'
  case 'ward':return e.any?'Remover uma perdição em qualquer espaço':e.other?'Remover uma perdição em outro espaço da vizinhança':'Remover uma perdição na vizinhança'
+ case 'wardDistinct':return 'Remover 1 perdição de até '+(e.n||2)+' espaços distintos'
+ case 'wardOneSpace':return 'Remover até '+(e.n||3)+' perdições de um único espaço'
+ case 'horrorForDoom':return 'Sofrer até '+(e.max||2)+' horrores para remover igual perdição'
  case 'cleanse':return 'Remover até '+e.n+(e.n===1?' perdição':' perdições')+' no local'
- case 'focus':return 'Concentração'+(e.over?' acima do limite':'')
+ case 'focus':return 'Concentração'+(e.only?' · '+e.only:'')+(e.over?' acima do limite':'')
+ case 'focusAll':return 'Concentrar em todas as proficiências'
  case 'spawnClue':return 'Aparecer uma pista'
+ case 'boardClue':return '+1 pista na ficha do cenário'
+ case 'analyseOptional':return 'Analisar 1 pista'
+ case 'extraMyths':return 'Comprar '+(e.n||1)+' ficha(s) extra(s) do Mito'
  case 'drop':return 'Descartar uma concentração'
  case 'lose':return 'Descartar $'+e.n
  case 'harm':return [e.damage&&e.damage+(e.damage===1?' dano':' danos'),e.horror&&e.horror+(e.horror===1?' horror':' horrores')].filter(Boolean).join(' e ')
  case 'pay':return 'Opção de pagar por '+benefit(e.then)
+ case 'payOrOtherFatigue':return 'Gastar 1 espólio ou fatigar outro investigador'
  case 'clue':return '1 pista'
  case 'money':return e.n==='hits'?'$1 por sucesso':'$'+e.n
  case 'heal':return [e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
+ case 'healAll':return 'Você e aliados recuperam '+[e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
  case 'deck':return e.name==='aliados'?'1 aliado':'1 feitiço'
  case 'item':return '1 item · '+traits[e.trait]+(e.min?' de $'+e.min+' ou mais':e.max?' de até $'+e.max:'')
+ case 'spellOffer':return 'Revelar '+(e.count==='hits'?'feitiços por sucesso':e.count+' feitiço(s)')
+ case 'spellTop':return 'Colocar 1 feitiço restante no topo do baralho'
+ case 'moveAny':return 'Mover-se para qualquer espaço'+(e.cleanseAfter?' e remover 1 perdição':'')
+ case 'moveAnyPlayer':return 'Qualquer investigador pode mover 1 espaço'
+ case 'exhaustAny':return 'Exaurir um monstro no mapa'
  case 'loot':return '1 espólio'
+ case 'spendLoot':return 'Descartar 1 espólio'
+ case 'discardTerror':return 'Descartar '+(e.n||1)+' terror(es)'
+ case 'placeDoom':return 'Colocar 1 perdição no espaço'
+ case 'spreadDoom':return 'Espalhar perdição'
+ case 'shiftDoom':return 'Mover 1 perdição para o cenário'
+ case 'spawnNonHuman':return 'Fazer aparecer um monstro não humano'
+ case 'travelMove':return e.title||'Mover 1 espaço ou outra rota do mesmo tipo'
+ case 'discardAsset':return 'Descartar 1 '+(e.category||'aliado')
  case 'horror':return '1 horror'
  }
 }
 const benefit=steps=>steps.map(describe).join(' + ')
-export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,remove,spots,retire}){
+export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,doom,remove,spots,retire}){
  const card=g=>g.table.find(c=>c.id===g.story.id)
  function amount(g,c){
-  if(cards[c.key].deck!=='anomalias')return
+  const deck=cards[c.key].deck
+  if(deck==='terrores')return c.encounterTerror??g.tokens.filter(t=>t.type==='Terror'&&t.spot===c.terrorNb).length
+  if(deck!=='anomalias')return
   return c.encounterDoom??g.tokens.filter(t=>t.type==='Perdição'&&t.spot===c.encounter).length
  }
- const program=(g,c)=>section(cards[c.key].tts,c.encounter,amount(g,c))??(cards[c.key].extra?expansionSection(cards[c.key].tts,c.encounter.replace(/^Rua (?:com )?(.+) \d+$/,'$1')):undefined)
+ const program=(g,c)=>{
+  const meta=creatures.map(g).travelMeta?.[c.encounter]
+  const label=meta?meta.title:c.encounter.replace(/^Rua (?:com )?(.+) \d+$/,'$1')
+  return section(cards[c.key].tts,c.encounter,amount(g,c))??expansionSection(cards[c.key].tts,label,amount(g,c))
+ }
  function start(g,i,id){
   const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
+  if(c&&isSanfordEncounter(g,c,c.encounter,cards)){
+   return triggerSanford(g,i,c,{cards,creatures,useCard})
+  }
   const steps=c&&program(g,c)
   check(g.auto&&!g.story&&!g.test&&(g.phase===2||c?.extraEncounter)&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
   check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
   g.liveRoll=null
   const n=amount(g,c)
-  const notes=n==null?[]:['Fissura Temporal · '+n+(n===1?' perdição':' perdições')+' no espaço · faixa '+bandFor(cards[c.key].tts,n)]
-  g.story={i,id,common:cards[c.key].deck!=='eventos',spot:c.encounter,steps:structuredClone(steps),notes,got:false}
-  return 'Encontro · '+c.encounter
+  const isTerror=cards[c.key].deck==='terrores'
+  const deckName=isTerror?(scenarioSpec(g).terrorDeck||'Terror'):(scenarioSpec(g).anomalyDeck||'Anomalia')
+  const notes=n==null?[]:[deckName+' · '+n+(isTerror?(n===1?' terror':' terrores')+' na vizinhança':(n===1?' perdição':' perdições')+' no espaço')]
+  g.story={i,id,common:cards[c.key].deck!=='eventos',terror:isTerror,terrorNb:c.terrorNb||null,spot:c.encounter,steps:structuredClone(steps),notes,got:false,passedTest:false}
+  return (isTerror?'Terror · ':'Encontro · ')+c.encounter
  }
  function eligible(k,e){
   const d=kit.definition(k)
@@ -68,17 +102,32 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  }
  function canPay(g,i,cost,n){
   const p=g.players[i]
+  if(cost==='Atraso+Maculado')return !p.stats.Atraso&&canPay(g,i,'Maculado',1)
+  if(cost.startsWith('Descartar:')){
+   const cat=cost.slice(10).toLowerCase()
+   return kit.list(g,i).some(r=>r.type.toLowerCase()===(cat==='aliado'?'aliado':cat))
+  }
+  if(cost==='Concentração')return p.focus.length>=n
   const deck=cost==='Pacto'?'pactos':hidden[cost]
   if(deck)return g.piles[deck]?.length&&!g.table.some(c=>c.owner===i&&cards[c.key].deck===deck)
   if(cost==='Fatigado')return p.mood!==cost
-  if(cost==='Horror'||cost==='Aceitar')return true
+  if(cost==='Horror'||cost==='Dano'||cost==='Aceitar'||cost==='Amaldiçoado'||cost==='Maculado'||cost==='Abençoado')return true
   if(cost==='Atraso')return !p.stats.Atraso
   return cost==='Dinheiro'?funds(p)>=n:p.stats[cost]>=n
  }
- const label=(cost,n)=>cost==='Dinheiro'?'Gastar $'+(n||1):cost==='Espólios'?'Gastar '+(n||1)+(n>1?' espólios':' espólio'):costs[cost]
- const wardOptions=(g,spot)=>[...new Set(g.tokens.filter(t=>t.type==='Perdição'&&spots[t.spot]?.[2]===spots[spot][2]).map(t=>t.spot))]
+ const label=(cost,n)=>cost==='Horror'?'Sofrer '+(n||1)+(n>1?' horrores':' horror'):cost==='Dano'?'Sofrer '+(n||1)+(n>1?' danos':' dano'):cost.startsWith('Descartar:')?'Descartar '+cost.slice(10):cost==='Concentração'?'Gastar '+n+' concentração':cost==='Dinheiro'?'Gastar $'+(n||1):cost==='Espólios'?'Gastar '+(n||1)+(n>1?' espólios':' espólio'):(costs[cost]||('Receber '+cost))
+ const wardOptions=(g,spot)=>{const mctx=creatures.map(g),targetNb=districtOf(spot,mctx);return [...new Set(g.tokens.filter(t=>t.type==='Perdição'&&districtOf(t.spot,mctx)===targetNb).map(t=>t.spot))]}
  const payOptions=e=>Array.isArray(e.cost)?e.cost:[e.cost]
  const amountDue=(e,cost)=>Array.isArray(e.cost)&&cost!=='Dinheiro'?1:e.n||1
+ const spellPrice=(k,half)=>{const p=kit.definition(k)?.price||0;return half==='floor'?Math.floor(p/2):half?Math.ceil(p/2):p}
+ const spellPreview=(keys,half)=>keys.map(k=>({id:'spell:'+k,key:k,side:'front',name:cards[k].name,price:spellPrice(k,half),hint:kit.definition(k)?.hint||''}))
+ function releaseSpells(g,s){
+  for(const st of s?.steps||[]){
+   if(['spellOffer','spellTop'].includes(st.op)&&st.keys?.length){
+    g.piles.feiticos.push(...st.keys);st.keys=[]
+   }
+  }
+ }
  function prompt(g){
   const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
@@ -92,15 +141,76 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    view.options=e.routes.map(([key,label])=>[key,label])
   }
   if(e.op==='pay'){
-   view.title=benefit(e.then)||'Pagar a conta ou passar no teste'
+   view.title=benefit(e.then)||(e.fail?.length?'Evitar: '+benefit(e.fail):'Pagar a conta ou passar no teste')
    view.failure=benefit(e.fail||[])
    for(const cost of payOptions(e))if(canPay(g,i,cost,amountDue(e,cost)))view.options.push([Array.isArray(e.cost)?cost:'pay',label(cost,amountDue(e,cost))])
    view.options.push(e.alternative?['test','Testar '+e.alternative]:['skip','Recusar'])
   }
   if(e.op==='focus'){
    view.title=e.over?'Concentrar mesmo acima do limite':'Concentrar uma proficiência'
-   view.options=focusChoices(g,i,kit,people,{over:e.over})
+   view.options=focusChoices(g,i,kit,people,{only:e.only,over:e.over})
    if(e.optional)view.options.push(['skip','Passar'])
+  }
+  if(e.op==='analyseOptional'){
+   view.title='Analisar uma pista?'
+   view.options=[['yes','Analisar 1 pista'],['skip','Passar']]
+  }
+  if(e.op==='wardDistinct'){
+   const used=new Set(e.used||[])
+   view.title=describe(e)+' ('+used.size+'/'+(e.n||2)+')'
+   view.options=[...new Set(g.tokens.filter(t=>t.type==='Perdição'&&!used.has(t.spot)).map(t=>t.spot))].map(k=>[k,k])
+   view.options.push(['skip',used.size?'Concluir':'Passar'])
+  }
+  if(e.op==='wardOneSpace'){
+   view.title=describe(e)
+   view.options=[...new Set(g.tokens.filter(t=>t.type==='Perdição').map(t=>t.spot))].map(k=>[k,k+' ('+g.tokens.filter(t=>t.type==='Perdição'&&t.spot===k).length+')'])
+  }
+  if(e.op==='horrorForDoom'){
+   const cap=Math.min(e.max||2,g.tokens.filter(t=>t.type==='Perdição'&&t.spot===spot).length)
+   view.title='Sofrer horror para remover perdição em '+spot
+   view.options=Array.from({length:cap+1},(_,n)=>[String(n),n?n+(n===1?' horror → remover 1 perdição':' horrores → remover '+n+' perdições'):'Não sofrer horror'])
+  }
+  if(e.op==='moveAny'){
+   view.title=describe(e)
+   const mctx=creatures.map(g),closed=creatures.closedSpot(g)
+   view.options=Object.keys(mctx.spots).filter(sp=>creatures.isSpace(sp,g)&&sp!==closed&&mctx.spots[sp][2]!=='futuro').map(sp=>[sp,sp])
+  }
+  if(e.op==='moveAnyPlayer'){
+   view.title=describe(e)
+   view.options=g.players.flatMap((q,j)=>!q.defeated?[[String(j),q.name+' · '+q.spot]]:[])
+   view.options.push(['skip','Ninguém se move'])
+  }
+  if(e.op==='exhaustAny'){
+   view.title=describe(e)
+   view.options=creatures.monsters(g).filter(c=>c.spot&&!c.exhausted).map(c=>[c.id,creatures.displayName(c)+' · '+c.spot])
+  }
+  if(e.op==='payOrOtherFatigue'){
+   view.title='Gastar 1 espólio ou escolher outro investigador para ficar Fatigado'
+   if(p.stats.Espólios>0)view.options.push(['loot','Gastar 1 espólio'])
+   for(const [j,q] of g.players.entries())if(j!==i&&!q.defeated&&q.mood!=='Fatigado')view.options.push(['fat:'+j,q.name+' fica Fatigado'])
+   view.options.push(['skip','Recusar'])
+  }
+  if(e.op==='spellOffer'){
+   const keys=e.keys||[]
+   view.revealedSpells=spellPreview(keys,e.half)
+   if(e.mode==='buy'){
+    view.op='spellShop'
+    view.title='Feitiços revelados'+(e.half?' · metade do preço':'')
+    view.single=!!e.single;view.cash=funds(p)
+    view.altCost=e.altCost==='Fatigado'&&p.mood!=='Fatigado'?'Fatigado':null
+    view.items=view.revealedSpells.map(sp=>({id:sp.key,cardId:sp.id,name:sp.name,price:sp.price,hint:sp.hint}))
+   }else{
+    const affordable=e.mode!=='cost'||canPay(g,i,e.cost,1)
+    view.title=e.mode==='cost'?'Feitiços revelados · '+label(e.cost,1):'Escolha um feitiço revelado'
+    if(affordable)for(const sp of view.revealedSpells)view.options.push([sp.key,'Receber '+sp.name])
+    if(e.topOrBottomOnSkip)view.options.push(['skipTop','Recusar e devolver ao topo'],['skipBottom','Recusar e devolver ao fundo'])
+    else view.options.push(['skip','Passar'])
+   }
+  }
+  if(e.op==='spellTop'){
+   view.revealedSpells=spellPreview(e.keys||[],false)
+   view.title='Coloque 1 feitiço restante no topo (os demais vão ao fundo)'
+   view.options=(e.keys||[]).map(k=>[k,'Topo · '+cards[k].name])
   }
   if(e.op==='avoid'){
    view.title=e.spell?'Descarte um feitiço ou fique Maculado':'Descarte uma concentração ou faça aparecer um monstro não humano'
@@ -177,23 +287,42 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  }
  function finish(g,manual=false){
   const s=g.story,c=card(g)
+  releaseSpells(g,s)
+  let banquetNote=null
   if(c){
    if(manual&&!s.got)c.manualTest=true
-   else{
-    if(s.got)c.encounter=null
-    useCard(g,s.i,{id:c.id,op:s.got||s.common?'discard':'retry'})
+   else if(s.terror){
+    g.table.splice(g.table.indexOf(c),1)
+    g.piles.terrores.push(c.key)
+    g.players[s.i].terrorDone=true
+    g.players[s.i].encounter=false
+    banquetNote='Encontro de Terror resolvido · carta devolvida ao fundo do baralho de terrores (encontro normal liberado)'
+   }else{
+    banquetNote=onBanquetAdoradorCard(g,s.i,c,{cards,put,creatures})
+     ||onDeadPhylacteryCard(g,s.i,c,{cards,creatures,put})
+     ||onKeyElderCard(g,s.i,c,{cards,put,shuffle})
+    if(!banquetNote){
+     if(s.got)c.encounter=null
+     useCard(g,s.i,{id:c.id,op:s.got||s.common?'discard':'retry'})
+    }
    }
   }
   // O histórico público nunca revela a recompensa de uma mão privada.
   g.receipts??={}
-  g.receipts[s.i]={id:s.id,headline:s.headline,spot:s.spot,round:g.round,notes:s.notes,manual}
+  g.receipts[s.i]={id:s.id,headline:s.headline,spot:s.spot,round:g.round,notes:banquetNote?[...s.notes,banquetNote]:s.notes,manual}
   g.story=null
-  g.log.push({i:s.i,text:manual?'Continuação manual · efeitos já pagos mantidos':s.headline?'Manchete concluída · '+s.headline:s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas'})
+  if(!s.headline&&!manual&&!s.terror){
+   silenceDeviceAfterEncounter(g,s.i,s.spot,cards,creatures)
+   onIthaqua94AfterEncounter(g,s.i,s.spot,cards)
+   if(s.passedTest)onPale87AfterEncounter(g,s.i,s.spot,cards,creatures)
+  }
+  g.log.push({i:s.i,text:banquetNote||(manual?'Continuação manual · efeitos já pagos mantidos':s.headline?'Manchete concluída · '+s.headline:s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas')})
  }
  function advance(g){
   const s=g.story,p=g.players[s.i]
   if(!card(g)){g.story=null;return}
   if(p.defeated){
+   releaseSpells(g,s)
    if(s.headline){
     if(s.steps[0]?.action==='defeat')paper.step(g,s.steps.shift())
     finish(g)
@@ -217,10 +346,62 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     s.steps.shift();paper.step(g,e)
     if(g.steps?.length)return
     continue
-   case 'focus':case 'drop':case 'ward':case 'item':
+   case 'focus':case 'drop':case 'ward':case 'item':case 'wardOneSpace':case 'exhaustAny':
     if(prompt(g).options.length)return
     s.notes.push(describe(e)+' · nenhuma opção disponível')
     s.steps.shift();continue
+   case 'wardDistinct':{
+    const used=new Set(e.used||[])
+    if((used.size<(e.n||2))&&g.tokens.some(t=>t.type==='Perdição'&&!used.has(t.spot)))return
+    if(!used.size)s.notes.push(describe(e)+' · nenhuma perdição disponível')
+    s.steps.shift();continue
+   }
+   case 'horrorForDoom':{
+    const cap=Math.min(e.max||2,g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).length)
+    if(cap>0)return
+    s.notes.push(describe(e)+' · nenhuma perdição neste espaço')
+    s.steps.shift();continue
+   }
+   case 'analyseOptional':
+    if(p.stats.Pistas>0)return
+    s.notes.push('Analisar pista · sem pistas em posse')
+    s.steps.shift();continue
+   case 'moveAny':case 'moveAnyPlayer':case 'payOrOtherFatigue':
+    return
+   case 'spellOffer':{
+    if(!e.keys){
+     const n=e.count==='hits'?(s.hits||0):(e.count||1)
+     if(n<=0||!g.piles.feiticos.length){
+      s.notes.push(n<=0?'Nenhum feitiço revelado':'Baralho de feitiços vazio')
+      s.steps.shift();continue
+     }
+     e.keys=g.piles.feiticos.splice(0,n)
+    }
+    return
+   }
+   case 'spellTop':{
+    if((e.keys||[]).length>1)return
+    if(e.keys?.length)g.piles.feiticos.push(...e.keys.splice(0))
+    s.steps.shift();continue
+   }
+   case 'focusAll':{
+    const max=1+Number(kit.has(g,s.i,'Superar Todas as Adversidades'))+Number(kit.has(g,s.i,'Miles Crown'))
+    for(const skill of Object.keys(people[p.hero].skills)){
+     while(p.focus.filter(k=>k===skill).length<max)p.focus.push(skill)
+    }
+    break
+   }
+   case 'healAll':{
+    if(e.life)powers.restore(g,s.i,'Vida',e.life)
+    if(e.mind)powers.restore(g,s.i,'Sanidade',e.mind)
+    for(const r of kit.list(g,s.i))if(r.type==='Aliado'){
+     const st=kit.state(g,s.i,r)
+     if(e.life&&r.damage)st.damage=Math.max(0,r.damage-e.life)
+     if(e.mind&&r.horror)st.horror=Math.max(0,r.horror-e.mind)
+    }
+    break
+   }
+   case 'boardClue':g.track.Pistas++;break
    case 'cleanse':{
     const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).slice(0,e.n)
     for(const token of tokens)remove(g,token)
@@ -231,14 +412,70 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     e.n=Math.min(e.n,p.stats.Dinheiro);p.stats.Dinheiro-=e.n;break
    case 'late':p.stats.Atraso=1;break
    case 'harm':
-    creatures.queue(g,{type:'harm',i:s.i,source:s.headline||'Encontro · '+s.spot,damage:e.damage,horror:e.horror})
+    creatures.queue(g,{type:'harm',i:s.i,source:s.headline||'Encontro · '+s.spot,damage:e.damage,horror:e.horror,direct:!!e.direct})
     break
+   case 'spendLoot':
+    if(p.stats.Espólios>0)powers.spendLoot(g,s.i,1)
+    break
+   case 'discardTerror':{
+    const mctx=creatures.map(g),nb=s.terrorNb||(mctx.expandedParent?.[mctx.spots[s.spot]?.[2]]||mctx.spots[s.spot]?.[2])
+    let left=e.n||1
+    while(left>0){
+     const tok=g.tokens.find(t=>t.type==='Terror'&&t.spot===nb)
+     if(tok){remove(g,tok);left--;continue}
+     const att=g.terrorAttached?.[nb]
+     if(att?.length){g.piles.terrores.push(att.pop());left--;continue}
+     break
+    }
+    break
+   }
+   case 'placeDoom':
+    if(e.spot==='space')doom(g,s.spot)
+    else creatures.queue(g,{type:'doom',spot:s.spot})
+    break
+   case 'spreadDoom':
+    s.notes.push(event(g,'doom'));s.steps.shift();continue
+   case 'shiftDoom':{
+    const tok=g.tokens.find(t=>t.type==='Perdição'&&t.spot===s.spot)
+    if(tok){remove(g,tok);g.track.Perdição++}
+    break
+   }
+   case 'spawnNonHuman':{
+    const pile=g.piles.monstros,j=pile.findLastIndex(k=>!creatures.info(g,{key:k}).human)
+    if(j>=0){
+     const revealed=pile.splice(j+1)
+     const monKey=pile.pop()
+     pile.unshift(...shuffle(revealed))
+     const c=put(g,monKey,'Mapa',null,s.spot)
+     creatures.engage(g,c)
+     s.notes.push('Apareceu '+cards[monKey].name)
+    }else s.notes.push('Nenhum monstro não humano disponível')
+    s.steps.shift();continue
+   }
+   case 'travelMove':{
+    const mctx=creatures.map(g),meta=mctx.travelMeta?.[s.spot]
+    const adj=(mctx.adjacent[s.spot]||[]).filter(x=>x!==creatures.closedSpot(g))
+    const sameType=meta?(mctx.activeTravelByType?.[meta.type]||[]).filter(x=>x!==s.spot):s.spot.startsWith('Passagem Selvagem')?Object.keys(mctx.spots).filter(x=>x!==s.spot&&x.startsWith('Passagem Selvagem')):[]
+    const spaces=[...new Set([p.spot,...adj,...sameType])]
+    if(spaces.length>1)creatures.queue(g,{type:'pickMove',i:s.i,title:e.title||'Mover 1 espaço ou outra rota do mesmo tipo',spaces})
+    s.steps.shift();if(g.steps?.length)return
+    continue
+   }
+   case 'discardAsset':{
+    const cat=(e.category||'aliado').toLowerCase()
+    const target=kit.list(g,s.i).find(r=>r.type.toLowerCase()===(cat==='aliado'?'aliado':cat))
+    if(target)kit.discard(g,s.i,target)
+    break
+   }
    case 'if':{
-    const nb=spots[s.spot][2]
-    const yes=e.when==='se_vizinhanca_pistas'?kit.clues(g,s.i)>0:e.when==='se_monstros_vizinhanca'?creatures.monsters(g).some(c=>spots[c.spot]?.[2]===nb):!g.tokens.some(t=>t.type==='Perdição'&&t.spot===s.spot)
+    const mctx=creatures.map(g),nb=districtOf(s.spot,mctx)
+    const yes=e.when==='se_vizinhanca_pistas'?kit.clues(g,s.i)>0:e.when==='se_monstros_vizinhanca'?creatures.monsters(g).some(c=>districtOf(c.spot,mctx)===nb):!g.tokens.some(t=>t.type==='Perdição'&&t.spot===s.spot)
     s.steps.shift();if(yes)s.steps.unshift(...e.then)
     continue
    }
+   case 'loseClue':
+    if(p.stats.Pistas>0)p.stats.Pistas--
+    break
    case 'extraMyths':
     for(let j=0;j<e.n;j++)(g.afterEffects??=[]).push([{type:'extraMyth',i:s.i}])
     s.steps.shift();continue
@@ -340,6 +577,37 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   if(e.op==='shop'){
    s.steps.shift();shop(g,i,e,m);return 'Encontro · oferta resolvida'
   }
+  if(e.op==='spellOffer'&&e.mode==='buy'){
+   const keys=e.keys||[]
+   if(key==='skip'){
+    s.steps.shift();e.keys=[]
+    if(e.keepOneOnTop&&keys.length>1)s.steps.unshift({op:'spellTop',keys})
+    else g.piles.feiticos.push(...keys)
+    return 'Encontro · nenhum feitiço adquirido'
+   }
+   if(m.altKey){
+    check(e.altCost==='Fatigado'&&p.mood!=='Fatigado'&&keys.includes(m.altKey),'Escolha de feitiço indisponível.')
+    s.steps.shift();e.keys=[]
+    condition(p,'Fatigado')
+    const c=put(g,m.altKey,'Mão',i);powers.received(g,c)
+    g.piles.feiticos.push(...keys.filter(k=>k!==m.altKey))
+    s.notes.push(cards[m.altKey].name+' · ficou Fatigado')
+    if(e.afterPurchase)s.steps.unshift(...e.afterPurchase)
+    return 'Encontro · recebeu '+cards[m.altKey].name
+   }
+   const chosen=m.ids||[]
+   check(Array.isArray(chosen)&&chosen.length<=(e.single?1:keys.length)&&new Set(chosen).size===chosen.length&&chosen.every(k=>keys.includes(k)),'Confira os feitiços selecionados.')
+   const total=chosen.reduce((sum,k)=>sum+spellPrice(k,e.half),0)
+   check(total<=funds(p),'Dinheiro insuficiente.')
+   spendCash(p,total)
+   s.steps.shift();e.keys=[]
+   for(const k of chosen){const c=put(g,k,'Mão',i);powers.received(g,c);s.notes.push(cards[k].name+' · −$'+spellPrice(k,e.half))}
+   const rest=keys.filter(k=>!chosen.includes(k))
+   if(e.keepOneOnTop&&rest.length>1)s.steps.unshift({op:'spellTop',keys:rest})
+   else g.piles.feiticos.push(...rest)
+   if(chosen.length&&e.afterPurchase)s.steps.unshift(...e.afterPurchase)
+   return 'Encontro · feitiços resolvidos'
+  }
   check(prompt(g).options.some(([k])=>k===key),'Escolha indisponível.')
   if(key==='test'){
    const skill=e.skill||e.alternative
@@ -351,14 +619,25 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   s.steps.shift()
   if(e.op==='pay'&&key!=='skip'){
    const cost=Array.isArray(e.cost)?key:e.cost
-   if(cost==='Atraso')p.stats.Atraso=1
-   if(cost==='Espólios')powers.spendLoot(g,i,amountDue(e,cost))
-   if(cost==='Horror')creatures.queue(g,{type:'harm',i,damage:0,horror:1,source:context})
-   if(cost==='Fatigado')condition(p,cost)
-   if(hidden[cost])draw(g,hidden[cost],i,'Mão')
-   if(cost==='Dinheiro')spendCash(p,e.n||1)
-   if(cost==='Pistas')p.stats.Pistas--
-   if(cost==='Pacto')draw(g,'pactos',i,'Mão')
+   if(cost==='Atraso+Maculado'){
+    p.stats.Atraso=1;draw(g,'maculados',i,'Mão')
+   }else if(cost.startsWith('Descartar:')){
+    const cat=cost.slice(10).toLowerCase()
+    const r=kit.list(g,i).find(x=>x.type.toLowerCase()===(cat==='aliado'?'aliado':cat))
+    if(r)kit.discard(g,i,r)
+   }else if(cost==='Concentração'){
+    for(let n=0;n<amountDue(e,cost);n++)if(p.focus.length)p.focus.pop()
+   }else if(cost==='Amaldiçoado'||cost==='Abençoado'){
+    condition(p,cost,kit.has(g,i,'Benção Sombria'))
+   }else if(cost==='Atraso')p.stats.Atraso=1
+   else if(cost==='Espólios')powers.spendLoot(g,i,amountDue(e,cost))
+   else if(cost==='Horror')creatures.queue(g,{type:'harm',i,damage:0,horror:amountDue(e,cost),source:context})
+   else if(cost==='Dano')creatures.queue(g,{type:'harm',i,damage:amountDue(e,cost),horror:0,source:context})
+   else if(cost==='Fatigado')condition(p,cost)
+   else if(hidden[cost])draw(g,hidden[cost],i,'Mão')
+   else if(cost==='Dinheiro')spendCash(p,e.n||1)
+   else if(cost==='Pistas')p.stats.Pistas--
+   else if(cost==='Pacto')draw(g,'pactos',i,'Mão')
    s.notes.push(label(cost,amountDue(e,cost)));s.steps.unshift(...e.then)
   }
   if(e.op==='pay'&&key==='skip')s.steps.unshift(...(e.fail||[]))
@@ -402,6 +681,79 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===key))
    s.notes.push('−1 perdição · '+key)
   }
+  if(e.op==='wardDistinct'&&key!=='skip'){
+   remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===key))
+   s.notes.push('−1 perdição · '+key)
+   const used=[...(e.used||[]),key]
+   if(used.length<(e.n||2)&&g.tokens.some(t=>t.type==='Perdição'&&!used.includes(t.spot))){
+    s.steps.unshift({...e,used})
+   }
+  }
+  if(e.op==='wardOneSpace'){
+   const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===key).slice(0,e.n||3)
+   for(const tok of tokens)remove(g,tok)
+   s.notes.push('−'+tokens.length+' perdição · '+key)
+  }
+  if(e.op==='horrorForDoom'){
+   const n=Number(key)
+   if(n>0){
+    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).slice(0,n)
+    for(const tok of tokens)remove(g,tok)
+    creatures.queue(g,{type:'harm',i,damage:0,horror:tokens.length,source:'Anomalia · '+s.spot})
+    s.notes.push(tokens.length+' horror → −'+tokens.length+' perdição')
+   }
+  }
+  if(e.op==='analyseOptional'&&key==='yes'){
+   p.stats.Pistas--;g.track.Pistas++;emit(g,i,'analysed',1)
+   s.notes.push('Analisou 1 pista')
+  }
+  if(e.op==='moveAny'){
+   creatures.relocate(g,i,key)
+   if(e.cleanseAfter){
+    const tok=g.tokens.find(t=>t.type==='Perdição'&&t.spot===key)
+    if(tok)remove(g,tok)
+   }
+   s.notes.push('Moveu para '+key)
+  }
+  if(e.op==='moveAnyPlayer'&&key!=='skip'){
+   const j=Number(key),q=g.players[j],mctx=creatures.map(g)
+   const adj=(mctx.adjacent[q.spot]||[]).filter(x=>x!==creatures.closedSpot(g))
+   const spaces=[...new Set([q.spot,...adj])]
+   if(spaces.length>1)creatures.queue(g,{type:'pickMove',i:j,spaces,title:'Farol da Ponta Norte · mover 1 espaço'})
+   s.notes.push(q.name+' pode mover 1 espaço')
+  }
+  if(e.op==='exhaustAny'){
+   const mon=creatures.monsters(g).find(c=>c.id===key)
+   if(mon){creatures.setState(mon,null,true);s.notes.push('Exauriu '+creatures.displayName(mon))}
+  }
+  if(e.op==='payOrOtherFatigue'&&key!=='skip'){
+   if(key==='loot'){powers.spendLoot(g,i,1);s.notes.push('Gastou 1 espólio')}
+   else if(key.startsWith('fat:')){
+    const j=Number(key.slice(4))
+    condition(g.players[j],'Fatigado');s.notes.push(g.players[j].name+' ficou Fatigado')
+   }
+   s.steps.unshift(...(e.then||[]))
+  }
+  if(e.op==='spellOffer'&&e.mode!=='buy'){
+   const keys=e.keys||[];e.keys=[]
+   if(key==='skipTop'){g.piles.feiticos.unshift(...keys);s.notes.push('Devolveu feitiço ao topo')}
+   else if(key==='skip'||key==='skipBottom'){g.piles.feiticos.push(...keys);s.notes.push('Passou feitiços')}
+   else{
+    if(e.mode==='cost'){
+     if(hidden[e.cost])draw(g,hidden[e.cost],i,'Mão')
+     else condition(p,e.cost,kit.has(g,i,'Benção Sombria'))
+    }
+    const c=put(g,key,'Mão',i);powers.received(g,c)
+    g.piles.feiticos.push(...keys.filter(k=>k!==key))
+    s.notes.push('Recebeu '+cards[key].name)
+   }
+  }
+  if(e.op==='spellTop'){
+   const keys=e.keys||[];e.keys=[]
+   g.piles.feiticos.unshift(key)
+   g.piles.feiticos.push(...keys.filter(k=>k!==key))
+   s.notes.push('Topo · '+cards[key].name)
+  }
   if(e.op==='sell'){
    const n=Number(key)
    powers.spendLoot(g,i,n);p.stats.Dinheiro+=n*2;s.notes.push(n+' espólio(s) por $'+n*2)
@@ -443,6 +795,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    return s.notes.at(-1)
   }
   s.hits=g.roll.hits
+  if(s.hits>0)s.passedTest=true
   const effects=e.tiers||e.avoid?headlineResult(e,s.hits):s.hits?e.pass||e.then:e.fail||[]
   s.steps.unshift(...effects)
   s.notes.push(g.roll.skill+' · '+s.hits+' sucesso(s)')

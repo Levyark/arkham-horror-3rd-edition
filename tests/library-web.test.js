@@ -115,20 +115,20 @@ test('Bob · limite por itens, bênção, empreendedor, validação de oferta e 
  assert.equal(view(g,0).focusLimit,2)
  assert.throws(()=>play(g,'opportunity',cmd))
 })
-test('Nathaniel · acertos pares, luvas, cura de 4 e virada nas falhas',{skip:!installed},()=>{
+test('Nathaniel · acertos pares, luvas, $1 no 4 e virada nas falhas',{skip:!installed},()=>{
  let g=game('nathaniel-cho',1)
  assert.equal(view(g,0).focusLimit,2)
  const c=g.table.find(c=>c.zone==='Mapa')
  c.spot=g.players[0].spot;c.hpModifier=8
- g.players[0].stats.Vida=5
+ const cashBefore=g.players[0].stats.Dinheiro
  g=play(g,'guided',{name:'Atacar',id:c.id})
  assert.deepEqual(g.roll.faces,[2,4,6])
  assert.equal(g.roll.hits,g.roll.dice.filter(n=>n%2===0).length)
  g.roll.dice=[2,4,6,5];g.roll.hits=3
  g=play(g,'resolve')
  assert.equal(g.table.find(x=>x.id===c.id).damage,3)
- g=answer(g,'life')
- assert.equal(g.players[0].stats.Vida,6)
+ assert.ok(!g.question)
+ assert.equal(g.players[0].stats.Dinheiro,cashBefore+1)
  g=play(g,'roll',{skill:'Força',mod:0});g.roll.hits=0
  g=play(g,'endRoll')
  assert.equal(g.players[0].mood,'Fatigado')

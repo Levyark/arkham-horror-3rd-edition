@@ -4,6 +4,7 @@ import re
 
 from biblioteca import DIR, read
 from preparo import plan
+from encontros_spec import compact_for_lua
 
 
 def lua(value):
@@ -39,7 +40,11 @@ def section(s):
     return result
 
 
-def extract(book):
+def extract(book, encounters=None, orchestrator=None):
+    if encounters is None:
+        encounters = _encounters_source(book)
+    if orchestrator is None:
+        orchestrator = _orchestrator_source(book)
     scenarios, cards, archive = {}, {}, {}
     areas = {area['name']:area['spaces'] for area in book['areas'].values()}
     locations = {spot:name for name,spots in areas.items() for spot in spots}
@@ -72,17 +77,122 @@ def extract(book):
         if c['sides']['Face']['source'] == 'errata':
             entry['errata'] = c['sides']['Face']['text']
         cards[n] = entry
-    return dict(versao=3,origem=book['sha256'],cenarios=scenarios,cartas=cards,arquivo=archive,
-                vizinhancas=areas,locais=locations)
+    return dict(versao=11,origem=book['sha256'],cenarios=scenarios,cartas=cards,arquivo=archive,
+                vizinhancas=areas,locais=locations,
+                codice_regras=book['codex']['regras'],
+                codice_grafos=book['codex']['grafos'],
+                codice_externos=book['codex']['externos'],
+                habilidades_resumo=book['abilities']['resumo'],
+                habilidades_cartas=book['abilities']['cartas'],
+                habilidades_lista=book['abilities']['habilidades'],
+                habilidades_janelas=book['abilities']['por_janela'],
+                mundo_resumo=book['world']['resumo'],
+                mundo_monstros=book['world']['monstros'],
+                mundo_condicoes=book['world']['condicoes'],
+                mundo_manchetes=book['world']['manchetes'],
+                encontros_resumo=encounters['resumo'],
+                encontros_mapa=encounters['mapa_baralhos'],
+                orquestrador_resumo=orchestrator['resumo'],
+                orquestrador_fases=orchestrator['fases'],
+                orquestrador_modos=orchestrator['modos'],
+                orquestrador_grafos=orchestrator['grafos_cenarios'],
+                orq_cartas_vitais=orchestrator['cartas_vitais'],
+                orq_investigadores_stats=orchestrator['investigadores_stats'],
+                orq_cartas_ativaveis=orchestrator['cartas_ativaveis'],
+                orq_codice_por_tts=orchestrator['codice_por_tts'],
+                orq_passivos_globais=orchestrator['passivos_globais'],
+                orq_catalogo_operacoes=orchestrator['catalogo_operacoes'],
+                orq_eventos_janelas=orchestrator['eventos_janelas'],
+                orq_pool_condicoes=orchestrator['pool_condicoes'],
+                orq_mapas_canonicos=orchestrator['mapas_canonicos'])
+
+
+def _encounters_source(book):
+    return book.get('encounters') or read(DIR/'encontros.json')
+
+
+def _orchestrator_source(book):
+    return book.get('orchestrator') or read(DIR/'orquestrador.json')
+
+
+def _build_chunked_loader(base_field, prefix, mapping, chunk_size=40):
+    def sort_key(kv):
+        k = kv[0]
+        if isinstance(k, int):
+            return (0, k, '')
+        s = str(k)
+        return (0, int(s), s) if s.isdigit() else (1, 0, s)
+    items = sorted(mapping.items(), key=sort_key)
+    chunks = [items[i:i + chunk_size] for i in range(0, len(items), chunk_size)]
+    lines = []
+    for ci, chunk in enumerate(chunks, 1):
+        lines.append(f'local function _{prefix}_lote_{ci}(t)')
+        for k, v in chunk:
+            lines.append(f'    t[{lua(k)}]={lua(v)}')
+        lines.append('end')
+    lines.append(f'local function _carregar_{prefix}()')
+    lines.append('    local t={}')
+    for ci in range(1, len(chunks) + 1):
+        lines.append(f'    _{prefix}_lote_{ci}(t)')
+    lines.append('    return t')
+    lines.append('end')
+    lines.append(f'base.{base_field} = _carregar_{prefix}()')
+    return '\n'.join(lines)
+
+
+def _build_encounters_loader(compact_cards, chunk_size=40):
+    return _build_chunked_loader('encontros_cartas', 'enc', compact_cards, chunk_size)
+
+
+CHUNKED_FIELDS = [
+    ('cartas', 'crt'),
+    ('codice_regras', 'cod'),
+    ('habilidades_cartas', 'habc'),
+    ('habilidades_lista', 'habl'),
+    ('mundo_monstros', 'mon'),
+    ('orq_cartas_vitais', 'ovit'),
+    ('orq_investigadores_stats', 'oinv'),
+    ('orq_cartas_ativaveis', 'oatv'),
+    ('orq_codice_por_tts', 'ocod'),
+    ('orq_passivos_globais', 'opas'),
+    ('orq_catalogo_operacoes', 'ocop'),
+]
 
 
 def export(book):
     template = Path(__file__).with_suffix('.lua').read_text('utf8')
-    template = template.replace('-- ACERTOS',Path(__file__).with_name('acertos.lua').read_text('utf8'))
-    template = template.replace('-- BANQUETE',Path(__file__).with_name('banquete.lua').read_text('utf8'))
-    template = template.replace('-- VEU',Path(__file__).with_name('veu.lua').read_text('utf8'))
-    template = template.replace('-- ECOS',Path(__file__).with_name('ecos.lua').read_text('utf8'))
-    values = extract(book)
+    encounters = _encounters_source(book)
+    orchestrator = _orchestrator_source(book)
+    values = extract(book, encounters, orchestrator)
+    loader_parts = []
+    for field, prefix in CHUNKED_FIELDS:
+        data_map = values.pop(field)
+        loader_parts.append(_build_chunked_loader(field, prefix, data_map, 40))
+    loader_parts.append(_build_encounters_loader(compact_for_lua(encounters), 40))
+    loader_code = '\n'.join(loader_parts)
+    assert template.count('-- ENCONTROS_DADOS') == 1
+    template = template.replace('-- ENCONTROS_DADOS', loader_code)
+    for marker,fname in [
+        ('-- ACERTOS','acertos.lua'),
+        ('-- BANQUETE','banquete.lua'),
+        ('-- VEU','veu.lua'),
+        ('-- ECOS','ecos.lua'),
+        ('-- CODICE_GLOBAL','codice_global.lua'),
+        ('-- TIROS','tiros.lua'),
+        ('-- TSATHOGGUA','tsathoggua.lua'),
+        ('-- TIRANOS','tiranos.lua'),
+        ('-- LANTERNA','lanterna.lua'),
+        ('-- ITHAQUA','ithaqua.lua'),
+        ('-- SONHOS','sonhos.lua'),
+        ('-- OBRIGADOS','obrigados.lua'),
+        ('-- LAMENTO','lamento.lua'),
+        ('-- CHAVE','chave.lua'),
+        ('-- HABILIDADES','habilidades.lua'),
+        ('-- MUNDO','mundo.lua'),
+        ('-- ENCONTROS','encontros.lua'),
+        ('-- ORQUESTRADOR','orquestrador.lua'),
+    ]:
+        template = template.replace(marker,Path(__file__).with_name(fname).read_text('utf8'))
     rows = []
     for key,val in values.items():
         if isinstance(val,dict):

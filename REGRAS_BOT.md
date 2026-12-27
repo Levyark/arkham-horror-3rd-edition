@@ -1354,3 +1354,875 @@ Registros históricos mantidos acima para rastreabilidade; as 35 convenções ab
 - **Convenção**. `#46` (*Tiros na Escuridão*): igualar fichas e virar encerra o ramo; a penalidade de desequilíbrio ocorre somente quando desiguais.
 - **Convenção**. `#52` (*Tiros na Escuridão*): leitura conjunta com 495.1 — não transferir automaticamente o horror à vizinhança escolhida.
 - **Convenção**. `#105` Ithaqua (*Filhos de Ithaqua*): confirmado no EN original — `Elite 4` (+4 Vida por investigador inicial) prevalece sobre o texto de lembrete entre parênteses (Guia 400.2 e 440).
+
+### Automação Universal do Códice · 165 cartas, grafos, escolhas e influências externas
+
+Especificação executável compartilhada entre **Lua (TTS)** (`private/biblioteca/tabletop.lua`, `versao=4`: `M.codice`, `M.regra_codice`, `M.grafo_codice`, `M.externos`) e **JavaScript (Web)** (`server/codex.js`: `avaliarCodice`, `consultarCodice`, `regraCodice`, `grafoCodice`, `externosCodice`, `monstroPerfil`, `todosMonstros`). Todos os vetores compartilhados em `tools/codex_vectors.json` passam com **paridade profunda 100% idêntica** entre os dois runtimes.
+
+#### Grafos por cenário (13 cenários + global)
+| Chave universal | Cartas do códice | Qtd | Arestas de transição | Múltiplas escolhas |
+| --- | --- | --- | --- | --- |
+| global | #1, #2, #61 | 3 | 0 | — |
+| approach_of_azathoth | #3, #4, #5, #6, #7, #8, #9 | 7 | 20 | — |
+| feast_for_umordhoth | #10, #11, #12, #13, #14, #15, #16, #17, #18, #19 | 10 | 21 | — |
+| veil_of_twilight | #20, #21, #22, #23, #24, #25, #26, #27, #28 | 9 | 28 | #20:adesao_loja, #24:lealdade_loja |
+| echoes_of_the_deep | #29, #30, #31, #32, #33, #34, #35, #36, #37, #38, #39, #40 | 12 | 22 | — |
+| shots_in_the_dark | #41, #42, #43, #44, #45, #46, #47, #48, #49, #50, #51, #52 | 12 | 33 | #42:alianca_sheldon, #43:alianca_obannion, #45:acerto_45 |
+| silence_of_tsathoggua | #53, #54, #55, #56, #57, #58, #59, #60 | 8 | 18 | — |
+| tyrants_of_ruin | #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73, #74, #75 | 14 | 32 | #65:escolha_65, #69:acerto_69 |
+| the_pale_lantern | #76, #77, #78, #79, #80, #81, #82, #83, #84, #85, #86, #87, #88, #89, #90 | 15 | 51 | #76:rota_76, #88:escolha_88 |
+| ithaquas_children | #91, #92, #93, #94, #95, #96, #97, #98, #99, #100, #101, #102, #103, #104, #105 | 15 | 53 | #93:escolha_93, #94:escolha_94, #95:escolha_95 |
+| dreams_of_rlyeh | #106, #107, #108, #109, #110, #111, #112, #113, #114, #115, #116, #117, #118, #119, #120 | 15 | 51 | #113:deter_113, #114:deter_114, #115:deter_115, #116:deter_116 |
+| bound_to_serve | #121, #122, #123, #124, #125, #126, #127, #128, #129, #130, #131, #132, #133, #134 | 14 | 53 | #123:sacrificio_123 |
+| dead_cry_out | #135, #136, #137, #138, #139, #140, #141, #142, #143, #144, #145, #146, #147, #148, #149 | 15 | 31 | — |
+| key_and_the_gate | #150, #151, #152, #153, #154, #155, #156, #157, #158, #159, #160, #161, #162, #163, #164, #165 | 16 | 31 | — |
+
+#### Múltiplas escolhas do códice
+| Carta | ID da escolha | Modo | Descrição | Opções |
+| --- | --- | --- | --- | --- |
+| #20 | adesao_loja | individual | Qualquer investigador pode receber Pacto Obscuro para se juntar à Loja | aderir (Aceitar Pacto Obscuro e juntar-se à Loja); recusar (Recusar a Loja (se nenhum aderir)) |
+| #24 | lealdade_loja | grupo | Permanecer leal à Loja ou trair Carl Sanford | permanecer (Permanecer leal à Loja); trair (Trair Carl Sanford) |
+| #42 | alianca_sheldon | grupo | Ao derrotar um O'Bannion, propor aliança com Sheldon ou recusar | propor (Virar #42 (Aliança Sheldon)); recusar (Recusar) |
+| #43 | alianca_obannion | grupo | Ao derrotar um Sheldon, propor aliança com O'Bannion ou recusar | propor (Virar #43 (Aliança O'Bannion)); recusar (Recusar) |
+| #45 | acerto_45 | grupo | Acerto: fazer aparecer monstro rival ou pôr perdição em La Bella Luna / Docas do Rio | monstro (Fazer aparecer monstro rival); perdicao (Colocar 1 perdição no espaço indicado) |
+| #65 | escolha_65 | grupo | Escolha um: atrair Pai Dagon, atrair Mãe Hidra ou arquivar #65 (< 3 relíquias coletivo) | dagon (Descartar relíquia abissal: invocar Pai Dagon (#74) e acrescentar #66); hidra (Descartar relíquia abissal: invocar Mãe Hidra (#75) e acrescentar #67); arquivar (Devolver #65 ao arquivo (< 3 relíquias no grupo)) |
+| #69 | acerto_69 | individual | Acerto de Contas de Ídolo Desgastado | dano_cura_san (1 dano direto e recupera 2 sanidade); horror_cura_vida (1 horror direto e recupera 2 vida) |
+| #76 | rota_76 | grupo | Escolha um: infiltrar-se no Clube (#77) ou interrogar dirigente (#78) | infiltrar (Acrescentar #77 (Infiltração)); interrogar (Acrescentar #78 (Interrogatório)) |
+| #88 | escolha_88 | grupo | Escolha de William Bain: aposentar um investigador ou virar #88 | aposentar (Aposentar 1 investigador (outro fica Abençoado ou cura 1/1) e arquivar #88); nodens (Virar #88 (A Ajuda de Nodens)) |
+| #93 | escolha_93 | grupo | Escolha um destino após 3 marcadores verdes | c99 (Acrescentar #99 (Derrotando Ithaqua)); c96 (Acrescentar #96 (se houver marcador azul na ficha)); c98 (Acrescentar #98 (se houver marcador branco na ficha)) |
+| #94 | escolha_94 | grupo | Escolha um destino após 3 marcadores azuis | c100 (Acrescentar #100 (Estilhaçando a Pedra)); c96 (Acrescentar #96 (se houver marcador verde na ficha)); c97 (Acrescentar #97 (se houver marcador branco na ficha)) |
+| #95 | escolha_95 | grupo | Escolha um destino após 1 branco em Innsmouth, Kingsport e Arkham | c101 (Acrescentar #101 (Protegendo o Vale)); c97 (Acrescentar #97 (se houver marcador azul na ficha)); c98 (Acrescentar #98 (se houver marcador verde na ficha)) |
+| #113 | deter_113 | individual | Tentar deter o fim (custo: 2 horrores diretos, teste Conhecimento > perdição em #117) | tentar (Pagar 2 horrores diretos e testar Conhecimento); nao_tentar (Não tentar (derrota)) |
+| #114 | deter_114 | individual | Tentar deter o fim (custo: 1 concentração, teste Determinação > perdição em #118) | tentar (Pagar 1 concentração e testar Determinação); nao_tentar (Não tentar (derrota)) |
+| #115 | deter_115 | individual | Tentar deter o fim (custo: 2 danos diretos, teste Força > perdição em #119) | tentar (Pagar 2 danos diretos e testar Força); nao_tentar (Não tentar (derrota)) |
+| #116 | deter_116 | individual | Tentar deter o fim (custo: 1 dano direto + 1 horror direto, teste Determinação > perdição em #120) | tentar (Pagar 1 dano direto + 1 horror direto e testar Determinação); nao_tentar (Não tentar (derrota)) |
+| #123 | sacrificio_123 | individual | Um Novo Acordo: gaste 1 pista da ficha e escolha um sacrifício | azul (4 danos + 4 horrores → marcador azul); vermelho (Descartar 1 talento ou 2 feitiços → marcador vermelho); verde (Descartar itens total >= $5 → marcador verde) |
+
+#### Influências externas consolidadas (com CardIDs resolvidos)
+| Carta | Cenário | Categoria | Ação | Alvo | Detalhe | CardIDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| #1 | global | ficha | redistribuir | perdição | Remove 3 do espaço; +1 nos demais da vizinhança e +1 na ficha do cenário | — |
+| #2 | global | baralho | ativar | Anomalia | Substitui encontro em vizinhança com anomalia; desvia novas perdições para a ficha | — |
+| #3 | approach_of_azathoth | monstro | aparecer_do_fundo | Cultista | Rua mais próxima do líder | 950400, 951400, 952000, 952200, 952900, 953100, 953200, 953400, 953500, 953800, 953900, 954500, 954700, 954800, 955100 |
+| #4 | approach_of_azathoth | marcador | distribuir | 5 marcadores ocultos (1 azul, 1 vermelho, 3 brancos) | Gazeta de Arkham, Caverna Negra, Praça da Independência, Ilha Não Visitada, Lanchonete da Velma | — |
+| #5 | approach_of_azathoth | desfecho | vitoria | Investigadores | Verso de #5 lido por #7 | — |
+| #6 | approach_of_azathoth | monstro | aparecer_do_fundo | 2 Cultistas | No local do ritual | 950400, 951400, 952000, 952200, 952900, 953100, 953200, 953400, 953500, 953800, 953900, 954500, 954700, 954800, 955100 |
+| #7 | approach_of_azathoth | mapa | bloquear | Epicentro | Afasta investigadores 1 espaço (convenção ordem de assentos a partir do revelador) | — |
+| #8 | approach_of_azathoth | mito | acrescentar | 1 Perdição + 1 Explosão de portais | Ao repositório do mito | — |
+| #8 | approach_of_azathoth | marcador | limpar | Marcadores ocultos/coloridos | Mantém só o vermelho (ou coloca no espaço inicial) | — |
+| #9 | approach_of_azathoth | mapa | novo_espaco | O Futuro | Sem adjacências; perdição desvia para ficha; encontro causa 2 horrores | — |
+| #10 | feast_for_umordhoth | especial | receber | Lita Chantler | Entregue ao investigador líder | 565608 |
+| #10 | feast_for_umordhoth | monstro | aparecer_reservado | Caçador Mascarado | Engajado com o líder | 953100 |
+| #10 | feast_for_umordhoth | marcador | distribuir | 5 marcadores ocultos | 1 em cada vizinhança de Arkham | — |
+| #10 | feast_for_umordhoth | baralho | embaralhar_no_topo | Encontros de bairro (5 zonas) | Insere #13–#17 nas 2 primeiras cartas | — |
+| #11 | feast_for_umordhoth | epico | aparecer | Umôrdhoth (#19) | Morro do Carrasco | — |
+| #12 | feast_for_umordhoth | marcador | controlar | Adoradores derrotados | Remove marcador da vizinhança ao aparecer; põe marcador na ficha ao derrotar | — |
+| #12 | feast_for_umordhoth | desfecho | vitoria | Investigadores | Verso de #12 lido ao derrotar #19 | — |
+| #13 | feast_for_umordhoth | monstro | aparecer_reservado | Adorador (952200) | Engajado com o investigador | 952200 |
+| #13 | feast_for_umordhoth | baralho | devolver | Baralho de vizinhança correspondente | Carta de arquivo com 3 trechos locais | — |
+| #14 | feast_for_umordhoth | monstro | aparecer_reservado | Adorador (953800) | Delegacia de Polícia | 953800 |
+| #14 | feast_for_umordhoth | baralho | devolver | Baralho de vizinhança correspondente | Carta de arquivo com 3 trechos locais | — |
+| #15 | feast_for_umordhoth | monstro | aparecer_reservado | Adorador (953500) | Cemitério | 953500 |
+| #15 | feast_for_umordhoth | baralho | devolver | Baralho de vizinhança correspondente | Carta de arquivo com 3 trechos locais | — |
+| #16 | feast_for_umordhoth | monstro | aparecer_reservado | Adorador (952000) | Hospital de Sta. Maria | 952000 |
+| #16 | feast_for_umordhoth | baralho | devolver | Baralho de vizinhança correspondente | Carta de arquivo com 3 trechos locais | — |
+| #17 | feast_for_umordhoth | monstro | aparecer_reservado | Adorador (953900) | Sociedade Histórica | 953900 |
+| #17 | feast_for_umordhoth | baralho | devolver | Baralho de vizinhança correspondente | Carta de arquivo com 3 trechos locais | — |
+| #18 | feast_for_umordhoth | epico | modificar_vida | Umôrdhoth (#19) | -2 Vida por marcador na ficha | — |
+| #19 | feast_for_umordhoth | desfecho | condicao_vitoria | Derrotar Umôrdhoth | Vira #12 | — |
+| #20 | veil_of_twilight | condicao | receber_opcional | Pacto Obscuro | Se aderir à Loja | 589801, 589802, 589803, 589804, 589805, 589806 |
+| #20 | veil_of_twilight | monstro | embaralhar_reservados | Monstros da Loja | Se ninguém aderir | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #20 | veil_of_twilight | mito | acrescentar | 1 Monstro + 1 Explosão de portais | Se ninguém aderir | — |
+| #21 | veil_of_twilight | marcador | cicatriz | Cicatrizes no véu | Marcador branco por vizinhança; curada não espalha perdição no Acerto | — |
+| #22 | veil_of_twilight | marcador | cicatriz | 2 cicatrizes (Eureka!) ou 1 (Rachadura) | Em vizinhanças distintas sem cicatriz | — |
+| #23 | veil_of_twilight | desfecho | vitoria | Investigadores | 3 cicatrizes curadas | — |
+| #24 | veil_of_twilight | marcador | cicatriz | 1 cicatriz (A Chave Prateada) | Em vizinhança sem cicatriz | — |
+| #25 | veil_of_twilight | desfecho | vitoria | Leais à Loja | Verso de #25 ao curar 3 cicatrizes com #26 ativa | — |
+| #26 | veil_of_twilight | marcador | cicatriz | 2 cicatrizes ao entrar | Em vizinhanças distintas sem cicatriz | — |
+| #27 | veil_of_twilight | encontro | interromper | Menções a Carl Sanford (7 trechos) | Serviçal (#28) move, engaja e causa dano/horror | — |
+| #28 | veil_of_twilight | marcador | modificar_vida | Cicatrizes abertas | +3 Vida por cicatriz não curada | — |
+| #32 | echoes_of_the_deep | baralho | anexar | Vizinhança Ribeira | Teste opcional Força −2 após encontro | — |
+| #33 | echoes_of_the_deep | baralho | anexar | Vizinhança Centro | Teste opcional Observação −2 após encontro | — |
+| #34 | echoes_of_the_deep | baralho | anexar | Vizinhança Zona Norte | Teste opcional Influência −2 após encontro | — |
+| #35 | echoes_of_the_deep | baralho | anexar | Vizinhança Universidade do Miskatonic | Teste opcional Determinação −2 após encontro | — |
+| #36 | echoes_of_the_deep | desfecho | vitoria | Investigadores | Fecha o portal nas Docas do Rio | — |
+| #38 | echoes_of_the_deep | epico | modificar_vida | Cthulhu (#40) | -3 Vida por marcador na ficha | — |
+| #41 | shots_in_the_dark | acerto | perdicao | Monstros humanos | Verso: +1 perdição em cada espaço com monstro humano | — |
+| #42 | shots_in_the_dark | monstro | embaralhar_reservados | Gangue O'Bannion | Todos (ou 1 se recusar) | 24100, 24300, 24400, 24800 |
+| #42 | shots_in_the_dark | mito | acrescentar | 1 Perdição | Ao repositório do mito | — |
+| #42 | shots_in_the_dark | especial | receber | Aleijador | Reputação entregue a 1 investigador | 43800 |
+| #43 | shots_in_the_dark | monstro | embaralhar_reservados | Gangue Sheldon | Todos (ou 1 se recusar) | 23600, 23900, 24600, 24700 |
+| #43 | shots_in_the_dark | mito | acrescentar | 1 Monstro | Ao repositório do mito | — |
+| #43 | shots_in_the_dark | especial | receber | Limpador | Reputação entregue a 1 investigador | 44600 |
+| #44 | shots_in_the_dark | monstro | causar_dano | O'Bannion / Sheldon | 2 danos em qualquer espaço | 23600, 23900, 24100, 24300, 24400, 24600, 24700, 24800 |
+| #45 | shots_in_the_dark | monstro | aparecer | O'Bannion (Face) / Sheldon (Back) | Ou 1 perdição em La Bella Luna / Docas do Rio | 23600, 23900, 24100, 24300, 24400, 24600, 24700, 24800 |
+| #46 | shots_in_the_dark | monstro | embaralhar_reservados | Gangues Sheldon e O'Bannion | Todos os monstros separados | 23600, 23900, 24100, 24300, 24400, 24600, 24700, 24800 |
+| #46 | shots_in_the_dark | marcador | controlar | Marcador branco (1ª vítima) | Permanece em #47 ao transicionar | — |
+| #47 | shots_in_the_dark | monstro | aparecer | 1 Serviçal | Ao entrar | 23900, 24800, 950500, 951000, 952600, 953700, 954400, 955300, 955500 |
+| #47 | shots_in_the_dark | baralho | descartar_topo | Baralho de aliados | Acerto: carta do topo é derrotada (+1 vítima) | — |
+| #48 | shots_in_the_dark | monstro | remover_e_acerto | Sheldon / O'Bannion / Corben Bouchard | Remove O'Bannion; Acerto cura ou traz Corben Bouchard | 23900, 24100, 24300, 24400, 24800 |
+| #48 | shots_in_the_dark | marcador | distribuir | Bases Sheldon | 1 marcador branco por rua não arborizada (1 Vida/investigador) | — |
+| #49 | shots_in_the_dark | monstro | remover_e_acerto | Sheldon / Siobhan Riley | Remove Sheldon; Acerto traz Siobhan ou causa 1 dano + 1 horror | 23600, 23900, 24600, 24700, 24800 |
+| #50 | shots_in_the_dark | desfecho | vitoria | Investigadores | Paz entre Sheldon e O'Bannion | — |
+| #51 | shots_in_the_dark | mito | acrescentar | 1 Em branco | Ao virar #51 | — |
+| #52 | shots_in_the_dark | mito | acrescentar | 1 Explosão de portais | Ao entrar | — |
+| #52 | shots_in_the_dark | acerto | perdicao_e_horror | Monstros humanos | +1 perdição no espaço e 1 horror em cada investigador/aliado na vizinhança (não transfere se rua) | — |
+| #53 | silence_of_tsathoggua | monstro | aparecer | 1 Aberração com marcador branco (Elite 1) | Na Caverna Negra | 24000, 92700, 953300, 955600 |
+| #54 | silence_of_tsathoggua | marcador | distribuir | 3 marcadores ocultos (verde, azul, vermelho) | Caverna Negra, Prédio de Ciências, Ilha Não Visitada | — |
+| #58 | silence_of_tsathoggua | mapa | devorar | Peças de mapa e investigadores | Ao sair de uma peça, ela é devorada | — |
+| #59 | silence_of_tsathoggua | mapa | remover_peca | Ponte Erwin (Comercial ↔ Universidade) | 2 danos + deslocar ocupantes | — |
+| #59 | silence_of_tsathoggua | mito | substituir | 1 Em branco → 1 Explosão (Face); 1 Em branco → 1 Perdição (Back) | Ao repositório do mito | — |
+| #59 | silence_of_tsathoggua | monstro | aparecer | 1 Cria Disforme com marcador branco | No Morro do Carrasco | 24500, 24900 |
+| #60 | silence_of_tsathoggua | mito | devolver | 1 Explosão de portais | Espreitador | — |
+| #61 | global | baralho | espalhar | Terror | Sob Ondas Tenebrosas p. 6: coloca ficha de terror + carta anexa; baralho vazio gera 1 perdição na ficha | — |
+| #62 | tyrants_of_ruin | acerto | perdicao | Vizinhanças sem rotas | 1 perdição em cada vizinhança sem rota | — |
+| #64 | tyrants_of_ruin | marcador | rota | Rotas (marcadores brancos) | Ao analisar pista, descarta e põe rota na vizinhança com mais perdição sem rota | — |
+| #64 | tyrants_of_ruin | mito | substituir | 1 Monstro → 1 Em branco | Ao virar #64 | — |
+| #65 | tyrants_of_ruin | epico | escolher_invocacao | Pai Dagon (#74) ou Mãe Hidra (#75) | No Recife do Diabo | — |
+| #66 | tyrants_of_ruin | acerto | dano_horror_ou_pista | 1 dano + 1 horror em todos | Verso: evitável gastando 1 pista da ficha | — |
+| #67 | tyrants_of_ruin | monstro | aparecer | 1 Abissal no espaço de Dagon | Verso/Acerto: evitável gastando 1 pista | 950700, 950900, 951800, 951900, 952100, 954900, 955000, 955200, 955800 |
+| #68 | tyrants_of_ruin | ficha | concentracao | Relíquia Abissal | +1 proficiência por ficha nesta carta; Acerto descarta | — |
+| #69 | tyrants_of_ruin | artefato | reliquia_abissal | Ídolo Desgastado | Conta para #64 e #65 | — |
+| #70 | tyrants_of_ruin | artefato | reliquia_abissal | Manto Desperto | +1 em todas as proficiências; Acerto: 1 dano direto + 1 horror direto | — |
+| #71 | tyrants_of_ruin | monstro | aparecer | 1 Abissal no espaço do investigador | Mais 1 rota em vizinhança elegível | 950700, 950900, 951800, 951900, 952100, 954900, 955000, 955200, 955800 |
+| #72 | tyrants_of_ruin | acerto | redistribuir_dano | Pai Dagon e Mãe Hidra | Encerra quando · dano_A - dano_B · <= 1 | — |
+| #73 | tyrants_of_ruin | acerto | perdicao_ou_pista | 1 perdição na ficha | Evitável gastando 1 pista da ficha | — |
+| #74 | tyrants_of_ruin | monstro | curar | Monstros Abissais | +2 Vida no Espreitador | 950700, 950900, 951800, 951900, 952100, 954900, 955000, 955200, 955800 |
+| #78 | the_pale_lantern | monstro | aparecer_reservado | Declan Pearce | No espaço instável ao virar | 950400 |
+| #79 | the_pale_lantern | efeito | modificar_acao | Face: Defender com Influência · Back: Encontro remove 1 perdição | Acerto: teste Determinação -1 (Face) ou Observação (Back) | — |
+| #80 | the_pale_lantern | marcador | distribuir | 5 marcadores (1 azul, 1 verde, 3 brancos) | 1 por vizinhança no espaço com mais perdição | — |
+| #81 | the_pale_lantern | monstro | aparecer | 1 Fera-Lunar | No espaço do investigador ao virar | 950300, 950800, 951300 |
+| #84 | the_pale_lantern | ficha | concentrar | Todos os investigadores | Back ao entrar (se #85/#86 inativas): concentra mesmo acima do limite | — |
+| #85 | the_pale_lantern | mito | acrescentar | 2 Perdições | Ao entrar em #85 | — |
+| #85 | the_pale_lantern | monstro | derrotar_todos | Todos os monstros não épicos | Ao virar #85 | — |
+| #86 | the_pale_lantern | acerto | dano_horror_movimento | O Homem Exangue (#89) | 1 dano + 1 horror na vizinhança e vai ao instável (evitável gastando 1 pista) | — |
+| #87 | the_pale_lantern | encontro | vincular | Insólita Casa Alta | 975900–976600 | 975900, 976000, 976100, 976200, 976300, 976400, 976500, 976600 |
+| #88 | the_pale_lantern | condicao | receber_opcional | Abençoado | Opção aposentar | 589700 |
+| #88 | the_pale_lantern | mito | devolver | Todas fichas em branco | Verso/Acerto: paga horrores = fichas nesta carta | — |
+| #90 | the_pale_lantern | mapa | espaco_instavel | Espaço do portador | Substitui o espaço instável normal | — |
+| #90 | the_pale_lantern | desfecho | vitoria_ou_luz_moribunda | A Máscara Quebrada / Luz Moribunda | Derrota testa Determinação (+1 dado/pista) ou sobe perdição até 8 e arquiva | — |
+| #92 | ithaquas_children | especial | receber | Inuksuk | Entregue a 1 investigador | 62308 |
+| #93 | ithaquas_children | monstro | gatilho_derrota | Monstros Servo / Shantak | 950500 e 951000 têm ambos os atributos | 950500, 951000, 951200, 952600, 953700, 954400, 955300, 955500 |
+| #93 | ithaquas_children | mito | acrescentar | 1 Em branco por marcador azul/branco movido | Ao repositório do mito | — |
+| #94 | ithaquas_children | mito | acrescentar | 1 Em branco por marcador branco/verde movido | Ao repositório do mito | — |
+| #95 | ithaquas_children | mito | acrescentar | 1 Em branco por marcador azul/verde movido | Ao repositório do mito | — |
+| #103 | ithaquas_children | mito | acrescentar | 1 Explosão de portais + 1 Terror | Ao entrar | — |
+| #105 | ithaquas_children | condicao | aplicar | Maculado | Após ataque de Ithaqua | 62100, 62101, 62102, 62103, 62104, 62105 |
+| #107 | dreams_of_rlyeh | baralho | sortear_cidade | 1 de #117–#120 | Descarta 2 pistas da ficha | — |
+| #109 | dreams_of_rlyeh | epico | dano_substituto | Cthulhu (#40) | Cada pista para ficha causa 4 danos a Cthulhu | — |
+| #113 | dreams_of_rlyeh | desfecho | conter_ou_derrota | Perdição em #117 | Entrada única: faz aparecer #39 na Ponta do Falcão | — |
+| #114 | dreams_of_rlyeh | desfecho | conter_ou_derrota | Perdição em #118 | Defender 2+ = 1 horror ou descarta concentração; Acerto: +1 perdição no ritual | — |
+| #115 | dreams_of_rlyeh | desfecho | conter_ou_derrota | Perdição em #119 | Entrada única: troca 1 Em branco → 1 Monstro no mito; Acerto: 1 monstro no templo | — |
+| #116 | dreams_of_rlyeh | desfecho | conter_ou_derrota | Perdição em #120 | Entrada única: faz aparecer #75 no Farol da Ponta Norte | — |
+| #117 | dreams_of_rlyeh | mapa | adicionar_pecas | Vila + Costa de Innsmouth | Templo=Ordem Esotérica de Dagon, Ritual=Hospedaria Gilman, Perdição=Ponta do Falcão, Monstro=Cadeia de Innsmouth | — |
+| #117 | dreams_of_rlyeh | baralho | embaralhar_reservados | 8 eventos reservados de Innsmouth | Mescla descarte + reservados no baralho de eventos existente | — |
+| #118 | dreams_of_rlyeh | mapa | adicionar_pecas | Kingsport Central + Porto | Templo=Farol da Ponta Norte, Ritual=Colégio Hall, Perdição=Hospital Congregacional, Monstro=O Corda e Âncora | — |
+| #118 | dreams_of_rlyeh | baralho | embaralhar_reservados | 8 eventos reservados de Kingsport | Mescla descarte + reservados no baralho de eventos existente | — |
+| #119 | dreams_of_rlyeh | mapa | adicionar_pecas | Vila + Costa de Innsmouth | Templo=Refinaria Marsh, Ritual=Cadeia de Innsmouth, Perdição=Ordem Esotérica de Dagon, Monstro=Hospedaria Gilman | — |
+| #119 | dreams_of_rlyeh | baralho | embaralhar_reservados | 8 eventos reservados de Innsmouth | Mescla descarte + reservados no baralho de eventos existente | — |
+| #120 | dreams_of_rlyeh | mapa | adicionar_pecas | Kingsport Central + Porto | Templo=Hospital Congregacional, Ritual=Lar de São Erasmo, Perdição=Farol da Ponta Norte, Monstro=Colégio Hall | — |
+| #120 | dreams_of_rlyeh | baralho | embaralhar_reservados | 8 eventos reservados de Kingsport | Mescla descarte + reservados no baralho de eventos existente | — |
+| #121 | bound_to_serve | monstro | colocar_fundo | Monstros da Loja | Ao desviar pista para #121 | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #122 | bound_to_serve | carta_oculta | revelar | Carta sob #122 (#131–#134) | Depende do nº de pistas na ficha | — |
+| #123 | bound_to_serve | monstro | aparecer | 1 Espírito | Back: se não gastar 1 pista | 91500, 91600, 91700, 92100, 92200, 92300, 92400, 92500 |
+| #124 | bound_to_serve | marcador | distribuir | Marcadores brancos | Em cada rua adjacente a Monte French | — |
+| #125 | bound_to_serve | monstro | embaralhar_reservados | Monstros da Loja | Se #121 ativa (+2 perdições) | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #126 | bound_to_serve | mapa | espaco_instavel | A Casa da Bruxa | Substitui o espaço instável normal | — |
+| #127 | bound_to_serve | mito | acrescentar | 5 marcadores brancos | Face: ação extra. Back: 1 dano + 1 horror/marcador no espaço | — |
+| #128 | bound_to_serve | monstro | aparecer_e_embaralhar | Monstros da Loja | 2 em jogo + resto no baralho; Acerto: +1 perdição/Loja e +1 Loja | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #128 | bound_to_serve | mito | acrescentar | 1 Monstro + 1 Perdição | Ao repositório do mito | — |
+| #128 | bound_to_serve | marcador | colocar | 3 marcadores (V, A, Vd) | N'A Casa da Bruxa se #125 inativa | — |
+| #129 | bound_to_serve | monstro | embaralhar_reservados | 3 Monstros da Loja | No baralho; Acerto: +1 perdição no instável ou +1 Loja | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #129 | bound_to_serve | marcador | colocar | 3 marcadores (V, A, Vd) | N'A Casa da Bruxa se #125 inativa | — |
+| #130 | bound_to_serve | monstro | devolver_caixa | Monstros da Loja | Remove todos do tabuleiro e baralho | 91800, 91900, 92800, 951700, 954600, 955400, 955900 |
+| #130 | bound_to_serve | especial | receber | Intendente da Ordem | Entregue a 1 investigador | 90800 |
+| #130 | bound_to_serve | marcador | distribuir | 6 marcadores ocultos (2V, 2A, 2Vd) | Praça, Ilha, Cemitério, Bayfriar, Morro do Carrasco, Sociedade Histórica | — |
+| #135 | dead_cry_out | mapa | rotacionar | Caminho Oculto | Vira e gira sentido horário ao redor d'O Mundo Subterrâneo preservando componentes | — |
+| #136 | dead_cry_out | baralho | aliados | Espectadores (aliados ocultos) | Monstros tratam espectador mais próximo como presa | — |
+| #137 | dead_cry_out | mito | acrescentar | 1 Monstro + 1 Em branco | Ao virar #137 + 1 espectador no instável | — |
+| #138 | dead_cry_out | baralho | manchetes | O Profeta de Mnar (#146) | Recicla no topo do baralho de manchetes ao ser derrotado | — |
+| #139 | dead_cry_out | marcador | distribuir | 6 marcadores ocultos (2Vd, 2A, 2V) | Espaço com mais perdição em cada vizinhança de Arkham | — |
+| #142 | dead_cry_out | baralho | embaralhar_no_topo | Encontros d'O Mundo Subterrâneo | Insere 1 dentre #147–#149 | — |
+| #147 | dead_cry_out | baralho | devolver | Encontros d'O Mundo Subterrâneo | Filactério está em Cidade dos Gugs | — |
+| #148 | dead_cry_out | baralho | devolver | Encontros d'O Mundo Subterrâneo | Filactério está em Criptas de Zin | — |
+| #149 | dead_cry_out | baralho | devolver | Encontros d'O Mundo Subterrâneo | Filactério está em Vale de Pnath | — |
+| #150 | key_and_the_gate | condicao | aplicar_opcional | Fatigado | Back: Determinação ou +1 perdição / Fatigado | 103200 |
+| #151 | key_and_the_gate | marcador | distribuir | 5 marcadores brancos | Área central de cada vizinhança de Arkham | — |
+| #152 | key_and_the_gate | mito | substituir | 1 Perdição → 1 Em branco | Ao virar #152 | — |
+| #153 | key_and_the_gate | mapa | adicionar_pecas | O Mundo Subterrâneo + Portal Decrépito | Ligado a Monte French; +1 perdição em cada espaço; 1 monstro em Cidade dos Gugs | — |
+| #153 | key_and_the_gate | baralho | eventos_subterraneo | 4 eventos reservados d'O Mundo Subterrâneo | Remove 4 do topo; embaralha 2 e descarta 2 | — |
+| #153 | key_and_the_gate | marcador | distribuir | 3 marcadores ocultos (2 vermelhos, 1 verde) | 1 em cada local d'O Mundo Subterrâneo | — |
+| #155 | key_and_the_gate | condicao | receber_acumulativo | Pacto Obscuro | Exceção explícita à regra de duplicidade | 589801, 589802, 589803, 589804, 589805, 589806 |
+| #156 | key_and_the_gate | condicao | aplicar_opcional | Amaldiçoado | Determinação -1 ou +2 perdições / Amaldiçoado | 589700 |
+| #157 | key_and_the_gate | investigador | converter | Ficha do investigador derrotado | Sob #160; marcador vai ao espaço instável | — |
+| #158 | key_and_the_gate | investigador | passar_carta | Mais próximo do espaço instável | Acerto move perdições ao espaço e vira | — |
+| #159 | key_and_the_gate | investigador | passar_carta | Mais próximo do espaço instável | Acerto move perdições ao espaço e vira | — |
+| #160 | key_and_the_gate | investigador | desgarrado | Marcador sob #160 | Acerto rola 1d6, move ao instável e vira (Face: 1-3/4-5/6; Back: 1/2-4/5-6) | — |
+| #161 | key_and_the_gate | baralho | devolver | Vizinhança Zona Leste | Delegacia de Polícia permite escolher Determinação ou Influência (convenção #161). | — |
+| #162 | key_and_the_gate | baralho | devolver | Vizinhança Monte French | — | — |
+| #163 | key_and_the_gate | baralho | devolver | Vizinhança Distrito Comercial | — | — |
+| #164 | key_and_the_gate | baralho | devolver | Vizinhança Ribeira | — | — |
+| #165 | key_and_the_gate | baralho | devolver | Vizinhança Cidade Alta | — | — |
+
+- **Síntese**. A automação cobre **165/165** cartas do códice (`codex_rules`), **444** arestas de transição (`codex_transitions`), **162** registros de influência externa (`codex_externals`), **100%** das **267** citações de `citations` e todos os **92 monstros** revisados em `private/biblioteca/codice.json`.
+
+### Automação Universal de Investigadores, Bens Iniciais, Especiais, Itens, Feitiços e Aliados · 306 cartas
+
+- **Síntese**. Especificação declarativa universal em `tools/habilidades_spec.py` (com módulos `tools/habilidades_schema.py`, `tools/habilidades_investigadores.py`, `tools/habilidades_bens.py`, `tools/habilidades_mercado.py` e `tools/habilidades_especiais.py`), compilada em `private/biblioteca/habilidades.json`, nas tabelas SQLite `card_abilities` e `card_ability_windows`, no índice `knowledge` (`kind='habilidade'`), em Lua (`private/biblioteca/tabletop.lua`, `versao=5`, via `tools/habilidades.lua`) e em JavaScript ES module (`server/abilities_engine.js`). **Os motores ao vivo da mesa Web e dos saves TTS não foram alterados nesta etapa.**
+- **Síntese**. Cobertura validada: **306 cartas** (`36` investigadores, `107` bens iniciais, `86` especiais, `39` itens, `18` feitiços e `20` aliados), **377 habilidades** individuais, **64 janelas de ativação** e **3 cartas dupla-face** (`707100`, `710100`, `993100`) modeladas em `Face` e `Back`.
+- **Síntese**. Contrato de avisos (`M.avisos(contexto)` em Lua e `avisosHabilidades(contexto)` em JS): recebe investigador, cartas possuídas (com lado, dano, horror, associação e contadores opcionais), usos já gastos (`rodada`, `turno`, `teste`, `partida`), recursos, estado e evento (`janela`, `ator`, `proficiencia`, `tipo_acao`, `dados_rolados`, `sucessos`, `falhou`, `passou`, `dano`, `horror`, `direto`, `alvo_tts`, `monstro_elite`, `monstro_epico`, etc.). Infere `falhou`, `passou`, `tem_dado_falha` e `dado_menor_que_6` quando omitidos a partir de `dados_rolados` e `sucessos`, respeitando flags explícitas. Verifica janela, restrição *Mano a Mano* (`993000`), limite (incluindo limite compartilhado de *Cortina de Fumaça* em `711600`), pré-requisitos e custos (incluindo *Magia de Sangue* em `700100`, *Livro das Sombras* em `89500`, *Peter Sylvestre* em `43100` e custo dinâmico de *Força-Tarefa* em `705900`).
+- **Convenção**. Exemplo de notificação imediata: ao falhar em uma rolagem de 5 dados (`janela="ao_falhar_teste"`, `dados_rolados=5`, `sucessos=0`) possuindo *Pé de Coelho* (`565006`), ambos os motores retornam o aviso `"Você pode usar Pé de Coelho (1x por rodada) para rerrolar 1 dado."` e bloqueiam o segundo uso na mesma rodada com motivo `limite_atingido`.
+- **Convenção**. Taxonomia de limites: `ilimitado`, `vez_por_rodada`, `vez_por_turno`, `vez_por_teste`, `vez_por_partida`, `por_evento`, `descartar_carta`, `virar_carta`, `associar_carta` e `capacidade_carta`.
+- **Convenção**. Janelas de teste: habilidades de rerrolagem ou modificação de dado em tempo de resolução disparam em `apos_rolar_dados` e `ao_falhar_teste` (falha evitável); rerrolagens de sucesso durante a resolução (`707000`, `707100:obrigado_rerrolar_sucesso`, `711400`) usam `apos_rolar_dados`; efeitos pós-falha definitiva usam `apos_falhar_teste`; efeitos pós-sucesso definitivo usam `apos_passar_teste`; substituições de proficiência e bônus de dados/mãos usam `antes_teste` (junto da janela da ação correspondente).
+
+#### Investigadores (36)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 700100 | 700100:magia_de_sangue | Agnes Baker | Face | feitico | Sim | ao_lancar_feitico | ilimitado | — | — | trocar_dano_por_horror | Magia de Sangue (Agnes Baker): pode sofrer dano em vez de horror ao lançar este feitiço. |
+| 700100 | 700100:sangue_e_poder | Agnes Baker | Face | modificador_teste | Não | ao_lancar_feitico, antes_teste | ilimitado | dano_ou_espolio_no_feitico=True, tipo_acao=feitico | — | bonus_proficiencia | Sangue é Poder (Agnes Baker): como sofreu dano ou gastou espólios ao lançar o feitiço, ganhe +2 Conhecimento. |
+| 700500 | 700500:amigo_de_verdade | Calvin Wright | Face | suporte | Sim | acao | ilimitado | outros_investigadores_mapa_min=1 | acao:1 | trocar_vida_sanidade | Amigo de Verdade (Calvin Wright): ação para trocar qualquer quantidade de vida e/ou sanidade com outro investigador ou aliado em qualquer espaço. |
+| 700900 | 700900:amor_pelo_trabalho | Daniela Reyes | Face | reacao | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio | — | concentrar | Amor Pelo Trabalho (Daniela Reyes): após coletar recursos, pode se concentrar em uma proficiência à sua escolha. |
+| 701300 | 701300:dom_da_magia | Dexter Drake | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, proficiencia=Conhecimento | — | rerrolar_dados | Dom da Magia (Dexter Drake): 1x por rodada, em teste de Conhecimento, pode rerrolar 1 ou todos os dados. |
+| 701300 | 701300:limite_concentracao_feiticos | Dexter Drake | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Dexter Drake: seu limite de concentração é igual ao número de feitiços que você possui. |
+| 701700 | 701700:fundo_fiduciario | Jenny Barnes | Face | economia | Sim | acao | ilimitado | dinheiro_max=2 | acao:1 | ganhar_dinheiro | Fundo Fiduciário (Jenny Barnes): ação para receber $3 (ou $5 com Senso de Moda Impecável) porque você tem menos de $3. |
+| 702100 | 702100:veludo_esfumacado | Marie Lambeau | Face | suporte | Sim | apos_acao | vez_por_rodada | ator_evento=proprio, outros_investigadores_mapa_min=1 | — | copiar_acao_outro | Veludo Esfumaçado (Marie Lambeau): 1x por rodada, após realizar uma ação, outro investigador em qualquer espaço pode realizar a mesma ação. |
+| 702500 | 702500:em_busca_de_vinganca | Michael McGlen | Face | reacao | Não | apos_derrotar_monstro | por_evento | ator_evento=proprio, tipo_acao=atacar | — | curar_sanidade | Em Busca de Vingança (Michael McGlen): após derrotar um monstro atacando, recupere 1 sanidade ou concentre-se em uma proficiência. |
+| 702900 | 702900:tudo_ao_seu_redor | Minh Thi Phan | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio_ou_espaco, dados_min=1, vizinhanca_pistas_min=1 | — | rerrolar_dados | Tudo ao Seu Redor (Minh Thi Phan): 1x por rodada, você ou outro investigador no seu espaço pode rerrolar até 1 dado por pista na vizinhança. |
+| 703300 | 703300:nas_estrelas | Norman Withers | Face | reacao | Sim | apos_remover_perdicao | por_evento | ator_evento=proprio, possui_pista=True, quantidade_min=2 | horror:1 | analisar_pista | Nas Estrelas (Norman Withers): após remover 2+ perdições do seu espaço, pode sofrer 1 horror para analisar 1 pista. |
+| 703700 | 703700:maldicao_de_familia | Rex Murphy | Face | condicao | Não | antes_teste, ao_receber_condicao, passivo | ilimitado | — | — | regra_sucesso_especial, imune_condicao | Maldição de Família (Rex Murphy): apenas resultados 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO. |
+| 703700 | 703700:nao_desista_nunca | Rex Murphy | Face | reacao | Não | apos_falhar_teste | por_evento | ator_evento=proprio, teste_falhou=True | — | concentrar | Não Desista Nunca (Rex Murphy): após falhar em um teste, concentre-se em uma proficiência à sua escolha. |
+| 703700 | 703700:limite_concentracao_ilimitado | Rex Murphy | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Rex Murphy: seu limite de concentração é ilimitado. |
+| 704200 | 704200:escudo_do_mal | Tommy Muldoon | Face | prevencao | Sim | ao_engajar_monstro | por_evento | ator_evento=outro_espaco | — | intervir_engajamento | Escudo do Mal (Tommy Muldoon): um monstro vai engajar outro investigador no seu espaço; pode engajá-lo em seu lugar. |
+| 704600 | 704600:atalho | Wendy Adams | Face | movimento | Sim | ao_evadir, apos_evadir | por_evento | ator_evento=proprio, tipo_acao=evadir | — | mover | Atalho (Wendy Adams): antes ou depois de uma ação extra como parte de evadir, pode mover-se até 2 espaços sem custo. |
+| 705000 | 705000:pechincha | Peter “Chaminé” | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vitrine_item_ate_2=True | — | adquirir_item | Pechincha (Peter “Chaminé”): após coletar recursos, pode receber gratuitamente um item da vitrine de valor $2 ou menos. |
+| 705500 | 705500:discretamente_indispensavel | Carson Sinclair | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=qualquer_mapa, dados_min=1 | concentracao:1 | rerrolar_dados, curar_sanidade | Discretamente Indispensável (Carson Sinclair): 1x por rodada, gaste 1 concentração para permitir que um investigador em qualquer espaço rerrole 1 dado e você recupera 1 sanidade. |
+| 705900 | 705900:forca_tarefa | Charlie Kane | Face | acao | Sim | acao | ilimitado | — | acao:1, dinheiro:2+aliados_possuidos | receber_carta | Força-Tarefa (Charlie Kane): ação para gastar $2 + $1 por aliado que possuir e receber um aliado. |
+| 705900 | 705900:lideranca | Charlie Kane | Face | reacao | Não | ao_descartar_carta | por_evento | ator_evento=proprio, carta_tipo_descartada=aliado | — | receber_condicao | Liderança (Charlie Kane): sempre que um de seus aliados for descartado, sofra 1 horror direto. |
+| 705900 | 705900:limite_concentracao_aliados | Charlie Kane | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Charlie Kane: seu limite de concentração é igual ao número de aliados que você possui. |
+| 706300 | 706300:memento_mori | Padre Mateo | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | espolio:1 | rerrolar_dados | Memento Mori (Padre Mateo): 1x por rodada, gaste 1 espólio para rerrolar 1 ou todos os dados. |
+| 706300 | 706300:sangue_dos_martires | Padre Mateo | Face | reacao | Não | apos_sofrer_dano | por_evento | ator_evento=proprio, dano_min=1 | — | ganhar_espolio | Sangue dos Mártires (Padre Mateo): após sofrer 1 ou mais danos, receba 1 espólio. |
+| 706700 | 706700:pelos_olhos_do_observador | Patrice Hathaway | Face | reacao | Sim | ao_colocar_perdicao | por_evento | na_ficha_cenario=True | — | concentrar | Pelos Olhos do Observador (Patrice Hathaway): quando perdição for colocada ou movida para a ficha do cenário, pode se concentrar mesmo acima do limite. |
+| 707200 | 707200:sangue_maculado | Silas Marsh | Face | combate | Sim | ao_ativar_monstro | vez_por_rodada | monstro_preparado=True | — | escolher_presa, curar_sanidade | Sangue Maculado (Silas Marsh): 1x por rodada, quando um monstro preparado ativar, pode escolher qualquer investigador como presa dele; se engajar em você, pode recuperar 2 de sanidade. |
+| 707600 | 707600:a_trabalho | Stella Clark | Face | movimento | Sim | inicio_primeira_fase_acao | vez_por_partida | primeira_fase_acao=True | — | mover | A Trabalho (Stella Clark): no início da sua primeira fase de ação da partida, pode mover-se diretamente para qualquer espaço. |
+| 707600 | 707600:rota_de_entregas | Stella Clark | Face | reacao | Não | apos_mover | por_evento | ator_evento=proprio, espacos_movidos_min=3 | — | concentrar | Rota de Entregas (Stella Clark): após mover-se 3+ espaços em uma única rodada, concentre-se em uma proficiência. |
+| 708000 | 708000:graca_de_sao_jorge | Zoey Samaras | Face | reacao | Sim | apos_derrotar_monstro | por_evento | ator_evento=proprio | — | remover_perdicao | Graça de São Jorge (Zoey Samaras): após derrotar um monstro, pode remover 1 perdição do seu espaço ou recuperar 1 de vida. |
+| 708000 | 708000:atender_ao_chamado | Zoey Samaras | Face | reacao | Não | apos_derrotar_monstro | por_evento | ator_evento=proprio, monstro_elite=True | — | receber_condicao | Atender ao Chamado (Zoey Samaras): após derrotar um monstro de elite, fique ABENÇOADO. |
+| 708400 | 708400:praticas_proibidas | Diana Stanley | Face | prevencao | Sim | ao_sofrer_horror | por_evento | ator_evento=proprio, horror_min=1 | colocar_perdicao_espaco:1 | evitar_horror | Práticas Proibidas (Diana Stanley): pode colocar até 2 perdições no seu espaço para evitar a mesma quantidade de horror (inclusive direto). |
+| 708800 | 708800:veja_o_panorama_completo | Kate Winthrop | Face | reacao | Sim | apos_analisar | por_evento | ator_evento=proprio, sucessos_min=1 | — | concentrar | Veja o Panorama Completo (Kate Winthrop): após analisar, pode concentrar-se em um número de proficiências igual ao resultado do teste. |
+| 709200 | 709200:lute_pela_verdade | Roland Banks | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_teste | ator_evento=proprio, dado_menor_que_6=True, tipo_acao=atacar, vizinhanca_pistas_min=1 | — | somar_dado | Lute pela Verdade (Roland Banks): durante ação de atacar, pode somar +1 a um número de dados igual às pistas na sua vizinhança. |
+| 709600 | 709600:nao_voltarei | “Skids” O’Toole | Face | reacao | Sim | apos_teste_com_um | vez_por_rodada | ator_evento=proprio, rolou_um=True | — | concentrar | Não Voltarei (“Skids” O’Toole): 1x por rodada, após um teste em que rolou 1, pode se concentrar mesmo excedendo seu limite. |
+| 710000 | 710000:um_novo_campo_de_pesquisa | Agatha Crane | Face | reacao | Sim | apos_sofrer_horror | por_evento | ator_evento=proprio, horror_min=1 | — | concentrar, ganhar_espolio | Um Novo Campo de Pesquisa (Agatha Crane): após sofrer 1+ horror, pode se concentrar em uma proficiência e receber 1 espólio. |
+| 710400 | 710400:obstinado | Mark Harrigan | Face | reacao | Sim | inicio_turno | vez_por_turno | atrasado=True | — | concentrar | Obstinado (Mark Harrigan): atrasado no começo do turno, pode se concentrar em uma proficiência ou recuperar 1 de sanidade. |
+| 710400 | 710400:inabalavel | Mark Harrigan | Face | passivo | Não | ao_atacar, passivo | ilimitado | — | — | repetir_acao | Inabalável (Mark Harrigan): você pode realizar a ação de atacar quantas vezes quiser por rodada. |
+| 710800 | 710800:acostumado_com_o_conforto | Preston Fairmont | Face | cura | Sim | inicio_turno | vez_por_turno | — | dinheiro:1 | curar_vida | Acostumado com o Conforto (Preston Fairmont): no início do turno, pode gastar $1 para recuperar 1 de vida ou 1 de sanidade. |
+| 711200 | 711200:talentosa_demais | Winifred Habbamock | Face | rerrolagem | Sim | ao_falhar_teste | vez_por_rodada | ator_evento=proprio, teste_falhou=True | concentracao:1 | rolar_dados_extras, concentracao_dupla | Talentosa Demais (Winifred Habbamock): 1x por rodada, ao falhar em um teste, gaste 1 concentração para rolar 1 dado extra; se ainda falhar, concentre-se duas vezes em uma proficiência sem concentração. |
+| 711600 | 711600:cortina_de_fumaca_substituir | Dexter Drake · RE | Face | substituicao_proficiencia | Sim | antes_teste | vez_por_rodada | ator_evento=proprio, proficiencia_diferente=Conhecimento | horror:1 | substituir_proficiencia | Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, sofra 1 horror para testar Conhecimento no lugar da proficiência indicada. |
+| 711600 | 711600:cortina_de_fumaca_rerrolar | Dexter Drake · RE | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, proficiencia=Conhecimento | horror:1 | rerrolar_dados | Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, já testando Conhecimento, sofra 1 horror para rerrolar 1 dado. |
+| 712000 | 712000:aprende_rapido | Minh Thi Phan · RE | Face | passivo | Não | antes_teste, passivo | ilimitado | — | — | dobrar_valor_concentracao | Aprende Rápido (Minh Thi Phan · RE): cada ficha de concentração aumenta a proficiência em +2 em vez de +1. |
+| 712400 | 712400:cavar_fundo | Rex Murphy · RE | Face | reacao | Sim | apos_receber_pista | por_evento | ator_evento=proprio, sem_condicao=Amaldiçoado | receber_condicao:1(Amaldiçoado) | ganhar_pista | Cavar Fundo (Rex Murphy · RE): após receber uma pista da vizinhança, pode ficar AMALDIÇOADO para receber 1 pista adicional da reserva. |
+| 712800 | 712800:esperteza_das_ruas | Wendy Adams · RE | Face | movimento | Sim | apos_teste | por_evento | ator_evento=proprio, proficiencia=Observação | — | mover | Esperteza das Ruas (Wendy Adams · RE): após resolver um teste de Observação, pode mover-se 1 espaço (ao fim do encontro se estiver em encontro). |
+| 991100 | 991100:sangue_maculado | Silas Marsh (Levyark) | Face | combate | Sim | ao_ativar_monstro | vez_por_rodada | monstro_preparado=True | — | escolher_presa, curar_sanidade | Sangue Maculado (Silas Marsh): 1x por rodada, quando um monstro preparado ativar, pode escolher qualquer investigador como presa dele; se engajar em você, pode recuperar 2 de sanidade. |
+| 991300 | 991300:pechincha | Peter "Chaminé" (Promocional) | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vitrine_item_ate_2=True | — | adquirir_item | Pechincha (Peter “Chaminé”): após coletar recursos, pode receber gratuitamente um item da vitrine de valor $2 ou menos. |
+| 992600 | 992600:negociador | Bob Jenkins | Face | economia | Sim | inicio_turno | vez_por_turno | — | descartar_item:1(exc:992700) | ganhar_dinheiro | Negociador (Bob Jenkins): no início do turno, pode descartar 1 item (exceto Moedas Amaldiçoadas) para receber o valor dele + $1 (mín. $2). |
+| 992600 | 992600:empreendedor | Bob Jenkins | Face | economia | Sim | acao | ilimitado | — | acao:1 | testar_e_resolver | Empreendedor (Bob Jenkins): ação para testar Influência; se passar, pode adquirir um item da vitrine. |
+| 992600 | 992600:limite_concentracao_itens | Bob Jenkins | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Bob Jenkins: seu limite de concentração é igual ao número de itens que você possui. |
+| 993000 | 993000:forca_de_vontade | Nathaniel Cho | Face | condicao | Não | antes_teste, ao_receber_condicao, passivo | ilimitado | — | — | regra_sucesso_especial, imune_condicao | Força de Vontade (Nathaniel Cho): apenas resultados 2, 4 e 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO. |
+| 993000 | 993000:mano_a_mano | Nathaniel Cho | Face | restricao | Não | ao_atacar, passivo | ilimitado | — | — | restricao_carta | Mano a Mano (Nathaniel Cho): você não pode usar outras armas além de Luvas de Boxe ao atacar. |
+
+#### Bens Iniciais (107)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 700200 | 700200:concentrar_apos_feitico | Herança de Hiperbórea | Face | reacao | Sim | apos_lancar_feitico | por_evento | ator_evento=proprio | — | concentrar | Herança de Hiperbórea: após lançar um feitiço, pode se concentrar em uma proficiência à sua escolha. |
+| 700300 | 700300:evitar_dano_feitico | Proteção da Pele | Face | prevencao | Sim | ao_sofrer_dano | vez_por_rodada | ator_evento=qualquer_mapa, dano_min=1 | maos:1, custo_horror_feitico:1 | evitar_dano | Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos. |
+| 700400 | 700400:atacar_conhecimento | Tempestade de Espíritos | Face | substituicao_proficiencia | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | custo_horror_feitico:1 | substituir_proficiencia | Tempestade de Espíritos: ao atacar (1 horror), pode testar Conhecimento em vez de Força (modificador do monstro ainda se aplica). |
+| 700600 | 700600:ataque_punhal | Punhal Espiritual | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Punhal Espiritual: ganhe +2 Força ao atacar (1 mão). |
+| 700600 | 700600:defesa_punhal | Punhal Espiritual | Face | modificador_teste | Sim | ao_defender, antes_teste | ilimitado | tipo_acao=defender | maos:1 | bonus_proficiencia | Punhal Espiritual: ganhe +2 Conhecimento ao defender (1 mão). |
+| 700700 | 700700:indestrutivel | Até o Fim dos Tempos | Face | passivo | Não | ao_descartar_carta, passivo | ilimitado | — | — | restricao_carta | Até o Fim dos Tempos: não pode ser descartada de modo algum (nem por dano ou horror). |
+| 700700 | 700700:acerto_regenerar | Até o Fim dos Tempos | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | tem_dano_ou_horror=True | — | curar_carta | Até o Fim dos Tempos (Acerto de Contas): remova 1 dano e 1 horror desta carta. |
+| 700800 | 700800:rerrolar_voz | A Voz do Mensageiro | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_teste | ator_evento=proprio, dados_min=1 | horror:1 | rerrolar_dados | A Voz do Mensageiro: 1x por rolagem, sofra 1 horror para rerrolar quantos dados quiser (inclusive dado de Pacto Obscuro). |
+| 701000 | 701000:mover_gabriel | Gabriel | Face | movimento | Sim | acao, ao_mover | ilimitado | — | acao_substituicao:1 | mover | Gabriel: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra). |
+| 701100 | 701100:sanidade_por_concentracao | Ás de Espadas | Face | cura | Sim | ao_gastar_concentracao | por_evento | ator_evento=proprio | — | curar_sanidade | Ás de Espadas: ao gastar concentração para rerrolar 1 dado, pode recuperar 1 de sanidade. |
+| 701200 | 701200:ataque_chave_inglesa | Chave Inglesa | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | mao_livre=False, tipo_acao=atacar | maos:1 | bonus_proficiencia | Chave Inglesa: ganhe +1 Força ao atacar (1 mão). |
+| 701200 | 701200:ataque_chave_inglesa_livre | Chave Inglesa | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | mao_livre=True, tipo_acao=atacar | maos:1 | bonus_proficiencia | Chave Inglesa: como você tem 1 mão livre, ganhe +3 Força ao atacar (1 mão). |
+| 701400 | 701400:evadir_nevoas | Névoas de R’lyeh | Face | substituicao_proficiencia | Sim | ao_evadir, antes_teste | ilimitado | tipo_acao=evadir | custo_horror_feitico:1 | substituir_proficiencia | Névoas de R’lyeh: ao evadir (1 horror), pode testar Conhecimento em vez de Observação (modificador de evasão ainda se aplica). |
+| 701500 | 701500:bonus_bengala | Bengala de Mágico | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | maos:1 | bonus_proficiencia | Bengala de Mágico: ganhe +2 Conhecimento ao lançar um feitiço (1 mão). |
+| 701600 | 701600:mover_viagem_astral | Viagem Astral | Face | movimento | Sim | acao, ao_mover | ilimitado | — | acao_substituicao:1, maos:1, custo_horror_feitico:1 | mover | Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços. |
+| 701800 | 701800:rerrolar_isabelle | Busca por Isabelle | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | dano:1, horror:1 | rerrolar_dados | Busca por Isabelle: 1x por rodada, sofra 1 dano e 1 horror para rerrolar quantos dados quiser. |
+| 701900 | 701900:concentracao_rerrola_todos | Senso de Moda Impecável | Face | rerrolagem | Sim | ao_gastar_concentracao | ilimitado | ator_evento=proprio | — | rerrolar_dados | Senso de Moda Impecável: ao gastar 1 concentração para rerrolar 1 dado, pode rerrolar quantos dados quiser. |
+| 701900 | 701900:bonus_fundo_fiduciario | Senso de Moda Impecável | Face | passivo | Não | passivo | ilimitado | — | — | ganhar_dinheiro | Senso de Moda Impecável: receba $2 extras ao usar sua habilidade Fundo Fiduciário. |
+| 702000 | 702000:ataque_gemeas | Gêmeas .45 da Jenny | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Gêmeas .45 da Jenny: ganhe +3 Força ao atacar (2 mãos). |
+| 702000 | 702000:somar_um_gemeas | Gêmeas .45 da Jenny | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_teste | ator_evento=proprio, dado_menor_que_6=True, tipo_acao=atacar | maos:2 | somar_dado | Gêmeas .45 da Jenny: durante um ataque (2 mãos), pode somar +1 ao resultado de 1 dado. |
+| 702200 | 702200:ajudar_intervencao | Intervenção | Face | suporte | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=outro | maos:2, custo_horror_feitico:2 | adicionar_sucessos | Intervenção: 1x por rodada, quando outro investigador em qualquer espaço resolver um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele. |
+| 702300 | 702300:repetir_acao_bruxa | Sangue de Bruxa | Face | acao | Sim | acao | ilimitado | acoes_realizadas_min=1 | acao:1 | repetir_acao | Sangue de Bruxa: ação para repetir uma ação que já realizou nesta rodada (pode compartilhar via Veludo Esfumaçado). |
+| 702300 | 702300:reembolsar_espolio | Sangue de Bruxa | Face | economia | Não | apos_gastar_espolio | vez_por_rodada | ator_evento=proprio | — | ganhar_espolio | Sangue de Bruxa: 1x por rodada, após gastar 1 espólio, receba 1 espólio. |
+| 702400 | 702400:ataque_grand_mere | Faca da Grand-mère | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Faca da Grand-mère: ganhe +2 Força ao atacar (1 mão). |
+| 702400 | 702400:feitico_grand_mere | Faca da Grand-mère | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | maos:1 | bonus_proficiencia | Faca da Grand-mère: ganhe +2 Conhecimento ao lançar um feitiço (1 mão). |
+| 702600 | 702600:ataque_datilografa | Datilógrafa de Chicago | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Datilógrafa de Chicago: ganhe +4 Força ao atacar (2 mãos). |
+| 702700 | 702700:trabalho_obannion | Membro da Gangue O’Bannion | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio | — | testar_e_resolver | Membro da Gangue O’Bannion: após coletar recursos, pode testar Força; se passar, receba $2. |
+| 702800 | 702800:atropelar_caldeira | Caldeira Velha | Face | combate | Sim | apos_mover | por_evento | ator_evento=proprio, capacidade_dano_min=2, engajado=True | dano_carta:2 | causar_dano | Caldeira Velha: após mover-se, pode causar 2 danos a um monstro engajado e 2 danos a esta carta. |
+| 703000 | 703000:analisar_por_horror | O Rei de Amarelo | Face | reacao | Sim | apos_sofrer_horror | vez_por_rodada | ator_evento=proprio, horror_min=1, possui_pista=True | — | analisar_pista | O Rei de Amarelo: 1x por rodada, após sofrer 1+ horror, pode analisar 1 pista. |
+| 703100 | 703100:dado_extra_limite | Mente Analítica | Face | modificador_teste | Não | antes_teste | ilimitado | no_limite_concentracao=True, proficiencia=Conhecimento/Observação | — | rolar_dados_extras | Mente Analítica: no limite de concentração ou acima, role 1 dado extra em testes de Conhecimento ou Observação. |
+| 703200 | 703200:limite_concentracao_sinergia | Sinergia | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Sinergia: aumenta seu limite de concentração em +1. |
+| 703200 | 703200:aura_sinergia | Sinergia | Face | suporte | Não | antes_teste, passivo | ilimitado | ator_evento=outro_espaco, proficiencia_concentrada=True | — | bonus_proficiencia | Sinergia: outros investigadores no seu espaço ganham +1 em cada proficiência em que você estiver concentrado. |
+| 703400 | 703400:mover_encontrar_portal | Encontrar Portal | Face | movimento | Sim | acao | ilimitado | mapa_perdicao=True | acao:1, custo_horror_feitico:2 | mover | Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para um espaço com 1+ perdição. |
+| 703500 | 703500:rerrolar_por_perdicao | Manual de Astronomia | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, espaco_perdicao_min=1 | maos:1 | rerrolar_dados | Manual de Astronomia: 1x por rodada (1 mão), pode rerrolar até 1 dado por perdição no seu espaço. |
+| 703600 | 703600:curar_souvenir | Souvenir Precioso | Face | cura | Não | apos_receber_pista | por_evento | ator_evento=proprio, horror_carta_min=1 | — | curar_carta | Souvenir Precioso: após receber uma pista, remova até 2 horrores desta carta. |
+| 703800 | 703800:rerrolar_torre | A Torre | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados | A Torre: 1x por rodada, pode rerrolar 1 ou todos os seus dados. |
+| 703900 | 703900:dinheiro_e_concentracao_pista | Busca pela Verdade | Face | reacao | Não | apos_receber_pista | por_evento | ator_evento=proprio | — | ganhar_dinheiro, concentrar | Busca pela Verdade: após receber uma pista, receba $1 e pode se concentrar em uma proficiência. |
+| 704000 | 704000:somar_um_analise | Tudo Faz Sentido | Face | modificador_dado | Não | ao_analisar, apos_rolar_dados, ao_falhar_teste | ilimitado | tipo_acao=analisar | — | somar_dado | Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado. |
+| 704100 | 704100:concentracao_dupla_proficiencia | Superar Todas as Adversidades | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | Superar Todas as Adversidades: você pode se concentrar até 2 vezes em cada proficiência. |
+| 704300 | 704300:ataque_becky | Becky | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Becky: ganhe +4 Força ao atacar (2 mãos). |
+| 704400 | 704400:mover_motocicleta | Motocicleta | Face | movimento | Sim | acao, ao_mover | ilimitado | — | acao_substituicao:1 | mover | Motocicleta: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra). |
+| 704500 | 704500:prender_humano | Algemas | Face | combate | Sim | apos_causar_dano_monstro, ao_desengajar, apos_sofrer_dano | vez_por_rodada | ator_evento=proprio, monstro_epico=False, monstro_humano=True | — | derrotar_monstro | Algemas: 1x por rodada, após causar dano, desengajar ou sofrer dano de um monstro humano não épico, pode derrotá-lo. |
+| 704700 | 704700:evitar_perda_amuleto | Amuleto da Mamãe | Face | prevencao | Sim | ao_sofrer_dano, ao_sofrer_horror | vez_por_rodada | ator_evento=proprio | — | evitar_dano | Amuleto da Mamãe: 1x por rodada, pode evitar 1 dano ou 1 horror que fosse sofrer. |
+| 704800 | 704800:desengajar_patavinas | Patavinas | Face | prevencao | Sim | antes_ataque_monstro | descartar_carta | ator_evento=proprio, engajado=True | descartar_esta:1 | desengajar, exaurir_monstro | Patavinas: antes que monstros ataquem você, pode descartar esta carta para desengajar e exauri-los. |
+| 704900 | 704900:concentrar_foto | Foto Misteriosa | Face | reacao | Sim | apos_receber_pista | por_evento | ator_evento=proprio | — | concentrar | Foto Misteriosa: após receber uma pista, pode se concentrar em uma proficiência à sua escolha. |
+| 705100 | 705100:ataque_duque | Duque | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | — | bonus_proficiencia | Duque: ganhe +1 Força ao atacar. |
+| 705100 | 705100:troca_vizinhanca_duque | Duque | Face | suporte | Sim | ao_trocar | ilimitado | — | — | regras_troca | Duque: ao trocar, pode trocar com um ou mais investigadores na sua vizinhança. |
+| 705200 | 705200:musica_violao | Violão do Peter | Face | suporte | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio | — | curar_sanidade | Violão do Peter: após coletar recursos, investigadores na sua vizinhança (até sua Influência) podem recuperar 1 sanidade ou se concentrar. |
+| 705300 | 705300:encontro_adjacente | Andarilho | Face | encontro | Sim | fase_encontros | vez_por_rodada | — | — | resolver_encontro | Andarilho: 1x por rodada, resolva um encontro em um espaço adjacente rolando 1 dado a menos nos testes desse encontro. |
+| 705400 | 705400:pista_ficha_branca | Sonhos Sombrios | Face | reacao | Sim | ao_comprar_mito | por_evento | ator_evento=proprio, ficha_mito=branco | horror_direto:1 | concentrar, fazer_aparecer_pista | Sonhos Sombrios: ao comprar ficha de mito em branco, pode sofrer 1 horror direto para se concentrar e fazer aparecer 1 pista. |
+| 705600 | 705600:concentracao_extra_antecipacao | Antecipação | Face | reacao | Sim | apos_concentrar | por_evento | ator_evento=proprio, vizinhanca_pistas_min=1 | — | concentrar | Antecipação: após ação de concentrar, pode concentrar-se em 1 proficiência adicional por pista na vizinhança. |
+| 705700 | 705700:copiar_como_desejar | Como Desejar | Face | suporte | Sim | apos_acao | vez_por_rodada | ator_evento=outro | concentracao:1 | copiar_acao_outro | Como Desejar: 1x por rodada, após outro investigador realizar uma ação, gaste 1 concentração para realizar a mesma ação. |
+| 705800 | 705800:evitar_dano_horror_preparado | Preparado para Qualquer Coisa | Face | prevencao | Sim | ao_sofrer_dano, ao_sofrer_horror | vez_por_rodada | ator_evento=qualquer_mapa | concentracao:1 | evitar_dano | Preparado para Qualquer Coisa: 1x por rodada, quando um investigador em qualquer espaço sofrer dano ou horror, descarte 1 concentração para evitar. |
+| 706000 | 706000:substituir_por_influencia | Voz da Autoridade | Face | substituicao_proficiencia | Sim | antes_teste | vez_por_rodada | ator_evento=proprio, proficiencia_concentrada=True, proficiencia_diferente=Influência | — | substituir_proficiencia | Voz da Autoridade: 1x por rodada, ao testar uma proficiência em que está concentrado, pode testar Influência em seu lugar. |
+| 706100 | 706100:concentrar_antes_teste | Bonnie Walsh | Face | reacao | Sim | antes_teste | vez_por_rodada | ator_evento=proprio | — | concentrar | Bonnie Walsh: 1x por rodada, antes de resolver um teste, pode se concentrar em uma proficiência à sua escolha. |
+| 706200 | 706200:juntar_favores | Cobrando Favores | Face | economia | Não | inicio_turno | vez_por_turno | — | — | dinheiro_na_carta | Cobrando Favores: no início do turno, descarte todo o dinheiro desta carta e teste Influência; coloque $1 aqui por sucesso. |
+| 706400 | 706400:encontro_signum | Signum Crucis | Face | encontro | Sim | fase_encontros | ilimitado | — | — | testar_e_resolver | Signum Crucis: encontro para testar Determinação −1; por sucesso, um investigador no mapa descarta 1 condição ou recupera 1 vida ou sanidade. |
+| 706500 | 706500:impedir_acerto | Manter a Escuridão Afastada | Face | acerto_de_contas | Sim | acerto_de_contas | vez_por_rodada | — | maos:1, custo_horror_feitico:1 | impedir_acerto_contas | Manter a Escuridão Afastada: 1x por rodada, antes de um efeito de Acerto de Contas (1 mão, 1 horror), teste Conhecimento −1 para impedi-lo nesta fase do Mito. |
+| 706600 | 706600:modificador_nao_humano | Água Benta | Face | combate | Sim | ao_atacar, ao_evadir, antes_teste | ilimitado | espaco_monstros_min=1, monstro_humano=False | maos:1 | tratar_modificador_monstro | Água Benta: pode tratar modificadores de ataque e evasão de monstros não humanos no seu espaço como +1 (1 mão). |
+| 706600 | 706600:exaurir_nao_humano | Água Benta | Face | combate | Não | apos_causar_dano_monstro | por_evento | ator_evento=proprio, monstro_humano=False, tipo_acao=atacar | maos:1 | exaurir_monstro | Água Benta: após causar dano a um monstro não humano atacando, deixe-o exausto. |
+| 706800 | 706800:musica_violino | Violino de Patrice | Face | suporte | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio | maos:2 | concentrar | Violino de Patrice: após coletar recursos (2 mãos), escolha 1 proficiência; cada investigador na vizinhança pode se concentrar nela. |
+| 706900 | 706900:defender_engajado | Melodia Cativante | Face | passivo | Não | ao_defender, passivo | ilimitado | permite_engajado=True | — | repetir_acao | Melodia Cativante: você pode realizar a ação de defender mesmo engajado a um monstro. |
+| 706900 | 706900:exaurir_defendendo | Melodia Cativante | Face | combate | Sim | apos_defender | por_evento | ator_evento=proprio, espaco_monstros_min=1, sucessos_min=1 | — | exaurir_monstro | Melodia Cativante: ao defender, para cada sucesso pode exaurir 1 monstro no seu espaço em vez de remover 1 perdição. |
+| 707000 | 707000:rerrolar_sucesso_pista | Sonhos Agourentos | Face | rerrolagem | Sim | apos_rolar_dados | vez_por_rodada | ator_evento=proprio, sucessos_min=1 | rerrolar_sucesso:1 | fazer_aparecer_pista | Sonhos Agourentos: 1x por rodada, pode rerrolar 1 sucesso para fazer aparecer ou analisar uma pista. |
+| 707000 | 707000:devolver_observador | Sonhos Agourentos | Face | reacao | Não | ao_descartar_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | descartar_carta | Sonhos Agourentos: ao ser descartado, devolva O Observador (707100) à caixa do jogo. |
+| 707100 | 707100:engajar_vira_condicao | O Observador | Face | condicao | Não | ao_engajar_monstro | por_evento | lado_ativo=Face | — | receber_condicao | O Observador: quando este monstro fosse se engajar com você, em vez disso você recebe esta condição. |
+| 707100 | 707100:obrigado_rerrolar_sucesso | O Observador | Face | rerrolagem | Não | apos_rolar_dados | vez_por_teste | ator_evento=proprio, lado_ativo=Face, sucessos_min=1 | — | rerrolar_dados | O Observador (obrigatório): você deve rerrolar 1 sucesso antes de concluir o teste. |
+| 707100 | 707100:descartar_observador | O Observador | Face | condicao | Sim | apos_passar_teste | descartar_carta | ator_evento=proprio, lado_ativo=Face, teste_passou=True | pista:1 | descartar_carta | O Observador: como você passou no teste, pode gastar 1 pista para descartar esta condição. |
+| 707100 | 707100:monstro_cacador_patrice | O Observador | Back | passivo | Não | ao_ativar_monstro, passivo | ilimitado | lado_ativo=Back | — | mover_monstro | O Observador (verso): Incansável e Caçador — move-se diretamente para se engajar a Patrice Hathaway. |
+| 707300 | 707300:associar_rede | Rede de Pesca | Face | combate | Sim | durante_turno | associar_carta | associada=False, espaco_monstro_nao_epico=True | maos:1, associar_esta:1 | exaurir_monstro, associar_carta | Rede de Pesca: no seu turno (1 mão), associe a um monstro não épico no seu espaço para deixá-lo exausto. |
+| 707300 | 707300:rede_associada | Rede de Pesca | Face | passivo | Não | apos_derrotar_monstro, passivo | ilimitado | associada=True | — | bloquear_ativacao_monstro, retornar_carta_associada | Rede de Pesca: o monstro associado não pode ficar preparado; após derrotá-lo, receba o item de volta. |
+| 707400 | 707400:bonus_encontros | Espírito Aventureiro | Face | passivo | Não | fase_encontros, antes_teste | ilimitado | — | — | bonus_proficiencia | Espírito Aventureiro: durante a fase de encontros, cada uma de suas proficiências aumenta em +1. |
+| 707500 | 707500:dois_sucessos_camisa | Camisa de Flanela | Face | suporte | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_turno | ator_evento=proprio_ou_espaco, capacidade_dano_min=1 | dano_carta:1 | adicionar_sucessos | Camisa de Flanela: 1x por turno, cause 1 dano a este item para somar 2 sucessos ao teste de um investigador no seu espaço. |
+| 707700 | 707700:carona_caminhao | Caminhão de Entrega | Face | movimento | Sim | ao_mover | ilimitado | outros_investigadores_espaco_min=1 | — | mover_com_aliados | Caminhão de Entrega: ao sair de um espaço, investigadores não engajados nele podem mover-se com você. |
+| 707700 | 707700:acao_caminhao | Caminhão de Entrega | Face | movimento | Sim | acao | ilimitado | — | acao:1 | mover, acao_extra | Caminhão de Entrega: ação para mover-se até 2 espaços e realizar 1 ação de troca antes ou depois. |
+| 707800 | 707800:garantir_sucesso_determinacao | Faça Chuva ou Faça Sol | Face | modificador_dado | Sim | ao_falhar_teste | vez_por_turno | ator_evento=proprio, possui_concentracao_proficiencia=Determinação, teste_falhou=True | concentracao:1(Determinação) | adicionar_sucessos | Faça Chuva ou Faça Sol: 1x por turno, ao falhar em um teste, descarte 1 concentração em Determinação para adicionar 1 sucesso. |
+| 707900 | 707900:desviar_mito_brumas | Atraída pelas Brumas | Face | reacao | Sim | ao_comprar_mito | por_evento | ator_evento=proprio | horror_direto:1, colocar_perdicao_espaco:1 | ignorar_ficha_mito | Atraída pelas Brumas: ao comprar ficha do mito, pode sofrer 1 horror direto e colocar 1 perdição no seu espaço em vez de resolvê-la. |
+| 708100 | 708100:ataque_faca_chefe | Faca de Chefe de Cozinha | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Faca de Chefe de Cozinha: ganhe +2 Força ao atacar (1 mão). |
+| 708100 | 708100:bonus_pos_rerrolagem | Faca de Chefe de Cozinha | Face | modificador_dado | Não | apos_rerrolar_dado | ilimitado | ator_evento=proprio | maos:1 | somar_dado | Faca de Chefe de Cozinha: após rerrolar um dado em um teste, some +1 ao resultado desse dado. |
+| 708200 | 708200:golpe_crucifixo | Crucifixo da Zoey | Face | combate | Sim | apos_engajar_monstro | por_evento | ator_evento=proprio, capacidade_dano_min=1 | maos:1, dano_carta:1 | testar_e_resolver | Crucifixo da Zoey: após engajar um monstro (1 mão), cause 1 dano a este item para testar Determinação e causar dano igual aos sucessos. |
+| 708300 | 708300:associar_arma_enfeiticada | Arma Enfeitiçada | Face | feitico | Sim | inicio_turno | associar_carta | associada=False, espaco_com_arma=True | custo_horror_feitico:1, associar_esta:1 | associar_carta | Arma Enfeitiçada: no início do turno (1 horror), teste Conhecimento para associar esta carta a uma arma no seu espaço. |
+| 708300 | 708300:rerrolar_arma_enfeiticada | Arma Enfeitiçada | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | associada=True, ator_evento=proprio, dados_min=1, tipo_acao=atacar | — | rerrolar_dados | Arma Enfeitiçada (associada): 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados. |
+| 708500 | 708500:somar_por_perdicao | Conhecimento Obscuro | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dado_menor_que_6=True, espaco_perdicao_min=1 | — | somar_dado | Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço. |
+| 708600 | 708600:lancar_tempestade | Chame a Tempestade | Face | feitico | Sim | acao | ilimitado | — | acao:1, custo_horror_feitico:1 | causar_dano, colocar_perdicao | Chame a Tempestade: ação (1 horror), escolha qualquer espaço e teste Conhecimento −1 para causar dano igual aos sucessos aos monstros lá e colocar 1 perdição. |
+| 708700 | 708700:acao_extra_amuleto | Amuleto Roubado | Face | acao | Sim | durante_turno | vez_por_rodada | — | horror_direto:1 | acao_extra | Amuleto Roubado: 1x por rodada no seu turno, sofra 1 horror direto para realizar 1 ação extra. |
+| 708900 | 708900:substituir_rerrolagem | Anotações de Pesquisa | Face | modificador_dado | Sim | ao_rerrolar_dado | vez_por_rodada | ator_evento=proprio, dado_menor_que_6=True | — | somar_dado | Anotações de Pesquisa: 1x por rodada, quando fosse rerrolar 1 dado, pode somar +1 ao resultado dele em vez disso. |
+| 709000 | 709000:anular_perdicao_ou_monstro | Estabilizador de Fluxo | Face | prevencao | Sim | ao_colocar_perdicao, ao_surgir_monstro | vez_por_rodada | ator_evento=qualquer_vizinhanca, monstro_epico=False | — | remover_perdicao | Estabilizador de Fluxo: 1x por rodada, quando uma perdição ou monstro não épico for colocado na sua vizinhança, pode descartá-lo. |
+| 709100 | 709100:pista_extra_analise | Descobertas Replicáveis | Face | reacao | Sim | apos_analisar | por_evento | ator_evento=proprio, sucessos_min=2 | — | analisar_pista | Descobertas Replicáveis: como você analisou 2+ pistas, pode colocar 1 pista extra do banco na ficha do cenário. |
+| 709300 | 709300:ataque_38_especial | .38 Especial | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | monstro_espolio=False, tipo_acao=atacar | maos:1 | bonus_proficiencia | .38 Especial: ganhe +2 Força ao atacar (1 mão). |
+| 709300 | 709300:ataque_38_especial_espolio | .38 Especial | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | monstro_espolio=True, tipo_acao=atacar | maos:1 | bonus_proficiencia | .38 Especial: como o alvo possui ícone de espólio, ganhe +3 Força ao atacar (1 mão). |
+| 709400 | 709400:trocar_espolio_pista | Siga as Pistas | Face | reacao | Sim | ao_ganhar_espolio | por_evento | ator_evento=proprio | — | fazer_aparecer_pista | Siga as Pistas: quando fosse ganhar um espólio, pode fazer aparecer 1 pista em vez disso. |
+| 709500 | 709500:trocar_espolio_cura | Implacável | Face | cura | Sim | ao_ganhar_espolio | por_evento | ator_evento=proprio | — | curar_vida, curar_sanidade | Implacável: quando fosse ganhar um espólio, pode recuperar 1 vida e 1 sanidade em vez disso. |
+| 709700 | 709700:fugir_monstros | Em Fuga | Face | prevencao | Sim | durante_turno | ilimitado | engajado=True | horror:1 | desengajar, exaurir_monstro, ignorar_engajamento | Em Fuga: no seu turno, sofra 1 horror para desengajar e exaurir todos os monstros não épicos engajados (não engajam até o fim da rodada). |
+| 709800 | 709800:furtar_vitrine | Dedos Leves | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vitrine_itens_min=1 | receber_condicao:1(Procurado) | testar_e_resolver | Dedos Leves: após coletar recursos, fique PROCURADO para testar Observação +1 contra um item da vitrine; se passar, receba-o e descarte PROCURADO. |
+| 709900 | 709900:dano_desengajar | Canivete | Face | combate | Sim | ao_desengajar | por_evento | ator_evento=proprio | maos:1 | causar_dano | Canivete (1 mão): ao desengajar de um monstro, pode causar 1 dano a ele. |
+| 710100 | 710100:principio_esoterico | Princípio Esotérico | Face | reacao | Sim | apos_receber_pista | virar_carta | ator_evento=proprio, lado_ativo=Face | colocar_perdicao_espaco:1 | ganhar_pista, virar_carta | Princípio Esotérico: após ganhar pista da vizinhança, pode colocar 1 perdição no seu espaço para ganhar 1 pista extra e virar para Método Científico. |
+| 710100 | 710100:metodo_cientifico | Princípio Esotérico | Back | reacao | Sim | apos_defender | virar_carta | ator_evento=proprio, lado_ativo=Back, possui_pista=True, sucessos_min=2 | — | acao_extra, virar_carta | Método Científico: após defender com 2+ sucessos, pode fazer uma ação extra de Analisar e virar para Princípio Esotérico. |
+| 710200 | 710200:lancar_invocar_mortos | Invocar os Mortos | Face | feitico | Sim | acao | ilimitado | — | acao:1, custo_horror_feitico:2 | descartar_topo_encontros | Invocar os Mortos: ação (2 custos de horror), teste Conhecimento −1; se passar, descarte o topo do baralho do seu local (se for evento, ganhe 1 pista da vizinhança). |
+| 710300 | 710300:foto_substituir_mito | Câmera Espiritual | Face | reacao | Sim | ao_comprar_mito | vez_por_rodada | ator_evento=proprio | espolio:2 | substituir_compra_mito | Câmera Espiritual: 1x por rodada, gaste 2 espólios para fazer aparecer 1 pista no topo do baralho em vez de comprar/resolver uma ficha do mito. |
+| 710500 | 710500:ataque_relampago | Exército de Um Homem Só | Face | combate | Sim | apos_mover, ao_surgir_monstro | por_evento | ator_evento=proprio, atrasado=False, espaco_monstros_min=1 | ficar_atrasado:1 | acao_extra | Exército de Um Homem Só: quando terminar movimento com monstro ou um monstro entrar no seu espaço, fique atrasado para fazer um ataque extra. |
+| 710600 | 710600:rerrolar_retrato | Retrato de Sophie | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | dano:1 | rerrolar_dados | Retrato de Sophie: 1x por rodada, sofra 1 dano para rerrolar 1 ou todos os dados. |
+| 710600 | 710600:curar_retrato_obstinado | Retrato de Sophie | Face | cura | Não | inicio_turno | por_evento | atrasado=True, horror_carta_min=1 | — | curar_carta | Retrato de Sophie: ao usar sua habilidade Obstinado, este item recupera 1 de sanidade. |
+| 710700 | 710700:sacrificio_fim_turno | Guerra de Desgaste | Face | combate | Sim | fim_turno | vez_por_turno | engajado=True | dano_direto:2 | causar_dano | Guerra de Desgaste: no fim do turno, sofra dano direto X (<= vida restante) para causar X−1 de dano a cada monstro engajado. |
+| 710900 | 710900:acerto_heranca | Herança de Família | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | — | — | ganhar_dinheiro | Herança de Família (Acerto de Contas): receba $1 mais todo o dinheiro acumulado nesta carta. |
+| 710900 | 710900:acumular_heranca | Herança de Família | Face | economia | Não | apos_coletar_recursos | por_evento | ator_evento=proprio | — | dinheiro_na_carta | Herança de Família: após coletar recursos, coloque $2 adicionais nesta carta. |
+| 711000 | 711000:comprar_rerrolagem | O Dinheiro Fala Mais Alto | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | ilimitado | ator_evento=proprio, dados_min=1 | dinheiro:1 | rerrolar_dados | O Dinheiro Fala Mais Alto: gaste $1 para rerrolar 1 dado (pode usar quantas vezes quiser por teste). |
+| 711100 | 711100:dobrar_concentracao | Vida de Privilégios | Face | reacao | Sim | apos_concentrar | por_evento | ator_evento=proprio | dinheiro:1 | concentrar | Vida de Privilégios: após concentrar-se em uma proficiência, pode gastar $1 para concentrar-se nela mais uma vez. |
+| 711300 | 711300:copiar_atrasando | O Que Puder Ser Feito | Face | suporte | Sim | apos_acao | ilimitado | ator_evento=outro, atrasado=False | ficar_atrasado:1 | copiar_acao_outro | O Que Puder Ser Feito: após outro investigador realizar uma ação, fique atrasada para realizar a mesma ação (rolando 1 dado a mais que ele). |
+| 711400 | 711400:arriscar_por_motivado | Esquadrão Acrobático | Face | rerrolagem | Sim | apos_rolar_dados | vez_por_rodada | ator_evento=proprio, sucessos_min=1 | — | rerrolar_dados, receber_condicao | Esquadrão Acrobático: 1x por rodada, se fosse passar em um teste, pode rerrolar todos os dados para ficar MOTIVADO (ou curar 1 vida/sanidade se já estiver). |
+| 711500 | 711500:dados_extras_falhas | Determinação Imprudente | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | ilimitado | ator_evento=proprio, atrasado=False, tem_dado_falha=True | ficar_atrasado:1 | rolar_dados_extras | Determinação Imprudente: após rolar dados, pode ficar atrasada para rolar 1 dado extra para cada dado que não foi sucesso. |
+| 711700 | 711700:trocar_por_feitico | Molly Maxwell | Face | feitico | Sim | inicio_turno | vez_por_turno | — | descartar_item_ou_feitico:1 | receber_carta | Molly Maxwell: no início do turno, pode descartar 1 item ou feitiço para revelar 2 feitiços do topo e receber 1. |
+| 711800 | 711800:lancar_luz_ofuscante | Luz Ofuscante | Face | feitico | Sim | ao_atacar, ao_evadir, antes_teste | ilimitado | espaco_monstros_min=1, tipo_acao=atacar/evadir | custo_horror_feitico:1 | exaurir_monstro, causar_dano | Luz Ofuscante: ao atacar ou evadir (1 horror), teste Conhecimento −1; se passar, exaura 1 monstro no seu espaço e cause 1 dano a ele. |
+| 711900 | 711900:ajuste_proficiencias_veterano | Coragem de Veterano | Face | passivo | Não | antes_teste, passivo | ilimitado | — | — | modificar_proficiencia_base | Coragem de Veterano: +1 Força e Determinação; −1 Influência e Observação. |
+| 711900 | 711900:rerrolagem_adicional_veterano | Coragem de Veterano | Face | rerrolagem | Sim | apos_rerrolar_dado | vez_por_teste | ator_evento=proprio | — | rerrolar_dados | Coragem de Veterano: 1x por teste, após rerrolar um ou mais dados, pode rerrolar 1 dado adicional. |
+| 712100 | 712100:rerrolar_em_grupo | Mais Fortes Juntos | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados | Mais Fortes Juntos: 1x por rodada, pode rerrolar até 1 dado para cada investigador ou aliado no seu espaço. |
+| 712200 | 712200:cura_compartilhada | Trabalho em Equipe | Face | cura | Sim | apos_recuperar_vida_sanidade | vez_por_rodada | ator_evento=proprio_ou_espaco | — | curar_vida | Trabalho em Equipe: 1x por rodada, após alguém no seu espaço recuperar vida ou sanidade, outro investigador ou aliado lá pode recuperar 1 vida ou sanidade. |
+| 712300 | 712300:guardar_ficha | Bloco de Notas | Face | reacao | Sim | ao_gastar_concentracao | por_evento | ator_evento=qualquer_mapa | — | guardar_concentracao | Bloco de Notas: após um investigador descartar uma ficha de concentração, pode guardá-la nesta carta. |
+| 712300 | 712300:entregar_fichas | Bloco de Notas | Face | acao | Sim | acao | ilimitado | concentracoes_carta_min=1 | acao:1 | entregar_concentracao | Bloco de Notas: ação para entregar qualquer número de fichas de concentração guardadas a um investigador no seu espaço. |
+| 712500 | 712500:acao_extra_maldicao | Maldição Imortal | Face | acao | Sim | inicio_turno | vez_por_turno | condicao=Amaldiçoado | — | acao_extra | Maldição Imortal: como você está AMALDIÇOADO no início do turno, pode realizar 1 ação extra. |
+| 712500 | 712500:acerto_maldicao | Maldição Imortal | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | — | — | descartar_condicao, receber_condicao | Maldição Imortal (Acerto de Contas): descarte ABENÇOADO e fique AMALDIÇOADO. |
+| 712600 | 712600:encontro_rapido | Persiga o Furo | Face | encontro | Sim | acao | ilimitado | — | acao:1, concentracao:1 | resolver_encontro | Persiga o Furo: ação para descartar 1 ficha de concentração e resolver um encontro no seu espaço. |
+| 712700 | 712700:bonus_madrugar | Madrugar | Face | reacao | Sim | apos_analisar | por_evento | ator_evento=proprio | — | concentrar | Madrugar: após ação de analisar, pode concentrar-se em uma proficiência ou analisar outra pista. |
+| 712900 | 712900:regenerar_prevenida | Prevenida | Face | cura | Não | apos_receber_pista | por_evento | ator_evento=proprio, tem_dano_ou_horror=True | — | curar_carta | Prevenida: após receber uma pista, este talento recupera 1 de vida e 1 de sanidade. |
+| 713000 | 713000:ignorar_perdicao_mito | Amuleto de Proteção | Face | prevencao | Sim | ao_comprar_mito | vez_por_rodada | ator_evento=qualquer_mapa, ficha_mito=perdicao | — | ignorar_ficha_mito, mover_monstro | Amuleto de Proteção: 1x por rodada, quando qualquer investigador comprar uma ficha de Perdição, ignore-a; monstros preparados não épicos se movem 1 espaço em sua direção. |
+| 713100 | 713100:elusivo_no_espaco | Discreta | Face | passivo | Não | ao_engajar_monstro, passivo | ilimitado | monstro_epico=False | — | ignorar_engajamento | Discreta: monstros não épicos e/ou não caçadores no seu espaço recebem Elusivo. |
+| 991200 | 991200:ataque_arpao | Arpão | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Arpão: ganhe +3 Força ao atacar (1 mão). |
+| 991200 | 991200:puxar_arpao | Arpão | Face | combate | Sim | antes_atacar | por_evento | adjacente_monstros_min=1 | maos:1 | mover_monstro | Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço. |
+| 992700 | 992700:restricao_moedas | Moedas Amaldiçoadas | Face | restricao | Não | passivo | ilimitado | — | — | restricao_carta | Moedas Amaldiçoadas: não pode ser descartada com Negociador nem trocada. |
+| 992700 | 992700:substituir_bencao_moedas | Moedas Amaldiçoadas | Face | reacao | Não | ao_receber_condicao | por_evento | ator_evento=proprio, condicao_recebida=Abençoado | — | ganhar_dinheiro | Moedas Amaldiçoadas: se fosse ficar ABENÇOADO, em vez disso receba $5. |
+| 992700 | 992700:descarte_moedas | Moedas Amaldiçoadas | Face | reacao | Não | ao_descartar_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | receber_condicao, ganhar_dinheiro | Moedas Amaldiçoadas: ao descartar (volta para a caixa), sofra 1 horror direto e receba $3. |
+| 992700 | 992700:acerto_moedas | Moedas Amaldiçoadas | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | — | — | receber_condicao, ganhar_dinheiro | Moedas Amaldiçoadas (Acerto de Contas): fique AMALDIÇOADO e receba $3. |
+| 992800 | 992800:subornar_humano | Suborno | Face | combate | Sim | durante_turno | vez_por_rodada | vizinhanca_monstro_humano_nao_epico=True | dinheiro:1 | desengajar, bloquear_ativacao_monstro | Suborno: 1x por rodada no seu turno, gaste $1 para desengajar um monstro humano não épico na sua vizinhança e impedir que ele ative nesta fase. |
+| 992900 | 992900:compartilhar_item_exposicao | Exposição | Face | suporte | Sim | durante_turno, antes_teste, apos_rolar_dados | vez_por_rodada | ator_evento=outro_vizinhanca | — | compartilhar_item | Exposição: 1x por rodada, cada outro investigador na sua vizinhança pode usar um item que você possui (mesmo se já usado). |
+| 993100 | 993100:campeao_entrada | Campeão | Face | condicao | Não | passivo | por_evento | lado_ativo=Face | — | descartar_condicao, receber_condicao | Campeão: descarte FATIGADO e fique MOTIVADO. |
+| 993100 | 993100:campeao_derrotar_monstro | Campeão | Face | reacao | Não | apos_derrotar_monstro | por_evento | ator_evento=proprio, lado_ativo=Face | — | curar_vida, ganhar_dinheiro | Campeão: após derrotar um monstro, recupere 1 vida ou sanidade e receba $1. |
+| 993100 | 993100:campeao_substituir_abencoado | Campeão | Face | cura | Não | ao_receber_condicao | por_evento | ator_evento=proprio, condicao_recebida=Abençoado, lado_ativo=Face | — | curar_vida, curar_sanidade | Campeão: se fosse ficar ABENÇOADO, em vez disso recupere 3 de vida e 3 de sanidade. |
+| 993100 | 993100:campeao_virar_falha | Campeão | Face | condicao | Não | apos_falhar_teste | virar_carta | ator_evento=proprio, lado_ativo=Face, teste_falhou=True | — | virar_carta | Campeão: após falhar em um teste, vire esta carta para Derrotado. |
+| 993100 | 993100:campeao_virar_maldicao | Campeão | Face | condicao | Não | ao_receber_condicao | virar_carta | ator_evento=proprio, condicao_recebida=Amaldiçoado, lado_ativo=Face | — | virar_carta | Campeão: ao ficar AMALDIÇOADO, vire esta carta para Derrotado. |
+| 993100 | 993100:derrotado_entrada | Campeão | Back | condicao | Não | passivo | por_evento | lado_ativo=Back | — | descartar_condicao, receber_condicao | Derrotado: descarte MOTIVADO e fique FATIGADO. |
+| 993100 | 993100:derrotado_sucessos_2_6 | Campeão | Back | condicao | Não | antes_teste, passivo | ilimitado | lado_ativo=Back | — | regra_sucesso_especial | Derrotado: ao resolver testes, apenas resultados 2 e 6 valem como sucessos. |
+| 993100 | 993100:derrotado_penalidade_falha | Campeão | Back | reacao | Não | apos_falhar_teste | por_evento | ator_evento=proprio, lado_ativo=Back, teste_falhou=True | — | receber_condicao | Derrotado: ao falhar em um teste, sofra 1 horror e 1 dano. |
+| 993100 | 993100:derrotado_virar_sucesso | Campeão | Back | condicao | Não | apos_passar_teste | virar_carta | ator_evento=proprio, lado_ativo=Back, teste_passou=True | — | virar_carta | Derrotado: após passar em um teste, vire esta carta para Campeão. |
+| 993100 | 993100:derrotado_virar_bencao | Campeão | Back | condicao | Não | ao_receber_condicao | virar_carta | ator_evento=proprio, condicao_recebida=Abençoado, lado_ativo=Back | — | virar_carta | Derrotado: ao ficar ABENÇOADO, vire esta carta para Campeão. |
+| 993200 | 993200:luvas_indestrutiveis | Luvas de Boxe | Face | restricao | Não | ao_descartar_carta, passivo | ilimitado | — | — | restricao_carta | Luvas de Boxe: não pode ser trocada nem descartada de modo algum. |
+| 993200 | 993200:ataque_luvas | Luvas de Boxe | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Luvas de Boxe: ganhe +2 Força ao atacar (2 mãos). |
+| 993200 | 993200:tabela_luvas | Luvas de Boxe | Face | combate | Não | apos_rolar_dados, apos_passar_teste | ilimitado | ator_evento=proprio, tipo_acao=atacar | maos:2 | tabela_luvas_boxe | Luvas de Boxe: substitui dano padrão — 2: 1 dano; 4: cura 1 vida ou sanidade; 6: 2 danos. |
+| 993300 | 993300:contra_ataque_cruzado | Cruzado | Face | combate | Sim | apos_sofrer_dano | vez_por_rodada | ator_evento=proprio, dano_min=1, espaco_monstros_min=1 | dano:1, horror_direto:1 | acao_extra | Cruzado: 1x por rodada, ao sofrer dano de um monstro no seu espaço, sofra 1 dano e 1 horror direto para atacá-lo imediatamente (ignora restrições de ação). |
+| 993400 | 993400:jab_vs_humano | Jab | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | monstro_humano=True, tipo_acao=atacar | — | bonus_proficiencia | Jab: ganhe +2 Força ao atacar um monstro humano. |
+| 993400 | 993400:jab_evadir_forca | Jab | Face | substituicao_proficiencia | Sim | ao_evadir, antes_teste | ilimitado | tipo_acao=evadir | — | substituir_proficiencia | Jab: ao evadir, pode testar Força em vez de Observação (modificadores de evasão ainda se aplicam). |
+
+#### Itens (39)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 45000 | 45000:rerrolar_defesa | Pedra de Proteção | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, tipo_acao=defender | maos:1, espolio:1 | rerrolar_dados | Pedra de Proteção: 1x por rodada, ao defender, gaste 1 espólio (1 mão) para rerrolar quantos dados quiser. |
+| 45100 | 45100:bonus_feitico | Mágica Verdadeira | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | maos:1 | bonus_proficiencia | Mágica Verdadeira: ganhe +3 Conhecimento ao lançar um feitiço (1 mão). |
+| 45100 | 45100:seis_duplo_feitico | Mágica Verdadeira | Face | modificador_dado | Não | ao_lancar_feitico, apos_rolar_dados | ilimitado | tipo_acao=feitico | maos:1 | seis_vale_dois_sucessos | Mágica Verdadeira: cada resultado 6 ao lançar feitiço vale como 2 sucessos. |
+| 45200 | 45200:fuga_nas_ruas | Mapa de Arkham | Face | passivo | Não | ao_engajar_monstro, passivo | ilimitado | em_rua=True | — | ignorar_engajamento | Mapa de Arkham: em espaço de rua, monstros não se engajam com você a menos que você os ataque. |
+| 45300 | 45300:fotografar_pista | Câmera | Face | reacao | Sim | apos_receber_pista | por_evento | ator_evento=proprio, possui_pista=True | maos:2 | testar_e_resolver | Câmera: após receber uma pista, pode testar Observação −1 (2 mãos) para analisar uma pista. |
+| 51400 | 51400:golpe_taco | Taco de Beisebol | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Taco de Beisebol: ganhe +3 Força ao atacar (2 mãos). |
+| 51400 | 51400:desgaste_taco | Taco de Beisebol | Face | reacao | Não | apos_teste_com_um | por_evento | ator_evento=proprio, rolou_um=True, tipo_acao=atacar | — | alocar_dano_carta | Taco de Beisebol: como você rolou 1 no ataque, este item sofre 1 dano. |
+| 51500 | 51500:estudar_enciclopedia | Enciclopédia | Face | suporte | Sim | acao | ilimitado | — | acao:1 | bonus_proficiencia | Enciclopédia: ação para dar +2 dados adicionais no próximo turno a um investigador no seu espaço (inclusive você). |
+| 51600 | 51600:jogar_pimenta | Pimenta-do-reino | Face | combate | Sim | durante_turno, ao_mover | descartar_carta | espaco_monstros_min=1 | descartar_esta:1 | exaurir_monstro | Pimenta-do-reino: durante seu turno (ou sem parar ao mover), descarte para exaurir 1 monstro no seu espaço. |
+| 51700 | 51700:beber_elixir | Elixir de Cura | Face | cura | Sim | acao | descartar_carta | — | acao:1, descartar_esta:1 | curar_vida, curar_sanidade | Elixir de Cura: ação e descarte para um investigador no seu espaço recuperar toda a vida e sanidade. |
+| 88400 | 88400:modificador_ataque_positivo | Faca Enfeitiçada | Face | combate | Sim | ao_atacar, antes_teste | ilimitado | espaco_monstros_min=1, tipo_acao=atacar | maos:1 | tratar_modificador_monstro | Faca Enfeitiçada: ao atacar (1 mão), pode tratar o modificador de ataque do monstro no seu espaço como +1. |
+| 88500 | 88500:evadir_determinacao | Máscara Pálida | Face | substituicao_proficiencia | Sim | ao_evadir, antes_teste | ilimitado | tipo_acao=evadir | — | substituir_proficiencia | Máscara Pálida: ao evadir, pode testar Determinação no lugar de Observação. |
+| 88500 | 88500:ocultar_monstro | Máscara Pálida | Face | combate | Sim | apos_evadir | vez_por_rodada | ator_evento=proprio, monstro_epico=False | — | remover_monstro_baralho | Máscara Pálida: 1x por rodada, após evadir de um monstro não épico, pode colocá-lo embaixo do baralho de monstros. |
+| 88600 | 88600:rerrolar_removendo_dado | Amuleto da Sorte | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=2 | remover_dado:1 | rerrolar_dados | Amuleto da Sorte: 1x por rodada, remova 1 dado do teste para rerrolar quantos dados quiser. |
+| 565000 | 565000:tiro_espingarda | Espingarda | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Espingarda: ganhe +5 Força ao atacar (2 mãos). |
+| 565000 | 565000:seis_duplo_espingarda | Espingarda | Face | modificador_dado | Não | ao_atacar, apos_rolar_dados | ilimitado | tipo_acao=atacar | maos:2 | seis_vale_dois_sucessos | Espingarda: cada resultado 6 ao atacar vale como 2 sucessos. |
+| 565002 | 565002:ignorar_nao_epicos | Manto Esfarrapado | Face | passivo | Não | ao_engajar_monstro, ao_ativar_monstro, passivo | ilimitado | monstro_epico=False | — | ignorar_engajamento | Manto Esfarrapado: monstros não épicos ignoram você e não se engajam até que você os ataque ou fira. |
+| 565003 | 565003:fe_restauradora | Amuleto de Fé | Face | cura | Não | apos_sofrer_horror | por_evento | alvo_esta_carta=True, ator_evento=proprio, horror_min=1 | — | curar_sanidade | Amuleto de Fé: após esta carta sofrer 1+ horror, você recupera 1 de sanidade. |
+| 565004 | 565004:absorver_dano | Analgésicos | Face | absorcao | Sim | ao_sofrer_dano | capacidade_carta | ator_evento=proprio, capacidade_dano_min=1, dano_min=1, nao_direto=True | — | alocar_dano_carta | Analgésicos: pode alocar dano não direto nesta carta (até o limite de 2 de vida). |
+| 565005 | 565005:acao_extra_relogio | Relógio de Bolso | Face | passivo | Sim | durante_turno, passivo | vez_por_turno | — | — | acao_extra | Relógio de Bolso: você pode realizar 1 ação extra durante o seu turno. |
+| 565006 | 565006:rerrolar_um_dado | Pé de Coelho | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados | Você pode usar Pé de Coelho (1x por rodada) para rerrolar 1 dado. |
+| 565007 | 565007:bonus_defesa_pagina | Página Secreta | Face | modificador_teste | Sim | ao_defender, antes_teste | ilimitado | tipo_acao=defender | maos:1 | bonus_proficiencia | Página Secreta: ganhe +2 Conhecimento ao defender (1 mão). |
+| 565008 | 565008:bonus_feitico_pergaminho | Pergaminho Místico | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | — | bonus_proficiencia | Pergaminho Místico: ganhe +2 Conhecimento ao lançar um feitiço. |
+| 565009 | 565009:bonus_feitico_tomo | Tomo Místico | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | maos:1 | bonus_proficiencia | Tomo Místico: ganhe +3 Conhecimento ao lançar um feitiço (1 mão). |
+| 565010 | 565010:bonus_analise_escritura | Escritura do Oculto | Face | modificador_teste | Sim | ao_analisar, antes_teste | ilimitado | tipo_acao=analisar | maos:1 | bonus_proficiencia | Escritura do Oculto: ganhe +2 Observação ao analisar (1 mão). |
+| 565011 | 565011:bonus_defesa_codice | Códice de Outro Mundo | Face | modificador_teste | Sim | ao_defender, antes_teste | ilimitado | tipo_acao=defender | maos:2 | bonus_proficiencia | Códice de Outro Mundo: ganhe +3 Conhecimento ao defender (2 mãos). |
+| 565012 | 565012:bonus_evasao_casaco | Casaco de Couro | Face | modificador_teste | Sim | ao_evadir, antes_teste | ilimitado | tipo_acao=evadir | — | bonus_proficiencia | Casaco de Couro: ganhe +1 Observação ao evadir. |
+| 565013 | 565013:somar_um_dado | Cigarreira da Sorte | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dado_menor_que_6=True | — | somar_dado | Cigarreira da Sorte: 1x por rodada, pode somar +1 ao resultado de 1 dado. |
+| 565014 | 565014:absorver_horror | Coragem Líquida | Face | absorcao | Sim | ao_sofrer_horror | capacidade_carta | ator_evento=proprio, capacidade_horror_min=1, horror_min=1, nao_direto=True | — | alocar_horror_carta | Coragem Líquida: pode alocar horror não direto nesta carta (até o limite de 2 de sanidade). |
+| 565015 | 565015:bonus_analise_lupa | Lupa | Face | modificador_teste | Sim | ao_analisar, antes_teste | ilimitado | tipo_acao=analisar | maos:1 | bonus_proficiencia | Lupa: ganhe +1 Observação ao analisar (1 mão). |
+| 565017 | 565017:curar_sanidade_grimm | Contos de Fadas dos Irmãos Grimm | Face | cura | Sim | acao | ilimitado | — | acao:1 | curar_sanidade | Contos de Fadas dos Irmãos Grimm: ação para um investigador no seu espaço recuperar 1 de sanidade. |
+| 565019 | 565019:ataque_faca | Faca | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Faca: ganhe +1 Força ao atacar (1 mão). |
+| 565021 | 565021:evitar_horror_amuleto | Amuleto do Símbolo Ancestral | Face | prevencao | Sim | ao_sofrer_horror | vez_por_rodada | alvo_esta_carta=True, ator_evento=proprio, horror_min=2 | — | evitar_horror | Amuleto do Símbolo Ancestral: 1x por rodada, se 2+ horrores forem causados a esta carta, evite 1 deles. |
+| 565022 | 565022:explodir_dinamite | Dinamite | Face | combate | Sim | ao_atacar, apos_rolar_dados, ao_falhar_teste | descartar_carta | engajado=True, tipo_acao=atacar | descartar_esta:1 | causar_dano | Dinamite: durante um ataque, pode descartar para causar 5 de dano a cada monstro engajado com você. |
+| 565023 | 565023:desconto_roupas | Roupas Chiques | Face | economia | Sim | ao_adquirir_item | vez_por_rodada | ator_evento=proprio | — | desconto_item | Roupas Chiques: 1x por rodada, ao adquirir um item, pague metade do preço arredondado para cima (não cumulativo). |
+| 565024 | 565024:ataque_revolver_38 | Revólver .38 | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Revólver .38: ganhe +2 Força ao atacar (1 mão). |
+| 565025 | 565025:ataque_pistola_45 | Pistola Automática .45 | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Pistola Automática .45: ganhe +3 Força ao atacar (1 mão). |
+| 565026 | 565026:somar_um_derringer | Derringer .41 | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_teste | ator_evento=proprio, dado_menor_que_6=True, tipo_acao=atacar | maos:1 | somar_dado | Derringer .41: durante um ataque (1 mão), pode somar +1 ao resultado de 1 dado. |
+| 565120 | 565120:evitar_dano_colete | Colete à Prova de Balas | Face | prevencao | Sim | ao_sofrer_dano | vez_por_rodada | alvo_esta_carta=True, ator_evento=proprio, dano_min=2 | — | evitar_dano | Colete à Prova de Balas: 1x por rodada, se 2+ danos forem causados a esta carta, evite 1 deles. |
+| 565216 | 565216:curar_vida_kit | Kit de Primeiros Socorros | Face | cura | Sim | acao | ilimitado | — | acao:1 | curar_vida | Kit de Primeiros Socorros: ação para um investigador ou aliado no seu espaço recuperar 1 de vida. |
+| 565327 | 565327:ataque_thompson | Thompson .45 | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Thompson .45: ganhe +5 Força ao atacar (2 mãos). |
+| 565401 | 565401:rerrolar_chave_prateada | Chave Prateada | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, proficiencia=Conhecimento/Observação | — | rerrolar_dados | Chave Prateada: 1x por rodada, em teste de Conhecimento ou Observação, rerrole quantos dados quiser. |
+| 565518 | 565518:analisar_extra_estatua | Estátua Grotesca | Face | reacao | Sim | apos_analisar | por_evento | ator_evento=proprio, possui_pista=True | horror:1 | analisar_pista | Estátua Grotesca: após analisar, pode sofrer 1 horror para analisar outra pista. |
+
+#### Feitiços (18)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 37100 | 37100:lancar_clarividencia | Clarividência | Face | feitico | Sim | inicio_turno | vez_por_turno | — | custo_horror_feitico:1 | olhar_baralho_encontros | Clarividência: no início do turno (1 custo de horror), teste Conhecimento para olhar cartas do topo de baralhos de vizinhança e descartar 1 que não seja evento. |
+| 45400 | 45400:lancar_arruinar | Arruinar | Face | feitico | Sim | acao | ilimitado | espaco_monstros_min=1, permite_engajado=True | acao:1, maos:1, custo_horror_feitico:1 | testar_e_resolver | Arruinar: ação (pode estar engajado; 1 mão, 1 horror), teste Conhecimento +1 para derrotar 1 monstro no seu espaço com vida restante <= sucessos. |
+| 45500 | 45500:lancar_atrair_monstro | Atrair Monstro | Face | feitico | Sim | ao_ativar_monstro | vez_por_rodada | monstro_epico=False, monstro_preparado=True | custo_horror_feitico:1 | mover_monstro | Atrair Monstro: 1x por rodada, quando um monstro não épico preparado ativar (1 horror), teste Conhecimento; se passar, mova-o 2 espaços em sua direção. |
+| 45600 | 45600:lancar_induzir_coragem | Induzir Coragem | Face | prevencao | Sim | ao_sofrer_horror | vez_por_rodada | ator_evento=qualquer_mapa, horror_min=1 | maos:1, custo_horror_feitico:1 | evitar_horror | Induzir Coragem: 1x por rodada, quando você, outro investigador ou aliado sofrer horror (1 mão, 1 horror), teste Conhecimento para evitar horror igual aos sucessos. |
+| 60000 | 60000:lancar_projecao_astral | Projeção Astral | Face | feitico | Sim | acao | ilimitado | — | acao:1, custo_horror_feitico:2 | acao_extra | Projeção Astral: ação (2 custos de horror), teste Conhecimento; se passar, resolva uma ação adicional como se estivesse em outro espaço (sem mover). |
+| 60100 | 60100:associar_intuicao | Intuição de Caçador | Face | feitico | Sim | inicio_turno | associar_carta | associada=False, mapa_monstros_min=1 | custo_horror_feitico:1, associar_esta:1 | associar_carta | Intuição de Caçador: no início do turno (1 horror), teste Conhecimento para associar esta carta a um monstro em qualquer espaço. |
+| 60100 | 60100:recompensa_intuicao | Intuição de Caçador | Face | reacao | Não | apos_derrotar_monstro | por_evento | associada=True | — | retornar_carta_associada, analisar_pista | Intuição de Caçador: após derrotar o monstro associado, receba o feitiço de volta e analise 1 pista. |
+| 88700 | 88700:lancar_fera_interior | A Fera Interior | Face | feitico | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | custo_horror_feitico:1 | substituir_acervo_dados | A Fera Interior: ao atacar (1 horror), teste Conhecimento; se passar, role 5 dados em vez do acervo normal (ignora outros modificadores). |
+| 88800 | 88800:lancar_banimento | Banimento | Face | feitico | Sim | durante_turno | vez_por_rodada | mapa_monstros_min=1 | custo_horror_feitico:1 | desengajar, mover_monstro | Banimento: 1x por rodada no seu turno (1 horror), teste Conhecimento −1 para desengajar um monstro não épico e movê-lo ao espaço instável. |
+| 564900 | 564900:lancar_nevoas | Névoas de R'lyeh | Face | substituicao_proficiencia | Sim | ao_evadir, antes_teste | ilimitado | tipo_acao=evadir | custo_horror_feitico:1 | substituir_proficiencia | Névoas de R'lyeh: ao evadir (1 horror), teste Conhecimento em vez de Observação (modificador de evasão ainda se aplica). |
+| 564901 | 564901:lancar_secagem | Secagem | Face | feitico | Sim | acao | ilimitado | espaco_ou_adjacente_monstros_min=1, permite_engajado=True | acao:1, custo_horror_feitico:1 | causar_dano | Secagem: ação (pode estar engajado; 1 horror), teste Conhecimento −1 para causar dano igual aos sucessos a um monstro no seu espaço ou adjacente. |
+| 564902 | 564902:lancar_perda_vigor | Perda de Vigor | Face | feitico | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1, custo_horror_feitico:1 | adicionar_sucessos | Perda de Vigor: ao atacar (1 mão, 1 horror), teste Conhecimento −1 e some os sucessos ao resultado do ataque. |
+| 564903 | 564903:lancar_protecao_pele | Proteção da Pele | Face | prevencao | Sim | ao_sofrer_dano | vez_por_rodada | ator_evento=qualquer_mapa, dano_min=1 | maos:1, custo_horror_feitico:1 | evitar_dano | Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos. |
+| 564904 | 564904:lancar_intervencao | Intervenção | Face | suporte | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=outro | maos:2, custo_horror_feitico:2 | adicionar_sucessos | Intervenção: 1x por rodada, enquanto outro investigador em qualquer espaço resolve um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele. |
+| 564905 | 564905:lancar_palavras_cura | Palavras de Cura | Face | cura | Sim | acao | ilimitado | — | acao:1, maos:2, custo_horror_feitico:1 | curar_vida | Palavras de Cura: ação (2 mãos, 1 horror), teste Conhecimento −1 para um investigador ou aliado no seu espaço recuperar vida igual aos sucessos. |
+| 564906 | 564906:lancar_viagem_astral | Viagem Astral | Face | movimento | Sim | acao, ao_mover | ilimitado | — | acao_substituicao:1, maos:1, custo_horror_feitico:1 | mover | Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços. |
+| 564907 | 564907:lancar_encontrar_portal | Encontrar Portal | Face | movimento | Sim | acao | ilimitado | mapa_perdicao=True | acao:1, custo_horror_feitico:2 | mover | Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para qualquer espaço com 1+ perdição. |
+| 564908 | 564908:lancar_processo_alquimico | Processo Alquímico | Face | economia | Sim | acao | ilimitado | — | acao:1, custo_horror_feitico:1 | ganhar_dinheiro | Processo Alquímico: ação (1 horror), teste Conhecimento e receba $1 por sucesso rolado. |
+| 564909 | 564909:lancar_aprisionar | Aprisionar | Face | feitico | Sim | acao | ilimitado | mapa_monstros_min=1 | acao:1, custo_horror_feitico:1 | exaurir_monstro | Aprisionar: ação (1 horror), escolha 1 monstro em qualquer espaço e teste Conhecimento com o modificador de evasão dele; se passar, deixe-o exausto. |
+
+#### Aliados (20)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 36700 | 36700:exaurir_apos_dano | Amos Blythe | Face | combate | Sim | apos_causar_dano_monstro | por_evento | ator_evento=proprio, monstro_epico=False | dano:1 | exaurir_monstro | Amos Blythe: após causar dano a um monstro não épico, pode sofrer 1 dano para deixá-lo exausto. |
+| 36800 | 36800:evitar_engajamento_movimento | Chuck Fergus | Face | movimento | Não | ao_mover, passivo | ilimitado | — | — | ignorar_engajamento | Chuck Fergus: durante uma ação de mover, monstros não se engajam a você (engajam ao término). |
+| 36900 | 36900:dano_extra_delilah | Delilah O'Rourke | Face | combate | Sim | apos_causar_dano_monstro | por_evento | ator_evento=proprio, espaco_monstros_min=1, tipo_acao=atacar | — | causar_dano | Delilah O'Rourke: após causar dano atacando, pode causar +1 dano a um monstro no seu espaço. |
+| 37000 | 37000:contrabandear_curiosidade | Nick Cutrere | Face | economia | Sim | acao | ilimitado | — | acao:1, receber_condicao:1(Procurado) | receber_carta | Nick Cutrere: ação para tornar-se PROCURADO e receber 1 item de curiosidade de valor $4 ou menos. |
+| 51300 | 51300:remover_perdicao_turan | Turan Gharabaghi | Face | reacao | Sim | apos_analisar | por_evento | ator_evento=proprio, espaco_perdicao_min=1 | — | remover_perdicao | Turan Gharabaghi: após analisar 1+ pistas, pode remover 1 perdição do seu espaço. |
+| 64200 | 64200:dano_ao_sofrer_horror_feitico | Prudence Douglas | Face | combate | Sim | apos_sofrer_horror | por_evento | alvo_esta_carta=True, ator_evento=proprio, espaco_ou_adjacente_monstros_min=1, tipo_acao=feitico | — | causar_dano | Prudence Douglas: após alocar 1+ horror a esta aliada conjurando feitiço, pode causar 1 dano a um monstro no seu espaço ou adjacente. |
+| 88900 | 88900:rerrolar_olive | Olive McBride | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados, colocar_perdicao | Olive McBride: 1x por rodada, rerrole quantos dados quiser; depois do teste, coloque 1 perdição no seu espaço. |
+| 89000 | 89000:buscar_tomo_vitrine | Whitton Greene | Face | economia | Sim | inicio_turno | vez_por_turno | vitrine_itens_min=1 | descartar_vitrine:1 | renovar_vitrine | Whitton Greene: no início do turno, pode descartar 1 item da vitrine para revelar o baralho até achar um tomo e colocá-lo na vitrine. |
+| 565700 | 565700:ataque_sachiko | Sachiko Higa | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | — | bonus_proficiencia | Sachiko Higa: ganhe +2 Força ao atacar. |
+| 565701 | 565701:analisar_tetsuo | Tetsuo Mori | Face | reacao | Sim | apos_derrotar_monstro | por_evento | ator_evento=proprio, possui_pista=True, tipo_acao=atacar | — | analisar_pista | Tetsuo Mori: após derrotar um monstro atacando, pode analisar 1 pista. |
+| 565702 | 565702:curar_zora | Zora Larson | Face | cura | Sim | acao | ilimitado | — | acao:1 | curar_sanidade | Zora Larson: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade. |
+| 565703 | 565703:feitico_lewis | Lewis Hayes | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | — | bonus_proficiencia | Lewis Hayes: ganhe +2 Conhecimento ao lançar um feitiço. |
+| 565704 | 565704:curiosidade_leland | Leland Williams | Face | reacao | Não | ao_receber_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | receber_carta | Leland Williams: ao receber esta carta do baralho, receba 1 item de curiosidade. |
+| 565705 | 565705:remover_perdicao_jenica | Jenica Capra | Face | reacao | Sim | apos_derrotar_monstro | por_evento | ator_evento=proprio, espaco_perdicao_min=1, tipo_acao=atacar | — | remover_perdicao | Jenica Capra: após derrotar um monstro atacando, pode remover 1 perdição do seu espaço. |
+| 565706 | 565706:desconto_henry | Henry Wan | Face | economia | Sim | ao_adquirir_item | vez_por_rodada | ator_evento=proprio | — | desconto_item | Henry Wan: 1x por rodada, ao adquirir um item, pague metade do preço arredondado para cima (não cumulativo). |
+| 565707 | 565707:defesa_grace | Grace Bechman | Face | modificador_teste | Sim | ao_defender, antes_teste | ilimitado | tipo_acao=defender | — | bonus_proficiencia | Grace Bechman: ganhe +2 Conhecimento ao defender. |
+| 565708 | 565708:acao_extra_gabriel_carillo | Gabriel Carillo | Face | passivo | Sim | durante_turno, passivo | vez_por_turno | — | — | acao_extra | Gabriel Carillo: você pode realizar 1 ação extra no seu turno. |
+| 565709 | 565709:concentrar_delphinia | Delphinia Bell | Face | acao | Sim | acao | ilimitado | — | acao:1, espolio:1 | concentrar | Delphinia Bell: ação para gastar 1 espólio e concentrar-se em qualquer proficiência (mesmo acima do limite). |
+| 565710 | 565710:rerrolar_arthur | Arthur Johnson | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados | Arthur Johnson: 1x por rodada, pode rerrolar 1 dado ao resolver um teste. |
+| 565711 | 565711:dados_extras_alice | Alice Luxley | Face | modificador_teste | Sim | antes_teste | vez_por_rodada | ator_evento=proprio, pistas_ou_vizinhanca_min=1 | — | rolar_dados_extras | Alice Luxley: 1x por rodada, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança. |
+
+#### Especiais (86)
+
+| CardID | ID | Carta | Lado | Categoria | Opcional | Janelas | Limite | Pré-requisitos | Custo | Efeito | Aviso |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 42200 | 42200:concentrar_erva | Erva-de-Bruxa | Face | reacao | Sim | apos_sofrer_horror | por_evento | alvo_esta_carta=True, ator_evento=proprio, horror_min=1 | — | concentrar | Erva-de-Bruxa: quando este item sofrer 1+ horror, pode se concentrar em uma proficiência mesmo acima do limite. |
+| 42300 | 42300:curar_vida_torta | Torta de Cereja da Velma | Face | cura | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, capacidade_dano_min=1 | dano_carta:1 | curar_vida | Torta de Cereja da Velma: após coletar recursos, cause 1 dano a este item para um investigador ou aliado no seu espaço recuperar 1 vida. |
+| 42400 | 42400:concentrar_doador | Doador Estimado | Face | reacao | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Zona Sul | espolio:1 | concentrar | Doador Estimado: após coletar recursos na Zona Sul, gaste 1 espólio para se concentrar em uma proficiência. |
+| 42500 | 42500:rerrolar_fonte | Fonte Confiável | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, vizinhanca_pistas_min=1 | — | rerrolar_dados | Fonte Confiável: 1x por rodada, se houver 1+ pista na sua vizinhança, pode rerrolar 1 dado. |
+| 42600 | 42600:concentrar_mundo | O Mundo | Face | reacao | Sim | apos_mover | por_evento | ator_evento=proprio, espacos_movidos_min=3 | — | concentrar | O Mundo: após mover-se mais de 2 espaços, pode se concentrar em uma proficiência. |
+| 42700 | 42700:curar_estrela | A Estrela | Face | cura | Sim | ao_alterar_repositorio_mito | por_evento | — | — | curar_vida | A Estrela: quando 1+ ficha do mito for adicionada ou devolvida ao repositório, pode recuperar 1 vida ou 1 sanidade. |
+| 42800 | 42800:vender_espolios | Contrabandistas | Face | economia | Sim | acao | ilimitado | — | acao:1, espolio:1 | ganhar_dinheiro | Contrabandistas: ação para gastar qualquer quantidade de espólios e receber $1 por espólio. |
+| 42900 | 42900:encomendar_item | Catálogo de Schoffner | Face | economia | Sim | acao | ilimitado | vitrine_item_comum=True | acao:1 | adquirir_item | Catálogo de Schoffner: ação para adquirir um item comum da vitrine pagando preço + $1. |
+| 43000 | 43000:abrir_caixa | Caixa Enigmática | Face | economia | Sim | acao | descartar_carta | — | acao:1 | testar_e_resolver | Caixa Enigmática: ação para testar Conhecimento −1; se passar, receba 2 itens de curiosidade do baralho e descarte esta carta. |
+| 43100 | 43100:mao_extra_peter | Peter Sylvestre | Face | passivo | Não | antes_teste, passivo | ilimitado | — | — | mao_extra | Peter Sylvestre: ao realizar um teste, você pode usar recursos que somem 1 mão a mais que o normal. |
+| 43200 | 43200:concentracao_miles | Miles Crown | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao, limite_concentracao | Miles Crown: +1 no limite de concentração e pode se concentrar mais uma vez em cada proficiência. |
+| 43300 | 43300:troca_ampliada_migo | Cilindro Cerebral do Mi-Go | Face | suporte | Sim | ao_trocar | ilimitado | — | — | regras_troca | Cilindro Cerebral do Mi-Go: ao trocar, também pode trocar fichas de concentração e talentos (respeitando limites). |
+| 43400 | 43400:curar_maeve | Maeve Chapman | Face | cura | Sim | acao | ilimitado | — | acao:1 | curar_vida | Maeve Chapman: ação para um investigador ou aliado no seu espaço recuperar 1 de vida. |
+| 43500 | 43500:curar_sanidade_torta | Torta de Maçã da Ma | Face | cura | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, capacidade_horror_min=1 | horror_carta:1 | curar_sanidade | Torta de Maçã da Ma: após coletar recursos, cause 1 horror a este item para um investigador ou aliado no seu espaço recuperar 1 sanidade. |
+| 43600 | 43600:estudo_docente | Docente da Biblioteca | Face | suporte | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Universidade do Miskatonic | — | concentrar | Docente da Biblioteca: após coletar recursos na Universidade do Miskatonic, cada investigador na vizinhança pode se concentrar em Conhecimento. |
+| 43700 | 43700:acao_repetida_leo | Leo de Luca | Face | acao | Sim | durante_turno | vez_por_rodada | acoes_realizadas_min=1 | — | repetir_acao | Leo de Luca: 1x por rodada no seu turno, realize uma ação extra repetindo uma ação já realizada nesta rodada. |
+| 43800 | 43800:recompensa_aleijador | Aleijador | Face | reacao | Sim | apos_derrotar_monstro | por_evento | ator_evento=proprio, monstro_subtipo=O'Bannion | — | curar_vida | Aleijador: ao derrotar um monstro O'Bannion, pode recuperar 1 vida ou receber $1. |
+| 43900 | 43900:vitrine_extra_joey | Estoque do Joey Vigil | Face | passivo | Não | passivo | ilimitado | — | — | aumentar_vitrine | Estoque do Joey Vigil: aumenta o tamanho da vitrine em 1 carta. |
+| 43900 | 43900:descarte_joey | Estoque do Joey Vigil | Face | reacao | Não | ao_descartar_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | renovar_vitrine | Estoque do Joey Vigil: ao ser descartado, descarte o item de maior valor na vitrine. |
+| 44000 | 44000:sanidade_extra_espelho | Espelho Hipnótico | Face | cura | Sim | apos_recuperar_vida_sanidade | vez_por_rodada | ator_evento=proprio_ou_espaco | — | curar_sanidade | Espelho Hipnótico: 1x por rodada, quando um aliado ou investigador no seu espaço recuperar sanidade, ele recupera +1. |
+| 44100 | 44100:dano_capanga | Capanga | Face | combate | Sim | durante_turno | vez_por_rodada | espaco_monstros_min=1 | dinheiro:1 | causar_dano | Capanga: 1x por rodada no seu turno, gaste $1 para causar 1 dano a um monstro no seu espaço. |
+| 44200 | 44200:seis_terra_de_cova | Terra de Cova | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | por_evento | ator_evento=proprio, dado_menor_que_6=True, sem_condicao=Amaldiçoado | horror_direto:1 | mudar_dado, receber_condicao | Terra de Cova: não estando AMALDIÇOADO, sofra 1 horror direto para mudar 1 dado para 6; após o teste, fique AMALDIÇOADO. |
+| 44300 | 44300:desconto_bem_conceituado | Bem Conceituado | Face | economia | Sim | ao_adquirir_item | vez_por_rodada | ator_evento=proprio | — | desconto_item | Bem Conceituado: 1x por rodada, ao adquirir um item, teste Influência e reduza o preço pelos sucessos (mín. $1). |
+| 44400 | 44400:exaurir_corvo | Corvo Amigável | Face | combate | Sim | inicio_turno | vez_por_turno | capacidade_dano_min=1, vizinhanca_monstro_nao_epico=True | dano_carta:1 | exaurir_monstro | Corvo Amigável: no início do turno, cause 1 dano a este aliado para exaurir 1 monstro não épico na sua vizinhança. |
+| 44500 | 44500:ataque_donohue | Novas .45 de Donohue | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Novas .45 de Donohue: ganhe +3 Força ao atacar (2 mãos). |
+| 44500 | 44500:rerrolar_donohue | Novas .45 de Donohue | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados | Novas .45 de Donohue: 1x por rodada, ao resolver um teste, pode rerrolar 1 dado. |
+| 44600 | 44600:recompensa_limpador | Limpador | Face | reacao | Sim | apos_derrotar_monstro | por_evento | ator_evento=proprio, monstro_subtipo=Sheldon | — | curar_sanidade | Limpador: ao derrotar um monstro Sheldon, pode recuperar 1 sanidade ou se concentrar em uma proficiência. |
+| 44700 | 44700:aposta_bocha | Campeão de Bocha | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Centro | — | testar_e_resolver | Campeão de Bocha: após coletar recursos no Centro, pode testar Observação; sucesso dá +$3, falha descarta esta carta. |
+| 44800 | 44800:ler_grimorio | Grimório Preto | Face | feitico | Sim | acao | ilimitado | — | acao:1 | testar_e_resolver | Grimório Preto: ação para testar Conhecimento −1; sucesso dá 1 feitiço, falha causa 1 horror ou 1 perdição no espaço. |
+| 44900 | 44900:exaurir_reforco | Reforço Armado | Face | combate | Sim | fim_fase_monstros | vez_por_rodada | espaco_monstro_nao_epico=True | dinheiro:1 | exaurir_monstro | Reforço Armado: 1x por rodada, no fim da fase dos monstros, gaste $1 para exaurir 1 monstro não épico no seu espaço. |
+| 62300 | 62300:reacao_morte | Morte | Face | reacao | Sim | ao_alterar_codice | por_evento | — | — | remover_perdicao | Morte: após acrescentar ou virar uma carta do códice, pode remover 1 perdição de qualquer espaço ou fazer aparecer 1 pista. |
+| 62301 | 62301:feitico_diario_eben | Diário de Eben Hall | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | maos:1 | bonus_proficiencia | Diário de Eben Hall: ganhe +2 Conhecimento ao conjurar um feitiço (1 mão). |
+| 62301 | 62301:coleta_diario_eben | Diário de Eben Hall | Face | feitico | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Kingsport | — | testar_e_resolver | Diário de Eben Hall: após coletar recursos em Kingsport, pode testar Conhecimento −1 para receber 1 feitiço. |
+| 62302 | 62302:trocar_vitrine_olho_bom | Olho Bom | Face | economia | Sim | antes_adquirir_item | por_evento | ator_evento=proprio, vitrine_itens_min=1 | — | renovar_vitrine | Olho Bom: antes de comprar ou receber 1+ itens de curiosidade, pode descartar e substituir 1 item da vitrine. |
+| 62303 | 62303:rerrolar_sozinho | Quatro de Copas | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, unico_na_vizinhanca=True | — | rerrolar_dados | Quatro de Copas: 1x por rodada, sendo o único investigador na sua vizinhança, pode rerrolar quantos dados quiser. |
+| 62304 | 62304:trocar_item_rua | Amigo de um Amigo | Face | economia | Sim | apos_encontro | por_evento | ator_evento=proprio, em_encontro_rua=True, vitrine_itens_min=1 | descartar_item:1 | adquirir_item | Amigo de um Amigo: após um encontro de rua, pode descartar 1 item para receber 1 item de menor ou igual valor da vitrine. |
+| 62305 | 62305:feitico_coroa | Coroa Dourada | Face | modificador_teste | Sim | ao_lancar_feitico, antes_teste | ilimitado | tipo_acao=feitico | — | bonus_proficiencia | Coroa Dourada: ganhe +2 Conhecimento ao conjurar um feitiço. |
+| 62305 | 62305:acerto_coroa | Coroa Dourada | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | — | — | receber_condicao | Coroa Dourada (Acerto de Contas): sofra 1 horror, a menos que coloque 1 perdição no seu espaço. |
+| 62306 | 62306:ataque_arpao_especial | Arpão | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Arpão: ganhe +3 Força ao atacar (1 mão). |
+| 62306 | 62306:puxar_arpao_especial | Arpão | Face | combate | Sim | antes_atacar | por_evento | adjacente_monstros_min=1 | maos:1 | mover_monstro | Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço. |
+| 62307 | 62307:gorjeta_carregador | Carregador do Hotel | Face | economia | Não | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Costa de Innsmouth | — | ganhar_dinheiro | Carregador do Hotel: após coletar recursos na Costa de Innsmouth, receba +$1 por ficha de concentração que tiver. |
+| 62308 | 62308:encontro_inuksuk | Inuksuk | Face | movimento | Sim | fase_encontros | ilimitado | — | — | mover | Inuksuk: encontro para mover um investigador não engajado em qualquer espaço para qualquer espaço em outra vizinhança. |
+| 62309 | 62309:queimar_querosene | Querosene | Face | reacao | Sim | ao_ganhar_espolio | descartar_carta | ator_evento=proprio | descartar_esta:1 | remover_perdicao, curar_sanidade | Querosene: quando fosse ganhar 1 espólio, descarte esta carta para remover 1 perdição do seu espaço e você ou um aliado recupera 2 de sanidade. |
+| 62310 | 62310:consertar_lonnie | Lonnie Ritter | Face | cura | Sim | acao | ilimitado | — | acao:1, dinheiro:1 | curar_carta | Lonnie Ritter: ação para gastar até $3 e recuperar a mesma quantidade de vida de um item de um investigador no seu espaço. |
+| 62311 | 62311:mudar_qualquer_dado | Moeda da Sorte | Face | modificador_dado | Sim | apos_rolar_dados, ao_falhar_teste | descartar_carta | ator_evento=proprio, dados_min=1 | descartar_esta:1 | mudar_dado | Moeda da Sorte: após rolar um dado (mesmo fora de teste), descarte esta carta para mudar o resultado para qualquer valor. |
+| 62312 | 62312:contrato_estranho | Contrato de um Estranho | Face | combate | Sim | durante_turno | descartar_carta | — | descartar_esta:1, receber_condicao:1(Pacto Obscuro) | derrotar_monstro, remover_perdicao | Contrato de um Estranho: no seu turno, descarte esta carta e receba um PACTO OBSCURO para derrotar monstros não épicos e remover todas as perdições do espaço. |
+| 62313 | 62313:ao_descartar_pele | Pele Distorcida | Face | reacao | Não | ao_descartar_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | comprar_fichas_mito | Pele Distorcida: ao ser descartada, compre e resolva 2 fichas do repositório do mito. |
+| 89300 | 89300:sacrificar_aquinnah | Aquinnah | Face | prevencao | Sim | antes_ataque_monstro | por_evento | ator_evento=proprio, capacidade_horror_min=1 | horror_carta:1 | evitar_dano, evitar_horror, causar_dano | Aquinnah: quando um monstro atacar você, cause 1 horror a ela para prevenir todo o dano e horror do ataque e causar 1 dano a um monstro no espaço. |
+| 89400 | 89400:rerrolar_punhal_escurecido | Punhal Escurecido | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | ilimitado | ator_evento=proprio, dados_min=1, tipo_acao=feitico | maos:1, dano:1 | rerrolar_dados | Punhal Escurecido (1 mão): ao lançar um feitiço, sofra 1 dano para rerrolar quantos dados quiser. |
+| 89500 | 89500:evitar_horror_livro | Livro das Sombras | Face | prevencao | Sim | ao_lancar_feitico | vez_por_rodada | — | maos:1 | evitar_horror | Livro das Sombras (1 mão): 1x por rodada, evite o horror de lançar um feitiço (mas se falhar, sofre em dobro). |
+| 89500 | 89500:penalidade_livro | Livro das Sombras | Face | reacao | Não | apos_falhar_teste | por_evento | ator_evento=proprio, teste_falhou=True, tipo_acao=feitico | — | receber_condicao | Livro das Sombras: como falhou no feitiço após usar este item, sofra o dobro do custo de horror do feitiço. |
+| 89600 | 89600:espaco_extra_moto | Favor do Motô | Face | movimento | Sim | apos_mover | por_evento | ator_evento=proprio, gastou_dinheiro_min=1 | — | mover | Favor do Motô: após gastar pelo menos $1 em uma ação de mover, pode mover-se 1 espaço extra. |
+| 89700 | 89700:rerrolar_chthoniana | Pedra Chthoniana | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados, colocar_perdicao | Pedra Chthoniana: 1x por rodada, rerrole 1 ou todos os dados; depois do teste, coloque 1 perdição no seu espaço. |
+| 89800 | 89800:concentrar_rascunhos | Rascunhos Misteriosos | Face | reacao | Sim | ao_surgir_monstro | por_evento | monstro_humano=False | espolio:1 | concentrar | Rascunhos Misteriosos: depois que um monstro não humano surgir, gaste 1 espólio para se concentrar em uma proficiência. |
+| 89900 | 89900:ataque_martelo | Martelo Ciclópico | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:2 | bonus_proficiencia | Martelo Ciclópico: ganhe +4 Força ao atacar (2 mãos). |
+| 89900 | 89900:forcar_forca_martelo | Martelo Ciclópico | Face | substituicao_proficiencia | Sim | ao_atacar, antes_teste | ilimitado | proficiencia_diferente=Força, tipo_acao=atacar | maos:2 | substituir_proficiencia | Martelo Ciclópico: você sempre pode testar Força ao realizar uma ação de atacar (modificadores se aplicam). |
+| 90000 | 90000:curar_david_perdicao | David Renfield | Face | cura | Sim | fim_turno | vez_por_turno | horror_carta_min=1 | colocar_perdicao_espaco:1 | curar_carta | David Renfield: no fim do turno, coloque 1 perdição no seu espaço para este aliado recuperar 2 horrores. |
+| 90100 | 90100:descartar_topo_espirito | Espírito Guia | Face | encontro | Sim | durante_turno | vez_por_rodada | — | — | descartar_topo_encontros | Espírito Guia: 1x por rodada, descarte o topo do baralho da vizinhança (se for evento, descarte 1 pista dela e faça aparecer 2 pistas). |
+| 90200 | 90200:teleporte_rua | Rotas Ocultas | Face | movimento | Sim | acao | ilimitado | — | acao:1, concentracao:1 | mover | Rotas Ocultas: ação para descartar 1 ficha de concentração e mover-se diretamente para qualquer espaço de rua. |
+| 90300 | 90300:curar_hierofante | O Hierofante | Face | cura | Sim | apos_remover_perdicao | por_evento | ator_evento=proprio, restam_perdicoes_espaco=0 | — | curar_sanidade | O Hierofante: após remover 1+ perdição deixando seu espaço sem perdições, você ou um aliado pode recuperar 1 sanidade. |
+| 90400 | 90400:mover_perdicao_santuario | Acesso ao Santuário Secreto | Face | reacao | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, mapa_perdicao=True, vizinhanca=Monte French | — | mover_perdicao | Acesso ao Santuário Secreto: após coletar recursos no Monte French, mova todas as perdições de qualquer espaço para outro espaço. |
+| 90500 | 90500:curar_diario_perdido | Diário Perdido | Face | cura | Não | apos_ganhar_espolio | vez_por_rodada | ator_evento=proprio, horror_carta_min=1 | maos:2 | curar_carta | Diário Perdido (2 mãos): 1x por rodada, após receber 1 espólio, este item recupera 1 de sanidade. |
+| 90600 | 90600:exaurir_mover_michael | Michael Leigh | Face | combate | Sim | acao | ilimitado | espaco_monstros_min=1, permite_engajado=True | acao:1 | exaurir_monstro, mover_monstro | Michael Leigh: ação (pode estar engajado), teste Determinação; se passar, exaura 1 monstro no seu espaço e pode movê-lo 1 espaço. |
+| 90700 | 90700:dado_extra_nove_paus | Nove de Paus | Face | modificador_dado | Não | ao_gastar_concentracao | por_evento | ator_evento=proprio, sem_concentracao_restante=True | — | rolar_dados_extras | Nove de Paus: após gastar concentração para rerrolar 1 dado e ficar sem fichas restantes, role 1 dado extra. |
+| 90800 | 90800:remover_perdicao_intendente | Intendente da Ordem | Face | reacao | Sim | apos_lancar_feitico | por_evento | ator_evento=proprio, espaco_perdicao_min=1 | espolio:1 | remover_perdicao | Intendente da Ordem: após lançar um feitiço, gaste 1 espólio para remover 1 perdição do seu espaço. |
+| 90900 | 90900:escapar_relogio_vermelho | O Relógio Vermelho | Face | movimento | Sim | apos_ficar_atrasado | por_evento | ator_evento=proprio | — | desengajar, mover, receber_condicao, remover_atraso | O Relógio Vermelho: após ficar atrasado, desengaje de todos, mova-se ao espaço instável, fique MOTIVADO e remova o atraso. |
+| 91000 | 91000:lancar_liturgia | Liturgia Desconhecida | Face | cura | Sim | acao | ilimitado | — | acao:1, custo_horror_feitico:1 | colocar_perdicao, curar_vida, curar_sanidade | Liturgia Desconhecida: ação (1 custo de horror), coloque 1 perdição em qualquer espaço e teste Conhecimento para curar vida e sanidade igual aos sucessos lá. |
+| 565600 | 565600:trabalho_estivador | Estivador | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Distrito Comercial | — | testar_e_resolver | Estivador: após coletar recursos no Distrito Comercial, teste Força; se passar, receba +$2. |
+| 565601 | 565601:evadir_gato_rua | Gato de Rua | Face | modificador_dado | Sim | ao_evadir, apos_rolar_dados, ao_falhar_teste | descartar_carta | ator_evento=proprio, tipo_acao=evadir | descartar_esta:1 | adicionar_sucessos | Gato de Rua: ao evadir, descarte esta carta para somar 2 sucessos ao resultado do teste. |
+| 565602 | 565602:revidar_cao_rua | Cão de Rua | Face | combate | Não | apos_sofrer_dano | por_evento | ator_evento=proprio, dano_min=1 | — | causar_dano | Cão de Rua: após um monstro causar dano a você ou a este aliado, cause 1 dano ao monstro. |
+| 565603 | 565603:rerrolar_homunculo | Homúnculo de Madeira | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, tipo_acao=atacar | — | rerrolar_dados | Homúnculo de Madeira: 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados. |
+| 565604 | 565604:livros_raros | Acesso aos Livros Raros | Face | economia | Sim | apos_encontro | por_evento | ator_evento=proprio, vizinhanca=Universidade do Miskatonic | descartar_tomo:0 | receber_carta | Acesso aos Livros Raros: após um encontro na Universidade do Miskatonic, pode descartar 1 tomo (ou se não tiver) para receber 1 tomo. |
+| 565605 | 565605:ataque_revolver_trabalho | Revólver de Trabalho | Face | modificador_teste | Sim | ao_atacar, antes_teste | ilimitado | tipo_acao=atacar | maos:1 | bonus_proficiencia | Revólver de Trabalho: ganhe +2 Força ao atacar (1 mão). |
+| 565606 | 565606:analisar_reporter | Bico como Repórter | Face | modificador_teste | Sim | ao_analisar, antes_teste | ilimitado | tipo_acao=analisar | — | bonus_proficiencia | Bico como Repórter: ganhe +1 Observação ao analisar. |
+| 565606 | 565606:dinheiro_reporter | Bico como Repórter | Face | economia | Não | apos_receber_pista | por_evento | ator_evento=proprio | — | ganhar_dinheiro | Bico como Repórter: após receber uma pista, receba $2. |
+| 565607 | 565607:trabalho_atendente | Atendente na Lanchonete | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Zona Leste | — | testar_e_resolver | Atendente na Lanchonete: após coletar recursos na Zona Leste, teste Influência; se passar, receba +$2. |
+| 565608 | 565608:dano_extra_lita | Lita Chantler | Face | combate | Não | apos_causar_dano_monstro | por_evento | ator_evento=proprio_ou_espaco | — | causar_dano | Lita Chantler: após você ou outro investigador causar dano a um monstro no seu espaço, ela causa +1 dano a esse monstro. |
+| 565609 | 565609:trabalho_artista | Artista | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Distrito Comercial | — | testar_e_resolver | Artista: após coletar recursos no Distrito Comercial, teste Influência; se passar, receba +$2. |
+| 565610 | 565610:limite_lua | A Lua | Face | passivo | Não | passivo | ilimitado | — | — | limite_concentracao | A Lua: aumenta seu limite de concentração em +1. |
+| 565611 | 565611:usar_soro | Soro Misterioso | Face | cura | Sim | acao | descartar_carta | — | acao:1, descartar_esta:1 | curar_vida, curar_sanidade, concentrar | Soro Misterioso: ação e descarte para recuperar toda a vida e sanidade e se concentrar mesmo acima do limite. |
+| 565612 | 565612:contratar_ezra | Ezra Graves | Face | economia | Sim | acao | ilimitado | — | acao:1, espolio:2, horror_direto:1 | receber_carta | Ezra Graves: ação para gastar 2 espólios e sofrer 1 horror direto para receber 1 aliado. |
+| 565613 | 565613:rerrolar_innsmouth | Olhar de Innsmouth | Face | rerrolagem | Sim | ao_gastar_concentracao | ilimitado | ator_evento=proprio | — | rerrolar_dados | Olhar de Innsmouth: ao gastar 1 concentração para rerrolar 1 dado, rerrole até a quantidade de horror sofrido. |
+| 565613 | 565613:acerto_innsmouth | Olhar de Innsmouth | Face | acerto_de_contas | Não | acerto_de_contas | por_evento | — | — | receber_condicao | Olhar de Innsmouth (Acerto de Contas): sofra 1 horror, a menos que gaste 1 concentração. |
+| 565614 | 565614:trabalho_coveiro | Coveiro | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Ribeira | — | testar_e_resolver | Coveiro: após coletar recursos na Ribeira, teste Força; se passar, receba +$2. |
+| 565615 | 565615:rerrolar_cao_caca | Cão de Caça | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, vizinhanca_pistas_min=1 | — | rerrolar_dados | Cão de Caça: 1x por rodada, pode rerrolar até 1 dado por pista na sua vizinhança. |
+| 565616 | 565616:sucesso_bencao_sombria | Benção Sombria | Face | condicao | Não | antes_teste, ao_receber_condicao, acerto_de_contas, passivo | ilimitado | — | — | regra_sucesso_especial, imune_condicao | Benção Sombria: sucessos em 4, 5 e 6; role 2 dados no Acerto de Pacto Obscuro; imune a ABENÇOADO e AMALDIÇOADO. |
+| 565617 | 565617:rerrolar_dayana | Dayana Esperence | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1, tipo_acao=feitico | — | rerrolar_dados | Dayana Esperence: 1x por rodada, ao lançar um feitiço, pode rerrolar 1 ou todos os dados. |
+| 565618 | 565618:bonus_policial | Policial de Arkham | Face | passivo | Não | fase_encontros, antes_teste, passivo | ilimitado | — | — | bonus_proficiencia, limite_concentracao | Policial de Arkham: +1 Observação na fase de encontros e +1 no limite de concentração. |
+| 565619 | 565619:apostar_clube | Membro do Clube Clover | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, vizinhanca=Centro | dinheiro:2 | ganhar_dinheiro | Membro do Clube Clover: após coletar recursos no Centro, gaste $2 para rolar 1 dado e receber o valor em dinheiro. |
+| 565620 | 565620:rerrolar_daniel | Daniel Chesterfield | Face | rerrolagem | Sim | apos_rolar_dados, ao_falhar_teste | vez_por_rodada | ator_evento=proprio, dados_min=1 | — | rerrolar_dados, receber_condicao | Daniel Chesterfield: 1x por rodada, rerrole quantos dados quiser; se não possuir PACTO OBSCURO, receba um. |
+| 565621 | 565621:vender_uisque | Uísque Contrabandeado | Face | economia | Sim | apos_coletar_recursos | por_evento | ator_evento=proprio, capacidade_horror_min=1, vizinhanca=Distrito Comercial/Centro | horror_carta:1 | ganhar_dinheiro | Uísque Contrabandeado: após coletar recursos no Distrito Comercial ou Centro, coloque 1 horror nesta carta para receber $2. |
+| 565622 | 565622:guardar_bagagem | Bagagem Abandonada | Face | reacao | Não | ao_receber_carta | por_evento | alvo_esta_carta=True, ator_evento=proprio | — | receber_carta | Bagagem Abandonada: ao receber do baralho, coloque as 2 cartas do topo do baralho de itens sob esta carta. |
+| 565622 | 565622:abrir_bagagem | Bagagem Abandonada | Face | economia | Sim | acao | descartar_carta | — | acao:1 | testar_e_resolver | Bagagem Abandonada: ação para testar Observação −1; se passar, receba os 2 itens sob esta carta e descarte-a. |
+| 565623 | 565623:concentracao_rerrola_todos_as_paus | Ás de Paus | Face | rerrolagem | Sim | ao_gastar_concentracao | ilimitado | ator_evento=proprio | — | rerrolar_dados | Ás de Paus: ao gastar 1 concentração para rerrolar 1 dado, pode rerrolar quantos dados quiser. |
+| 565624 | 565624:dados_extras_astrolabio | Astrolábio | Face | modificador_teste | Sim | ao_defender, antes_teste | ilimitado | pistas_ou_vizinhanca_min=1, tipo_acao=defender | maos:2 | rolar_dados_extras | Astrolábio (2 mãos): ao defender, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança. |
+| 565625 | 565625:sucesso_gato_preto | Gato Preto | Face | modificador_dado | Não | ao_lancar_feitico, apos_sofrer_horror | por_evento | alvo_esta_carta=True, ator_evento=proprio, horror_min=1, tipo_acao=feitico | — | adicionar_sucessos | Gato Preto: se este aliado sofrer 1+ horror ao lançar um feitiço, some 1 sucesso ao resultado do teste. |
+
+### Automação Universal do Bloco 1 · Monstros (92), Condições (22), Manchetes (47) e Cenários (13)
+
+- **Síntese**. Especificação declarativa universal em `tools/mundo_spec.py` (com `tools/monstros_spec.py`, `tools/condicoes_spec.py`, `tools/manchetes_spec.py` e `tools/preparo.py`), compilada em `private/biblioteca/mundo.json`, nas tabelas SQLite `monster_rules` (**92**), `condition_rules` (**22**) e `headline_rules` (**47**), no índice `knowledge` (`kind='regra_mundo'`, **161** entradas), em Lua (`private/biblioteca/tabletop.lua`, `versao=6`, via `tools/mundo.lua`) e em JavaScript ES module (`server/world_engine.js`). **Nenhum motor ao vivo da mesa Web ou save TTS foi alterado.**
+- **Síntese**. Cobertura validada: **185 cartas** (`92` monstros revisados incluindo os 8 corrigidos do Marco 5C e `952200`, `22` condições com `20` ocultas, `47` manchetes sendo `40` imediatas e `7` rumores, e `24` fichas físicas representando os `13` cenários com `preparo`, `instaveis` e `acerto` espelhados em Lua e JS).
+- **Convenção**. Os 92 monstros usam exclusivamente os textos visualmente revisados de `sides` (prevalecendo sobre campos legados); `91700` (*Assombro Lamentador*) é modelado como `aliado_monstro` (Sanidade 2) e `92300` (*Espectro Dominador*) como `condicao_monstro`. Validação de paridade profunda Lua ↔ JS em **107 vetores** (`tools/world_vectors.json`).
+
+#### Monstros · 92 cartas
+
+| CardID | Nome | Forma | Subtipo | Vida | Dano/Horror | Espólio | Mov | Aparecimento | Ativação / Presa | Keywords | Habilidades especiais |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 23500 | Tumulto Violento | monstro | Turba Humana | 2+1 | 1/1 | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | elite, enorme | — |
+| 23600 | Assassinos Brutais | monstro | Humano Sheldon | 4+0 | 1/0 | Não | 2 | rua_mais_proxima_presa | cacador · maior_dinheiro | enorme | — |
+| 23700 | Perseguidor Inconstante | monstro | Noctétrico | 3+0 | 1/1 | Sim | 2 | espaco_instavel | cacador · menos_dano | — | desengajar_e_mover |
+| 23800 | Removedor De Cérebro | monstro | Mi-Go | 4+0 | 1/1 | Sim | 0 | espaco_instavel | espreitador · devolver_ficha_monstro_mito | — | recompensa_carta |
+| 23900 | Corben Bouchard | monstro | Serviçal Sheldon | 2+1 | 1/1 | Sim | 2 | rua_mais_proxima_presa | cacador · maior_forca | elite | sofrer_dano |
+| 24000 | Rastejante | monstro | Aberração | 3+0 | 1/1 | Sim | 1 | maior_perdicao | cacador · menor_determinacao | — | sofrer_horror |
+| 24100 | Agitador Ineficaz | monstro | Humano O'Bannion | 1+0 | 1/0 | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | elusivo | — |
+| 24200 | Fungo Ávido | monstro | Mi-Go | 2+0 | 1/1 | Sim | 3 | maior_perdicao | patrulheiro (maior_perdicao) · mais_itens | — | alocar_dano_itens |
+| 24300 | Sicários | monstro | Humano O'Bannion | 4+0 | 1/0 | Não | 2 | espaco_instavel | cacador · mais_pistas | enorme | — |
+| 24400 | Executor da Máfia | monstro | Humano O'Bannion | 2+0 | 1/0 | Não | 2 | maior_perdicao | patrulheiro (maior_perdicao) · menor_observacao | — | — |
+| 24500 | Terror Mórfico | monstro | Cria Disforme | 2+1 | 2/2 | Sim | 0 | rua_mais_proxima_lider | espreitador · perdicao_adjacente | elite, enorme | — |
+| 24600 | Falastrão | monstro | Humano Sheldon | 1+0 | 1/0 | Não | 0 | maior_perdicao | espreitador · perdicao_este_espaco | elusivo | — |
+| 24700 | Falsificador Violento | monstro | Humano Sheldon | 2+0 | 1/0 | Não | 2 | espaco_instavel | patrulheiro (maior_perdicao) · menor_forca | — | — |
+| 24800 | Siobhan Riley | monstro | Serviçal O'Bannion | 2+1 | 1/1 | Sim | 2 | rua_mais_proxima_lider | cacador · maior_influencia | elite | sofrer_horror |
+| 24900 | Massa Ondulante | monstro | Cria Disforme | 2+0 | 1/2 | Sim | 2 | maior_perdicao | patrulheiro (maior_perdicao) · menor_observacao | — | descartar_concentracao |
+| 91100 | Titã Sanguinário | monstro | Gug | 4+0 | 2/1 | Sim | 2 | rua_mais_proxima_presa | cacador · menor_observacao | enorme | — |
+| 91200 | Ínfero Enlouquecido | monstro | Lívido | 3+0 | 2/1 | Sim | 2 | maior_perdicao | patrulheiro (maior_perdicao) · menor_determinacao | alimentar_se | — |
+| 91300 | Cão Perseguidor | monstro | Cão de Tíndalos | 3+0 | 1/2 | Sim | * | espaco_instavel | cacador · maior_forca | retaliar | — |
+| 91400 | Glutão Gigante | monstro | Gug | 2+1 | 2/2 | Sim | 2 | espaco_instavel | patrulheiro (maior_perdicao) · menor_forca | elite, enorme | sofrer_horror |
+| 91500 | Assombro Cacofônico | monstro | Espírito Atormentado | 2+0 | 0/2 | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | elusivo, encoberto | pagar_perdicao_derrotar |
+| 91600 | Assombro Berrante | monstro | Espírito Atormentado | 2+0 | 0/2 | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | elusivo, encoberto | perdicao_ou_maldicao |
+| 91700 | Assombro Lamentador | aliado_monstro | Espírito Atormentado | San 2 | — | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | elusivo, encoberto | converter_em_aliado; remover_perdicao |
+| 91800 | Guardião da Loja | monstro | Humano da Loja | 2+0 | 1/1 | Não | 2 | espaco_instavel | patrulheiro (maior_perdicao) · mais_feiticos | retaliar | receber_condicao |
+| 91900 | Profeta da Loja | monstro | Humano da Loja | 2+0 | 1/2 | Sim | 2 | rua_mais_proxima_lider | espreitador · perdicao_espaco_instavel | — | colocar_perdicao |
+| 92000 | Ameaça Corpulenta | monstro | Gug | 3+0 | 1/1 | Sim | 0 | rua_mais_proxima_lider | espreitador · mais_proximo · mais_proximo_horror | — | condicao_ou_dano |
+| 92100 | Espectro Destruidor | monstro | Espírito Raivoso | 1+1 | 1/2 | Sim | 2 | maior_perdicao | patrulheiro (espaco_instavel) · menor_determinacao | elite, encoberto | auto_dano; auto_dano |
+| 92200 | Espectro da Confusão | monstro | Espírito Raivoso | 2+0 | 0/1 | Sim | 2 | maior_perdicao | patrulheiro (espaco_instavel) · menor_determinacao | encoberto | expulsar_para_instavel |
+| 92300 | Espectro Dominador | condicao_monstro | Espírito Raivoso | San 0 | — | Não | 2 | maior_perdicao | patrulheiro (espaco_instavel) · menor_determinacao | encoberto | converter_em_condicao; colocar_perdicao; descartar_com_custo |
+| 92400 | Aparição Sanguínea | monstro | Espírito Hostil | 2+0 | 1/1 | Sim | 2 | rua_mais_proxima_lider | cacador · menor_conhecimento | encoberto | condicao_ou_perdicao |
+| 92500 | Aparição Vomitadora | monstro | Espírito Hostil | 3+0 | 1/2 | Sim | 2 | rua_mais_proxima_lider | cacador · menor_conhecimento | encoberto, retaliar | — |
+| 92600 | Canibal com Garras | monstro | Lívido | 2+0 | 1/1 | Sim | 2 | maior_perdicao | cacador · menor_influencia | — | sofrer_horror |
+| 92700 | Ferino Escavador | monstro | Aberração | 3+0 | 2/1 | Sim | 0 | espaco_instavel | espreitador · vizinhanca_dano | — | desengajar_e_mover |
+| 92800 | Sentinela do Crepúsculo | monstro | Humano da Loja | 1+0 | 0/1 | Sim | 2 | espaco_instavel | espreitador · mais_proximo · mais_proximo_atrasado | elusivo | sofrer_horror |
+| 950100 | Sonâmbulo Maldito | monstro | Humano Sonhador | 2+0 | 0/2 | Não | 0 | espaco_instavel | espreitador · perdicao_este_espaco | — | teste_maldicao |
+| 950200 | Orador de R'lyeh | monstro | Prole Estelar | 4+1 | 2/2 | Sim | 0 | maior_perdicao | espreitador · lider_compra_mito | elite, enorme | — |
+| 950300 | Salivante Cruel | monstro | Fera-Lunar | 4+0 | 1/2 | Sim | 0 | espaco_instavel | espreitador · mover_perdicao_para_cenario | retaliar | — |
+| 950400 | Declan Pearce | monstro | Cultista Humano | 3+0 | 1/1 | Não | * | espaco_instavel | patrulheiro (espaco_instavel) | elusivo | desengajar_salvo_concentracao |
+| 950500 | Sombra do Temor | monstro | Servo de Shantak | 2+1 | 1/2 | Sim | 2 | espaco_instavel | cacador · maior_conhecimento | elite, enorme, perseguidor | — |
+| 950600 | Sonhador Furioso | monstro | Humano Sonhador | 2+0 | 1/0 | Não | 1 | maior_perdicao | cacador · menor_determinacao | — | sofrer_horror |
+| 950700 | Híbrido em Transe | monstro | Abissal Sonhador | 2+0 | 1/1 | Sim | 0 | espaco_instavel | espreitador · perdicao_espaco_instavel | — | mover_perdicao_para_cenario |
+| 950800 | Mestre dos Banquetes | monstro | Fera-Lunar | 2+1 | 2/2 | Sim | 2 | maior_perdicao | cacador · mais_aliados | alimentar_se, elite | — |
+| 950900 | Caçador Frenético | monstro | Abissal | 3+0 | 2/1 | Sim | 2 | espaco_instavel | cacador · maior_dano | implacavel, incansavel | — |
+| 951000 | Fera Guardiã | monstro | Servo de Shantak | 2+1 | 2/1 | Sim | 3 | maior_perdicao | patrulheiro (espaco_instavel) · maior_forca | elite, enorme, retaliar | — |
+| 951100 | Byakhee Planador | monstro | Byakhee | 3+0 | 2/1 | Sim | 2 | maior_perdicao | espreitador · perdicao_este_espaco | perseguidor | — |
+| 951200 | Aprisionado no Gelo | monstro | Servo Humano | 2+0 | 2/0 | Sim | 0 | rua_mais_proxima_lider | espreitador · cada_investigador_dano | — | recompensa_carta |
+| 951300 | Lorde Pálido | monstro | Fera-Lunar | 4+0 | 1/1 | Sim | 0 | rua_mais_proxima_lider | espreitador · perdicao_espaco_instavel | elusivo | colocar_perdicao |
+| 951400 | Capturador Vagante | monstro | Cultista Humano | 1+0 | 1/0 | Não | 2 | rua_mais_proxima_presa | cacador · menor_influencia | implacavel, incansavel | ficar_atrasado |
+| 951500 | Carniceiro Mergulhante | monstro | Byakhee | 3+0 | 1/1 | Sim | 2 | espaco_instavel | patrulheiro (maior_perdicao) · menor_forca | — | arrastar_para_maior_perdicao |
+| 951600 | Andarilho Aterrorizado | monstro | Humano Sonhador | 1+0 | 1/1 | Não | 2 | rua_mais_proxima_lider | cacador · menor_determinacao | — | teste_engajar |
+| 951700 | Simon Carter | monstro | Humano da Loja | 2+1 | 1/1 | Não | 0 | rua_mais_proxima_lider | espreitador · perdicao_adjacente_mais_perdicao | elite | — |
+| 951800 | Brutamontes da Praia | monstro | Abissal | 4+0 | 2/1 | Sim | 2 | espaco_instavel | cacador · maior_determinacao | — | — |
+| 951900 | Cantor Marinho | monstro | Abissal | 3+0 | 1/2 | Sim | 0 | maior_perdicao | espreitador · mover_perdicao_para_cenario | — | — |
+| 952000 | Ruth Turner | monstro | Cultista Humano | 3+0 | 1/0 | Não | 0 | especifico_cenario | espreitador · perdicao_espaco_fixo | elusivo | derrotar_monstro |
+| 952100 | Titã Destruidor | monstro | Abissal | 2+1 | 2/2 | Sim | 2 | espaco_instavel | patrulheiro (espaco_instavel) | elite, enorme | — |
+| 952200 | Drew, o Homem-Lobo | monstro | Cultista Humano | 3+0 | 2/0 | Não | 2 | especifico_cenario | cacador · menor_forca | alimentar_se | — |
+| 952300 | Tíndalos Alfa | monstro | Cão de Tíndalos | 2+1 | 2/2 | Sim | * | maior_perdicao | cacador · maior_observacao | elite | — |
+| 952400 | Byakhee Ágil | monstro | Byakhee | 3+0 | 1/1 | Sim | 3 | maior_perdicao | cacador · menor_observacao | — | recompensa_movimento |
+| 952500 | Predador Voraz | monstro | Cão de Tíndalos | 3+0 | 1/1 | Sim | * | espaco_instavel | cacador · menor_determinacao | — | — |
+| 952600 | Servo Lupino | monstro | Servo | 4+0 | 2/1 | Sim | 2 | rua_mais_proxima_presa | cacador · menor_determinacao | — | bonus_evasao_espolio |
+| 952700 | Guardião de R'lyeh | monstro | Prole Estelar | 4+1 | 3/2 | Sim | 1 | maior_perdicao | patrulheiro (maior_perdicao) | elite, enorme | — |
+| 952800 | Demônio Onirodínico | monstro | Ghoul | 4+0 | 2/2 | Sim | 2 | rua_mais_proxima_presa | cacador · menor_determinacao | alimentar_se | — |
+| 952900 | Sumo Sacerdote | monstro | Cultista Humano | 2+0 | 1/0 | Não | 0 | maior_perdicao | espreitador · perdicao_este_espaco | — | recompensa_carta |
+| 953000 | Cão Uivador | monstro | Cão de Tíndalos | 4+0 | 2/1 | Sim | * | maior_perdicao | cacador · mais_espolios | — | — |
+| 953100 | Caçador Mascarado | monstro | Cultista Humano | 2+1 | 2/1 | Não | 2 | especifico_cenario | cacador · mais_pistas | elite | — |
+| 953200 | Os Mascarados | monstro | Cultista Humano | 2+1 | 0/1 | Não | 0 | maior_perdicao | espreitador · perdicao_este_espaco | elite | dano_ou_perdicao |
+| 953300 | Rouba-Cadáver | monstro | Aberração | 2+1 | 2/2 | Sim | 0 | maior_perdicao | espreitador · mover_perdicao_para_cenario | elite | — |
+| 953400 | Ghoul Sacerdote | monstro | Ghoul Cultista | 4+0 | 2/1 | Sim | 0 | maior_perdicao | espreitador · cada_investigador_dano | — | recompensa_carta |
+| 953500 | Herman Collins | monstro | Cultista Humano | 3+0 | 1/1 | Não | 0 | especifico_cenario | espreitador · cada_investigador_descarta_concentracao | — | pagar_concentracao_derrotar |
+| 953600 | Observador Sem Olhos | monstro | Noctétrico | 3+0 | 0/1 | Sim | 2 | espaco_instavel | cacador · menor_influencia | observador | — |
+| 953700 | Ave Servil | monstro | Servo | 3+0 | 1/2 | Sim | 3 | maior_perdicao | cacador · mais_pistas | — | — |
+| 953800 | Billy Cooper | monstro | Cultista Humano | 3+0 | 2/0 | Não | 0 | especifico_cenario | espreitador · perdicao_espaco_fixo | — | derrotar_monstro |
+| 953900 | Alma Hill | monstro | Cultista Humano | 3+0 | 0/2 | Não | 0 | especifico_cenario | espreitador · lider_compra_mito | elusivo | teste_derrota_mito |
+| 954000 | Ghoul Rastejante | monstro | Ghoul | 3+0 | 2/1 | Sim | 2 | espaco_instavel | patrulheiro (espaco_instavel) · maior_conhecimento | — | — |
+| 954100 | Serviçal do Abismo | monstro | Noctétrico | 4+0 | 1/2 | Sim | 2 | rua_mais_proxima_presa | cacador · mais_pistas | — | arrastar_para_instavel |
+| 954200 | Noitibó | monstro | Fera | 1+0 | 0/0 | Não | 1 | espaco_instavel | cacador · mais_proximo | observador | penalidade_dados |
+| 954300 | Glutão Perverso | monstro | Ghoul | 2+0 | 1/1 | Sim | 2 | espaco_instavel | patrulheiro (maior_perdicao) · menor_determinacao | — | — |
+| 954400 | Serva Corpulenta | monstro | Servo Humano | 2+0 | 1/1 | Sim | 2 | rua_mais_proxima_presa | cacador · maior_observacao | — | maldicao_ou_espolio |
+| 954500 | Ritualista do Oculto | monstro | Cultista Humano | 1+0 | 0/1 | Não | 0 | rua_mais_proxima_lider | espreitador · perdicao_adjacente | elusivo | — |
+| 954600 | Executor da Loja | monstro | Humano da Loja | 1+0 | 2/0 | Não | 2 | espaco_instavel | cacador · maior_conhecimento | — | sofrer_horror |
+| 954700 | Perseguidor Encapuzado | monstro | Cultista Humano | 1+0 | 1/0 | Não | 2 | maior_perdicao | cacador · menor_forca | — | — |
+| 954800 | Ghoul Acólito | monstro | Ghoul Cultista | 2+0 | 1/1 | Sim | 0 | espaco_instavel | espreitador · perdicao_espaco_instavel | — | mover_para_instavel |
+| 954900 | Capanga Híbrido | monstro | Abissal Humano | 1+0 | 1/0 | Não | 2 | espaco_instavel | patrulheiro (maior_perdicao) · menor_observacao | — | sofrer_horror |
+| 955000 | Rebento do Oceano | monstro | Abissal | 2+0 | 1/1 | Sim | 2 | maior_perdicao | patrulheiro (maior_perdicao) · menor_influencia | — | — |
+| 955100 | Indivíduo de Túnica | monstro | Cultista Humano | 1+0 | 1/0 | Não | 2 | espaco_instavel | patrulheiro (espaco_instavel) · maior_influencia | — | — |
+| 955200 | Predador das Águas Rasas | monstro | Abissal | 3+0 | 1/1 | Sim | 2 | rua_mais_proxima_presa | cacador · maior_observacao | — | — |
+| 955300 | Tocado pelo Vazio | monstro | Servo Humano | 2+0 | 0/2 | Sim | 0 | rua_mais_proxima_lider | espreitador · cada_investigador_horror | — | recompensa_carta |
+| 955400 | Suplicante Crepuscular | monstro | Humano da Loja | 1+0 | 0/2 | Não | 0 | maior_perdicao | espreitador · perdicao_este_espaco | elusivo | — |
+| 955500 | Serviçal Alterado | monstro | Servo Humano | 2+0 | 1/1 | Sim | 2 | espaco_instavel | patrulheiro (espaco_instavel) · mais_pistas | — | — |
+| 955600 | Fera Alterada | monstro | Aberração | 1+0 | 1/1 | Sim | 2 | maior_perdicao | patrulheiro (maior_perdicao) · menor_determinacao | — | descartar_concentracao |
+| 955700 | Devorador de Carne | monstro | Ghoul | 2+0 | 1/1 | Sim | 2 | espaco_instavel | cacador · maior_forca | — | — |
+| 955800 | Espreitador do Rio | monstro | Abissal | 3+0 | 1/2 | Sim | 0 | rua_mais_proxima_lider | espreitador · cada_investigador_horror | — | — |
+| 955900 | Lealista da Loja | monstro | Humano da Loja | 1+0 | 1/1 | Não | 2 | maior_perdicao | patrulheiro (maior_perdicao) · mais_feiticos | — | colocar_perdicao |
+
+#### Condições · 22 cartas
+
+| CardID | Nome | Grupo | Lado inicial | Oculta | Face | Back |
+|---|---|---|---|---|---|---|
+| 27500 | Procurado (Espancado) | procurado | Back | Sim | Espancado (imediato) | Procurado (condicao) |
+| 27600 | Procurado (Detido) | procurado | Back | Sim | Detido (imediato) | Procurado (condicao) |
+| 27700 | Procurado (Desarmado) | procurado | Back | Sim | Desarmado (imediato) | Procurado (condicao) |
+| 27800 | Procurado (Assustado) | procurado | Back | Sim | Assustado (persistente) | Procurado (condicao) |
+| 27900 | Procurado (Abalado) | procurado | Back | Sim | Abalado (imediato) | Procurado (condicao) |
+| 28000 | Procurado (Perseguidor Vingativo) | procurado | Back | Sim | Perseguidor Vingativo (monstro_condicao) | Procurado (condicao) |
+| 51800 | Espectro Tétrico | pacto_obscuro | Back | Sim | Espectro Tétrico (monstro_condicao) | Pacto Obscuro (condicao) |
+| 51900 | Praga Virulenta | pacto_obscuro | Back | Sim | Praga Virulenta (divida) | Pacto Obscuro (condicao) |
+| 62100 | Maculado (Impulsos Sombrios) | maculado | Back | Sim | Maculado — Impulsos Sombrios (teste_faixas) | Maculado (condicao) |
+| 62101 | Maculado (Má Sorte) | maculado | Back | Sim | Maculado — Má Sorte (teste_faixas) | Maculado (condicao) |
+| 62102 | Maculado (Feridas Sob a Pele) | maculado | Back | Sim | Maculado — Feridas Sob a Pele (teste_faixas) | Maculado (condicao) |
+| 62103 | Maculado (Vozes Tentadoras) | maculado | Back | Sim | Maculado — Vozes Tentadoras (teste_faixas) | Maculado (condicao) |
+| 62104 | Maculado (Chamado na Escuridão) | maculado | Back | Sim | Maculado — Chamado na Escuridão (teste_faixas) | Maculado (condicao) |
+| 62105 | Maculado (Memória em Falha) | maculado | Back | Sim | Maculado — Memória em Falha (teste_faixas) | Maculado (condicao) |
+| 103200 | Motivado / Fatigado | motivacao_fadiga | Face | Não | Motivado (condicao) | Fatigado (condicao) |
+| 589700 | Abençoado / Amaldiçoado | bencao_maldicao | Face | Não | Amaldiçoado (condicao) | Abençoado (condicao) |
+| 589801 | O Ocaso do Mundo | pacto_obscuro | Back | Sim | O Ocaso do Mundo (divida) | Pacto Obscuro (condicao) |
+| 589802 | Pacto de Sacrifício | pacto_obscuro | Back | Sim | Pacto de Sacrifício (divida) | Pacto Obscuro (condicao) |
+| 589803 | O Preço Máximo | pacto_obscuro | Back | Sim | O Preço Máximo (divida) | Pacto Obscuro (condicao) |
+| 589804 | Uma Aliança Maligna | pacto_obscuro | Back | Sim | Uma Aliança Maligna (divida) | Pacto Obscuro (condicao) |
+| 589805 | Destino Sombrio | pacto_obscuro | Back | Sim | Destino Sombrio (divida) | Pacto Obscuro (condicao) |
+| 589806 | Conhecimento Proibido | pacto_obscuro | Back | Sim | Conhecimento Proibido (divida) | Pacto Obscuro (condicao) |
+
+#### Manchetes · 47 cartas
+
+| CardID | Nome | Baralho | Categoria | Rumor | Aviso |
+|---|---|---|---|---|---|
+| 41500 | Gangues de rua chegam em Arkham | Manchetes (CdN) | teste_faixas | Não | Teste Força (0: Procurado; 1–2: Procurado + item comum; 3+: item comum). |
+| 41600 | Todos os caminhos levam a Arkham! | Manchetes (CdN) | teste_faixas | Não | Teste Observação (0: instável; 1–2: instável + pista; 3+: pista). |
+| 41700 | Luzes estranhas em noites estranhas | Manchetes (CdN) | teste_faixas | Não | Teste Conhecimento (0: 2 horrores; 1–2: 2 horrores + feitiço; 3+: feitiço). |
+| 41800 | Policial detecta atos covardes | Manchetes (CdN) | condicional | Não | Se houver 1 ou mais pistas em sua vizinhança, torne-se PROCURADO. |
+| 41900 | Convergência planetária próxima | Manchetes (CdN) | imediato | Não | Pegue e resolva 2 fichas adicionais do repositório do mito. |
+| 42000 | Algo podre em Arkham | Manchetes (CdN) | rumor | Sim | Rumor — Algo Podre em Arkham: no Acerto, aparece 1 monstro (1 dano + 1 horror cancela). |
+| 42100 | Ações gaguejam e os bancos murmuram | Manchetes (CdN) | rumor | Sim | Rumor — Ações Gaguejam: descarte o item de maior valor na vitrine; tamanho da vitrine reduzido em 1. |
+| 59600 | O clima continua mais para o ensolarado | Manchetes (SOT) | condicional | Não | Se não houver perdição no seu espaço, fique atrasado. |
+| 59700 | O eclipse lunar se aproxima | Manchetes (SOT) | escolha_ou_custo | Não | Fique MACULADO, a menos que descarte 1 feitiço. |
+| 59800 | Gado intimidado pelos coiotes | Manchetes (SOT) | teste_faixas | Não | Teste Determinação (0: Maculado; 1–2: Maculado + até 2 concentrações; 3+: até 2 concentrações). |
+| 59900 | Varíola paralisa porto | Manchetes (SOT) | rumor | Sim | Rumor — Varíola Paralisa Porto: vida máxima de todos reduzida em 1 (no Acerto, 3 danos descartam). |
+| 75100 | Briga de felinos ferais em Monte French | Manchetes (SdO) | condicional | Não | Se houver algum monstro em sua vizinhança, fique FATIGADO. |
+| 75200 | Líder da comunidade pede compaixão | Manchetes (SdO) | teste_simples | Não | Teste Determinação: sucesso fica MOTIVADO; falha fica FATIGADO. |
+| 75300 | Falecidos, mas não esquecidos | Manchetes (SdO) | teste_faixas | Não | Teste Determinação (0: 2 horrores; 1–2: 2 horrores + Motivado; 3+: Motivado). |
+| 75400 | Discussão acalorada sobre carcaça | Manchetes (SdO) | escolha_ou_custo | Não | Faça aparecer 1 monstro não humano, a menos que descarte 1 ficha de concentração. |
+| 589900 | Mágico faz desaparecer coelho, e a si mesmo | Manchetes | imediato | Não | Desengaje de todos os monstros (sem exauri-los) e mova-se para o espaço instável. |
+| 589901 | Problemas no simpósio | Manchetes | condicional | Não | Se você tiver 1 ou mais pistas, fique AMALDIÇOADO. |
+| 589902 | Só podemos culpar a nós mesmos | Manchetes | escolha_ou_custo | Não | Coloque 2 perdições no seu espaço (ou vizinhança adjacente se estiver em rua), a menos que receba um PACTO OBSCURO. |
+| 589903 | O assim chamado faraó palestra em Cambridge | Manchetes | escolha_ou_custo | Não | Sofra 3 danos e 3 horrores, a menos que receba um PACTO OBSCURO. |
+| 589904 | Cai o pano para Arkham | Manchetes | escolha_ou_custo | Não | Sofra 3 horrores, a menos que coloque 2 perdições no seu espaço (ou vizinhança adjacente). |
+| 589905 | Preso justiceiro da Zona Norte | Manchetes | escolha_ou_custo | Não | Escolha: sofra 2 danos e 2 horrores OU fique AMALDIÇOADO. |
+| 589906 | Lua cheia ligada a comportamento aberrante | Manchetes | rumor | Sim | Rumor — Lua Cheia: no Acerto, todos testam Determinação (falha: 2 horrores) e 1 pista pode descartar o rumor. |
+| 589907 | Greve dos caminhoneiros gera escassez | Manchetes | rumor | Sim | Rumor — Greve dos Caminhoneiros: itens na vitrine custam +$2 (teste Influência −1 antes de comprar para ignorar na rodada). |
+| 589908 | Para que continuar? | Manchetes | imediato | Não | Role 1 dado (não é um teste) e divida o resultado entre dano e horror. |
+| 589909 | Cientistas perplexos com as estrelas | Manchetes | por_cada_possuido | Não | Para cada feitiço que você tiver, sofra 1 horror, a menos que descarte o feitiço. |
+| 589910 | Cometa inesperado se aproxima | Manchetes | rumor | Sim | Rumor — Cometa Inesperado: no Acerto, gaste 1 pista para descartar ou +1 perdição na carta (com 3, explosão de portais). |
+| 589911 | Astrônomos frenéticos com alinhamento estelar | Manchetes | rumor | Sim | Rumor — Astrônomos Frenéticos: no Acerto, todos testam Determinação (falha: +1 perdição) e 1 pista pode descartar o rumor. |
+| 589912 | Arrombamento na Sociedade Histórica | Manchetes | escolha_ou_custo | Não | Sofra 2 danos e 2 horrores, a menos que coloque 1 perdição no seu espaço (ou vizinhança adjacente). |
+| 589913 | Onirólogo encontrado morto | Manchetes | teste_evitar | Não | Teste Determinação. Sofra 3 horrores; evite 1 horror para cada sucesso. |
+| 589914 | Surto de ataques de animais selvagens | Manchetes | imediato | Não | Escolha 1 monstro não épico em qualquer espaço: sofra dano igual à vida restante dele e derrote-o. |
+| 589915 | Polícia: faça o seu trabalho | Manchetes | contagem | Não | Para cada pista na sua vizinhança, sofra 1 dano ou 1 horror. |
+| 589916 | Manicômio superlotado | Manchetes | contagem | Não | Sofra 1 horror para cada perdição no seu espaço. |
+| 589917 | Avistamentos inexplicáveis perto do rio | Manchetes | contagem | Não | Sofra 1 dano para cada perdição no seu espaço. |
+| 589918 | Desfile espontâneo bloqueia a Rua Principal | Manchetes | contagem | Não | Sofra 1 horror para cada monstro na sua vizinhança. |
+| 589919 | Pegadas estranhas encontradas | Manchetes | teste_faixas | Não | Teste Determinação (0: monstro instável; 1–2: espólio + monstro; 3+: espólio). |
+| 589920 | Toque de recolher estabelecido | Manchetes | contagem | Não | Sofra 1 dano para cada monstro na sua vizinhança. |
+| 589921 | Mistério do homem mascarado | Manchetes | imediato | Não | Escolha outro investigador em qualquer espaço e faça aparecer 1 monstro lá. |
+| 589922 | Atividade ocultista ameaça cidade | Manchetes | escolha_ou_custo | Não | Escolha: coloque 1 perdição no seu espaço (ou vizinhança adjacente) OU faça aparecer 1 monstro no seu espaço. |
+| 589923 | Ladrões de bolsa perseguidos | Manchetes | escolha_ou_custo | Não | Sofra 2 de dano, a menos que descarte 1 item. |
+| 589924 | Presos arrombadores da cidade grande? | Manchetes | por_cada_possuido | Não | Para cada item que você tiver, sofra 1 dano, a menos que descarte o item. |
+| 589925 | Livros banidos em circulação | Manchetes | por_cada_possuido | Não | Para cada pista que você tiver, sofra 1 horror, a menos que descarte a pista. |
+| 589926 | Terrores noturnos aterrorizam à noite | Manchetes | teste_evitar | Não | Teste Determinação. Sofra 3 de dano; evite 1 dano para cada sucesso. |
+| 589927 | Cidadãos consternados se reúnem | Manchetes | teste_faixas | Não | Teste Influência (0: perdição; 1–2: aliado + perdição; 3+: aliado). |
+| 589928 | Líderes da igreja abençoam cidade | Manchetes | teste_faixas | Não | Teste Determinação (0: monstro; 1–2: Abençoado + monstro; 3+: Abençoado). |
+| 589929 | Fraudulência mística | Manchetes | teste_simples | Não | Teste Determinação −1; se falhar, coloque 1 perdição no seu espaço (ou vizinhança adjacente). |
+| 589930 | Mistério no Museu do Miskatonic | Manchetes | teste_faixas | Não | Teste Determinação (0: Amaldiçoado; 1–2: curiosidade + Amaldiçoado; 3+: curiosidade). |
+| 589931 | Tesouro “amaldiçoado” traz dinheiro e problemas | Manchetes | teste_faixas | Não | Teste Determinação (0: Amaldiçoado; 1–2: $3 + Amaldiçoado; 3+: $3). |
+
+#### Cenários · 13 cenários e 24 fichas
+
+| Chave Lua | Cenário | Fichas (CardIDs) | Espaço inicial | Códice inicial | Eventos iniciais / separados |
+|---|---|---|---|---|---|
+| approach_of_azathoth | Azathoth se Aproxima | 40403, 588503, 594703 | Estação Ferroviária | #2, #3 | 24 / 0 |
+| bound_to_serve | Obrigados a Servir | 93200 | A Casa da Bruxa | #2, #121 | 24 / 0 |
+| dead_cry_out | O Lamento dos Mortos | 560000, 560100 | Estação Ferroviária | #1, #135, #136, #137 | 28 / 0 |
+| dreams_of_rlyeh | Sonhos de R'lyeh | 59200 | Hospital de Sta. Maria | #1, #106, #107 | 16 / 16 |
+| echoes_of_the_deep | Ecos das Profundezas | 40400, 589500, 594400 | Observatório | #2, #29, #30 | 24 / 0 |
+| feast_for_umordhoth | Banquete para Umôrdhoth | 40401, 589601, 594501 | Armazém | #1, #10, #11 | 24 / 0 |
+| ithaquas_children | Filhos de Ithaqua | 59300 | Lanchonete da Velma | #61, #91 | 24 / 0 |
+| key_and_the_gate | A Chave e o Portal | 563100, 563200, 991400 | Loja do Crepúsculo Prateado | #2, #150, #151 | 24 / 4 |
+| shots_in_the_dark | Tiros na Escuridão | 27300 | Delegacia de Polícia | #1, #41, #42, #43 | 24 / 0 |
+| silence_of_tsathoggua | O Silêncio de Tsathoggua | 27400 | Biblioteca Orne | #2, #53, #54 | 24 / 0 |
+| the_pale_lantern | A Lanterna Fria | 59400 | Docas do Rio | #2, #76, #87 | 24 / 0 |
+| tyrants_of_ruin | Tiranos da Ruína | 59500 | Hospedaria Gilman | #61, #62, #63 | 24 / 0 |
+| veil_of_twilight | Véu do Crepúsculo | 40402, 588602, 594602 | Pensão da Ma | #2, #20, #21 | 24 / 0 |
+
+### Automação Universal do Bloco 2 · Encontros (270), Eventos (328), Anomalias (74) e Terrores (24) — 696 cartas / 2.088 seções
+
+- **Cobertura universal concluída**: com o Bloco 2, todos os **1.352 / 1.352** CardIDs do acervo estão cobertos em lógica universal dual-runtime (Códice `165` + Habilidades `306` + Bloco 1 `185` + Bloco 2 `696`).
+- **Contrato anti-spoiler estrito (Regra 443.10)**: o estágio de abertura (`abrir_encontro` em Lua / `abrirEncontro` em JS) devolve apenas a situação segura, os `passos_iniciais` e a `interacao` esperada (`teste`, `custo_opcional`, `alternativa_teste_ou_custo`, `escolha_opcoes`, `escolha_interna` ou `nenhuma`), **sem nunca expor** `desfechos`, `sucesso`, `falha`, `se_pagar`, `se_recusar` ou `sempre_depois`.
+- **Resolução pós-confirmação**: `resolver_encontro` / `resolverEncontro` revela exclusivamente o ramo disparado após o jogador confirmar a escolha (`escolha`, `opcao`), o pagamento (`pagou`) ou o resultado do teste (`passou` / `sucessos`), incluindo escalonamento `por_sucesso` e cláusulas `sempre_depois`. Em JS, `narracaoEncontro` separa `texto_seguro` (pré-confirmação) de `texto_integral` (pós-confirmação).
+- **Visão de bot/servidor**: `encontro_bot` / `encontroBot` fornece a árvore estruturada completa (abertura + todos os desfechos) separada da visão de jogador, destinada ao bot e à indexação interna.
+- **Prioridade de detecção de baralho (`detectar_baralho` / `detectarBaralhoEncontro`)**:
+  1. Se engajado a monstro (`engajado_monstro=true`), não resolve encontro (`bloqueio="engajado_a_monstro"`).
+  2. Em vizinhança ou mistério com carta(s) de terror anexada(s) e ainda sem encontro de terror na rodada (`ja_resolveu_terror_rodada=false`), exige primeiro `encontro_obrigatorio_antes` no baralho `terror` (máximo 1 por rodada).
+  3. Em vizinhança ou mistério com ficha de anomalia (`tem_anomalia=true`), substitui o baralho principal por `anomalia` (faixa conforme `perdicao_no_espaco`).
+  4. Caso contrário, indica o baralho da vizinhança, mistério (`escolha`), rua (`As Ruas` normalizando `Rua Residencial N`, `Rua com Ponte N`, `Rua Arborizada N`), rota de viagem (`Rotas de Viagem`) ou umbral (`Umbrais`), sinalizando `pode_ser_evento` quando há pistas em vizinhança/mistério e preservando `habilidades_alternativas` (`Encontro:`).
+
+#### Resumo do Bloco 2 por Tipo e Modo
+
+| Tipo | Cartas | Seções | Modo principal | Retorno da carta | Observações |
+|---|---:|---:|---|---|---|
+| terror | 24 | 72 | terror na vizinhança | fundo_baralho | 2 baralhos (*Cidade Congelada* e *Fartura Frenética*); última faixa aberta (`4+`, `5+`, `6+`). |
+| anomalia | 74 | 222 | perdição no espaço | fundo_baralho | 6 baralhos cobrindo `0` a `3` sem lacunas (inclui *Fissura Temporal*). |
+| encontro | 270 | 810 | espaço (238) / escolha (32) | fundo_baralho | 18 vizinhanças/mistérios, *As Ruas*, *Rotas de Viagem* e *Umbrais*. |
+| evento | 328 | 984 | espaço (324) / escolha (4) | descarte_eventos | 13 cenários (inclui *A Inominável* e *A Casa da Bruxa* em modo `escolha`). |
+
+#### Resumo das Interações e Casos Especiais (2.088 seções)
+
+- `teste`: `1.216` seções (mais `44` `alternativa_teste_ou_custo` e opções com teste em `escolha_interna`, totalizando `1.261` seções com teste; `35200` p3 *A Vedra Botica de Magia* tratada como `concentrar`, não teste).
+- `custo_opcional`: inclui `15` cláusulas `a menos que` (onde `pagou=true` evita a penalidade) e custos de dinheiro, espólio, pista, concentração (`976700` p2), atraso, condição, dano e compra em vitrine.
+- `por_sucesso`: `32300` p2 (*Biblioteca Orne*), `39921` p3 (*Cemitério*), `961300` p1 e `961800` p1 (*Docas do Rio*).
+- `escolha_interna`: `963600` p3 e `963400` p3 (*Estação Ferroviária*) e `964400` p3 (*Arborizada*).
+- `menciona_sanford`: `7` seções marcadas (`40316`, `40317`, `964400`, `967300`, `96100`, `96200`, `98900`).
+- `programas.json` legado preservado intacto (`252` programas e `15` planos de arquivo de #13 a #17).
+
+### Orquestrador Universal de Fluxo · Fase 1 (13 grafos, 4 fases e 3 modos: Manual v1.1 / Semiautomático / Automático Experimental)
+
+- **Camada de orquestração**: conecta os 4 motores universais (Códice `165`, Habilidades `306`, Bloco 1 `185` e Bloco 2 `696`) em 10 funções simétricas com paridade JSON profunda 100% entre `tools/orquestrador.lua` (`tabletop.lua`, `versao=9`, com loaders chunkados para MoonSharp/Lua 5.2) e `server/orchestrator.js`.
+- **Modos de jogo configuráveis**:
+  - `manual` (**Modo Manual — Padrão v1.1**): preserva exatamente o comportamento clássico da Release 1.1, sem disparar códice universal, gatilhos/destaques de habilidades nem movimento automático de monstros.
+  - `semiautomatico` (**Modo Semiautomático — Assistido**): aplica automação universal do códice (13 cenários), gatilhos de habilidades, destaques luminosos nas cartas ativáveis, avisos privados por jogador e encontros anti-spoiler; mantém movimento e ações de monstros manuais.
+  - `automatico` (**Modo Automático — Experimental**): inclui tudo do modo semiautomático e adiciona planejamento automático de fluxo de fases, escolha de presa, movimento por menor rota (BFS), engajamento, ataque e preparação de monstros.
+- **Grafos oficiais dos 13 cenários**: espaços internos conectados dentro de cada vizinhança, conexões numeradas por tipo de rua/portal/caminho e rotas de viagem do mesmo tipo conectadas entre si conforme a regra oficial de movimento de monstros.
+- **Integração de fases e gatilhos**:
+  - Ciclo `acoes` → `monstros` → `encontros` → `mito` → `acoes` (com `virou_rodada`, `reset_usos_rodada` e `reset_terror_rodada`).
+  - `consultar_gatilhos` / `resolver_gatilho` avaliam qualquer janela (incluindo `ao_falhar_teste`, destacando cartas como *Pé de Coelho* `565006` e sinalizando `pausar_para_decisao`).
+  - `planejar_encontro_jogador` preserva estritamente o contrato anti-spoiler antes da confirmação e dispara automaticamente `ao_falhar_teste` caso o teste do encontro falhe.
+  - `processar_ficha_mito` despacha os 8 tipos de ficha (`perdicao`, `pista`, `monstro`, `explosao_portais`, `terror`, `manchete`, `acerto_contas`, `vazio`).
+- **Polimento residual do Bloco 2**: `OPT_COST_SENT_RE` passou a priorizar a última frase mecânica fora de `"se você pode"`, reduzindo seções `custo_opcional` com `se_pagar` vazio de `6` para `0` e com `custos` vazio de `9` para `1` (em `2.088` seções).

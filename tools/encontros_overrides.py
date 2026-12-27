@@ -1,0 +1,420 @@
+"""Aliases canônicos e overrides explícitos para seções idiomáticas do Bloco 2.
+
+Mantém apenas casos genuinamente irregulares onde o parser determinístico
+precisa de especificação manual exata (ex.: `concentrar [Conhecimento]` que
+não é teste, `por_sucesso`, `escolha_interna`, `apostar` e alternativas
+teste-vs-custo com recompensa compartilhada).
+"""
+
+# Mapeia títulos ALL-CAPS / variantes impressas (maiúsculas) para o título
+# exato em `cards` (quando diferente ou com artigo omitido/adicionado).
+SPECIAL_CARD_ALIASES = {
+    'ABENÇOADO': ('condicao', 'Abençoado', 589700),
+    'ABEÇOADO': ('condicao', 'Abençoado', 589700),  # erro tipográfico impresso em 977300 p1
+    'AMALDIÇOADO': ('condicao', 'Amaldiçoado', 589700),
+    'MOTIVADO': ('condicao', 'Motivado', 103200),
+    'FATIGADO': ('condicao', 'Fatigado', 103200),
+    'MACULADO': ('condicao', 'Maculado', None),
+    'PROCURADO': ('condicao', 'Procurado', None),
+    'PACTO OBSCURO': ('condicao', 'Pacto Obscuro', None),
+    'HIEROFANTE': ('especial', 'O Hierofante', 90300),
+    'O HIEROFANTE': ('especial', 'O Hierofante', 90300),
+    'GRIMÓRIO NEGRO': ('especial', 'Grimório Preto', 44800),
+    'NOVAS .45 DE DONOHUE': ('especial', 'Novas .45 de Donohue', 44500),
+    'O CÃO DE CAÇA': ('especial', 'Cão de Caça', 565615),
+    'O GATO PRETO': ('especial', 'Gato Preto', 565625),
+    'O OLHO BOM': ('especial', 'Olho Bom', 62302),
+    'O DIÁRIO DE EBEN HALL': ('especial', 'Diário de Eben Hall', 62301),
+    'A ESTRELA': ('especial', 'A Estrela', 42700),
+}
+
+# Palavras/siglas em caixa alta que são apenas texto narrativo (não cartas/condições).
+IGNORE_ALL_CAPS = {
+    'VIP', 'XVI', 'XVII', 'XIX', "Y'AI'NG'NGAH",
+}
+
+CONDITION_NAMES = {
+    'ABENÇOADO': 'Abençoado',
+    'ABEÇOADO': 'Abençoado',
+    'AMALDIÇOADO': 'Amaldiçoado',
+    'MOTIVADO': 'Motivado',
+    'FATIGADO': 'Fatigado',
+    'MACULADO': 'Maculado',
+    'PROCURADO': 'Procurado',
+    'PACTO OBSCURO': 'Pacto Obscuro',
+}
+
+# Overrides indexados por (tts, position_1_based).
+# Cada entrada define `abertura` e `desfechos` completos (sem `None` nem `float`).
+SECTION_OVERRIDES = {
+    # 35200 p3 — A Vedra Botica de Magia: [Conhecimento] é concentração, NÃO teste!
+    (35200, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'concentrar', 'habilidade': 'Conhecimento', 'quantidade': 1, 'opcional': True},
+                {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': 'feitico', 'quantidade': 3},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'descricao': 'adquirir um dos feitiços revelados pela metade do preço (arredondado para baixo)'}],
+                'prompt': 'Você pode adquirir um dos feitiços revelados pela metade do preço (arredondado para baixo).',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {
+                    'tipo': 'carta',
+                    'acao': 'adquirir_revelada',
+                    'categoria': 'feitico',
+                    'so_um': True,
+                    'metade_preco': True,
+                    'arredondamento': 'baixo',
+                },
+                {'tipo': 'carta', 'acao': 'restante_fundo', 'categoria': 'feitico'},
+            ],
+            'se_recusar': [
+                {'tipo': 'carta', 'acao': 'restante_fundo', 'categoria': 'feitico'},
+            ],
+        },
+    },
+    # 32300 p2 — Biblioteca Orne: teste por sucesso (revela N feitiços)
+    (32300, 2): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'teste',
+                'habilidade': 'Conhecimento',
+                'modificador': 0,
+                'por_sucesso': True,
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': 'feitico', 'quantidade': 1, 'por_sucesso': True},
+                {'tipo': 'carta', 'acao': 'receber_uma_revelada', 'categoria': 'feitico'},
+                {'tipo': 'carta', 'acao': 'restante_fundo', 'categoria': 'feitico'},
+            ],
+            'falha': [],
+        },
+    },
+    # 39921 p3 — Cemitério: pista + teste [Força] ($1 por sucesso)
+    (39921, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'interacao': {
+                'tipo': 'teste',
+                'habilidade': 'Força',
+                'modificador': 0,
+                'por_sucesso': True,
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': 1, 'por_sucesso': True},
+            ],
+            'falha': [],
+        },
+    },
+    # 961300 p1 — Docas do Rio: teste [Força] ($1 por sucesso) + sempre ESTIVADOR
+    (961300, 1): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'teste',
+                'habilidade': 'Força',
+                'modificador': 0,
+                'por_sucesso': True,
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': 1, 'por_sucesso': True},
+            ],
+            'falha': [],
+            'sempre_depois': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'especial', 'nome': 'Estivador', 'card_tts': 43500},
+            ],
+        },
+    },
+    # 961800 p1 — Docas do Rio: teste [Força] ($1 por sucesso) + sempre efeito seguinte
+    (961800, 1): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'teste',
+                'habilidade': 'Força',
+                'modificador': 0,
+                'por_sucesso': True,
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': 1, 'por_sucesso': True},
+            ],
+            'falha': [],
+            'sempre_depois': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'item', 'subtipo': 'comum', 'quantidade': 1},
+            ],
+        },
+    },
+    # 96600 p3 — Criptas de Zin: Teste [Determinação] OU fique FATIGADO -> receba um feitiço
+    (96600, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'alternativa_teste_ou_custo',
+                'habilidade': 'Determinação',
+                'modificador': 0,
+                'custos': [
+                    {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Fatigado', 'card_tts': 103200},
+                ],
+                'prompt': 'Teste [Determinação] ou fique Fatigado.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'feitico', 'quantidade': 1},
+            ],
+            'se_pagar': [
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Fatigado', 'card_tts': 103200},
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'feitico', 'quantidade': 1},
+            ],
+            'falha': [],
+        },
+    },
+    # 963600 p3 — Estação Ferroviária: adquirir item comum da vitrine OU testar [Determinação]
+    (963600, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'escolha_interna',
+                'opcoes': [
+                    {'id': 'a', 'rotulo': 'Adquirir um item comum da vitrine'},
+                    {'id': 'b', 'rotulo': 'Testar [Determinação] para ameaçar Joey, o Rato', 'habilidade': 'Determinação', 'modificador': 0},
+                ],
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'opcoes': {
+                'a': {
+                    'passos': [
+                        {'tipo': 'carta', 'acao': 'comprar', 'categoria': 'item', 'subtipo': 'comum', 'vitrine': True, 'so_um': True},
+                    ],
+                },
+                'b': {
+                    'teste': {'habilidade': 'Determinação', 'modificador': 0},
+                    'sucesso': [
+                        {'tipo': 'carta', 'acao': 'receber', 'categoria': 'item', 'subtipo': 'comum', 'quantidade': 1},
+                    ],
+                    'falha': [],
+                },
+            },
+        },
+    },
+    # 963400 p3 — Estação Ferroviária: aposentar investigador OU receber um aliado
+    (963400, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'escolha_interna',
+                'opcoes': [
+                    {'id': 'a', 'rotulo': 'Aposentar seu investigador e escolher um novo'},
+                    {'id': 'b', 'rotulo': 'Recusar e continuar investigando'},
+                ],
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'opcoes': {
+                'a': {
+                    'passos': [
+                        {'tipo': 'aposentar'},
+                    ],
+                },
+                'b': {
+                    'passos': [
+                        {'tipo': 'carta', 'acao': 'receber', 'categoria': 'aliado', 'quantidade': 1},
+                    ],
+                },
+            },
+        },
+    },
+    # 964900 p3 — La Bella Luna: jogo de azar (2 dados: 7/11 -> +$5; 2/3/12 -> -$3)
+    (964900, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'nenhuma',
+            },
+            'desfecho_oculto': False,
+        },
+        'desfechos': {
+            'imediato': [
+                {'tipo': 'apostar', 'dados': 2, 'vitoria_valores': [7, 11], 'ganho': 5, 'derrota_valores': [2, 3, 12], 'perda': 3},
+            ],
+        },
+    },
+    # 964400 p3 — Arborizada: cesta de frutas ($1 opcional ou amaldiçoado)
+    (964400, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'escolha_interna',
+                'opcoes': [
+                    {'id': 'a', 'rotulo': 'Comer uma fruta e pagar $1'},
+                    {'id': 'b', 'rotulo': 'Comer uma fruta sem pagar'},
+                ],
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'opcoes': {
+                'a': {
+                    'passos': [
+                        {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                        {'tipo': 'recuperar', 'vida': 2, 'sanidade': 0, 'alvo': 'proprio'},
+                    ],
+                },
+                'b': {
+                    'passos': [
+                        {'tipo': 'recuperar', 'vida': 2, 'sanidade': 0, 'alvo': 'proprio'},
+                        {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Amaldiçoado', 'card_tts': 589700},
+                    ],
+                },
+            },
+        },
+    },
+    # 968500 p1 — Terror 0-2: Amaldiçoado a menos que descarte um espólio
+    (968500, 1): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'espolio', 'acao': 'descartar', 'quantidade': 1}],
+                'prompt': 'Descarte um espólio para evitar ficar Amaldiçoado.',
+                'modo_custo': 'a_menos_que',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'espolio', 'acao': 'descartar', 'quantidade': 1},
+            ],
+            'se_recusar': [
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Amaldiçoado', 'card_tts': 589700},
+            ],
+        },
+    },
+    # 968500 p3 — Terror 5+: Mova perdição p/ ficha a menos que receba Pacto Obscuro + sempre descarte 2 terrores
+    (968500, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'condicao', 'acao': 'receber', 'nome': 'Pacto Obscuro'}],
+                'prompt': 'Receba um Pacto Obscuro para evitar mover uma perdição para a ficha do cenário.',
+                'modo_custo': 'a_menos_que',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Pacto Obscuro'},
+            ],
+            'se_recusar': [
+                {'tipo': 'perdicao', 'acao': 'mover', 'quantidade': 1, 'origem': 'espaco', 'destino': 'ficha_cenario'},
+            ],
+            'sempre_depois': [
+                {'tipo': 'terror', 'acao': 'descartar', 'quantidade': 2, 'alvo': 'vizinhanca'},
+            ],
+        },
+    },
+    # 968100 p3 — A Vedra Botica de Magia: Gato Preto + (teste [Conhecimento] OU gaste $2) -> feitiço
+    (968100, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'especial', 'nome': 'Gato Preto', 'card_tts': 565625},
+            ],
+            'interacao': {
+                'tipo': 'alternativa_teste_ou_custo',
+                'habilidade': 'Conhecimento',
+                'modificador': 0,
+                'custos': [
+                    {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2},
+                ],
+                'prompt': 'Teste [Conhecimento] ou gaste $2.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'feitico', 'quantidade': 1},
+            ],
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2},
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'feitico', 'quantidade': 1},
+            ],
+            'falha': [],
+        },
+    },
+    # 977300 p1 — Estrada Rural: mover + ficar atrasado -> Abençoado (typo impresso "ABEÇOADO"), senão monstro
+    (977300, 1): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'mover', 'destino': 'espaco_ou_rota', 'rota': 'estrada_rural', 'quantidade': 1, 'opcional': True},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'atrasado', 'acao': 'ficar'}],
+                'prompt': 'Você pode ficar atrasado para atrair a abominação para longe da cidade.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'atrasado', 'acao': 'ficar'},
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Abençoado', 'card_tts': 589700},
+            ],
+            'se_recusar': [
+                {'tipo': 'monstro', 'acao': 'aparecer', 'quantidade': 1},
+            ],
+        },
+    },
+    # 1708 p2 — Clube do Tique-Taque: teste [Influência] OU gaste $1 -> sanidade + pista
+    (1708, 2): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'alternativa_teste_ou_custo',
+                'habilidade': 'Influência',
+                'modificador': 0,
+                'custos': [
+                    {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                ],
+                'prompt': 'Teste [Influência] ou gaste $1.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [
+                {'tipo': 'recuperar', 'vida': 0, 'sanidade': 3, 'alvo': 'voce_ou_aliado'},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                {'tipo': 'recuperar', 'vida': 0, 'sanidade': 3, 'alvo': 'voce_ou_aliado'},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'falha': [],
+        },
+    },
+}
