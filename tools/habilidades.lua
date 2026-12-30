@@ -110,7 +110,7 @@ local function habNormalizarRecursos(ctx, mapa, ordem)
     local feiticos_pos = r.feiticos_possuidos
     if feiticos_pos == nil then feiticos_pos = habContarTipoImpresso(mapa, ordem, "Feitiço", nil) end
     local aliados_pos = r.aliados_possuidos
-    if aliados_pos == nil then aliados_pos = habContarTipoImpresso(mapa, ordem, "Aliado", nil) end
+    if aliados_pos == nil then aliados_pos = habContarTipoImpresso(mapa, ordem, "Aliad", nil) end -- Aliado ou Aliada (36900)
     local maos_max = r.maos_max
     if maos_max == nil then maos_max = 2 + (tem_peter and 1 or 0) end
     return {

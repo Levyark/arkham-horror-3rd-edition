@@ -105,7 +105,7 @@ function normalizarRecursos(ctx, mapa, ordem) {
     itens_descartaveis: r.itens_descartaveis !== undefined && r.itens_descartaveis !== null ? r.itens_descartaveis : contarTipoImpresso(ordem, 'Item', 992700),
     tomos_possuidos: r.tomos_possuidos !== undefined && r.tomos_possuidos !== null ? r.tomos_possuidos : contarTraco(ordem, 'Tomo'),
     feiticos_possuidos: r.feiticos_possuidos !== undefined && r.feiticos_possuidos !== null ? r.feiticos_possuidos : contarTipoImpresso(ordem, 'Feitiço'),
-    aliados_possuidos: r.aliados_possuidos !== undefined && r.aliados_possuidos !== null ? r.aliados_possuidos : contarTipoImpresso(ordem, 'Aliado'),
+    aliados_possuidos: r.aliados_possuidos !== undefined && r.aliados_possuidos !== null ? r.aliados_possuidos : contarTipoImpresso(ordem, 'Aliad'), // Aliado ou Aliada (36900)
   }
 }
 

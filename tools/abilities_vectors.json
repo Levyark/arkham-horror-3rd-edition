@@ -879,5 +879,18 @@
       "estado": {"vizinhanca": "Centro de Kingsport", "cidade": "Arkham"},
       "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
     }
+  },
+  {
+    "id": "charlie_kane_conta_aliada",
+    "modo": "ativar",
+    "habilidade_id": "705900:forca_tarefa",
+    "expect_ok": true,
+    "expect_ativar_ok": false,
+    "contexto": {
+      "investigador": 705900,
+      "cartas": [36900],
+      "recursos": {"dinheiro": 2, "acoes_restantes": 1},
+      "evento": {"janela": "acao"}
+    }
   }
 ]
