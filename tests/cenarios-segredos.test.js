@@ -189,6 +189,8 @@ test('O Lamento dos Mortos · #135 gira Caminho Oculto, #136 resgata espectadore
     colors.add(tok.secret)
     g.players[0].spot = tok.spot
     g.players[0].used = []
+    // Um monstro enorme volta a engajar após a ação extra (Guia 446.5): evadir antes de cada revelação
+    for (const c of g.table) if (c.zone === 'Mapa' && !c.bystander) c.evaded = [0]
     g = apply(g, 0, { a: 'chapter', step: 'dead140Reveal', id: tok.id })
   }
   assert.ok(!codexNames(g).includes('140'))
@@ -198,6 +200,8 @@ test('O Lamento dos Mortos · #135 gira Caminho Oculto, #136 resgata espectadore
   g = apply(g, 0, { a: 'chapter', step: 'dead137Flip' })
   g.track.Perdição = 9
   g = apply(g, 0, { a: 'chapter', step: 'dead137Spawn138' })
+  // O Gug (#145) que sai causa perdas a quem está no espaço dele, e o dono distribui
+  g = drainQuestions(g)
   assert.ok(codexNames(g).includes('138'))
   const prophet = g.table.find(c => c.zone === 'Mapa' && view(g, 0).table.find(v => v.id === c.id)?.name === '146')
   assert.ok(prophet)

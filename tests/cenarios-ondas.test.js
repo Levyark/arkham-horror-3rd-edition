@@ -323,6 +323,11 @@ test('Filhos de Ithaqua · Wendigo no setup, #92→Inuksuk, #101 vitória e #103
 
   // #92 gasta pistas para causar 2*N dano em Wendigo e derrotá-lo -> concede Inuksuk + sorteia 2 de #93-#95
   g.track.Pistas = 10; g.phase = 0; g.turn = 0; g.players[0].used = []
+  // O instável sorteado pode ser o espaço inicial. Engajado, a ação de #92 é proibida (Guia 401.5)
+  const wendigo = g.table.find(c => c.zone === 'Mapa' && view(g, 0).table.find(v => v.id === c.id)?.name === '104')
+  wendigo.spot = g.players[0].spot; wendigo.engaged = 0; wendigo.exhausted = false
+  assert.throws(() => apply(g, 0, { a: 'chapter', step: 'ithaqua92Strike', clues: 5 }), /Engajado com um monstro/)
+  wendigo.engaged = null; wendigo.exhausted = true
   g = apply(g, 0, { a: 'chapter', step: 'ithaqua92Strike', clues: 5 })
   assert.ok(view(g, 0).table.some(c => c.owner === 0 && /Inuksuk/.test(c.name)))
   const pathCards = [93, 94, 95].filter(n => findCodex(g, n))

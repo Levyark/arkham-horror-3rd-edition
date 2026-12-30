@@ -75,7 +75,7 @@ export function integrate(catalog,cards,decks){
  }
  for(const def of printed.filter(t=>t.tipo_carta==='bem inicial'&&!assets[t.nome])){
   const t=data[def.tts]
-  assets[def.nome]={tts:t.tts,name:def.nome,image:art(t,'Face',true),text:t.sides.Face.text,type:def.atributos.tipo_impresso.split(' —')[0],traits:def.atributos.tracos}
+  assets[def.nome]={tts:t.tts,name:def.nome,image:art(t,'Face',true),text:t.sides.Face.text,type:printedType(def.atributos.tipo_impresso),traits:def.atributos.tracos}
   if(t.tts===993100)assets[def.nome].reverse={name:'Derrotado',type:'Talento',image:art(t,'Back',true),text:t.sides.Back.text}
  }
  assets.Derrotado={...assets['Campeão'].reverse,tts:993100}
@@ -193,11 +193,16 @@ export function integrate(catalog,cards,decks){
  catalog.expansions=true
  return expanded
 }
+// A carta impressa pode flexionar o tipo ("Aliada - Assassina do Sindicato", 36900).
+function printedType(line){
+ const type=line.split(' —')[0]
+ return /^Aliad[oa]\b/.test(type)?'Aliado':type
+}
 export function printedStats(tts){
  const c=skills.cartas[tts],a=c?.atributos
  if(!a)return {}
  const line=a.tipo_impresso||''
- return {tts,type:line.split(' —')[0],hp:a.vida||0,san:a.sanidade||0,hands:a.maos||0,
+ return {tts,type:printedType(line),hp:a.vida||0,san:a.sanidade||0,hands:a.maos||0,
   ...(a.custo_horror?{cost:a.custo_horror}:{}),
   common:line.includes('Comum'),curiosity:line.includes('Curiosidade'),tome:line.includes('Tomo')||(a.tracos||[]).includes('Tomo'),weapon:line.includes('Arma'),price:a.custo||0,
   hint:c.habilidades.map(id=>skills.habilidades[id].aviso).join(' ')}

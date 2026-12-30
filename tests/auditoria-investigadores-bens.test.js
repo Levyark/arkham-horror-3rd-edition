@@ -260,6 +260,23 @@ test('Charlie Kane · Força-Tarefa + Cobrando Favores e Liderança ao perder al
  assert.equal(g.players[0].stats.Sanidade,sanBefore-1)
 })
 
+test('Delilah O’Rourke 36900 · a “Aliada” impressa conta como aliado para Charlie Kane',{skip:!installed},()=>{
+ let g=clearMap(start([['charlie-kane',1]]))
+ g.roll.dice=[5,5,5];g.roll.hits=3
+ g=play(g,'resolve',{},0)
+ g.piles.aliados=['tts-36900',...g.piles.aliados.filter(k=>k!=='tts-36900')]
+ g=play(g,'activate',{id:view(g,0).talents.find(t=>t.op==='recruit').id},0)
+ const delilah=view(g,0).resources.find(r=>r.name.startsWith('Delilah'))
+ assert.equal(delilah?.type,'Aliado')
+ assert.equal(view(g,0).focusLimit,1)
+ const before=g.players[0].stats.Sanidade
+ g=play(g,'injury',{damage:0,horror:delilah.san,source:'Teste'},0)
+ assert.equal(g.question?.type,'harm')
+ g=play(g,'answer',{nonce:g.question.nonce,rows:[{id:delilah.id,damage:0,horror:delilah.san}]},0)
+ assert.ok(!view(g,0).resources.some(r=>r.name.startsWith('Delilah')))
+ assert.equal(g.players[0].stats.Sanidade,before-1)
+})
+
 test('Stella Clark · A Trabalho, Rota de Entregas, Faça Chuva ou Faça Sol e Atraída pelas Brumas',{skip:!installed},()=>{
  let g=clearMap(start(['stella-clark']))
  // A Trabalho no 1º turno permite mover para qualquer espaço aberto

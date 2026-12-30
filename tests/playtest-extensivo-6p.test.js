@@ -528,6 +528,8 @@ test('Bloco C.2 · Cenários Base 6p (Azathoth, Banquete, Véu, Ecos) · códice
     const red = g.tokens.find(t => t.chapter === 4 && t.secret === 'Vermelho')
     g.players[0].spot = blue.spot
     g = apply(g, 0, { a: 'chapter', step: 'reveal', id: blue.id })
+    // Os cultistas de #6 podem empatar entre investigadores do mesmo espaço e pedir a escolha de quem engajam
+    g = drainQuestions(g)
     for (const c of g.table) if (c.zone === 'Mapa' && c.engaged != null) { c.engaged = null; c.exhausted = true }
     // Múltiplos jogadores no epicentro ao revelar vermelho -> recuo individual
     g.players[0].spot = red.spot; g.players[1].spot = red.spot; g.players[0].used = []
