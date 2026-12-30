@@ -150,3 +150,20 @@ test('Desfazer nunca repete uma cena',()=>{
  const g=add(game(),'Faca'),a=view(g,0),b=novoEstado(a,{patch:{...a,lastAction:{code:'undo',i:0,revision:a.revision}}})
  assert.deepEqual(criarGatilhos()(a,b,null,0),[])
 })
+// Itens de expansão: a carta da biblioteca vai direto para a mão.
+const daBiblioteca=(g,tts)=>{for(const l of Object.values(g.piles)){const i=l.indexOf('tts-'+tts);if(i>=0)l.splice(i,1)}
+ g.table.push({id:('ee'+tts).padEnd(20,'0'),key:'tts-'+tts,zone:'Mão',owner:0,side:'front',angle:0,damage:0,horror:0,received:true});return g}
+test('Taco de Beisebol toca a tacada e só racha quando a carta sofre dano',()=>{
+ for(const [rolados,racha] of [[[6,1],1],[[6,5],undefined]]){
+  const gat=criarGatilhos();let g=daBiblioteca(game(),51400);const c=monster(g),taco=view(g,0).resources.find(r=>r.name==='Taco de Beisebol')
+  let s=step(gat,g,'guided',{name:'Atacar',id:c.id,selected:[taco.id]});dados(s.g,rolados);s.g.liveRoll.one=false
+  s=step(gat,s.g,'resolve');assert.equal(s.cenas[0]?.estilo,'taco');assert.equal(s.cenas[0].racha,racha)
+ }
+})
+test('Enciclopédia, Pimenta-do-reino e Elixir de Cura tocam pela oportunidade',()=>{
+ for(const [tts,usa] of [[51500,'enciclopedia'],[51600,'pimenta'],[51700,'elixir']]){
+  const gat=criarGatilhos();let g=daBiblioteca(game(),tts);g.players[0].stats.Vida=2;monster(g).engaged=null
+  const o=view(g,0).opportunities.find(o=>o.key.startsWith(tts+':'));assert.ok(o,usa)
+  assert.equal(step(gat,g,'opportunity',{key:o.key,value:o.options[0][0],expected:g.revision}).cenas[0]?.usa,usa)
+ }
+})

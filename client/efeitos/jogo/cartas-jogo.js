@@ -14,11 +14,11 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),CHAO=.022
 const PESSOA=V(-4.2,CHAO,.1),MONSTRO=V(0,CHAO,-1.72),MONTE=V(4.35,.25,.62),DIREITA=V(.7,CHAO,.62),ESQUERDA=V(-.7,CHAO,.62),OUTRO=V(2.5,CHAO,-1.75)
 const FOV=36
 // Nestas, a ação é em volta da pessoa. A carta fica mais longe dela.
-const PERTO=new Set(['analgesicos','coelho','pagina','pergaminho','tomo','escritura','casaco','coragem','fe','lupa','kit','contos','estatua','roupas','chave','cigarreira','manto','colete','alquimia','relogio','codice','pele','astral','portal','vigor'])
+const PERTO=new Set(['analgesicos','coelho','pagina','pergaminho','tomo','escritura','casaco','coragem','fe','lupa','kit','contos','estatua','roupas','chave','cigarreira','manto','colete','alquimia','relogio','codice','pele','astral','portal','vigor','pedra','verdadeira','mapa','camera','enciclopedia','elixir','mascara','disfarce','sorte','pimenta'])
 const SEM_CARTA=new Set(['golpe','fere','horror','morre','enlouquece'])
 
 export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,doLugar,assenta,acomoda,gira,naTela,daInterface,carregaCarta,medida,rota,ondeFichas,peca,estado,eu,ocupa,semPaineis,ausentes}){
- const gatilhos=criarGatilhos(),vezes=new Map(),cartas={ritmo:1}
+ const gatilhos=criarGatilhos(n=>/^(ruas|rotas_viagem)$/.test(M.spots[n]?.[2]||'')),vezes=new Map(),cartas={ritmo:1}
  const luta=q=>q.luta?1.12:.42
  const imagem=d=>{
   // Uma carta de baralho pede a imagem ao servidor. As da ficha têm arquivo próprio.
@@ -58,7 +58,7 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
 
  // ---------- a cena ----------
  async function encena(d){
-  const {fx,obj,part}=peca(),g=estado(),i=d.outro!=null&&['cura','kit','contos'].includes(d.usa)?d.outro:d.quem,emprestadas=[],viagem=d.usa==='astral'||d.usa==='portal'
+  const {fx,obj,part}=peca(),g=estado(),i=d.outro!=null&&['cura','kit','contos','elixir'].includes(d.usa)?d.outro:d.quem,emprestadas=[],viagem=d.usa==='astral'||d.usa==='portal'
   for(let n=0;n<40&&pessoas.get(i)?.andando;n++)await mov.espera(100)
   if(d.usa==='tempestade'&&vivo(i)?.corpo.dados.especial)return especial(d,vivo(i))
   const q=vivo(i),p=g.players[i],aqui=(q?q.pos.clone():doLugar(p.spot)).setY(0),movidos=[]
@@ -118,16 +118,16 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
 
  async function faz(d,{carta,monstro,vitima,corpo,q,longe,emprestadas}){
   const {fx,cena,comum}=peca(),hp=d.alvo?.monster?.hp||1,golpe={dano:d.dano,mata:d.mata,desgaste:Math.min(1,((d.alvo?.damage||0)+(d.dano||0))/hp)*.95},conta={valores:d.valores,extras:d.extras}
-  const precisa=['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','casaco','colete','amuleto','fe','analgesicos','coragem','pele','manto','fere','horror']
+  const precisa=['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','casaco','colete','amuleto','fe','analgesicos','coragem','pele','manto','fere','horror','mapa','pimenta','mascara','disfarce']
   if(precisa.includes(d.usa)&&!monstro){
    // Sem um monstro à vista, quem ataca é uma sombra sem rosto.
-   if(['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','manto'].includes(d.usa))return
+   if(['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','manto','mapa','pimenta','mascara','disfarce'].includes(d.usa))return
    monstro=new Carta(cena,comum,{frente:null,verso:null});monstro.visivel(false);monstro.poe({pos:MONSTRO,quat:DEITADA});monstro.casa=MONSTRO.clone();peca().cartas.add(monstro);emprestadas.push(monstro)
   }
   switch(d.usa){
    case 'golpe':case 'ataca':
     corpo?.reage('gesto')
-    await fx.atacar(carta,monstro,{estilo:d.estilo||'investida',gasta:d.gasta,...golpe});if(d.mata)await fx.derrotar(monstro)
+    await fx.atacar(carta,monstro,{estilo:d.estilo||'investida',gasta:d.gasta,racha:d.racha,...golpe});if(d.mata)await fx.derrotar(monstro)
     return
    case 'tempestade':corpo?.reage('conjura');return fx.tempestade(carta,monstro,golpe)
    case 'secagem':corpo?.reage('conjura');return fx.secagem(carta,monstro,golpe)
@@ -150,6 +150,15 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
    case 'cigarreira':return fx.cigarreira(carta,{valores:d.valores,qual:d.qual})
    case 'coelho':return fx.coelho(carta,{valores:d.valores,qual:d.qual,novo:d.novo})
    case 'alquimia':return fx.alquimia(carta,vitima,corpo,{valores:d.valores})
+   case 'pedra':case 'sorte':return fx[d.usa](carta,{valores:d.valores,quais:d.quais,tira:d.tira,novos:d.novos})
+   case 'verdadeira':return fx.verdadeira(carta,vitima,corpo,conta)
+   case 'mapa':return fx.mapaArkham(carta,monstro,vitima,corpo)
+   case 'camera':return fx.camera(carta,vitima,corpo,{valores:d.valores,achou:d.achou})
+   case 'pimenta':return fx.pimenta(carta,monstro,vitima,corpo)
+   case 'elixir':return fx.elixir(carta,vitima,corpo,{vida:d.vida,mente:d.mente})
+   case 'mascara':return fx.mascara(carta,monstro,vitima,corpo)
+   case 'disfarce':return fx.disfarce(carta,monstro,vitima,corpo,conta)
+   case 'enciclopedia':{let o=null;if(d.outro!=null){o=await retrato(d.outro,OUTRO);emprestadas.push(o);await surge(o)}return fx.enciclopedia(carta,vitima,corpo,o)}
    case 'estatua':return fx.estatua(carta,vitima,corpo)
    case 'intervencao':{const o=await retrato(d.outro,OUTRO);emprestadas.push(o);await surge(o);return fx.intervencao(carta,vitima,corpo,o,{valores:d.valores,ajuda:d.ajuda,lugar:V(2.5,0,-.52)})}
    case 'roupas':{const url=await carregaCarta(d.item);if(!url)return;const o=await nova(url);o.visivel(false);emprestadas.push(o);return fx.roupas(carta,vitima,corpo,o,{preco:d.item.price||d.preco*2,monte:MONTE})}

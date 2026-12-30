@@ -19,3 +19,5 @@ As vozes da Agnes e dos espíritos (dor, loucura, riso, morte e coro) usam grito
 A voz do Calvin (dor, riso e morte) usa gemidos dos mesmos pacotes de criaturas, com o tom abaixado para a altura de uma voz de homem. A fala do Mensageiro mistura trechos curtos dessas gravações em três alturas.
 
 O caminhão da Stella: o motor é montado batida por batida com pancadas, latas e sopros dos mesmos pacotes. A buzina de corneta e o apito de navio das brumas foram sintetizados para o projeto, sem gravação.
+
+Nos itens de expansão, o espirro do monstro soma respirações, tosses e cusparadas dos pacotes de criaturas a um sopro de ar feito para o projeto. O clarão da Câmera usa fogos de artifício e chamas. Os outros sons desse grupo vêm das mesmas coleções da tabela.

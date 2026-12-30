@@ -34,6 +34,14 @@ const LISTA={ // nome: [variações, volume]
  // Calvin: o punhal, a bolha, o amigo e o Mensageiro
  'dor-ele':[2,.85],'riso-ele':[1,.8],'morte-ele':[1,.95],'punhal-alma':[1,.8],'punhal-corta':[1,.95],'alma-arranca':[1,1],'alma-puxa':[1,.85],'punhal-bebe':[1,.95],'punhal-crava':[1,1],'punhal-gira':[1,.9],'maos-sobem':[1,.85],'maos-apertam':[1,.9],
  'fim-acorda':[1,.95],'fim-vento':[1,.6],'fim-urro':[1,1.1],'fim-golpe':[1,1.1],'fim-vai':[1,.85],'bolha-nasce':[1,.85],'bolha-segura':[1,.95],'bolha-some':[1,.8],'amigo-fio':[1,.8],'amigo-aperta':[1,.9],'amigo-passa':[1,.8],'voz-peito':[1,.9],'voz-horror':[1,.85],'voz-fala':[1,1.1],'voz-dados':[1,.85],
+ // os dez itens de expansão
+ 'pedra-surge':[1,.85],'pedra-bebe':[1,.8],'pedra-estrela':[1,1],'pedra-dados':[1,.85],'chama-verde':[1,.85],'mao-chama':[1,1],'chama-dado':[1,.85],'chama-dobra':[1,.95],
+ 'mapa-voa':[1,.75],'mapa-abre':[1,.85],'fita-cola':[1,.7],'pena-risca':[1,.8],alfinete:[1,.75],'passos-rua':[1,.85],'perde-vista':[1,.8],
+ 'camera-pega':[1,.75],'camera-abre':[1,.85],'camera-foca':[1,.75],obturador:[1,.95],magnesio:[1,1],'revela-foto':[1,.8],'taco-saca':[1,.75],'taco-gira':[1,.9],'taco-acerta':[1,1.05],'taco-racha':[1,1],
+ 'pilha-cai':[2,.85],'folhas-voam':[1,.85],'folhas-dobram':[1,.85],estudo:[1,.9],'lata-voa':[1,.7],'pimenta-sacode':[2,.8],espirro:[3,1],'monstro-cansa':[1,.9],
+ 'frasco-pega':[1,.75],'frasco-abre':[1,.9],'elixir-verte':[1,.9],'elixir-cura':[1,.85],'frasco-some':[1,.8],'mascara-surge':[1,.8],'mascara-veste':[1,.9],
+ 'porta-surge':[1,.9],'porta-abre':[1,.95],'porta-engole':[1,.95],'porta-bate':[1,1.05],'bussola-pega':[1,.75],'bussola-abre':[1,.9],'bussola-gira':[1,.95],'bussola-para':[1,.95],'bussola-fecha':[1,.85],
+ 'mar-sobe':[1,.9],'mar-engole':[1,.95],'mar-joga':[1,.9],
  // mapa: defender, anomalias e fichas do mito
  'mito-tira':[1,.75],'mito-vira':[1,.9],'mito-voa':[1,.75],'mito-parte':[1,.95],vazio:[1,.85],'ficha-pousa':[1,.85],'perdicao-voa':[1,.75],'perdicao-cai':[1,1],espinhos:[1,.85],'perdicao-engole':[1,1],'portal-suga':[1,.9],'portal-explode':[1,1.1],
  'anomalia-treme':[1,.95],'fenda-rasga':[1,.95],'fenda-abre':[1,1.1],'anomalia-ficha':[1,.85],'cacos-volta':[1,.85],'fenda-geme':[1,.85],costura:[1,.85],ponto:[1,.7],'fenda-fecha':[1,.85],'anomalia-some':[1,1.05],

@@ -17,7 +17,8 @@ Os danos e a ordem das cartas são fixos, só para demonstração. A investigado
 | `cartas-lote2.js` | Segundo lote: Revólver .38, Faca, Relógio de Bolso, Códice de Outro Mundo, Perda de Vigor, Proteção da Pele, Viagem Astral e Encontrar Portal. |
 | `cartas-lote3.js` | Terceiro lote: Pistola Automática .45, Derringer .41, Chave Prateada, Cigarreira da Sorte, Manto Esfarrapado, Colete à Prova de Balas, Processo Alquímico e Intervenção. Guarda também a rolagem dos dados. |
 | `cartas-lote4.js` | Amuleto de Fé, Analgésicos, Pé de Coelho, Página Secreta, Pergaminho Místico, Tomo Místico e Escritura do Oculto. Guarda também o que forja os dados de bônus, revela a pista e enquadra a câmera. |
-| `cartas-lote5.js` | Casaco de Couro, Coragem Líquida, Lupa, Kit de Primeiros Socorros, Contos de Fadas dos Irmãos Grimm, Estátua Grotesca e Roupas Chiques. Com ele, os 28 itens e os 10 feitiços têm efeito próprio. |
+| `cartas-lote5.js` | Casaco de Couro, Coragem Líquida, Lupa, Kit de Primeiros Socorros, Contos de Fadas dos Irmãos Grimm, Estátua Grotesca e Roupas Chiques. Com ele, os 28 itens e os 10 feitiços do jogo base têm efeito próprio. |
+| `cartas-lote6.js` | Dez itens de expansão: Pedra de Proteção, Mágica Verdadeira, Mapa de Arkham, Câmera, Taco de Beisebol, Enciclopédia, Pimenta-do-reino, Elixir de Cura, Máscara Pálida e Amuleto da Sorte. Nesta cena eles usam as faces de `private/biblioteca/faces`. |
 | `objetos.js` | Os objetos em 3D do segundo lote: faca, tambor do revólver, relógio, estrela em chamas, velas, portais, plantas, borboletas e a segunda pele do investigador, em luz ou em gesso. |
 | `objetos3.js` | Os objetos em 3D do terceiro lote: dados, pistolas, chave e portão, cigarreira, cigarro, fio de fumaça, manto, colete, panela e moedas. |
 | `objetos4.js`, `estatua.bin` | Os objetos em 3D das últimas 14 cartas: livros que abrem, livro de papel recortado, pergaminho, muralha de texto, amuleto, comprimidos, pé de coelho, casaco, cantil, lupa, ficha de pista, estojo, faixa, ídolo, microfone e holofote. |
@@ -25,6 +26,7 @@ Os danos e a ordem das cartas são fixos, só para demonstração. A investigado
 | `objetos5.js` | Os objetos em 3D do tabuleiro: fichas, fenda, espinhos, pedaços do mapa, jornal, ponteiros, aparição e a fera do terror. |
 | `calvin.js` | As animações do Calvin Wright: atacar e defender com o Punhal Espiritual, Até o Fim dos Tempos (tela cheia e versão curta), o Acerto de Contas dela, Amigo de Verdade e A Voz do Mensageiro. |
 | `objetos6.js`, `mao.bin` | Os objetos em 3D do Calvin: mãos de espírito, alma arrancada, bolha, criatura colossal e penhasco, fogo no peito, Mensageiro e fichas de ferida. |
+| `objetos8.js`, `mascara.bin` | Os objetos em 3D dos itens de expansão: pedra entalhada, mão de fogo, mapa que se desenha, câmera de fole e foto, taco que racha, volumes e páginas, lata e nuvem de pimenta, frasco, máscara, porta torta e bússola com o mar. |
 | `jogo/` | A ligação com a partida. Veja abaixo. |
 | `tempestade.js` | Tempestade de Espíritos: `fx.tempestade`, de qualquer investigador, e `fx.tempestadeEspecial`, a cena de tela cheia da Agnes. A câmera da cena (`fx.cine`) também serve à loucura e à morte. |
 | `espiritos.js`, `espirito.bin` | Os espíritos (malha dobrada sobre o caminho que percorrem), a coluna de luz, os relâmpagos, a fita de magia, a chama da mão e o vazio de fundo. |

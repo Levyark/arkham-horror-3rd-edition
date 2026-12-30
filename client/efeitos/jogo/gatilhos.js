@@ -6,13 +6,15 @@ export const ARMAS={
  'Thompson .45':'thompson','Datilógrafa de Chicago':'thompson','Espingarda':'espingarda','Becky':'espingarda',
  'Revólver .38':'revolver','Revólver de Trabalho':'revolver','.38 Especial':'revolver',
  'Pistola Automática .45':'automatica','Gêmeas .45 da Jenny':'automatica','Novas .45 de Donohue':'automatica','Derringer .41':'derringer',
- 'Faca':'faca','Faca de Chefe de Cozinha':'faca','Faca da Grand-mère':'faca','Faca Enfeitiçada':'faca'
+ 'Faca':'faca','Faca de Chefe de Cozinha':'faca','Faca da Grand-mère':'faca','Faca Enfeitiçada':'faca','Taco de Beisebol':'taco'
 }
 // Cartas de bônus que têm cena própria em cada teste, da mais forte para a mais fraca.
-const BONUS={Analisar:[['Escritura do Oculto','escritura'],['Lupa','lupa']],Defender:[['Códice de Outro Mundo','codice'],['Página Secreta','pagina']],Evadir:[['Casaco de Couro','casaco']],Feitiço:[['Tomo Místico','tomo'],['Pergaminho Místico','pergaminho']]}
+const BONUS={Analisar:[['Escritura do Oculto','escritura'],['Lupa','lupa']],Defender:[['Códice de Outro Mundo','codice'],['Página Secreta','pagina']],Evadir:[['Casaco de Couro','casaco']],Feitiço:[['Mágica Verdadeira','verdadeira'],['Tomo Místico','tomo'],['Pergaminho Místico','pergaminho']]}
 // A operação é pública no teste, então vale também para os feitiços dos outros jogadores.
 const FEITICOS={bind:'Aprisionar',wither:'Secagem',heal:'Palavras de Cura',gold:'Processo Alquímico',assist:'Intervenção',shield:'Proteção de Pele',storm:'Tempestade de Espíritos',boost:'Perda de Vigor',mist:"Névoas de R'lyeh"}
 const ABSORVE={'Colete à Prova de Balas':'colete','Amuleto do Símbolo Ancestral':'amuleto','Amuleto de Fé':'fe','Analgésicos':'analgesicos','Coragem Líquida':'coragem'}
+// Os números que o servidor usa para as cartas de expansão com ação própria.
+const CAMERA=45300,OPORTUNIDADE={51500:'enciclopedia',51600:'pimenta',51700:'elixir',88500:'mascara'}
 const MAX=12
 
 export function novoEstado(g,m){
@@ -25,8 +27,9 @@ export function reparte(dados,soma){
  return {valores:base,extras:mais}
 }
 
-export function criarGatilhos(){
- let vigor=null,relogio='',manto=''
+// ehRua diz se um espaço do mapa em jogo é uma rua.
+export function criarGatilhos(ehRua=()=>false){
+ let vigor=null,relogio='',manto='',mapa=''
  // g: antes. n: depois, já completo. m: o último pedido desta tela. eu: o lugar desta tela.
  return function gatilhos(g,n,m,eu){
   const l=[],acao=n.lastAction?.revision===n.revision?n.lastAction?.code:'',t=g.test,r=g.roll,recursos=g.resources||[]
@@ -53,13 +56,16 @@ export function criarGatilhos(){
      else if(conhece&&(i!==eu||recurso(FEITICOS.storm)))poe('tempestade',FEITICOS.storm,i,o)
      else{
       const arma=i===eu&&(g.bonuses||[]).filter(b=>ARMAS[b]).sort((a,b)=>soma(b)-soma(a))[0]
-      arma?poe('ataca',arma,i,{...o,estilo:ARMAS[arma]}):poe('golpe',null,i,o)
+      const gasto=arma&&recurso(arma),resta=gasto&&(n.resources||[]).find(x=>x.id===gasto.id)
+      arma?poe('ataca',arma,i,{...o,estilo:ARMAS[arma],...ARMAS[arma]==='taco'&&gasto&&(!resta||(resta.damage||0)>(gasto.damage||0))&&{racha:resta?(resta.damage||0)-(gasto.damage||0):1,gasta:!resta}}):poe('golpe',null,i,o)
      }
     }
     vigor=null
    }else if(t.name==='Evadir'){
     const quem=paraFora()
-    if(quem.length){const b=bonus('Evadir',i);if(conhece)poe('nevoas',FEITICOS.mist,i,{alvo:quem[0]});else if(b)poe(b[1],b[0],i,{alvo:quem[0],...reparte(r.dice,soma(b[0]))})}
+    if(quem.length){const b=bonus('Evadir',i);if(conhece)poe('nevoas',FEITICOS.mist,i,{alvo:quem[0]});else if(b)poe(b[1],b[0],i,{alvo:quem[0],...reparte(r.dice,soma(b[0]))});else if(i===eu&&r.skill==='Determinação'&&recurso('Máscara Pálida'))poe('disfarce','Máscara Pálida',i,{alvo:quem[0],...reparte(r.dice,0)})}
+   }else if(t.library===CAMERA){
+    if(i===eu)poe('camera','Câmera',i,{valores:reparte(r.dice,0).valores,achou:Math.max(0,stat(g.players[i],'Pistas')-stat(n.players[i],'Pistas'))})
    }else if(t.name==='Analisar'){
     const b=bonus('Analisar',i);if(b&&r.hits)poe(b[1],b[0],i,reparte(r.dice,soma(b[0])))
    }else if(t.name==='Defender'){
@@ -101,6 +107,20 @@ export function criarGatilhos(){
    if(c.name==='Estátua Grotesca')poe('estatua',c.name,eu)
    for(const q of l)if(q.nome===c.name)q.id=c.id
   }
+  // Rerrolagens que tiram dados ou escolhem vários. Os números de m valem para a lista de antes.
+  if(c&&acao==='reroll'&&['Pedra de Proteção','Amuleto da Sorte'].includes(c.name)&&r?.dice.length<=MAX){
+   const quais=m.indices?.length?m.indices:[m.index??0],tira=m.drops||[],depois=n.roll?.dice||[]
+   if(depois.length===r.dice.length-tira.length&&!quais.some(j=>tira.includes(j)))poe(c.name==='Amuleto da Sorte'?'sorte':'pedra',c.name,eu,{id:c.id,valores:r.dice,quais,tira,novos:quais.map(j=>depois[j-tira.filter(k=>k<j).length])})
+  }
+  // Ações de carta: a chave traz o número da carta e quem a tem.
+  if(acao==='opportunity'&&m?.a==='opportunity'){
+   const [,tts,dona]=/^(\d+):[^@]*@(.+)$/.exec(m.key||'')||[],usa=OPORTUNIDADE[tts],nome=recursos.find(x=>x.id===dona)?.name,alvo=g.table.find(x=>x.id===m.value)
+   const j=Number(m.value),quem=Number.isInteger(j)&&g.players[j]?j:eu,o={id:dona,quem:eu}
+   if(nome&&usa==='pimenta'&&alvo)poe(usa,nome,eu,{...o,alvo,gasta:true})
+   if(nome&&usa==='mascara'&&alvo)poe(usa,nome,eu,{...o,alvo})
+   if(nome&&usa==='enciclopedia')poe(usa,nome,eu,{...o,outro:quem===eu?undefined:quem})
+   if(nome&&usa==='elixir')poe(usa,nome,eu,{...o,gasta:true,outro:quem===eu?undefined:quem,vida:stat(n.players[quem],'Vida')-stat(g.players[quem],'Vida'),mente:stat(n.players[quem],'Sanidade')-stat(g.players[quem],'Sanidade')})
+  }
   const desconto=m?.discount&&recursos.find(x=>x.id===m.discount)
   if(desconto?.name==='Roupas Chiques'){
    const item=g.table.find(x=>x.id===(m.discountItem||m.id)&&x.zone==='Vitrine'),veio=item&&tabela.find(x=>x.id===item.id&&x.zone==='Mão')
@@ -124,7 +144,10 @@ export function criarGatilhos(){
   // ---------- cartas que agem sozinhas ----------
   const rodada=n.round+'|'+eu
   if(recurso('Relógio de Bolso')&&n.phase===0&&g.phase===0&&relogio!==rodada&&p1.used?.length===n.actionLimit-1&&p0.used?.length<p1.used.length&&!n.test&&!n.question){relogio=rodada;poe('relogio','Relógio de Bolso',eu,{alvo:g.table.find(c=>c.spot===p1.spot&&c.monster)})}
-  if(recurso('Manto Esfarrapado')&&n.phase===1&&g.phase===0&&manto!==rodada){const c=tabela.find(c=>c.spot===p1.spot&&c.monster&&!c.exhausted&&c.engaged==null&&!c.monster.epic);if(c){manto=rodada;poe('manto','Manto Esfarrapado',eu,{alvo:c})}}
+  if(recurso('Manto Esfarrapado')&&n.phase===1&&g.phase===0&&manto!==rodada){const c=tabela.find(c=>c.spot===p1.spot&&c.monster&&!c.exhausted&&c.engaged==null&&!c.monster.epic);if(c){manto=rodada;poe('manto','Manto Esfarrapado',eu,{alvo:c,depois:true})}}
+
+  // O mapa age na rua: ao parar ao lado de um monstro, ou quando os monstros se movem. Uma vez por rodada.
+  if(recurso('Mapa de Arkham')&&mapa!==rodada&&ehRua(p1.spot)&&!p1.defeated&&(p0.spot!==p1.spot||n.phase===1&&g.phase===0)){const c=tabela.find(c=>c.spot===p1.spot&&c.monster&&!c.exhausted&&c.engaged==null&&!c.monster.concealed);if(c){mapa=rodada;poe('mapa','Mapa de Arkham',eu,{alvo:c,depois:true})}}
 
   // ---------- o golpe do monstro ----------
   for(const [i,a] of g.players.entries()){

@@ -5535,3 +5535,15 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 **Validação documental.** Conferência de links e de alterações com `git diff --check`. Sem execução de agentes externos ou testes do jogo. Motor e biblioteca preservados.
 
 **Retomada técnica.** A [proposta de acervo](revisao/contrato/PROPOSTA_ACERVO.md) permanece sem implementação. Quando autorizado, preparar testes de geração e projeção isolada para JS e Lua. Astra 6.3 com esforço alto.
+
+## 30/12/2026 · Animações de dez itens de expansão
+
+**Pedido.** Yuri aprovou a proposta e pediu as animações de Pedra de Proteção `45000`, Mágica Verdadeira `45100`, Mapa de Arkham `45200`, Câmera `45300`, Taco de Beisebol `51400`, Enciclopédia `51500`, Pimenta-do-reino `51600`, Elixir de Cura `51700`, Máscara Pálida `88500` e Amuleto da Sorte `88600`.
+
+**O que mudou.** Só apresentação, em `client/efeitos/`. Nenhuma regra nem arquivo do servidor. Novos: `cartas-lote6.js` (as cenas), `objetos8.js` e `mascara.bin` (os objetos em 3D) e 56 sons CC0 em `sons/`. Alterados: `objetos4.js` (uma exportação), `som.js`, `sons/CREDITOS.md` e, em `jogo/`, `gatilhos.js`, `cartas-jogo.js`, `mapa-jogo.js` e `palco-jogo.js`. A cena de teste (`experimental/efeitos-tcg`, `ABRIR_CENA.cmd`) também mostra as dez cartas.
+
+**Como cada cena é disparada.** Taco e Mágica Verdadeira, pelo resultado do teste. O Taco racha quando a carta sofre dano, não pelo dado na tela. Pedra e Amuleto, ao rerrolar. Câmera, ao resolver o teste que a carta concede. Enciclopédia, Pimenta, Elixir e a ação da Máscara, pela oportunidade usada. A Máscara tem outra cena ao evadir com ela. O Mapa toca uma vez por rodada, ao chegar a uma rua com um monstro pronto, depois da caminhada.
+
+**Verificação.** Jogadas reais pelo servidor com as dez cartas em uma cópia de sala. Tela larga, celular 390×844, qualidade econômica e movimento reduzido, no Chrome sem janela e com desenho por software. `tests/efeitos-gatilhos.test.js` passou com 19/19, dois deles novos. Suíte `npm test` em cópia fora deste computador: 256/268. Quatro das doze falhas vinham de três arquivos de teste desatualizados nessa cópia, que passaram na versão atual (44/44). As outras oito dependem de arquivos ausentes na cópia (faces, `tools/*_vectors.json` e a matriz da reserva).
+
+**Limites.** Sons não foram ouvidos, só medidos. Desempenho na placa de vídeo do Yuri não foi medido. Quem joga em outra tela não vê as cenas de itens, como já ocorria. Sem commit.

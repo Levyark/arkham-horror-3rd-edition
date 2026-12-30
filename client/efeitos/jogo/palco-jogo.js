@@ -24,10 +24,12 @@ import {criarStella} from '../stella.js'
 import {criarObjetos} from '../objetos.js'
 import {criarObjetos3} from '../objetos3.js'
 import {criarObjetos4} from '../objetos4.js'
+import {criarObjetos8} from '../objetos8.js'
 import {criarLote2} from '../cartas-lote2.js'
 import {criarLote3} from '../cartas-lote3.js'
 import {criarLote4} from '../cartas-lote4.js'
 import {criarLote5} from '../cartas-lote5.js'
+import {criarLote6} from '../cartas-lote6.js'
 import {criarMapaDoJogo} from './mapa-jogo.js'
 import {criarCartasDoJogo} from './cartas-jogo.js'
 import {NUM_LUZES,luzes} from '../glsl.js'
@@ -111,7 +113,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   criarStella({fx,mov,part,amb,esp,cena,comum,camera,lente:lente.u,numero,estudio,compila:o=>compila(o,camera,cena)})
   Object.assign(corpos.modelos['Byakhee Ágil'],{frente:0,ergue:.22,vira:-2.5,sobe:1.02,escala:.225})
   Object.assign(corpos.modelos['Tíndalos Alfa'],{frente:0,ergue:.1,vira:-2.5,escala:.3})
-  const p={cena,camera,camB,comum,part,amb,lente,fx,estudio,corpos,gente,esp,sol,numero,textura,mapa,cartas:new Set(),anel:new T.RingGeometry(.5,.56,64)}
+  const p={obj6,cena,camera,camB,comum,part,amb,lente,fx,estudio,corpos,gente,esp,sol,numero,textura,mapa,cartas:new Set(),anel:new T.RingGeometry(.5,.56,64)}
   fx.enquadra=posiciona
   let ocultos=[]
   fx.esconde=v=>{
@@ -143,14 +145,16 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   const obj=criarObjetos(cena,comum);await respira()
   const obj3=criarObjetos3(cena,comum,obj.oficina);await respira()
   const obj4=await criarObjetos4(cena,comum,obj.oficina);await respira()
+  const obj8=await criarObjetos8(cena,comum,obj.oficina,{mao:p.obj6.maos[0].geometry});await respira()
   if(!vivo)return
   criarLote2({fx,mov,part,amb,magia,obj,sol,esp,camera,lente:lente.u,numero})
   criarLote3({fx,mov,part,amb,obj,obj3,sol,esp,cena,camera,numero})
   criarLote4({fx,mov,part,amb,obj3,obj4,camera,numero})
   criarLote5({fx,mov,part,amb,obj3,obj4,sol,cena,camera,lente:lente.u,numero})
+  criarLote6({fx,mov,part,amb,obj,obj3,obj4,obj8,sol,cena,camera,lente:lente.u,numero})
   p.textura(artURL('Pista.webp')).then(t=>obj4.ficha.u.uArte.value=t).catch(()=>{}) // sem a arte, vale o desenho próprio
-  for(const o of [obj,obj3,obj4]){for(const m of o.prontos())await compila(m,camera,cena);await respira()}
-  if(vivo)Object.assign(p,{obj,obj3,obj4,completa:true})
+  for(const o of [obj,obj3,obj4,obj8]){for(const m of o.prontos())await compila(m,camera,cena);await respira()}
+  if(vivo)Object.assign(p,{obj,obj3,obj4,obj8,completa:true})
  }
  function* corposDaMesa(){
   for(const p of g?.players||[])yield [p=>p.gente,C.people[p.hero]?.name]

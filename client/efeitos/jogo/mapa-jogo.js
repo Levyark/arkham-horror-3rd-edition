@@ -39,7 +39,7 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   // Um monstro pode chegar pela ficha do mito, por uma escolha da mesa ou por outro efeito.
   const chega=novo.table.filter(c=>c.spot&&c.deck==='monstros'&&M.spots[c.spot]&&!g.table.some(x=>x.id===c.id&&x.spot))
   if(mito==null&&!chega.length&&!some.length&&!fecha.length&&!abre.length&&!perd.length&&!pista.length&&!terror.length&&!meus.length&&!delas.length)return null
-  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),passos=[...meus,...delas.map(d=>d.faz)]
+  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),passos=[...meus,...delas.filter(d=>!d.depois).map(d=>d.faz)],tarde=delas.filter(d=>d.depois).map(d=>d.faz)
   // Perdições que não puderam pousar porque a vizinhança já tem anomalia.
   const estouro=n.burst&&n.burst.revision!==g.burst?.revision?n.burst.nb:null,citados=estouro?[...M.locs[estouro]||[]]:mito===0?texto.replace(/^Perdição em /,'').split(' · ')[0].split(', ').filter(s=>M.spots[s]):[]
   for(const t of perd){const i=citados.indexOf(t.spot);if(i>=0)citados.splice(i,1)}
@@ -64,8 +64,14 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   for(const t of pista)passos.push(()=>mapa.pistaNasce(em(t)))
   for(const t of terror)passos.push(()=>mapa.pousa('Terror',em(t),{tam:.46,cor:[2,.75,.16]}))
   for(const t of abre)passos.push(()=>mapa.anomaliaNasce(em(t)))
-  return solta=>encena(passos,()=>{for(const t of veio)chegadas.set(t.id,mov.tempo+1);calaAnel=mov.tempo+2.2;solta()})
+  return async solta=>{
+   const mostra=()=>{for(const t of veio)chegadas.set(t.id,mov.tempo+1);calaAnel=mov.tempo+2.2;solta()}
+   if(passos.length)await encena(passos,mostra);else mostra()
+   if(tarde.length){await parados();await encena(tarde)}
+  }
  }
+ // Espera quem está andando no mapa chegar ao lugar.
+ async function parados(){const ate=mov.tempo+12;await mov.espera(320);while(mov.tempo<ate&&[...pessoas.values(),...monstros.values()].some(q=>q.andando))await mov.espera(120)}
  const centros=()=>Object.keys(M.locs).filter(n=>M.spots[n]).map(doLugar)
  const meio=()=>{const l=centros(),b=new T.Box3().setFromPoints(l);return b.getCenter(new T.Vector3())}
  const meioRaio=()=>{const c=meio();return Math.max(...centros().map(p=>p.distanceTo(c)))+2.4}

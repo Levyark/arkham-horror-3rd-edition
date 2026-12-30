@@ -13,7 +13,7 @@ const nomes={
  monstros:['Byakhee Ágil - Byakhee','Serviçal do Abismo - Noctétrico','Tíndalos Alfa - Cão de Tíndalos']
 }
 const arquivos=new Map([['/','index.html']].map(([k,v])=>[k,resolve(aqui,v)]))
-for(const n of ['cena.js','efeitos.js','cartas-especiais.js','cartas-lote2.js','objetos.js','cartas-lote3.js','objetos3.js','cartas-lote4.js','cartas-lote5.js','objetos5.js','objetos6.js','mao.bin','mapa.js','calvin.js','objetos4.js','estatua.bin','magia.js','solidos.js','tempestade.js','espiritos.js','espirito.bin','palco3d.js','investigador3d.js','carta.js','ambiente.js','particulas.js','movimento.js','glsl.js','pos.js','som.js','monstro3d.js','estilo.css'])arquivos.set('/'+n,acha(n))
+for(const n of ['cena.js','efeitos.js','cartas-especiais.js','cartas-lote2.js','objetos.js','cartas-lote3.js','objetos3.js','cartas-lote4.js','cartas-lote5.js','cartas-lote6.js','objetos8.js','mascara.bin','objetos5.js','objetos6.js','mao.bin','mapa.js','calvin.js','objetos4.js','estatua.bin','magia.js','solidos.js','tempestade.js','espiritos.js','espirito.bin','palco3d.js','investigador3d.js','carta.js','ambiente.js','particulas.js','movimento.js','glsl.js','pos.js','som.js','monstro3d.js','estilo.css'])arquivos.set('/'+n,acha(n))
 for(const n of readdirSync(acha('sons')))if(/^[a-z0-9-]+\.ogg$/.test(n))arquivos.set('/sons/'+n,resolve(acha('sons'),n))
 for(const n of ['agnes-baker.webp','calvin-wright.webp','bem-punhal-espiritual.webp','bem-ate-o-fim-dos-tempos.webp','errata-700800-286f09a623.webp','roland-banks.webp','bem-tempestade-de-espiritos.webp','Vida.webp','Sanidade.webp','Pista.webp','Perdição.webp','Anomalia.webp','Terror.webp',...[0,1,2,3,4,5,6,8].map(i=>`mito-${i}.webp`)])arquivos.set('/art/'+n,resolve(raiz,'private/art',n))
 // Modelos dos monstros. São opcionais: sem eles, a carta aparece sozinha.
@@ -32,9 +32,19 @@ try{
  baralho.feiticos.push({nome:'Tempestade de Espíritos',frente:'/art/bem-tempestade-de-espiritos.webp',verso:baralho.feiticos[0].verso})
  // Os bens iniciais do Calvin também ficam fora dos baralhos.
  baralho.proprias=[['Punhal Espiritual','bem-punhal-espiritual'],['Até o Fim dos Tempos','bem-ate-o-fim-dos-tempos'],['A Voz do Mensageiro','errata-700800-286f09a623']].map(([nome,arte])=>({nome,frente:`/art/${arte}.webp`,verso:baralho.itens[0].verso}))
+ // Os itens de expansão usam a arte da biblioteca. Sem ela, só eles ficam de fora.
+ const estudo=resolve(raiz,'private/biblioteca')
+ if(existsSync(resolve(estudo,'biblioteca.json'))){
+  const livro=JSON.parse(readFileSync(resolve(estudo,'biblioteca.json'),'utf8')).cards
+  for(const tts of [45000,45100,45200,45300,51400,51500,51600,51700,88500,88600]){
+   const c=livro[tts],arte=c?.sides?.Face?.image,f=arte&&/^[a-z0-9_-]+$/i.test(arte)&&resolve(estudo,'faces',arte+'.png')
+   if(!f||!existsSync(f))continue
+   arquivos.set(`/cartas/item-${tts}.png`,f);baralho.itens.push({nome:c.name,frente:`/cartas/item-${tts}.png`,verso:baralho.itens[0].verso})
+  }
+ }
 }catch(e){console.error('Não foi possível ler as cartas em private/.\n'+e.message);process.exit(1)}
 const three=resolve(raiz,'node_modules/three')
-const tipos={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.ogg':'audio/ogg','.glb':'model/gltf-binary'}
+const tipos={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.glb':'model/gltf-binary'}
 const porta=Number(process.env.PORT||4190)
 createServer((req,res)=>{
  let nome;try{nome=decodeURIComponent(req.url.split('?')[0])}catch{return res.writeHead(400).end()}

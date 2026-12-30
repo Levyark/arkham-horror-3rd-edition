@@ -12,6 +12,8 @@ import {criarObjetos} from './objetos.js'
 import {criarLote3} from './cartas-lote3.js'
 import {criarLote4} from './cartas-lote4.js'
 import {criarLote5} from './cartas-lote5.js'
+import {criarLote6} from './cartas-lote6.js'
+import {criarObjetos8} from './objetos8.js'
 import {criarMapa} from './mapa.js'
 import {criarObjetos4} from './objetos4.js'
 import {criarObjetos3} from './objetos3.js'
@@ -38,6 +40,16 @@ const FICHAS={
  'Faca':{estilo:'faca',dano:1},
  'Pistola Automática .45':{estilo:'automatica',dano:2},
  'Derringer .41':{estilo:'derringer',dano:1},
+ 'Pedra de Proteção':{usa:'pedra'},
+ 'Mágica Verdadeira':{usa:'verdadeira'},
+ 'Mapa de Arkham':{usa:'mapa'},
+ 'Câmera':{usa:'camera'},
+ 'Taco de Beisebol':{estilo:'taco',dano:2,racha:1},
+ 'Enciclopédia':{usa:'enciclopedia'},
+ 'Pimenta-do-reino':{usa:'pimenta',gasta:true},
+ 'Elixir de Cura':{usa:'elixir',gasta:true},
+ 'Máscara Pálida':{usa:'mascara'},
+ 'Amuleto da Sorte':{usa:'sorte'},
  'Amuleto de Fé':{usa:'fe'},
  'Analgésicos':{usa:'analgesicos'},
  'Pé de Coelho':{usa:'coelho'},
@@ -74,6 +86,16 @@ const FICHAS={
 }
 // As cartas com efeito próprio, na ordem do painel. As do lote mais novo vêm primeiro.
 const LOTE=[
+ ['Pedra de Proteção','A estrela verde acende e refaz os dados'],
+ ['Mágica Verdadeira','A mão de fogo soma três dados e dobra cada 6'],
+ ['Mapa de Arkham','As ruas se desenham e o monstro perde você de vista'],
+ ['Câmera','O clarão revela na foto a pista escondida'],
+ ['Taco de Beisebol','A tacada acerta em cheio e a madeira racha'],
+ ['Enciclopédia','As páginas voam e viram dois dados'],
+ ['Pimenta-do-reino','O monstro espirra até ficar exausto'],
+ ['Elixir de Cura','O frasco se esvazia em luz e cura tudo'],
+ ['Máscara Pálida','A porta torta engole o monstro e o esconde no baralho'],
+ ['Amuleto da Sorte','A bússola leva um dado e o mar rola os outros'],
  ['Amuleto de Fé','As medalhas bebem o horror e devolvem sanidade'],
  ['Analgésicos','Dois comprimidos calam a dor do golpe'],
  ['Pé de Coelho','Bate na mesa e o dado azarado salta outra vez'],
@@ -164,7 +186,8 @@ criarLote2({fx,mov,part,amb,magia,obj,sol,esp,camera,lente:lente.u,numero})
 criarLote3({fx,mov,part,amb,obj,obj3,sol,esp,cena,camera,numero})
 criarLote4({fx,mov,part,amb,obj3,obj4,camera,numero})
 criarLote5({fx,mov,part,amb,obj3,obj4,sol,cena,camera,lente:lente.u,numero})
-const obj6=await criarObjetos6(cena,comum,n=>textura('/art/'+encodeURIComponent(n)))
+const obj6=await criarObjetos6(cena,comum,n=>textura('/art/'+encodeURIComponent(n))),obj8=await criarObjetos8(cena,comum,obj.oficina,{mao:obj6.maos[0].geometry})
+criarLote6({fx,mov,part,amb,obj,obj3,obj4,obj8,sol,cena,camera,lente:lente.u,numero})
 
 // ---------- carregamento ----------
 function textura(url){
@@ -248,7 +271,7 @@ function comeca(){
  fichaVida.escreve(vida);fichaSanidade.escreve(sanidade);fichaMonstro.malha.visible=false
  arruma();atualizaBotoes()
 }
-const ORDEM=['Tomo Místico','Lupa','Casaco de Couro','Estátua Grotesca','Pistola Automática .45','Chave Prateada','Intervenção','Derringer .41','Revólver .38','Relógio de Bolso','Encontrar Portal','Faca','Thompson .45','Secagem','Amuleto do Símbolo Ancestral','Dinamite','Aprisionar','Espingarda','Palavras de Cura',"Névoas de R'lyeh",'Tempestade de Espíritos','Perda de Vigor','Viagem Astral','Códice de Outro Mundo','Proteção de Pele','Manto Esfarrapado','Cigarreira da Sorte','Colete à Prova de Balas','Processo Alquímico','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Escritura do Oculto','Coragem Líquida','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Roupas Chiques']
+const ORDEM=['Câmera','Taco de Beisebol','Mágica Verdadeira','Tomo Místico','Lupa','Casaco de Couro','Estátua Grotesca','Pistola Automática .45','Chave Prateada','Intervenção','Derringer .41','Revólver .38','Relógio de Bolso','Encontrar Portal','Faca','Thompson .45','Secagem','Amuleto do Símbolo Ancestral','Dinamite','Aprisionar','Espingarda','Palavras de Cura',"Névoas de R'lyeh",'Tempestade de Espíritos','Perda de Vigor','Viagem Astral','Códice de Outro Mundo','Proteção de Pele','Manto Esfarrapado','Cigarreira da Sorte','Colete à Prova de Balas','Processo Alquímico','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Escritura do Oculto','Coragem Líquida','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Roupas Chiques','Pedra de Proteção','Mapa de Arkham','Enciclopédia','Pimenta-do-reino','Elixir de Cura','Máscara Pálida','Amuleto da Sorte']
 // As rachaduras no retrato mostram a vida que falta.
 const marca=(v=vida)=>(1-v/VIDA)*2.1
 const feridas=()=>{investigador.u.uFoco.value.set(.36,.3);investigador.u.uDano.value=marca()}
@@ -278,8 +301,8 @@ function diante(d,x,y){
 
 // ---------- ações ----------
 // Estas não precisam de um monstro na mesa.
-const SOZINHAS=new Set(['Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Página Secreta','Códice de Outro Mundo','Pé de Coelho','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Palavras de Cura','Chave Prateada','Cigarreira da Sorte','Processo Alquímico','Intervenção','Relógio de Bolso','Viagem Astral','Encontrar Portal'])
-const PERTO=new Set(['Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Casaco de Couro','Coragem Líquida','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Derringer .41','Chave Prateada','Cigarreira da Sorte','Manto Esfarrapado','Colete à Prova de Balas','Processo Alquímico','Relógio de Bolso','Códice de Outro Mundo','Proteção de Pele','Viagem Astral','Encontrar Portal','Perda de Vigor'])
+const SOZINHAS=new Set(['Pedra de Proteção','Mágica Verdadeira','Câmera','Enciclopédia','Elixir de Cura','Amuleto da Sorte','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Página Secreta','Códice de Outro Mundo','Pé de Coelho','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Palavras de Cura','Chave Prateada','Cigarreira da Sorte','Processo Alquímico','Intervenção','Relógio de Bolso','Viagem Astral','Encontrar Portal'])
+const PERTO=new Set(['Pedra de Proteção','Mágica Verdadeira','Mapa de Arkham','Câmera','Enciclopédia','Pimenta-do-reino','Elixir de Cura','Máscara Pálida','Amuleto da Sorte','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Casaco de Couro','Coragem Líquida','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Derringer .41','Chave Prateada','Cigarreira da Sorte','Manto Esfarrapado','Colete à Prova de Balas','Processo Alquímico','Relógio de Bolso','Códice de Outro Mundo','Proteção de Pele','Viagem Astral','Encontrar Portal','Perda de Vigor'])
 const serve=c=>!!c&&(!!monstro||SOZINHAS.has(c.dados.nome))
 const livre=()=>mesa.findIndex(c=>!c)
 const pode={
@@ -292,6 +315,9 @@ const pode={
  pessoa:n=>n!==ajustes.quem,
  horror:()=>!!monstro
 }
+// A carta gasta se desfaz e volta para o fim do baralho.
+function devolve(i,c){mesa[i]=null;baralho.push(c.dados);solta(c);pilha.forEach(p=>p.visivel(true));pilha.forEach((p,k)=>p.semSombra=k>0);mostraTopo(pilha,baralho[0])}
+async function gasta(i,c){c.auraAlvo=0;await mov.anima(420,k=>c.u.uDissolve.value=k);devolve(i,c)}
 const acoes={
  async comprar(){
   const d=baralho.shift(),c=nova(d);mao.push(c);ocupadas.add(c);arruma()
@@ -339,6 +365,21 @@ const acoes={
   if(f.usa==='chave'||f.usa==='cigarreira')return fx[f.usa](c)
   if(f.usa==='alquimia')return fx.alquimia(c,investigador,eu)
   if(f.usa==='intervencao')return comOutro(o=>fx.intervencao(c,investigador,eu,o,{lugar:V(2.5,0,-.52)}))
+  if(f.usa==='pedra'||f.usa==='sorte')return fx[f.usa](c)
+  if(f.usa==='verdadeira'||f.usa==='camera')return fx[f.usa](c,investigador,eu)
+  if(f.usa==='enciclopedia')return comOutro(o=>fx.enciclopedia(c,investigador,eu,o),{p:V(2.4,CHAO,-1.35)})
+  if(f.usa==='elixir'){
+   if(vida>=VIDA&&sanidade>=SANIDADE){vida=2;sanidade=3;fichaVida.escreve(vida,300);fichaSanidade.escreve(sanidade,300);await mov.anima(300,k=>investigador.u.uDano.value=marca()*k)}
+   await fx.elixir(c,investigador,eu,{vida:VIDA-vida,mente:SANIDADE-sanidade,aoCurar(){vida=VIDA;sanidade=SANIDADE;fichaVida.escreve(vida,420);fichaSanidade.escreve(sanidade,420);feridas()}})
+   return gasta(i,c)
+  }
+  if(['mapa','pimenta','mascara'].includes(f.usa)){
+   if(exausto){exausto=false;await fx.apronta(monstro)}
+   if(f.usa==='mapa')return fx.mapaArkham(c,monstro,investigador,eu)
+   if(f.usa==='pimenta'){await fx.pimenta(c,monstro,investigador,eu,{aoEspirrar:()=>exausto=true});return gasta(i,c)}
+   const m=monstro;fichaMonstro.malha.visible=false;await fx.mascara(c,m,investigador,eu);monstro=null;exausto=false;solta(m)
+   return
+  }
   if(['codice','pagina'].includes(f.usa))return fx[f.usa](c,investigador,eu)
   if(['pele','manto','colete'].includes(f.usa)){
    if(exausto){exausto=false;await fx.apronta(monstro)}
@@ -405,7 +446,7 @@ const acoes={
   }
   c.auraAlvo=0
   await fx.atacar(c,monstro,{...f,...golpe})
-  if(f.gasta){mesa[i]=null;baralho.push(c.dados);solta(c);pilha.forEach(p=>p.visivel(true));pilha.forEach((p,k)=>p.semSombra=k>0);mostraTopo(pilha,baralho[0])}
+  if(f.gasta)devolve(i,c)
   if(!resta){
    const m=monstro;monstro=null;exausto=false;fichaMonstro.malha.visible=false
    await fx.derrotar(m,{cor:f.estilo==='feitico'?[.75,.4,1]:undefined});solta(m)
@@ -468,7 +509,7 @@ async function garante(nome,comMonstro){
  if(i<0){
   const daMao=mao.find(c=>c.dados.nome===nome)
   // Quando a ação é em volta do investigador, a carta fica mais longe dele.
-  i=PERTO.has(nome)&&!mesa[2]?2:livre();if(i<0){i=proximo++%4;solta(mesa[i])}
+  i=PERTO.has(nome)&&[2,3].find(k=>!mesa[k])||livre();if(i<0){i=proximo++%4;solta(mesa[i])}
   if(daMao)mao.splice(mao.indexOf(daMao),1)
   const d=[...dados.baralho,...dados.proprias].find(d=>d.nome===nome),c=daMao||nova(d),k=baralho.indexOf(d)
   if(k>=0){baralho.splice(k,1);if(baralho.length)mostraTopo(pilha,baralho[0])}
@@ -549,7 +590,7 @@ function poeNaFila(nome,...args){
 async function tudo(){
  if(sequencia){sequencia=false;atualizaBotoes();return}
  sequencia=true;atualizaBotoes()
- const roteiro=[['comeca'],['revelar'],['comprar'],['comprar'],['jogar'],['jogar'],...LOTE.map(([n])=>['mostrar',n]).sort((a,b)=>(a[1]==='Dinamite')-(b[1]==='Dinamite')),...GENTE[ajustes.quem].reacoes.map(([n])=>['reacao',n])]
+ const roteiro=[['comeca'],['revelar'],['comprar'],['comprar'],['jogar'],['jogar'],...LOTE.filter(([n])=>dados.baralho.some(d=>d.nome===n)).map(([n])=>['mostrar',n]).sort((a,b)=>(a[1]==='Dinamite')-(b[1]==='Dinamite')),...GENTE[ajustes.quem].reacoes.map(([n])=>['reacao',n])]
  for(const [nome,arg] of roteiro){
   if(!sequencia)break
   const v=typeof arg==='function'?arg():arg
@@ -768,6 +809,7 @@ try{
  const j=await r.json()
  for(const [k,lista] of Object.entries(j))await Promise.all(lista.map(async d=>{d.magia=k==='feiticos';[d.tFrente,d.tVerso]=await Promise.all([textura(d.frente),textura(d.verso)])}))
  dados.baralho=[...j.itens,...j.feiticos];dados.monstros=j.monstros;dados.proprias=j.proprias||[]
+ for(const b of $('lote').children)b.hidden=!dados.baralho.some(d=>d.nome===b.textContent) // sem a arte da biblioteca, o botão some
  retratos.outro=await textura('/art/roland-banks.webp').catch(()=>null)
  textura('/art/Pista.webp').then(t=>obj4.ficha.u.uArte.value=t).catch(()=>{}) // sem a arte, vale o desenho próprio
  // Defender: as perdições no mapa, com a arte das fichas do jogo.
@@ -790,7 +832,7 @@ try{
  estudio.sombras(ajustes.qualidade==='low')
  for(const g of prontas)estudio.acende(g,true)
  if(heroi||prontas.length)await pessoas.carrega(ajustes.quem,ajustes.qualidade==='low').then(c=>obj.duplo(c),()=>{})
- const prontos=[...amb.prontos(),...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...fx.mapa.prontos(),...esp.malhas]
+ const prontos=[...amb.prontos(),...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...obj8.prontos(),...fx.mapa.prontos(),...esp.malhas]
  for(const m of prontos)m.visible=true
  for(const m of sol.malhas)m.count=1
  await renderer.compileAsync(cena,camera)

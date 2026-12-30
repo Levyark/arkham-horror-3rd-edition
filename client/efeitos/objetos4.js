@@ -51,6 +51,8 @@ function redonda(x,y,z,r,n=5){
  return g
 }
 
+// Estas ferramentas também servem aos objetos de objetos8.js.
+export {desenho,escrita,estrela,circulo,selo,pele,interp,torno,tubo,redonda,dado}
 export async function criarObjetos4(cena,comum,oficina){
  const {uTempo}=comum,{cria,solido,peca}=oficina,plano=new T.PlaneGeometry(1,1),conjuntos=[]
  const grupo=(...filhos)=>{const g=new T.Group();g.visible=false;g.add(...filhos);cena.add(g);conjuntos.push(g);return g}
