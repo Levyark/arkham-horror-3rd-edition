@@ -42,7 +42,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
   const {name}=m,p=g.players[i],h=people[p.hero]
   const chapterTests=['Carta 9','Carta 25','Carta 32','Carta 33','Carta 34','Carta 35','Carta 36','Carta 44','Carta 45','Carta 46','Carta 50','Carta 57','Carta 61','Carta 77','Carta 78','Carta 82','Carta 83','Carta 95','Carta 96','Carta 97','Carta 110','Carta 113','Carta 114','Carta 115','Carta 116','Carta 123','Carta 126','Carta 141','Carta 154']
   check(['Mover','Concentrar','Analisar','Defender','Atacar','Evadir',...chapterTests].includes(name))
-  spend(g,i,name)
+  if(!m.noAction)spend(g,i,name)
   if(name==='Mover'){
    const move=creatures.journey(g,i,m.spot)
    check(g.house||!move.issues.length,move.issues.join(' '))
@@ -489,11 +489,15 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    return t.name+' · sucesso'
   }
   if(t.name==='Carta 110'){
-   if(hits>=5&&findCodex(g,cards,110)){
+   const raw=m.scenarioClues??t.scenarioClues??0
+   check(Number.isInteger(raw)&&raw>=0&&raw<=g.track.Pistas,'Quantidade inválida de pistas na ficha do cenário.')
+   if(raw)g.track.Pistas-=raw
+   const total=hits+raw
+   if(total>=5&&findCodex(g,cards,110)){
     findCodex(g,cards,110).side='back';g.status='Vitória';g.ending='Pedindo Ajuda · verso da carta 110'
-    return 'Vitória · '+g.ending
+    return 'Vitória · '+g.ending+(raw?' ('+hits+' + '+raw+' pista(s))':'')
    }
-   return 'Carta 110 · '+hits+'/5 sucessos'
+   return 'Carta 110 · '+total+'/5 sucessos'+(raw?' ('+hits+' + '+raw+' pista(s))':'')
   }
   if(['Carta 113','Carta 114','Carta 115','Carta 116'].includes(t.name)){
    const num=Number(t.name.slice(6))

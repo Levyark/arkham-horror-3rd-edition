@@ -17,7 +17,7 @@ import {windows} from './windows.js'
 import {reactions} from './reactions.js'
 import {monsterEvents} from './monster-events.js'
 import {statuses} from './status.js'
-import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf,spreadTerror,onAnomalyPlaced,onBanquetAdoradorCard,onDeadPhylacteryCard,onKeyElderCard,findCodex,echoesLinkForDistrict,gangStances,shotsTokenTotal,virtualAttackTargets,onVictimDefeated,onTsathogguaDoom,applyTsathogguaTransition,spawnBystander,spawnEpic,onKeyInvestigatorDefeated,onRlyeh107Doom,onPale90Defeated,checkRlyehFinalStand} from './scenario.js'
+import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf,spreadTerror,onAnomalyPlaced,onBanquetAdoradorCard,onDeadPhylacteryCard,onKeyElderCard,findCodex,echoesLinkForDistrict,onEchoesAfterEncounter,gangStances,shotsTokenTotal,virtualAttackTargets,onVictimDefeated,onTsathogguaDoom,applyTsathogguaTransition,spawnBystander,spawnEpic,onKeyInvestigatorDefeated,onRlyeh107Doom,onPale90Defeated,checkRlyehFinalStand} from './scenario.js'
 import {SCENARIO_SPECS,EPIC_TTS,hiddenPathCorner} from './scenarios-data.js'
 import {createHash} from 'node:crypto'
 import {canonicalDigest} from './canonical.js'
@@ -348,6 +348,7 @@ function setup(g){
 const phases=['Ação','Monstros','Encontros','Mito']
 function startTurn(g){
  g.turnId=(g.turnId||0)+1
+ if(g.scenarioState?.echoesLinkWindow)delete g.scenarioState.echoesLinkWindow
  expire(g)
  if(!g.phase){
   const p=g.players[g.turn]
@@ -575,6 +576,7 @@ function useCard(g,i,m){
  else check(false,'Operação de carta não suportada.','unsupported_rule')
  if(c.stored)g.piles.itens.push(...c.stored)
  if(c.encounter&&g.roll?.i===i&&!g.test&&g.liveRoll){powers.finishRoll(g,i);g.liveRoll=null}
+ if(c.encounter&&!g.story&&['discard','gain','retry'].includes(op))onEchoesAfterEncounter(g,i,c.encounter,cards,mapOf(g,catalog))
  if(c.observed&&c.owner===i)emit(g,i,'observed')
  g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
 }
@@ -604,8 +606,7 @@ function review(g,i,m,opts={}){
  if(m.a==='exchange')name='Amigo de Verdade'
  if(m.a==='chapter'){
   const chapterActions={reveal:4,ritual:6,protect:7,enterFuture:8,transfer:9,veilHeal:21,veilProbe:25,echoes31Attach:31,echoes36Close:36,terrorResist:61}
-  if(m.step==='echoesLinkTest'&&m.number)name='Carta '+m.number
-  else if(Object.hasOwn(chapterActions,m.step))name='Carta '+chapterActions[m.step]
+  if(Object.hasOwn(chapterActions,m.step))name='Carta '+chapterActions[m.step]
  }
  if(m.a==='activate'){
   const r=[...kit.list(g,i),...kit.talent(g,i)].find(r=>r.id===m.id)
@@ -1247,7 +1248,7 @@ export function view(g,i,opts={}){
   lodgeAllied:st.lodgeAllied??null,
   setAsideLinksCount:st.setAsideLinks?.length||0,
   attachedLinks:st.attachedLinks||[],
-  echoesLink:echoesLinkForDistrict(g,mctx.spots[g.players[i].spot]?.[2],cards)?.number??null,
+  echoesLink:(()=>{const l=echoesLinkForDistrict(g,districtOf(g.players[i].spot,mctx),cards);const w=st.echoesLinkWindow;return l&&(!g.auto||(w&&w.seat===i&&w.number===l.number&&w.round===g.round))?l.number:null})(),
   stances:scenarioId(g)==='shots_in_the_dark'?gangStances(g,cards):null,
   tokenTotal:scenarioId(g)==='shots_in_the_dark'?shotsTokenTotal(g):0,
   gangDamage:st.gangDamage||0,

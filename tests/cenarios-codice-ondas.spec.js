@@ -585,6 +585,23 @@ test.describe("Ondas Tenebrosas · Sonhos de R'lyeh", () => {
     await finale(page, entry, 'Vitória', 110, 'Pedindo Ajuda')
   })
 
+  test('rlyeh110Call · gastar pistas da ficha do cenário soma sucessos e vence com 4+1', async ({ page }) => {
+    const entry = seed(rlyeh, game => {
+      game.track.Perdição = 4
+      game = chapter(game, 'rlyeh107Flip', { branch: 117 })
+      archive(game, 110, 'front')
+      game.players[0].spot = game.tokens.find(t => t.rlyehTemple).spot
+      game.track.Pistas = 3
+      return fixedRoll(chapter(game, 'rlyeh110Call'), [6, 6, 6, 6, 1])
+    })
+    await resume(page, entry)
+    await openPreparedRoll(page)
+    await modal(page).locator('#scenarioClues').fill('1')
+    await resolveRoll(page, entry)
+    await finale(page, entry, 'Vitória', 110, 'Pedindo Ajuda')
+    expect(saved(entry).track.Pistas).toBe(2)
+  })
+
   test('rlyeh111Ward · protege último espaço da vizinhança do ritual e vence em #111', async ({ page }) => {
     const entry = seed(rlyeh, game => {
       game.track.Perdição = 4

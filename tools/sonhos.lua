@@ -47,7 +47,7 @@ local function avaliarSonhos(mesa)
         end
     end
     if ativas[110] and mesa.espaco=="templo" then
-        table.insert(r.acoes,{carta=110,tipo="chamar_federais",habilidade="Influência",modificador=-2,meta=5,
+        table.insert(r.acoes,{carta=110,tipo="chamar_federais",habilidade="Influência",modificador=-2,meta=5,pistas_por_sucesso=1,
             sucesso={{tipo="virar",numero=110},{tipo="vitoria"}}})
     end
     if ativas[111] and mesa.vizinhanca_ritual_completa==true then

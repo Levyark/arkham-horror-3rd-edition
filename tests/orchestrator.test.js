@@ -202,11 +202,28 @@ test('Cérebro Universal v11: cobertura total, códice por lado, barramento de e
   assert.equal(dFc.habilidades_disponiveis[0].id, '701100:sanidade_por_concentracao')
 
   const [pt] = resolverPosTeste(
-    { id: 'p1', cartas: [565006], recursos: { concentracoes: ['Força'], pistas: 1 }, condicoes_ativas: [{ tts: 103200, lado: 'Face' }] },
+    { id: 'p1', cartas: [565006], recursos: { concentracoes: ['Força'], pistas: 1 }, condicoes_ativas: [{ tts: 103200, lado: 'Back' }] },
     { dados_rolados: 5, sucessos: 0, proficiencia: 'Força' }
   )
   assert.ok(pt.opcoes_rerrolagem.some(o => o.tipo === 'foco' && o.custo_extra_fatigado === true))
   assert.ok(pt.opcoes_rerrolagem.some(o => o.tipo === 'pista'))
+  // 103200 Face = Motivado (não cobra dado extra de Fatigado)
+  const [ptMot] = resolverPosTeste(
+    { id: 'p1', cartas: [565006], recursos: { concentracoes: ['Força'], pistas: 1 }, condicoes_ativas: [{ tts: 103200, lado: 'Face' }] },
+    { dados_rolados: 5, sucessos: 0, proficiencia: 'Força' }
+  )
+  assert.ok(ptMot.opcoes_rerrolagem.some(o => o.tipo === 'foco' && o.custo_extra_fatigado === false))
+  // Caminho com faces individuais: Back = Fatigado (true), Face = Motivado (false)
+  const [ptFacesFat] = resolverPosTeste(
+    { id: 'p1', cartas: [565006], recursos: { concentracoes: ['Força'], pistas: 1 }, condicoes_ativas: [{ tts: 103200, lado: 'Back' }] },
+    { faces: [1, 2, 3], proficiencia: 'Força' }
+  )
+  assert.ok(ptFacesFat.opcoes_rerrolagem.some(o => o.tipo === 'foco' && o.custo_extra_fatigado === true))
+  const [ptFacesMot] = resolverPosTeste(
+    { id: 'p1', cartas: [565006], recursos: { concentracoes: ['Força'], pistas: 1 }, condicoes_ativas: [{ tts: 103200, lado: 'Face' }] },
+    { faces: [1, 2, 3], proficiencia: 'Força' }
+  )
+  assert.ok(ptFacesMot.opcoes_rerrolagem.some(o => o.tipo === 'foco' && o.custo_extra_fatigado === false))
 
   const [mRes] = processarFichaMitoCompleto(
     { cenario: 'approach_of_azathoth', modo: 'automatico', investigadores: [] },

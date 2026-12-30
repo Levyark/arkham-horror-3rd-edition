@@ -3,6 +3,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {apply,catalog,join,lobby,view} from '../server/engine.js'
+import {consultarCodice} from '../server/codex.js'
 import {installed} from '../server/library.js'
 import {brain} from '../server/brain-web.js'
 const skip={skip:!installed||!brain}
@@ -281,4 +282,138 @@ test('Base e Web concordam nas decisões e no Diário',skip,()=>{
  assert.equal(hab['565017:curar_sanidade_grimm'].efeitos[0].alvo,'investigador_ou_aliado_espaco')
  assert.equal(hab['62301:coleta_diario_eben'].prerequisitos.cidade,'Kingsport')
  assert.match(read('codice').regras[60].epico.habilidade,/1 horror/)
+})
+
+// Itens residuais dos lotes 38, 39, 57 e 58
+test('#43 e #42 (Tiros na Escuridão) · recusa sorteia monstro separado em vez de pop determinístico',skip,()=>{
+ const picks=new Set()
+ for(let trial=0;trial<40;trial++){
+  let g=mesa(['agnes-baker','tommy-muldoon'],{sc:'shots_in_the_dark',spots:['Docas do Rio','Docas do Rio']})
+  const shPool=[...g.scenarioState.sheldon]
+  assert.equal(shPool.length,5)
+  const target=monster(g,24600,{id:'sh1',spot:'Docas do Rio',engaged:1,damage:99})
+  void target
+  g.turn=1;g.phase=0
+  g.bag=[6]
+  g=play(g,'guided',{name:'Atacar',id:'sh1'},1)
+  g=resolve(g,1,{},1)
+  assert.match(g.question.title,/O'Bannion/)
+  g=pick(g,/Recusar/)
+  assert.equal(g.scenarioState.sheldon.length,4)
+  const missing=shPool.find(k=>!g.scenarioState.sheldon.includes(k))
+  assert.ok(missing&&g.piles.monstros.includes(missing))
+  picks.add(missing)
+ }
+ assert.ok(picks.size>=2,'Sorteio deveria variar entre os Sheldons separados, não escolher sempre o último: '+[...picks])
+})
+
+test('Alma Hill (953900) · duas fichas extras do Mito aguardam a conclusão da manchete antes da segunda ficha',skip,()=>{
+ // 1) Espreitador (fase dos monstros): g.bag=[2,3] -> pop() saca 3 (Manchete) primeiro e 2 (Pista) depois
+ let g=mesa(['agnes-baker','tommy-muldoon'],{sc:'feast_for_umordhoth',spots:['Sociedade Histórica','Sociedade Histórica']})
+ monster(g,953900,{id:'alma',spot:'Sociedade Histórica',engaged:null})
+ g.bag=[2,3]
+ g.drawn=[]
+ g.piles.manchetes=[keyOf(589924),...g.piles.manchetes.filter(k=>k!==keyOf(589924))]
+ g.phase=1
+ g=play(g,'monsters')
+ assert.deepEqual(g.drawn,[3],'Segunda ficha (Pista) não pode ser sacada enquanto a manchete aguarda leitura')
+ assert.equal(view(g,0).story?.op,'read')
+ assert.equal(g.tokens.filter(t=>t.type==='Pista').length,0)
+ // Concluir a manchete (ler -> passar/resolver teste) dispara então a segunda ficha (Pista)
+ g=play(g,'storyChoice',{value:'read',expected:g.revision})
+ if(view(g,0).story?.op==='test')g=play(g,'storyChoice',{value:'test',expected:g.revision})
+ if(g.test)g=resolve(g,2,{},0)
+ while(g.question)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]},g.question.seat)
+ assert.equal(g.story,null)
+ assert.deepEqual(g.drawn,[3,2],'Após encerrar a manchete, a segunda ficha do Mito deve ser comprada e resolvida')
+ assert.equal(g.tokens.filter(t=>t.type==='Pista').length,1)
+
+ // 2) Derrota de Alma Hill com falha em Conhecimento (para quem derrotou = assento 1)
+ let g2=mesa(['agnes-baker','tommy-muldoon'],{sc:'feast_for_umordhoth',spots:['Sociedade Histórica','Sociedade Histórica']})
+ monster(g2,953900,{id:'alma2',spot:'Sociedade Histórica',engaged:1,damage:99})
+ g2.bag=[2,3]
+ g2.drawn=[]
+ g2.piles.manchetes=[keyOf(589924),...g2.piles.manchetes.filter(k=>k!==keyOf(589924))]
+ g2.turn=1;g2.phase=0
+ g2=resolve(play(g2,'guided',{name:'Atacar',id:'alma2'},1),1,{},1)
+ assert.equal(g2.test?.monsterEvent,'teste_derrota_mito')
+ g2=resolve(g2,0,{},1)
+ assert.deepEqual(g2.drawn,[3])
+ assert.equal(view(g2,1).story?.op,'read')
+ g2=play(g2,'storyChoice',{value:'read',expected:g2.revision},1)
+ if(view(g2,1).story?.op==='test')g2=play(g2,'storyChoice',{value:'test',expected:g2.revision},1)
+ if(g2.test)g2=resolve(g2,2,{},1)
+ while(g2.question)g2=play(g2,'answer',{nonce:g2.question.nonce,value:g2.question.options[0][0]},g2.question.seat)
+ assert.equal(g2.story,null)
+ assert.deepEqual(g2.drawn,[3,2])
+})
+
+test('Ecos das Profundezas (#32) · janela somente após encontro na vizinhança e sem consumir ação',skip,()=>{
+ let g=mesa(['agnes-baker','tommy-muldoon'],{sc:'echoes_of_the_deep',spots:['Observatório','Armazém']})
+ g.track.Pistas=3
+ g=play(g,'chapter',{step:'echoes29'})
+ g.track.Pistas=2
+ g.scenarioState.setAsideLinks=[32]
+ g=play(g,'chapter',{step:'echoes31Attach'})
+ assert.deepEqual(g.scenarioState.attachedLinks,[32])
+ // Fase de ações na Ribeira sem encontro prévio: botão oculto e comando recusado
+ g.players[0].spot='Armazém';g.players[0].used=[]
+ assert.equal(view(g,0).scenarioState.echoesLink,null)
+ assert.throws(()=>play(g,'chapter',{step:'echoesLinkTest',number:32}),/encontro/)
+ // Fase de encontros: resolver um encontro guiado na Ribeira (33700) abre a janela de #32
+ g.phase=2;g.done=[];g.turn=0
+ const encKey=g.piles.ribeira[0]
+ g.table.push({id:'enc-rib',key:encKey,owner:0,zone:'Mão',side:'front',encounter:'Armazém'})
+ g=play(g,'card',{id:'enc-rib',op:'discard'})
+ assert.equal(view(g,0).scenarioState.echoesLink,32)
+ g.players[0].stats.Espólios=1
+ g=play(g,'chapter',{step:'echoesLinkTest',number:32,loot:1})
+ assert.equal(g.players[0].stats.Espólios,0)
+ assert.equal(g.roll.skill,'Força')
+ assert.deepEqual(g.players[0].used,[])
+ // Falhar mantém #32 anexado, mas fecha a janela até outro encontro
+ const gFail=resolve(structuredClone(g),0,{},0)
+ assert.equal(gFail.scenarioMarkers||0,0)
+ assert.equal(view(gFail,0).scenarioState.echoesLink,null)
+ assert.throws(()=>play(gFail,'chapter',{step:'echoesLinkTest',number:32}),/encontro/)
+ // Passar corta #32 e soma marcador sem gastar ação
+ const gOk=resolve(g,1,{},0)
+ assert.equal(gOk.scenarioMarkers,1)
+ assert.deepEqual(gOk.scenarioState.attachedLinks,[])
+ assert.deepEqual(gOk.players[0].used,[])
+})
+
+test('Sonhos de R\'lyeh (#110) · converter pistas da ficha do cenário em sucessos adicionais + Códice',skip,()=>{
+ let g=mesa(['agnes-baker','tommy-muldoon'],{sc:'dreams_of_rlyeh',spots:['Hospital Congregacional','Hospital Congregacional']})
+ g.track.Perdição=4
+ g=play(g,'chapter',{step:'rlyeh107Flip',branch:117})
+ const k110=g.piles.arquivo.find(k=>cards[k]?.name==='110')
+ assert.ok(k110)
+ g.piles.arquivo=g.piles.arquivo.filter(k=>k!==k110)
+ g.table.push({id:'cod110',key:k110,zone:'Códice',side:'front',owner:null,spot:null,angle:0})
+ g.players[0].spot=g.tokens.find(t=>t.rlyehTemple).spot
+ g.track.Pistas=3
+ g=play(g,'chapter',{step:'rlyeh110Call'})
+ g=dice(g,6,6,6,6,1) // 4 sucessos
+ // 0 pistas -> 4/5, mantém frente e 3 pistas
+ const g0=play(structuredClone(g),'resolve',{scenarioClues:0})
+ assert.equal(g0.status,'game')
+ assert.equal(g0.track.Pistas,3)
+ // Mais pistas do que há na ficha -> recusa
+ assert.throws(()=>play(structuredClone(g),'resolve',{scenarioClues:4}),/pistas/)
+ // 1 pista -> 4+1=5 -> vitória e 2 pistas restantes
+ const gWin=play(g,'resolve',{scenarioClues:1})
+ assert.equal(gWin.status,'Vitória')
+ assert.equal(gWin.track.Pistas,2)
+ assert.equal(gWin.table.find(c=>c.id==='cod110').side,'back')
+ // Códice JS informa a conversão de pistas
+ const [cod,codErr]=consultarCodice('dreams_of_rlyeh',{codice:[110],espaco:'templo',pistas:3,perdicao:0})
+ assert.equal(codErr,null)
+ assert.equal(cod.acoes.find(a=>a.carta===110)?.pistas_por_sucesso,1)
+})
+
+test('Orquestrador · POOL_CONDICOES_TTS usa Face para Motivado e Back para Fatigado',skip,()=>{
+ const orq=JSON.parse(readFileSync('private/biblioteca/orquestrador.json','utf8'))
+ assert.equal(orq.pool_condicoes.Motivado.lado_inicial,'Face')
+ assert.equal(orq.pool_condicoes.Fatigado.lado_inicial,'Back')
 })

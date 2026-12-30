@@ -280,7 +280,15 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     const c=t.answer?choices.find(c=>c.id===t.answer):choices[0]
     check(c);useCard(g,t.i,{op:'discard',id:c.id});continue
    }
-   if(t.type==='extraMyth'){g.log.push({i:t.i,text:mythos(g,t.i,true)});continue}
+   if(t.type==='extraMyth'){
+    if(g.story||g.test){(g.afterEffects??=[]).push([t,...g.steps.splice(0)]);break}
+    g.log.push({i:t.i,text:mythos(g,t.i,true)})
+    if(g.story||g.test){
+     if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
+     break
+    }
+    continue
+   }
    if(t.type==='reckonOrder'){reckoner.order(g,t,ask);continue}
    if(t.type==='reckonEffect'){reckoner.execute(g,t,ask);if(g.test?.statusCard)break;continue}
    if(t.type==='statusChoice'){status.choose(g,t,ask);continue}

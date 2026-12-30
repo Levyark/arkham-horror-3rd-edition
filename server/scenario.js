@@ -444,6 +444,7 @@ export function refuseShotsAlliance(g, killedGang, { shuffle }) {
   const pool = g.scenarioState[killedGang] || []
   let added = false
   if (pool.length) {
+    shuffle(pool)
     g.piles.monstros.push(pool.pop())
     shuffle(g.piles.monstros)
     added = true
@@ -1679,6 +1680,15 @@ export function echoesLinkForDistrict(g, nb, cards) {
   return null
 }
 
+export function onEchoesAfterEncounter(g, i, spot, cards, map) {
+  if (scenarioId(g) !== 'echoes_of_the_deep' || g.players[i]?.defeated) return null
+  const link = echoesLinkForDistrict(g, districtOf(spot, map), cards)
+  if (!link) return null
+  g.scenarioState ??= {}
+  g.scenarioState.echoesLinkWindow = { seat: i, number: link.number, round: g.round, spot }
+  return link.number
+}
+
 export function onEchoesLinkSuccess(g, num, { put, take, cards }) {
   g.scenarioMarkers = (g.scenarioMarkers || 0) + 1
   if (g.scenarioState?.attachedLinks) {
@@ -1981,11 +1991,14 @@ export function chapter(g, m, ctx) {
       const num = Number(m.number)
       const def = ECHOES_LINKS[num]
       check(def && g.scenarioState?.attachedLinks?.includes(num) && find(num), 'Vínculo indisponível.')
-      check(map.spots[p.spot]?.[2] === def.nb, 'Esteja na vizinhança do vínculo para testá-lo.')
+      check(districtOf(p.spot, map) === def.nb, 'Esteja na vizinhança do vínculo para testá-lo.')
+      const win = g.scenarioState?.echoesLinkWindow
+      check(!g.auto || (win && win.seat === m.player && win.number === num && win.round === g.round), 'Corte o vínculo somente após resolver um encontro nesta vizinhança.')
       const loot = Math.max(0, Math.min(p.stats.Espólios, Number.isInteger(m.loot) ? m.loot : 0))
+      if (!g.preview && g.scenarioState?.echoesLinkWindow) delete g.scenarioState.echoesLinkWindow
       if (g.auto) {
         if (loot) p.stats.Espólios -= loot
-        return begin(g, m.player, { ...m, name: 'Carta ' + num, loot, skill: def.skill, mod: def.mod + loot + (m.mod || 0) })
+        return begin(g, m.player, { ...m, noAction: true, name: 'Carta ' + num, loot, skill: def.skill, mod: def.mod + loot + (m.mod || 0) })
       }
       return onEchoesLinkSuccess(g, num, { put, take, cards })
     }

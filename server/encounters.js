@@ -5,7 +5,7 @@ import {headlineResult,appliesAfterDefeat} from './headlines.js'
 import {randomInt} from './random.js'
 import {section,clue,bandFor} from './sections.js'
 import {expansionSection} from './programs.js'
-import {scenarioSpec,districtOf,onBanquetAdoradorCard,isSanfordEncounter,triggerSanford,silenceDeviceAfterEncounter,onDeadPhylacteryCard,onKeyElderCard,onIthaqua94AfterEncounter,onPale87AfterEncounter} from './scenario.js'
+import {scenarioSpec,districtOf,onBanquetAdoradorCard,isSanfordEncounter,triggerSanford,silenceDeviceAfterEncounter,onDeadPhylacteryCard,onKeyElderCard,onIthaqua94AfterEncounter,onPale87AfterEncounter,onEchoesAfterEncounter} from './scenario.js'
 export {section}
 const traits={common:'Comum',curiosity:'Curiosidade',tome:'Tomo'}
 const costs={Atraso:'Ficar atrasado',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro','Pacto Obscuro':'Receber Pacto Obscuro',Maculado:'Ficar Maculado',Fatigado:'Ficar Fatigado',Horror:'Sofrer horror',Dano:'Sofrer dano','Atraso+Maculado':'Ficar atrasado e Maculado',Aceitar:'Aceitar'}
@@ -319,6 +319,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    silenceDeviceAfterEncounter(g,s.i,s.spot,cards,creatures)
    onIthaqua94AfterEncounter(g,s.i,s.spot,cards)
    if(s.passedTest)onPale87AfterEncounter(g,s.i,s.spot,cards,creatures)
+   onEchoesAfterEncounter(g,s.i,s.spot,cards,creatures.map(g))
   }
   g.log.push({i:s.i,text:banquetNote||(manual?'Continuação manual · efeitos já pagos mantidos':s.headline?'Manchete concluída · '+s.headline:s.common?'Encontro concluído · carta ao fundo':s.got?'Encontro concluído · pista recebida':'Sem pista · evento reinserido entre as três primeiras cartas')})
  }

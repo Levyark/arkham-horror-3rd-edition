@@ -2956,7 +2956,7 @@ end
                     local ld = c.lado or "Face"
                     if t == 589700 and ld == "Face" then abencoado = true end
                     if t == 589700 and ld == "Back" then amaldicoado = true end
-                    if t == 103200 and ld == "Face" then fatigado = true end
+                    if t == 103200 and ld == "Back" then fatigado = true end
                 end
             end
             local est = type(estado_inv.estado) == "table" and estado_inv.estado or {}
@@ -3357,7 +3357,7 @@ end
         local pistas = tonumber(rec.pistas) or 0
         local tem_fatigado = false
         for _, c in ipairs(estado_inv.condicoes_ativas or {}) do
-            if type(c) == "table" and c.tts == 103200 and c.lado == "Face" then tem_fatigado = true end
+            if type(c) == "table" and c.tts == 103200 and c.lado == "Back" then tem_fatigado = true end
         end
 
         local opcoes_rerrolagem = {}

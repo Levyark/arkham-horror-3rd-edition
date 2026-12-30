@@ -524,8 +524,8 @@ POOL_CONDICOES_TTS = {
     "Pacto Obscuro SOT": {"card_tts_pool": [51800, 51900], "lado_inicial": "Back", "oculta": True},
     "Abençoado": {"card_tts_pool": [589700], "lado_inicial": "Back", "oculta": False},
     "Amaldiçoado": {"card_tts_pool": [589700], "lado_inicial": "Face", "oculta": False},
-    "Motivado": {"card_tts_pool": [103200], "lado_inicial": "Back", "oculta": False},
-    "Fatigado": {"card_tts_pool": [103200], "lado_inicial": "Face", "oculta": False},
+    "Motivado": {"card_tts_pool": [103200], "lado_inicial": "Face", "oculta": False},
+    "Fatigado": {"card_tts_pool": [103200], "lado_inicial": "Back", "oculta": False},
     "aleatoria": {
         "card_tts_pool": [
             27500, 27600, 27700, 27800, 27900, 28000,

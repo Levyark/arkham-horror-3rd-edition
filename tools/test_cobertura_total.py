@@ -261,7 +261,8 @@ class TestCoberturaTotal(unittest.TestCase):
             {"id": "disp_gastar_foco", "fn": "despachar_evento", "a": {"investigadores": [{"id": "p1", "cartas": [701100], "condicoes_ativas": [{"tts": 103200, "lado": "Face"}]}]}, "b": {"tipo": "gastar_concentracao"}},
             {"id": "disp_surto", "fn": "despachar_evento", "a": {"investigadores": []}, "b": {"tipo": "colocar_perdicao", "espaco": "Cemitério", "vizinhanca": "Zona Leste", "perdicao_espaco": 4, "perdicao_vizinhanca": 5}},
             {"id": "disp_bencao_cancel", "fn": "despachar_evento", "a": {"investigadores": [{"id": "p1", "condicoes_ativas": [{"tts": 589700, "lado": "Face"}]}]}, "b": {"tipo": "ao_receber_condicao", "condicao": "Abençoado"}},
-            {"id": "pos_teste_falha", "fn": "resolver_pos_teste", "a": {"id": "p1", "cartas": [565006], "recursos": {"concentracoes": ["Força"], "pistas": 1}, "condicoes_ativas": [{"tts": 103200, "lado": "Face"}, {"tts": 589700, "lado": "Back"}]}, "b": {"dados_rolados": 5, "sucessos": 0, "proficiencia": "Força"}},
+            {"id": "pos_teste_falha", "fn": "resolver_pos_teste", "a": {"id": "p1", "cartas": [565006], "recursos": {"concentracoes": ["Força"], "pistas": 1}, "condicoes_ativas": [{"tts": 103200, "lado": "Back"}, {"tts": 589700, "lado": "Back"}]}, "b": {"dados_rolados": 5, "sucessos": 0, "proficiencia": "Força"}},
+            {"id": "pos_teste_motivado", "fn": "resolver_pos_teste", "a": {"id": "p1", "cartas": [565006], "recursos": {"concentracoes": ["Força"], "pistas": 1}, "condicoes_ativas": [{"tts": 103200, "lado": "Face"}]}, "b": {"dados_rolados": 5, "sucessos": 0, "proficiencia": "Força"}},
             {"id": "mito_manchete", "fn": "processar_ficha_mito_completo", "a": {"cenario": "approach_of_azathoth", "modo": "automatico", "investigadores": []}, "b": {"tipo": "manchete", "carta_tts": 589900}},
             {"id": "mito_acerto", "fn": "processar_ficha_mito_completo", "a": {"cenario": "feast_for_umordhoth", "modo": "automatico", "mesa_acerto": {}, "investigadores": [{"id": "p1", "condicoes_ativas": [{"tts": 589801, "lado": "Back"}]}]}, "b": {"tipo": "acerto_contas"}},
             {"id": "enc_canon", "fn": "resolver_encontro_canonico", "a": {"id": "p1", "espaco": "Bar do Hibb", "cartas": []}, "b": {"carta_tts": 30200, "confirmacao": {"passou": False, "sucessos": 0}}},
@@ -304,10 +305,12 @@ class TestCoberturaTotal(unittest.TestCase):
         # Amaldiçoado cancela ao receber Abençoado!
         self.assertTrue(js_out["disp_bencao_cancel"]["res"]["reacoes_condicoes"][0]["descartar"])
 
-        # Pós-teste oferece foco (com custo_extra_fatigado=True!) e pista!
+        # Pós-teste oferece foco (com custo_extra_fatigado=True em Back=Fatigado, False em Face=Motivado) e pista!
         pt = js_out["pos_teste_falha"]["res"]
         self.assertTrue(any(o["tipo"] == "foco" and o["custo_extra_fatigado"] for o in pt["opcoes_rerrolagem"]))
         self.assertTrue(any(o["tipo"] == "pista" for o in pt["opcoes_rerrolagem"]))
+        pt_mot = js_out["pos_teste_motivado"]["res"]
+        self.assertTrue(any(o["tipo"] == "foco" and o["custo_extra_fatigado"] is False for o in pt_mot["opcoes_rerrolagem"]))
 
     def test_04_todos_92_monstros_spawn_e_eventos(self):
         cases = []

@@ -294,7 +294,7 @@ test.describe('Jogo base · Ecos', () => {
     await finale(page, entry, 'Derrota', 38, 'Éons Estranhos Chegaram')
   })
 
-  test('echoes31Attach → echoesLinkTest · anexa a #35 e testa o vínculo com espólio', async ({ page }) => {
+  test('echoes31Attach · anexa a #35 sem expor o corte de vínculo antes de um encontro', async ({ page }) => {
     const entry = seed(echoes, game => {
       game.track.Pistas = 3
       game = chapter(game, 'echoes29')
@@ -308,10 +308,29 @@ test.describe('Jogo base · Ecos', () => {
     await step(page, 'echoes31Attach').click()
     await expect.poll(() => saved(entry).scenarioState.attachedLinks).toEqual([35])
     expect(saved(entry).track.Pistas).toBe(0)
+    await expect(step(page, 'echoesLinkTest:35')).toHaveCount(0)
+  })
+
+  test('echoesLinkTest · após resolver encontro na Universidade, testa o vínculo #35 com espólio sem gastar ação', async ({ page }) => {
+    const entry = seed(echoes, game => {
+      game.track.Pistas = 3
+      game = chapter(game, 'echoes29')
+      game.track.Pistas = 2
+      game.players[0].stats.Espólios = 1
+      game.scenarioMarkers = 3
+      game.scenarioState.setAsideLinks = [35]
+      game = chapter(game, 'echoes31Attach')
+      game.phase = 2
+      game.table.push({ id: 'enc-35', key: game.piles.universidade_do_miskatonic[0], owner: 0, zone: 'Mão', side: 'front', encounter: 'Observatório' })
+      game = apply(game, 0, { a: 'card', id: 'enc-35', op: 'discard' })
+      return game
+    })
+    await resume(page, entry)
     await modal(page).locator('#chapterLoot').fill('1')
     const hits = await rollChapter(page, entry, 'echoesLinkTest:35', 35, 'Determinação', -1)
     const game = saved(entry)
     expect(game.players[0].stats.Espólios).toBe(0)
+    expect(game.players[0].used).not.toContain('Carta 35')
     expect(game.scenarioMarkers).toBe(hits ? 4 : 3)
     expect(game.scenarioState.attachedLinks).toEqual(hits ? [] : [35])
     expect(card(game, 36)?.side ?? null).toBe(hits ? 'front' : null)
@@ -324,10 +343,14 @@ test.describe('Jogo base · Ecos', () => {
       game.scenarioState.setAsideLinks = [35]
       game = chapter(game, 'echoes31Attach')
       game.scenarioMarkers = 3
+      game.phase = 2
+      game.table.push({ id: 'enc-35b', key: game.piles.universidade_do_miskatonic[0], owner: 0, zone: 'Mão', side: 'front', encounter: 'Observatório' })
+      game = apply(game, 0, { a: 'card', id: 'enc-35b', op: 'discard' })
       game = chapter(game, 'echoesLinkTest', { number: 35 })
       game.roll.dice = [6]
       game.roll.hits = 1
       game = apply(game, 0, { a: 'resolve' })
+      game.phase = 0
       game.players[0].spot = 'Docas do Rio'
       game.players[0].used = []
       return game

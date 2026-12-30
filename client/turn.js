@@ -241,6 +241,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const choices=t.name==='Evadir'&&r.hits&&r.hits<engaged.length?'<p>Escolha '+r.hits+' monstro(s) para deixar exausto(s).</p>'+engaged.map(c=>'<label class="evade"><input type="checkbox" name="evade" value="'+c.id+'">'+enemyName(c)+'</label>').join(''):''
    const attackTarget=t.name==='Atacar'&&g.table.find(c=>c.id===t.id)
    const umordhothClues=attackTarget&&attackTarget.name.includes('Umôrdhoth')&&g.track.Pistas>0
+   const rlyeh110Clues=t.name==='Carta 110'&&g.track.Pistas>0
    return ['Teste · '+t.name,`<h3>${esc(g.players[t.i].name)} · ${r.skill} ${r.mod||''}</h3>
    <div class="row dice">${dice}</div><h3>${r.hits} sucesso(s)</h3>
    ${t.favors?'<p>Cada sucesso coloca $1 nesta carta. Gaste antes do próximo turno. Esse dinheiro não pode ser trocado.</p>':''}
@@ -249,6 +250,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${g.resources.some(r=>r.op==='research'&&!r.spent)?'<label><input id="research" type="checkbox"> Anotações de Pesquisa · +1 em vez de rerrolar</label>':''}
    ${mayChoose?`<label>${t.name==='Defender'?'Perdições a remover':'Pistas para o cenário'}<select id="amount">${opts(Array.from({length:max+1},(_,j)=>j),max)}</select></label>`:''}
    ${umordhothClues?`<label>Umôrdhoth · gastar pistas do cenário (+1 dano cada)<input id="scenarioClues" type="number" min="0" max="${g.track.Pistas}" value="0"></label>`:''}
+   ${rlyeh110Clues?`<label>Carta 110 · gastar pistas do cenário (+1 sucesso cada)<input id="scenarioClues" type="number" min="0" max="${g.track.Pistas}" value="0"></label>`:''}
    ${t.name==='Defender'&&g.wardEngaged&&r.hits?local(g,i).filter(c=>!c.exhausted).map(c=>`<label class="melody"><input type="checkbox" value="${c.id}"> Usar um sucesso para esgotar ${enemyName(c)}</label>`).join(''):''}
    ${choices}${btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
    ${i===0||i===t.i?btn('resolve','Resolver manualmente','manual'):''}`]

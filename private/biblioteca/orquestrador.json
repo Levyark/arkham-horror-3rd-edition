@@ -37190,7 +37190,7 @@
    "card_tts_pool": [
     103200
    ],
-   "lado_inicial": "Face",
+   "lado_inicial": "Back",
    "oculta": false
   },
   "Maculado": {
@@ -37209,7 +37209,7 @@
    "card_tts_pool": [
     103200
    ],
-   "lado_inicial": "Back",
+   "lado_inicial": "Face",
    "oculta": false
   },
   "Pacto Obscuro": {

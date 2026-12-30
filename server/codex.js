@@ -1071,7 +1071,7 @@ function avaliarSonhos(mesa) {
     if (mesa.cthulhu_derrotado === true) { const p = novaReacao(r, 109, 'cthulhu_derrotado'); p('virar', { numero: 109 }); p('vitoria') }
     else if (mesa.espaco === 'ritual') r.acoes.push({ carta: 109, tipo: 'invocar_cthulhu', numero: 40 })
   }
-  if (ativas[110] && mesa.espaco === 'templo') r.acoes.push({ carta: 110, tipo: 'chamar_federais', habilidade: 'Influência', modificador: -2, meta: 5, sucesso: [{ tipo: 'virar', numero: 110 }, { tipo: 'vitoria' }] })
+  if (ativas[110] && mesa.espaco === 'templo') r.acoes.push({ carta: 110, tipo: 'chamar_federais', habilidade: 'Influência', modificador: -2, meta: 5, pistas_por_sucesso: 1, sucesso: [{ tipo: 'virar', numero: 110 }, { tipo: 'vitoria' }] })
   if (ativas[111] && mesa.vizinhanca_ritual_completa === true) { const p = novaReacao(r, 111, 'protecao_completa'); p('virar', { numero: 111 }); p('vitoria') }
   if (ativas[112]) {
     if (mesa.evento === 'acerto' && mesa.bomba_no_templo === true) { const p = novaReacao(r, 112, 'bomba'); p('virar', { numero: 112 }); p('vitoria') }

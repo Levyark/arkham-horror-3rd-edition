@@ -2797,7 +2797,7 @@ function manipDetectCondicoes(estadoInv) {
     const ld = c.lado || 'Face'
     if (t === 589700 && ld === 'Face') abencoado = true
     if (t === 589700 && ld === 'Back') amaldicoado = true
-    if (t === 103200 && ld === 'Face') fatigado = true
+    if (t === 103200 && ld === 'Back') fatigado = true
   }
   const condsEst = Array.isArray(estadoInv?.estado?.condicoes) ? estadoInv.estado.condicoes : []
   if (condsEst.includes('Abençoado')) abencoado = true
@@ -3156,7 +3156,7 @@ export function resolverPosTeste(estadoInv, resultadoTeste) {
   const rec = estadoInv.recursos && typeof estadoInv.recursos === 'object' ? estadoInv.recursos : {}
   const conc = Array.isArray(rec.concentracoes) ? rec.concentracoes : []
   const pistas = Number(rec.pistas) || 0
-  const temFatigado = (estadoInv.condicoes_ativas || []).some(c => c && c.tts === 103200 && c.lado === 'Face')
+  const temFatigado = (estadoInv.condicoes_ativas || []).some(c => c && c.tts === 103200 && c.lado === 'Back')
 
   const opcoesRerrolagem = []
   if (temFalha && conc.length > 0) {

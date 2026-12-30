@@ -488,9 +488,9 @@ orq_eventos_janelas={
 orq_pool_condicoes={
 ["Abençoado"]={["card_tts_pool"]={589700},["lado_inicial"]="Back",["oculta"]=false},
 ["Amaldiçoado"]={["card_tts_pool"]={589700},["lado_inicial"]="Face",["oculta"]=false},
-["Fatigado"]={["card_tts_pool"]={103200},["lado_inicial"]="Face",["oculta"]=false},
+["Fatigado"]={["card_tts_pool"]={103200},["lado_inicial"]="Back",["oculta"]=false},
 ["Maculado"]={["card_tts_pool"]={62100,62101,62102,62103,62104,62105},["lado_inicial"]="Back",["oculta"]=true},
-["Motivado"]={["card_tts_pool"]={103200},["lado_inicial"]="Back",["oculta"]=false},
+["Motivado"]={["card_tts_pool"]={103200},["lado_inicial"]="Face",["oculta"]=false},
 ["Pacto Obscuro"]={["card_tts_pool"]={589801,589802,589803,589804,589805,589806,51800,51900},["lado_inicial"]="Back",["oculta"]=true},
 ["Pacto Obscuro Base"]={["card_tts_pool"]={589801,589802,589803,589804,589805,589806},["lado_inicial"]="Back",["oculta"]=true},
 ["Pacto Obscuro SOT"]={["card_tts_pool"]={51800,51900},["lado_inicial"]="Back",["oculta"]=true},
@@ -2105,7 +2105,7 @@ local function avaliarSonhos(mesa)
         end
     end
     if ativas[110] and mesa.espaco=="templo" then
-        table.insert(r.acoes,{carta=110,tipo="chamar_federais",habilidade="Influência",modificador=-2,meta=5,
+        table.insert(r.acoes,{carta=110,tipo="chamar_federais",habilidade="Influência",modificador=-2,meta=5,pistas_por_sucesso=1,
             sucesso={{tipo="virar",numero=110},{tipo="vitoria"}}})
     end
     if ativas[111] and mesa.vizinhanca_ritual_completa==true then
@@ -11508,7 +11508,7 @@ end
                     local ld = c.lado or "Face"
                     if t == 589700 and ld == "Face" then abencoado = true end
                     if t == 589700 and ld == "Back" then amaldicoado = true end
-                    if t == 103200 and ld == "Face" then fatigado = true end
+                    if t == 103200 and ld == "Back" then fatigado = true end
                 end
             end
             local est = type(estado_inv.estado) == "table" and estado_inv.estado or {}
@@ -11909,7 +11909,7 @@ end
         local pistas = tonumber(rec.pistas) or 0
         local tem_fatigado = false
         for _, c in ipairs(estado_inv.condicoes_ativas or {}) do
-            if type(c) == "table" and c.tts == 103200 and c.lado == "Face" then tem_fatigado = true end
+            if type(c) == "table" and c.tts == 103200 and c.lado == "Back" then tem_fatigado = true end
         end
 
         local opcoes_rerrolagem = {}

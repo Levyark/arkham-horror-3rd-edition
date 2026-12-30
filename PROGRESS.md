@@ -6036,6 +6036,16 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 29/29. Em partidas reais, em Chrome sem tela: atacar, defender, Pechincha, Violão do Peter, Andarilho e Sonhos Sombrios. As cenas também foram vistas em tela em pé, qualidade econômica, movimento reduzido e em `ABRIR_CENA`.
 - **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
 
+## 2026-12-30 — Efeitos: revisão anatômica dos investigadores em 3D
+
+- **Pedido de Yuri.** Revisar a anatomia dos personagens, porque membros quebravam e o modelo se distorcia em muitas animações.
+- **O que foi achado.** Nas 83 animações de Agnes, Calvin, Stella, Zoey e Peter com o Duque: antebraços e punhos girados até 180°, tornozelos dobrados além do possível, corpos e braços abaixo do chão ao cair, panos, cabelos e patas dando meia-volta de um quadro para o outro e pontas de tecido esticadas.
+- **O que mudou.** Só os arquivos fora do Git em `private/art/investigadores/`: `agnes`, `calvin`, `stella`, `zoey` e `peter`, cada um com `.glb`, `-eco.glb` e `.blend`. Nenhum código, regra ou som mudou.
+- **Como foi feito.** O cálculo dos braços passou a respeitar os limites do corpo humano, o giro dos panos é resolvido para a animação inteira e os pesos da malha foram corrigidos onde esticavam.
+- **Validação.** As 83 animações foram medidas e vistas de novo. As cenas foram vistas em `ABRIR_CENA` com os cinco e em partida real com Peter, Calvin e Agnes, em Chrome sem tela, sem erros.
+- **Restou.** Desvios pequenos e breves: o cotovelo do Calvin no ataque (151°) e a barra das saias alguns centímetros abaixo do chão ao ajoelhar ou deitar.
+- **Não testado.** Desempenho na placa de vídeo de Yuri. Sem commit.
+
 ## 30/12/2026 · Unificação integral dos 116 overrides de encontros na fonte compilada e publicação no GitHub
 
 **Estado.** Concluída, consolidada em commit local e enviada ao repositório remoto privado `Levyark/arkham-horror-3rd-edition` (`origin/estado-atual-2026-12-26`) conforme autorização explícita do usuário. A etapa anterior foi consolidada no commit local `cac7e93` (*Corrigir logica do motor Web e parser da base compilada (88 cartas)*). Nesta etapa, todos os **116 overrides declarativos** que antes existiam exclusivamente em [server/programs.js](server/programs.js) foram auditados, migrados para a fonte oficial do compilador de encontros e aposentados (`116 → 0`), garantindo que [private/biblioteca/encontros.json](private/biblioteca/encontros.json) (JS), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) (Lua/TTS), [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json) e [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite) compartilhem a mesma verdade sem remendos paralelos no Web.
@@ -6479,5 +6489,62 @@ Ambiente: Windows, Node v26.15.1, Playwright Chrome headless (1 worker, SQLite i
 - **Pendências fora do escopo atual:** frente paralela de efeitos 3D/áudio segue preservada no working tree (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`); itens residuais documentados nos lotes que não integravam a lista de falhas da FAQ (como sorteio aleatório dos Sheldons em `#43`, ordenação de múltiplas fichas extras do Mito em *Alma Hill*, janela de `#32`, compra de sucessos em `#110` e lado de `103200` em `resolverPosTeste`) ficam disponíveis para priorização futura se desejado.
 - **Próximo passo seguro recomendado:** decidir se deseja (a) endereçar os itens residuais específicos de cenários/códice listados acima (ex.: `#43`, *Alma Hill*, `#32`, `#110`), ou (b) avançar para a próxima frente do projeto (empacotamento/interface/efeitos 3D).
 - **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos no working tree. Esforço recomendado: médio.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Correção dos 5 itens residuais lógicos (#43, Alma Hill, #32–#35, #110 e 103200 no Cérebro JS/Lua)
+
+- **Estado:** concluída. Os 5 itens residuais documentados nos lotes `38`, `39`, `57` e `58` foram corrigidos no motor Web, na interface cliente e no cérebro compilado (JS e Lua), com regeneração determinística da base oficial e 100% de aprovação nas suítes unitárias, de contrato, de paridade JS/Lua e Playwright E2E.
+
+### Escopo e alterações
+
+1. **Sorteio aleatório em `#43` e `#42` (*Tiros na Escuridão*, Lote 38):**
+   - Em [server/scenario.js](server/scenario.js), `refuseShotsAlliance` passou a executar `shuffle(pool)` antes de `pool.pop()`, selecionando aleatoriamente entre os monstros separados da gangue (*Sheldon* ou *O'Bannion*) em vez de retirar sempre o último exemplar (`Corben Bouchard` `23900`).
+2. **Ordenação de múltiplas fichas extras do Mito (*Alma Hill* `953900` e fila `extraMyth`, Lote 38 / FAQ p. 2):**
+   - Em [server/decisions.js](server/decisions.js), o manipulador `t.type === 'extraMyth'` em `advance()` passou a preservar o restante de `g.steps` na pilha `g.afterEffects` sempre que a ficha atual abrir (ou encontrar) uma manchete (`g.story`) ou teste (`g.test`), garantindo que o primeiro efeito do Mito conclua integralmente antes da retirada da segunda ficha.
+3. **Janela pós-encontro e sem consumo de ação em `#32–#35` (*Ecos das Profundezas*, Lote 39):**
+   - Em [server/scenario.js](server/scenario.js), exportada `onEchoesAfterEncounter(g, i, spot, cards, map)` para abrir `g.scenarioState.echoesLinkWindow` após resolver um encontro na vizinhança de um vínculo anexado (`#32–#35`); `echoesLinkTest` passou a exigir essa janela em modo automático, limpá-la ao iniciar o teste e invocar `begin()` com `noAction: true` (sem gastar ação e funcionando na Fase de Encontros).
+   - Em [server/encounters.js](server/encounters.js), [server/engine.js](server/engine.js) e [server/actions.js](server/actions.js), conectado `onEchoesAfterEncounter` ao término de encontros guiados e manuais (`useCard`), removida a cobrança de `spend()` quando `noAction: true`, limpa a janela em `startTurn()`, removida `echoesLinkTest` das restrições de Fase de Ação em `review()` e condicionado `view().scenarioState.echoesLink` à janela aberta.
+   - Atualizados os testes legados de `#32–#35` em [revisao/faq/comuns.mjs](revisao/faq/comuns.mjs), [tests/cenarios-base.test.js](tests/cenarios-base.test.js) e [tests/cenarios-codice-base.spec.js](tests/cenarios-codice-base.spec.js) para validar tanto a recusa antes de encontro quanto a execução após encontro sem gasto de ação.
+4. **Compra de sucessos com pistas da ficha do cenário em `#110` (*Pedindo Ajuda*, *Sonhos de R'lyeh*, Lote 39):**
+   - Em [server/actions.js](server/actions.js), `resolve()` de `Carta 110` passou a aceitar `scenarioClues` (`0..g.track.Pistas`), descontando as pistas da ficha do cenário e somando `+1` sucesso por pista à meta `5` (validando limites).
+   - Em [client/turn.js](client/turn.js), adicionado o campo numérico `#scenarioClues` na janela de teste da `Carta 110` quando `g.track.Pistas > 0` (já ligado a `client/app.js:691`).
+   - Em [server/codex.js](server/codex.js) e [tools/sonhos.lua](tools/sonhos.lua), adicionado `pistas_por_sucesso: 1` à ação `chamar_federais` da `#110` com paridade JS/Lua.
+5. **Lado correto de `103200` (*Motivado* = `Face` / *Fatigado* = `Back`) no cérebro JS e Lua (Lotes 57 e 58):**
+   - Em [tools/operacoes_spec.py](tools/operacoes_spec.py), corrigido `POOL_CONDICOES_TTS` (`Motivado` → `lado_inicial: "Face"`, `Fatigado` → `lado_inicial: "Back"`).
+   - Em [server/orchestrator.js](server/orchestrator.js) e [tools/orquestrador.lua](tools/orquestrador.lua), corrigida a detecção de `103200` em `manipDetectCondicoes` e `resolverPosTeste`/`resolver_pos_teste` de `Face` para `Back`.
+   - Regenerada a base oficial com `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte.`; backup `private/base-anterior-2026-12-30-204102`; somente `orquestrador.json` `+2` e `tabletop.lua` `+5` alterados, além do `manifesto.json`).
+   - Atualizadas as fixtures e adicionados controles `Face` vs `Back` em [tests/orchestrator.test.js](tests/orchestrator.test.js) e [tools/test_cobertura_total.py](tools/test_cobertura_total.py), além de 5 novos testes de regressão em [tests/correcoes-auditoria.test.js](tests/correcoes-auditoria.test.js) e 1 novo teste E2E para `#110` em [tests/cenarios-codice-ondas.spec.js](tests/cenarios-codice-ondas.spec.js).
+- **Partes preservadas:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) preservados intactos; `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; nenhum `git commit` ou `git push` executado sem autorização.
+
+### Evidências e validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headless.
+
+| Comando | Resultado |
+| --- | --- |
+| `python tools/gerar_base.py --trocar` | Saída `0`; duas gerações idênticas byte a byte (`orquestrador.json` 2 mudou, `tabletop.lua` 5 mudou) |
+| `node --test tests/correcoes-auditoria.test.js tests/orchestrator.test.js tests/cenarios-base.test.js` | **37/37**, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159** (`0` falhas em 41 tópicos da FAQ e 64 lotes), saída `0` |
+| `npm.cmd test` (duas execuções consecutivas limpas) | **380/380** nas duas rodadas finais, saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: 16FD9F3020906A7BECCD293EF835AE547BFE18B1BC35107F0CC7DF99841B7723`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43** (inclui paridade Lua↔JS de `pos_teste_falha` `Back` e `pos_teste_motivado` `Face`), saída `0` |
+| `lua tools/test_tabletop.lua` + verificação direta Lua `#110` e `103200` `Back`/`Face` | OK, saída `0` |
+| `npx.cmd playwright test tests/cenarios-codice-base.spec.js` e `tests/cenarios-codice-ondas.spec.js` | **17/17** e **44/44** (**61/61** no Chrome real), saída `0` |
+| `git diff --check` nos arquivos lógicos alterados | Saída `0` |
+
+*Não testado nesta rodada:* Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** correção, regeneração da base e validação integral (unitária, FAQ, contrato, paridade JS/Lua e Playwright E2E) dos 5 itens residuais lógicos (`#43`/`#42`, *Alma Hill* / `extraMyth`, `#32–#35`, `#110` e `103200` `Back`/`Face`).
+- **Pendências:** alterações destes 5 itens estão validadas no working tree local (22 arquivos lógicos, incluindo `PROGRESS.md`), aguardando autorização para commit/push (sem incluir os arquivos paralelos de efeitos 3D).
+- **Próximo passo seguro recomendado:** (1) se autorizado, consolidar os 22 arquivos lógicos desta rodada em commit limpo no branch `estado-atual-2026-12-26` e enviar a `origin`; e (2) se quiser seguir refinando a parte lógica restante dos lotes, auditar os últimos pontos estruturais pendentes em `PROGRESS.md` (como o comportamento da regra §419.2 de Atraso no próprio turno — Lotes 57/58 — e a imunidade `nao_exaure` de Declan Pearce `950400` — Lote 39).
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: médio para commit, alto para §419.2 (Atraso).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

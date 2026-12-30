@@ -216,15 +216,22 @@ test('Ecos das Profundezas · #29→#31→#32–#35→#36 e #30→#39→#37→#4
   const linkNum = g.scenarioState.attachedLinks[0]
   const nbMap = { 32: 'ribeira', 33: 'centro', 34: 'zona_norte', 35: 'universidade_do_miskatonic' }
   const spotMap = { ribeira: 'Armazém', centro: 'La Bella Luna', zona_norte: 'Estação Ferroviária', universidade_do_miskatonic: 'Observatório' }
-  // Simular corte dos 3 primeiros vínculos e testar o 4º para abrir #36
+  // Simular corte dos 3 primeiros vínculos e testar o 4º após resolver encontro na vizinhança para abrir #36
   g.scenarioMarkers = 3
   g.players[0].used = []
   g.players[0].spot = spotMap[nbMap[linkNum]]
+  assert.throws(() => apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum }), /encontro/)
+  g.phase = 2
+  g.table.push({ id: 'enc-ec1', key: g.piles[nbMap[linkNum]][0], owner: 0, zone: 'Mão', side: 'front', encounter: g.players[0].spot })
+  g = apply(g, 0, { a: 'card', id: 'enc-ec1', op: 'discard' })
+  assert.equal(view(g, 0).scenarioState.echoesLink, linkNum)
   g = apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum })
   g.roll.dice = [6]; g.roll.hits = 1
   g = apply(g, 0, { a: 'resolve' })
   assert.equal(g.scenarioMarkers, 4)
+  assert.ok(!g.players[0].used.includes('Carta ' + linkNum))
   assert.ok(view(g, 0).table.some(c => c.zone === 'Códice' && c.name === '36'))
+  g.phase = 0
 
   // #30 -> #39 Serviçal de R'lyeh na Ilha Não Visitada
   g.track.Perdição = 4
@@ -353,12 +360,17 @@ test('Ecos #36 · vitória nas Docas do Rio com gasto de espólios extras', () =
   g.scenarioMarkers = 3
   g.players[0].used = []
   g.players[0].spot = spotMap[linkNum]
+  const nbOfLink = { 32: 'ribeira', 33: 'centro', 34: 'zona_norte', 35: 'universidade_do_miskatonic' }[linkNum]
+  g.phase = 2
+  g.table.push({ id: 'enc-ec2', key: g.piles[nbOfLink][0], owner: 0, zone: 'Mão', side: 'front', encounter: g.players[0].spot })
+  g = apply(g, 0, { a: 'card', id: 'enc-ec2', op: 'discard' })
   g = apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum })
   g.roll.dice = [6]; g.roll.hits = 1
   g = apply(g, 0, { a: 'resolve' })
   assert.ok(view(g, 0).table.some(c => c.zone === 'Códice' && c.name === '36'))
 
   // Fechar portal nas Docas do Rio gastando 2 espólios extras (+2 dados)
+  g.phase = 0
   g.players[0].spot = 'Docas do Rio'
   g.players[0].used = []
   g.players[0].stats.Espólios = 2

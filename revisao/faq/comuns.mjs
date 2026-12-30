@@ -39,7 +39,7 @@ caso('monster.tie','presa empatada escolhe a mais próxima ou consulta o grupo',
  g.players[1].spot='Docas do Rio'
  assert.equal(enemy(play(g,'monsters')).engaged,0)
 })
-caso('archive.attach','Ecos · vínculo exposto na mesa e interação na vizinhança',()=>{
+caso('archive.attach','Ecos · vínculo exposto na mesa e interação após encontro na vizinhança',()=>{
  let g=mesa('jenny-barnes','echoes_of_the_deep')
  g.track.Pistas=3
  g=play(g,'chapter',{step:'echoes29'})
@@ -51,9 +51,17 @@ caso('archive.attach','Ecos · vínculo exposto na mesa e interação na vizinha
  assert.ok(spot)
  for(const i of [0,1])assert.ok(view(g,i).table.some(c=>c.name===String(number)))
  g.players[0].spot=spot
+ // Antes de resolver um encontro na vizinhança, a janela de corte não está aberta
+ assert.throws(()=>play(g,'chapter',{step:'echoesLinkTest',number}),/encontro/)
+ // Após resolver um encontro na vizinhança (Fase 2), o corte é liberado sem gastar ação
+ g.phase=2;g.done=[]
+ const encKey=g.piles[{32:'ribeira',33:'centro',34:'zona_norte',35:'universidade_do_miskatonic'}[number]][0]
+ g.table.push({id:'enc-link',key:encKey,owner:0,zone:'Mão',side:'front',encounter:spot})
+ g=play(g,'card',{id:'enc-link',op:'discard'})
  g=finish(play(g,'chapter',{step:'echoesLinkTest',number}))
  assert.equal(g.scenarioMarkers,1)
  assert.ok(!g.scenarioState.attachedLinks.includes(number))
+ assert.ok(!g.players[0].used.includes('Carta '+number))
 })
 for(const [field,topic] of [['damage','asset.damage'],['horror','asset.horror']]){
  caso(topic,'Grace · só uma vaga restante, recusar duas fichas e aceitar uma',()=>{
