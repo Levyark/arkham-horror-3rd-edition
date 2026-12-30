@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 import sqlite3
 
-from biblioteca import DIR, ROOT, SOURCE, read, save
+from biblioteca import DIR, OUT, ROOT, SOURCE, generated, read, save
 from arquivo import TITLES, NOTES, ECHO_TESTS, citations
 from bens import verify_header
 import conhecimento
@@ -57,8 +57,7 @@ CREATE TABLE sources(dataset TEXT, position INT, data TEXT, PRIMARY KEY(dataset,
 CREATE VIRTUAL TABLE search USING fts5(tts UNINDEXED, side UNINDEXED, title, body, tokenize='unicode61 remove_diacritics 2');
 """
 # Mesmo recorte físico, referências internas distintas no catálogo.
-SHARED = {(991100,'Face'):707200, (991300,'Face'):705000, (712800,'Back'):704600,
-          (91700,'Back'):91500, (92300,'Back'):92100}
+SHARED = {(991100,'Face'):707200, (991300,'Face'):705000, (91700,'Back'):91500, (92300,'Back'):92100}
 
 def encode(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
@@ -89,7 +88,7 @@ def card_text(row, monster, side):
         label = label.split(' / ')[-1 if side=='Face' else 0]
     return strings(name,label,' · '.join(attrs),row['text'],row['flavor'])
 
-def transcription(a, side, key, sources, raw):
+def transcription(a, side, key, sources, raw, errata):
     n = a['tts']
     back = side=='Back'
     if back and key in sources.art:
@@ -102,7 +101,7 @@ def transcription(a, side, key, sources, raw):
         if n==706700 and back and face['text'].startswith('Wendy Adams\n'):
             # A imagem do mod identifica Patrice. Preservar o catálogo em person.faces.
             return face['text'].replace('Wendy Adams\n','Patrice Hathaway\n',1), 'leitura visual'
-        return face['text'], 'errata' if key.startswith('errata-') else 'catálogo'
+        return face['text'], 'errata' if errata else 'catálogo'
     if 'asset' in a:
         asset = a['asset']
         if back and 'reverse' not in asset:
@@ -115,7 +114,7 @@ def transcription(a, side, key, sources, raw):
             traits = face.get('traits') or next((x['traits'] for x in sources.db['starting_asset_sides']
                                                if x['name']==face['name'] and x['type']==face['type']),None)
             label = ' — '.join(filter(None,[face['type'],traits]))
-            return strings(face['name'],label,face['text']), 'errata' if key.startswith('errata-') else 'catálogo'
+            return strings(face['name'],label,face['text']), 'errata' if errata else 'catálogo'
     if a.get('ref'):
         ref = a['ref']
         index = 0
@@ -141,8 +140,9 @@ def load_image(key, origin, db):
                (key,encode(origin),*raw['size'],encode(raw['lines']),encode(other),encode(raw['symbols'])))
     return raw
 
-def add_card(db, row, keys, src, images, programs, prior, revisions):
+def add_card(db, row, inv, src, images, programs, prior, revisions):
     n = row['tts']
+    keys = inv['cards'][str(n)]
     a = src.classify(row,keys)
     if n in (51800,51900) or 589801<=n<=589806:
         a['initialSide']='Back'
@@ -162,10 +162,8 @@ def add_card(db, row, keys, src, images, programs, prior, revisions):
             same = prior[str(shared)]['sides'][side]
             assert same['image']==key
             text,origin = same['text'],same['source']
-            if n==712800:
-                a['warning']='O save usa o verso da Wendy original. O catálogo da variante RE tem bens e história diferentes.'
         else:
-            text,origin = transcription(a,side,key,src,images[key])
+            text,origin = transcription(a,side,key,src,images[key],inv['faces'][key]['errata'])
         if not text and origin!='ilustração':
             raise ValueError((n,side,origin))
         if a['kind']=='bem inicial' and side=='Face':
@@ -234,13 +232,13 @@ def offline_view(portable, db):
            for key,win,tes in db.execute('SELECT id,winocr,tesseract FROM images')}
     js = 'const biblioteca = '+encode(dict(portable,raw=raw))+';\n'
     for name,content in [('dados.js',js),('index.html',Path(__file__).with_name('consulta.html').read_text('utf8'))]:
-        out = DIR/name
+        out = OUT/name
         tmp = out.with_suffix('.tmp')
         tmp.write_text(content,encoding='utf8')
         tmp.replace(out)
 
 def compile_library():
-    inv = read(DIR/'origens.json')
+    inv = read(generated('origens.json'))
     if hashlib.sha256(SOURCE.read_bytes()).hexdigest()!=inv['sha256']:
         raise ValueError('O save mudou. Atualize o inventário antes de compilar.')
     src = Sources(inv)
@@ -249,8 +247,8 @@ def compile_library():
     for key,value in revisions.items():
         text = value['text'] if isinstance(value,dict) else value
         assert isinstance(text,str) and text.strip() and key in inv['faces'] and not key.startswith('errata-'),key
-    programs = {(r['tts'],r['spot']):r['ops'] for r in read(DIR/'programas.json')}
-    temp = DIR/'compilando.sqlite'
+    programs = {(r['tts'],r['spot']):r['ops'] for r in read(generated('programas.json'))}
+    temp = OUT/'compilando.sqlite'
     if temp.exists():
         temp.unlink()
     db = sqlite3.connect(temp)
@@ -266,7 +264,7 @@ def compile_library():
             occurrences.setdefault(row['tts'],[]).append(row)
         cards = {}
         for n,rows in sorted(occurrences.items()):
-            card = add_card(db,rows[0],inv['cards'][str(n)],src,images,programs,cards,revisions)
+            card = add_card(db,rows[0],inv,src,images,programs,cards,revisions)
             cards[str(n)] = card
             for row in rows:
                 db.execute('INSERT INTO instances VALUES(?,?,?,?,?,?,?)',
@@ -333,21 +331,21 @@ def compile_library():
         portable = dict(version=1,sha256=inv['sha256'],cards=cards,scenarios=src.scenarios,areas=src.areas,
                         instances=inv['instances'],rules=rules,codex=codex_bundle,abilities=abilities_bundle,world=world_bundle,
                         encounters=encounters_bundle,orchestrator=orchestrator_bundle)
-        save(DIR/'codice.json',codex_bundle)
-        save(DIR/'habilidades.json',abilities_bundle)
-        save(DIR/'mundo.json',world_bundle)
-        save(DIR/'encontros.json',encounters_bundle)
-        save(DIR/'orquestrador.json',orchestrator_bundle)
+        save(OUT/'codice.json',codex_bundle)
+        save(OUT/'habilidades.json',abilities_bundle)
+        save(OUT/'mundo.json',world_bundle)
+        save(OUT/'encontros.json',encounters_bundle)
+        save(OUT/'orquestrador.json',orchestrator_bundle)
         biblioteca_out = {k:v for k,v in portable.items() if k not in ('encounters','orchestrator')}
         biblioteca_out['encountersSummary'] = dict(resumo=encounters_bundle['resumo'],mapa_baralhos=encounters_bundle['mapa_baralhos'])
         biblioteca_out['orchestratorSummary'] = orchestrator_bundle['resumo']
-        save(DIR/'biblioteca.json',dict(biblioteca_out,knowledge=study))
-        save(ROOT/'manchetes.json',{n:c['name'] for n,c in cards.items() if c['kind']=='manchete'})
+        save(OUT/'biblioteca.json',dict(biblioteca_out,knowledge=study))
+        save((ROOT if OUT==DIR else OUT)/'manchetes.json',{n:c['name'] for n,c in cards.items() if c['kind']=='manchete'})
         offline_view(biblioteca_out,db)
         export_tabletop(portable)
     finally:
         db.close()
-    temp.replace(DIR/'arkham.sqlite')
+    temp.replace(OUT/'arkham.sqlite')
     print('Base privada atualizada',len(cards),'cartas')
 
 if __name__=='__main__':

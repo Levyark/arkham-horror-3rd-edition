@@ -10,10 +10,25 @@ TTS=Path(os.getenv('AH_TTS',DOCS/'My Games/Tabletop Simulator'))
 SOURCE=Path(os.getenv('AH_SAVE',TTS/'Saves/Arkham Horror PT BR/Lançamentos/Release 1.1 (Versão 1).json'))
 ACERVO=Path(os.getenv('AH_ACERVO',DOCS/'antigravity/Acervo-do-Projeto-Arkham'))
 DIR=ROOT/'biblioteca'
+# Destino dos arquivos gerados. gerar_base.py aponta para uma pasta separada.
+OUT=Path(os.getenv('AH_BASE_SAIDA',DIR))
 IMAGES=DIR/'faces'
 OCR=DIR/'ocr'
 def read(path):
     return json.loads(path.read_text('utf-8-sig'))
+
+def generated(name):
+    """Um intermediário recém-gerado tem prioridade sobre o que está em uso."""
+    return OUT/name if (OUT/name).exists() else DIR/name
+
+def replacements():
+    """Imagens corrigidas depois do save de origem. Ver trocas_imagem.json."""
+    rows={(r['tts'],r['lado']):r for r in read(DIR/'trocas_imagem.json')}
+    for r in rows.values():
+        path=IMAGES/(r['imagem']+'.png')
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest()!=r['sha256']:
+            raise ValueError(('Imagem trocada ausente ou alterada',r['tts'],r['lado']))
+    return rows
 
 def collect(savefile):
     cards=[]
@@ -41,6 +56,7 @@ def inventory():
     data=read(SOURCE)
     cache={p.stem[-40:].upper():p for p in (TTS/'Mods/Images').glob('*') if p.is_file()}
     fixes=read(ROOT/'erratas.json')
+    swaps=replacements()
     instances=collect(data)
     cards={}
     faces={}
@@ -59,16 +75,26 @@ def inventory():
                 fix=fixes[str(n)]
                 assert row['name']==fix['name']
                 key='errata-'+fix['sha256']
+            errata=str(n) in fixes and side=='Face'
+            swap=swaps.get((n,side))
+            if swap:
+                if key!=swap['do_save']:
+                    raise ValueError(('A troca não corresponde ao save',n,side,key))
+                key=swap['imagem']
+                code,*grid=re.fullmatch(r'([0-9A-F]{40})-(\d+)-(\d+)-(\d+)',key).groups()
+                cols,rows,index=map(int,grid)
             card[side]=key
             if key not in faces:
-                faces[key]=dict(ugc=code,cols=cols,rows=rows,index=index,errata=str(n) in fixes and side=='Face')
+                faces[key]=dict(ugc=code,cols=cols,rows=rows,index=index,errata=errata)
                 if not (IMAGES/(key+'.png')).exists():
                     source=ROOT/'art'/fix['image'] if faces[key]['errata'] else cache[code]
                     groups[str(source)].append((key,cols,rows,index))
         if n in cards:assert cards[n]==card,n
         cards[n]=card
+    unused=swaps.keys()-{(n,side) for n in cards for side in cards[n]}
+    assert not unused,unused
     report=dict(sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),instances=instances,cards=cards,faces=faces)
-    save(DIR/'origens.json',report)
+    save(OUT/'origens.json',report)
     print('Instâncias, CardIDs, imagens e fontes a recortar:',len(instances),len(cards),len(faces),len(groups),flush=True)
     return groups
 
@@ -111,7 +137,7 @@ def scan():
     with ProcessPoolExecutor(max_workers=3) as pool:
         for i,n in enumerate(pool.map(crop_group,groups.items(),chunksize=2)):
             if i%100==0:print(i,'fontes processadas',flush=True)
-        missing=[k for k in read(DIR/'origens.json')['faces'] if not (OCR/(k+'.json')).exists()]
+        missing=[k for k in read(generated('origens.json'))['faces'] if not (OCR/(k+'.json')).exists()]
         print('Retomadas',sum(pool.map(recognize,missing)),flush=True)
     print('OCR finalizado',flush=True)
 

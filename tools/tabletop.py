@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-from biblioteca import DIR, read
+from biblioteca import DIR, OUT, read
 from preparo import plan
 from encontros_spec import compact_for_lua
 
@@ -201,7 +201,7 @@ def export(book):
             rows.append(key+'='+lua(val))
     mark = '{} -- DADOS'
     assert template.count(mark)==1
-    output = DIR/'tabletop.lua'
+    output = OUT/'tabletop.lua'
     tmp = output.with_suffix('.lua.tmp')
     tmp.write_text(template.replace(mark,'{\n'+',\n'.join(rows)+'\n}'),encoding='utf8')
     tmp.replace(output)

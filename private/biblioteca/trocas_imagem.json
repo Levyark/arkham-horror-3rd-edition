@@ -1,0 +1,326 @@
+[
+ {
+  "tts": 51500,
+  "lado": "Face",
+  "carta": "Enciclopédia",
+  "do_save": "15B87CF766A88BA67903EE97B14D9FCBBDD77184-1-1-0",
+  "imagem": "A4D4763FD2761C8C7B06003E154D88443C476538-1-1-0",
+  "sha256": "0d2b9ea7f83a54bafc5141917bec33d36c4d2cd68089a4e06f818cfd8e15adb3",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 702300,
+  "lado": "Face",
+  "carta": "Sangue de Bruxa",
+  "do_save": "17299EEF8B5DA58D807B60C9ADBAD390B2A53B8B-1-1-0",
+  "imagem": "7E12744291AF8AD61AE8CB9D8E49AC6735BFE0AA-1-1-0",
+  "sha256": "44318c38b990ba468c420de3556ecf5359865fdbe9b778ec8dd81550405a2bca",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 702900,
+  "lado": "Back",
+  "carta": "Minh Thi Phan",
+  "do_save": "A6D889E922BEF1F34F6E7E4095FB4960935958CC-1-1-0",
+  "imagem": "2C71032D698DC9B71903EC636DDEAB5BB7568E09-1-1-0",
+  "sha256": "326a5938a2a4f8d623e838fa20ad1d9c5b91f896699b13d13969d4944c0f86de",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 703300,
+  "lado": "Back",
+  "carta": "Norman Withers",
+  "do_save": "128A5E198BBF6056EE705BC4D98EE2939E938C3B-1-1-0",
+  "imagem": "2BB50F005B9DD2CF3579F65DC55D225DD9C83637-1-1-0",
+  "sha256": "4cfcb6f913a0e83dfb12ae3e8a8cff1aa683c0de331f10537f390e3f2862f335",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 703900,
+  "lado": "Face",
+  "carta": "Busca pela Verdade",
+  "do_save": "86FD438842D2AB8361F1C627A871FAC566D37F56-1-1-0",
+  "imagem": "4A4EFA8223ACBFF35FEDC4525343A72D8B12E165-1-1-0",
+  "sha256": "eb634d5f924106b004df1c18911ee0908616772caf903205720c8e50f23bea38",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 704600,
+  "lado": "Face",
+  "carta": "Wendy Adams",
+  "do_save": "BD5FBD88F672F743607B61F87D120843DBDF0269-1-1-0",
+  "imagem": "E203FCB84EC634E9A91B176A1D7899B1C2A34F73-1-1-0",
+  "sha256": "1ed50d5f076c8d66aa7ac1c2ec613d1d291d60d74d24ac5fbe286cddda1bdb1f",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 704700,
+  "lado": "Face",
+  "carta": "Amuleto da Mamãe",
+  "do_save": "8E82BC72D2FEA84957698CAA1495CE746DDAF664-1-1-0",
+  "imagem": "08C7E6EF85EFAE091A05A3EDE007F9596E1EA3A1-1-1-0",
+  "sha256": "fb02d0b93568344f71188da8d1dcf3f6c543c571ebdecac07434cf00fb1ec760",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 705300,
+  "lado": "Face",
+  "carta": "Andarilho",
+  "do_save": "7F0963A5EAC47250954093CE635D8156F0D88D89-1-1-0",
+  "imagem": "1DED5C146498DE5CD97C8AADE1EA5370E102E21D-1-1-0",
+  "sha256": "6d6bf2c64c3149d821e70cbce61c04cd83bde5031532a1c10ffc19759ce7c347",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 705500,
+  "lado": "Back",
+  "carta": "Carson Sinclair",
+  "do_save": "1EEBE6FF11B8EB75798B4837B651B326C0C779B7-1-1-0",
+  "imagem": "51E66DB3C7CD384E10F68B89BA9189E02D0DAF7E-1-1-0",
+  "sha256": "2b07325939968c4069245a6f6fd4a2209b521f467e478f46501b4c8e18fbec0b",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 705900,
+  "lado": "Back",
+  "carta": "Charlie Kane",
+  "do_save": "DCA728858E54B84604E6008626AA53E9A8BD747C-1-1-0",
+  "imagem": "2857B2926FE84C663ACF596CB9E9653053931D54-1-1-0",
+  "sha256": "aca45c8b19746787bc3523aae237582ae58a92496d26b17f43ab56c1b5bda2c6",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 706200,
+  "lado": "Face",
+  "carta": "Cobrando Favores",
+  "do_save": "errata-5d7f05dd92094b5ad43d300af4c1909999c686abb4fc654e503ce35883d1ddd1",
+  "imagem": "6D6BC046EAC7E5D37E60B3B0EEB3EBCAC91F9EB3-1-1-0",
+  "sha256": "207d7b61506d92142de5ea230474578e4fef659b4a93a252ea1fedbdb7c91dbc",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 706300,
+  "lado": "Back",
+  "carta": "Padre Mateo",
+  "do_save": "357ACF24324BF8CB507D5842332C17569829AE6E-1-1-0",
+  "imagem": "013E0F602FFC5D855680E831069B14253B6C09D4-1-1-0",
+  "sha256": "c4e8cbc7c84365eda5e2e3c26307878db56d8fe370bf1e7d28bd8a8cd1dc4dbf",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 706700,
+  "lado": "Back",
+  "carta": "Patrice Hathaway",
+  "do_save": "4AA1D50092A69226066A5BBB431B965821A5C0C1-1-1-0",
+  "imagem": "1C2A8D8959A466F716F39052EE30C27854849C13-1-1-0",
+  "sha256": "ee4e7d4c5ceeb7ea84f6e096783c1754295d5ef4ccb16d5336dffae177c6f33e",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 707100,
+  "lado": "Back",
+  "carta": "O Observador",
+  "do_save": "D02AE1A139F96776F70A89F563AF06C2C0BFB243-1-1-0",
+  "imagem": "82DA4EDE63B40E250D160F0736FD8CDC72729DE8-1-1-0",
+  "sha256": "ca658e668c4d36e5f05ab15f5331db5e104aba1e47c7f6ff821750071812aae1",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 707200,
+  "lado": "Back",
+  "carta": "Silas Marsh",
+  "do_save": "875A0439BFB216174018A47898E8BCB3DA18DB44-1-1-0",
+  "imagem": "A83FFE47A47F5F0D6139D2E3B8F3CE5C56FDA7AC-1-1-0",
+  "sha256": "45f72f69b3468024abc97549ec9088cd52298e0bdc817aef4e2f6b98644cff61",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 708000,
+  "lado": "Back",
+  "carta": "Zoey Samaras",
+  "do_save": "849015BC1B7005A48AFB8CF388791E09C565A79A-1-1-0",
+  "imagem": "340F2C6369478E58E33D1B0B30285B7FBF75AA1A-1-1-0",
+  "sha256": "87bc6328f79ee67c92036fa96bd439bf2e986fc20e05263a6b13abe47b124359",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 708400,
+  "lado": "Face",
+  "carta": "Diana Stanley",
+  "do_save": "E023F599845EECD7A5ECCDC58F5BBBBFFF10B409-1-1-0",
+  "imagem": "0161827A8C4EA45C19FF789A882105265EAF85AF-1-1-0",
+  "sha256": "b43ca6f13d6502251f80ce0f05d929aa67461cc7899146354930d5cb8e11cfce",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 708600,
+  "lado": "Face",
+  "carta": "Chame a Tempestade",
+  "do_save": "E25EA6636DEFA022A64EB19C904A5B334D812CBE-1-1-0",
+  "imagem": "F0801648BC571B6AEB53B6C875BFE935C9BB4B6D-1-1-0",
+  "sha256": "4cbb2fb46d3e49a7ccb120fdc31cf3a9c71caa11937ef37ac4fae6f25257495b",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 709600,
+  "lado": "Face",
+  "carta": "“Skids” O’Toole",
+  "do_save": "3DB008DDD5DE32714CA3EC85BAC461C19C179CCB-1-1-0",
+  "imagem": "AA92051C6C44A9845B5AB63A45207A0DFDF96388-1-1-0",
+  "sha256": "44088dad10b3d865a65b3a837270776985067cc52d64e3ac84fbf5ea9ec7c912",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 711200,
+  "lado": "Face",
+  "carta": "Winifred Habbamock",
+  "do_save": "D38F7B4EBB8BBFED7C9629005E4477ABA58178CB-1-1-0",
+  "imagem": "920FD219BB621AC02B8FE18FE42DAD63BB96603D-1-1-0",
+  "sha256": "1a263b5021c71396b94936f47cdeea561d3e3b5d3dde2dd4cecc34f77fa2a000",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 711600,
+  "lado": "Back",
+  "carta": "Dexter Drake · RE",
+  "do_save": "37497C5A734304169570A47E2C582FF9BF1E48F4-1-1-0",
+  "imagem": "8E0FE539D013731AF3D13A172C544BAC7BBE1916-1-1-0",
+  "sha256": "c38625db9900571e4634a6b53403a5cd092210520e1dcc407e588df7ee4fc7d9",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 712000,
+  "lado": "Back",
+  "carta": "Minh Thi Phan · RE",
+  "do_save": "BD04BD65D385EC99D1906C82D4EE8F8E09542934-1-1-0",
+  "imagem": "950C20819C723CE9CA7508CD4DFD878AE2AF57D7-1-1-0",
+  "sha256": "335775ff320e7cc4bc6ef99c022f0b87971d866c9dd70508807577b516a5421c",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 712400,
+  "lado": "Face",
+  "carta": "Rex Murphy · RE",
+  "do_save": "B890A4F8B2E485DDD011CEAAA8952E2BE3409B35-1-1-0",
+  "imagem": "1FE80E849D58CD9980E0BFCD50C543343E2E5961-1-1-0",
+  "sha256": "a136529ac5a89cd7f9bc8f1b57f27081140b79af8065b4a4255d52d1d5e27ece",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 712400,
+  "lado": "Back",
+  "carta": "Rex Murphy · RE",
+  "do_save": "69D4C5141B3F8CA883A67DC5B1F4CA16F8EE1D5C-1-1-0",
+  "imagem": "8F3711CDE020F8C7393F912EE69B80BA972EC528-1-1-0",
+  "sha256": "c85575a18d960a64617f091847d9e66420c7a83d83e4164f0ef1f4fa7439ce65",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 712800,
+  "lado": "Back",
+  "carta": "Wendy Adams · RE",
+  "do_save": "E69DD4D17BF8C1CF95C2A6627538DB12F7546B16-1-1-0",
+  "imagem": "B388431F31658A0329319F6695DE71F023C60BB1-1-1-0",
+  "sha256": "c4d4ce4b52904fbc62aa614b77485e5b76b00191b2f72055fe627721d35b5a93",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 713100,
+  "lado": "Face",
+  "carta": "Discreta",
+  "do_save": "7DF141668D7A946AB5FCC8317E1DB2D0BBA7E817-1-1-0",
+  "imagem": "8472CF3A594FA24C9F4B0B7F3F433098FB1BE249-1-1-0",
+  "sha256": "64e1440021b5236f649deed51af78b1c957ab8f9029d8ea88553b91da31ce33e",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 992600,
+  "lado": "Face",
+  "carta": "Bob Jenkins",
+  "do_save": "79BD722157837EEF55D28AFFAB813AFB6C1605D5-1-1-0",
+  "imagem": "4AF6DC67D629E5343E98BADF76DAEAAA0AC144B7-1-1-0",
+  "sha256": "40188592be7ac1d6cefc318d7050d2e49cf61528ac05b4447dad14c083da328e",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 992700,
+  "lado": "Face",
+  "carta": "Moedas Amaldiçoadas",
+  "do_save": "98CC2255306E64807FDF41428C502E9CF5467BFE-1-1-0",
+  "imagem": "1EDD0E53DEAA48217D44D5D400268EC597B51A6B-1-1-0",
+  "sha256": "f07d651422693db82b88343560ca2753e137816ab68c1c1c595073f32ec1175d",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 992700,
+  "lado": "Back",
+  "carta": "Moedas Amaldiçoadas",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "26C1894DDAD36015FFA7B27C63FA53C97692E399-1-1-0",
+  "sha256": "7dbf6512a3a8b4d2c94ee0c6f0f9d87584f2854c169821e8bb30c93ef343320f",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 992800,
+  "lado": "Back",
+  "carta": "Suborno",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "26C1894DDAD36015FFA7B27C63FA53C97692E399-1-1-0",
+  "sha256": "7dbf6512a3a8b4d2c94ee0c6f0f9d87584f2854c169821e8bb30c93ef343320f",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 992900,
+  "lado": "Back",
+  "carta": "Exposição",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "26C1894DDAD36015FFA7B27C63FA53C97692E399-1-1-0",
+  "sha256": "7dbf6512a3a8b4d2c94ee0c6f0f9d87584f2854c169821e8bb30c93ef343320f",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 993200,
+  "lado": "Face",
+  "carta": "Luvas de Boxe",
+  "do_save": "6C0AF0A765E5DB1EBB56714995D1F7CE9C3A7B8B-1-1-0",
+  "imagem": "2771BC7045A549819807503E51C1CE587397A806-1-1-0",
+  "sha256": "b7861c1c8ec2579cfa0ffe7600c4a7296fc28f4d778cd2f823f2252727de0119",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 993200,
+  "lado": "Back",
+  "carta": "Luvas de Boxe",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "278B5759BCA745F269428F2EA057A36E18C7390A-1-1-0",
+  "sha256": "010dd20bb5fe4ad8f71b5f25af6ec76c553f066a06d1157797fa28a38608c3af",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 993300,
+  "lado": "Face",
+  "carta": "Cruzado",
+  "do_save": "2C54B434CAE056EA93833D7D2BFC073CAF01DD28-1-1-0",
+  "imagem": "B986C3A904A05D049DB4AAA6424FE7D6E59B5130-1-1-0",
+  "sha256": "6fdf7bd597292910a8d5e348d758f816e339b10140aa829b11d92016cfcbec12",
+  "origem": "Modificacoes_cartas_PT.md, 25/12/2026"
+ },
+ {
+  "tts": 993300,
+  "lado": "Back",
+  "carta": "Cruzado",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "278B5759BCA745F269428F2EA057A36E18C7390A-1-1-0",
+  "sha256": "010dd20bb5fe4ad8f71b5f25af6ec76c553f066a06d1157797fa28a38608c3af",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ },
+ {
+  "tts": 993400,
+  "lado": "Back",
+  "carta": "Jab",
+  "do_save": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0",
+  "imagem": "278B5759BCA745F269428F2EA057A36E18C7390A-1-1-0",
+  "sha256": "010dd20bb5fe4ad8f71b5f25af6ec76c553f066a06d1157797fa28a38608c3af",
+  "origem": "Release 1.2 (Versão 2), 24/12/2026"
+ }
+]

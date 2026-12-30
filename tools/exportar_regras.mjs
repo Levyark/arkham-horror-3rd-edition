@@ -1,5 +1,6 @@
 // Extrai apenas programas de regras. Nunca abre uma sala ou o banco de partidas.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { section, bandFor } from '../server/sections.js'
 import { headlines } from '../server/headlines.js'
 import { debts } from '../server/reckoning.js'
@@ -43,6 +44,8 @@ for (const key of game.decks.pactos) {
   const {tts} = game.cards[key]
   if (debts[tts]) programs.push({tts,spot:null,ops:[{op:'debt',kind:debts[tts]}]})
 }
-writeFileSync(new URL('biblioteca/programas.json', dir), JSON.stringify(programs))
+// Um argumento opcional indica outro destino. Ver tools/gerar_base.py.
+const out = process.argv[2] ? pathToFileURL(process.argv[2]) : new URL('biblioteca/programas.json', dir)
+writeFileSync(out, JSON.stringify(programs))
 console.log(Object.keys(headlines).length, 'manchetes comuns com operações')
 console.log(Object.keys(debts).length, 'dívidas de Pacto')

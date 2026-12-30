@@ -56,7 +56,7 @@ WHERE knowledge_search MATCH '"Elite"' ORDER BY rank;
 
 Nos encontros complexos, confira na imagem a abertura, os dois títulos e os dois resultados. Registre a chave de cada opção em `sections[].label` do arquivo privado de revisões. O campo `printed` da base continua guardando o título identificado pelo leitor automático. Um agente que joga só deve conhecer as opções apresentadas antes de escolher. Maculado, Procurado e Pacto Obscuro começam pela face física indicada em `initialSide`. Até a revelação, o identificador individual e a outra face ficam reservados ao moderador.
 
-Recompile com `python -X utf8 tools/compilar.py` e confira com `python -X utf8 tools/test_biblioteca.py` a cada lote. Registre o avanço em [PROGRESS.md](PROGRESS.md). Alterações diretas em SQLite e no JSON compilado se perdem na recompilação. Preserve as revisões privadas junto ao acervo local. Os arquivos derivados e as imagens ficam fora do Git.
+Gere com `python tools/gerar_base.py`, que escreve em `private/base-nova` e compara com a base em uso. Ponha em uso com `--trocar` e confira com `python -X utf8 tools/test_biblioteca.py` a cada lote. Registre o avanço em [PROGRESS.md](PROGRESS.md). Nunca edite um arquivo gerado (SQLite, JSON compilado, `tabletop.lua`, `dados.js`): a alteração se perde na próxima geração, e `tests/base-gerada.test.js` acusa. Imagem trocada depois do save de origem entra em `private/biblioteca/trocas_imagem.json`. Preserve as revisões privadas junto ao acervo local. Os arquivos derivados e as imagens ficam fora do Git.
 
 ## Retomada no Windows
 
@@ -68,14 +68,11 @@ python -m pip install --only-binary=:all: --no-deps --target artifacts/ocr-py te
 npm.cmd install --prefix artifacts/ocr-local --no-fund --no-audit --ignore-scripts '@tesseract.js-data/por@1.0.0'
 ```
 
-3. Se mudar o save ou faltar alguma leitura, execute os três primeiros comandos abaixo. Eles retomam o trabalho por imagem. Para recompilar textos e o navegador com o cache existente, comece em `node tools/exportar_regras.mjs`. Não é necessário reimportar a mesa.
+3. Um comando faz toda a sequência: inventário, leituras que faltarem, programas do servidor e compilação. Ele gera duas vezes, exige resultados iguais e lista cada diferença em `private/base-nova/comparacao.json`. Sem `--trocar`, a base em uso não muda. Com `--trocar`, a anterior fica em `private/base-anterior-DATA`, e o comando mostra como voltar com `--restaurar`.
 
 ```powershell
-python -X utf8 tools/biblioteca.py
-python -X utf8 tools/simbolos.py
-python -X utf8 tools/segunda_leitura.py
-node tools/exportar_regras.mjs
-python -X utf8 tools/compilar.py
+python tools/gerar_base.py
+python tools/gerar_base.py --trocar
 python -X utf8 tools/test_biblioteca.py
 npm.cmd run e2e -- -g Biblioteca
 ```

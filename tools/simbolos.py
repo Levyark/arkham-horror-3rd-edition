@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import cv2 as cv
 import numpy as np
-from biblioteca import DIR, IMAGES, read, save
+from biblioteca import DIR, IMAGES, generated, read, save
 cv.setNumThreads(1)
 DEST=DIR/'simbolos'
 SAMPLES={
@@ -42,7 +42,7 @@ def find(key,templates):
 
 if __name__=='__main__':
     DEST.mkdir(exist_ok=True)
-    data=read(DIR/'origens.json')
+    data=read(generated('origens.json'))
     cards=data['cards']
     templates=list(patterns(cards))
     keys=list(dict.fromkeys(cards[str(row['tts'])]['Face'] for row in data['instances'] if row['notes'].startswith('viz_ui=')))

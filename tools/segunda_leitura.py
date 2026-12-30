@@ -1,5 +1,5 @@
 """Leitura complementar nativa em português. Preserva OCR e recortes anteriores."""
-from biblioteca import DIR, IMAGES, ROOT, read, save
+from biblioteca import DIR, IMAGES, ROOT, generated, read, save
 import sys, gzip, threading
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
@@ -48,7 +48,7 @@ if __name__=='__main__':
         model.write_bytes(gzip.decompress(src.read_bytes()))
     dest.mkdir(exist_ok=True)
     cv2.setNumThreads(1)
-    inv=read(DIR/'origens.json')
+    inv=read(generated('origens.json'))
     keys={}
     for check in [lambda r:r['parents'] and r['parents'][-1][0]=='74d3de',lambda r:r['notes'].startswith('viz_ui'),lambda r:True]:
         for r in inv['instances']:
