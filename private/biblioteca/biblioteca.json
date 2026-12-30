@@ -180306,7 +180306,6 @@
     "categoria": "modificador_dado",
     "opcional": false,
     "janelas": [
-     "ao_analisar",
      "apos_rolar_dados",
      "ao_falhar_teste"
     ],
@@ -182419,7 +182418,7 @@
      {
       "tipo": "somar_dado",
       "valor": 1,
-      "quantidade": "ate_perdicao_espaco"
+      "quantidade": "igual_perdicao_espaco"
      }
     ],
     "aviso": "Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço."
@@ -185562,8 +185561,7 @@
    "ao_analisar": [
     "565010:bonus_analise_escritura",
     "565015:bonus_analise_lupa",
-    "565606:analisar_reporter",
-    "704000:somar_um_analise"
+    "565606:analisar_reporter"
    ],
    "ao_atacar": [
     "44500:ataque_donohue",
@@ -197068,6 +197066,7 @@
  "orchestratorSummary": {
   "versao_orquestrador": 3,
   "projecao_acervo_versao": 1,
+  "projecao_manipulacao_versao": 1,
   "total_cenarios": 13,
   "total_cartas_vitais": 78,
   "total_investigadores_stats": 36,
@@ -250216,11 +250215,11 @@
     "title": "Tudo Faz Sentido (704000)",
     "source": "tools/habilidades_spec.py",
     "locator": "CARTAS[704000]",
-    "digest": "ab98e073111f04e35ec9f034ea7828b9e6769733cc308371fb1b18a688e6efa6",
+    "digest": "ff0b8f6ea5b97a08ca0f376a1713a6b46e986587864c0f7d39d6ae84cdb03847",
     "mentions": [],
     "scenarios": [],
     "tts": 704000,
-    "text": "Tipo: bem inicial · Habilidades: 1\n[Face] Tudo Faz Sentido (modificador_dado) · Janelas: ao_analisar, apos_rolar_dados, ao_falhar_teste · Limite: ilimitado · Custos: nenhum · Efeitos: somar_dado · Aviso: Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado."
+    "text": "Tipo: bem inicial · Habilidades: 1\n[Face] Tudo Faz Sentido (modificador_dado) · Janelas: apos_rolar_dados, ao_falhar_teste · Limite: ilimitado · Custos: nenhum · Efeitos: somar_dado · Aviso: Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado."
    },
    {
     "id": "habilidade:704100",

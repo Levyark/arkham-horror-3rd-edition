@@ -294,7 +294,7 @@ def build():
         ]),
         704000: carta([
             hab('somar_um_analise', 'Tudo Faz Sentido', 'modificador_dado',
-                ['ao_analisar', 'apos_rolar_dados', 'ao_falhar_teste'], lim('ilimitado'),
+                ['apos_rolar_dados', 'ao_falhar_teste'], lim('ilimitado'),
                 'Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado.',
                 opcional=False,
                 prerequisitos={'tipo_acao': 'analisar'},
@@ -638,7 +638,7 @@ def build():
                 ['apos_rolar_dados', 'ao_falhar_teste'], lim('vez_por_rodada'),
                 'Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço.',
                 prerequisitos={'ator_evento': 'proprio', 'espaco_perdicao_min': 1, 'dado_menor_que_6': True},
-                efeitos=[ef('somar_dado', valor=1, quantidade='ate_perdicao_espaco')]),
+                efeitos=[ef('somar_dado', valor=1, quantidade='igual_perdicao_espaco')]),
         ]),
         708600: carta([
             hab('lancar_tempestade', 'Chame a Tempestade', 'feitico',

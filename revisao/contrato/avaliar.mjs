@@ -60,7 +60,8 @@ export function assessBrain(p,f,o,skill) {
   // Só uma divergência observada reprova. Um plano sem executor jamais
   // prova alteração de faces, recusa, cobrança ou consumo de sorteios.
   const hasSelectionVal = Boolean(f?.select && o?.selectionValidation)
-  const scope = !f ? 'confere' : (hasSelectionVal ? 'parcial' : ((f.select || f.reject && !f.interpretation) ? 'nao_observado' : 'parcial'))
+  const hasManip = Boolean(f && !f.select && o?.manipulation)
+  const scope = !f ? 'confere' : ((hasSelectionVal || hasManip) ? 'parcial' : ((f.select || f.reject && !f.interpretation) ? 'nao_observado' : 'parcial'))
   const {check,notes,finish} = assessment(o,scope)
   check('skill',skill)
   if (!f) {
@@ -101,16 +102,16 @@ export function assessBrain(p,f,o,skill) {
     check('sourceAvailable',true,f.rerollSource==='token.clue' ?
       o.rerollOptions.includes('pista') : has(o.roll,f.rerollSource))
     check('lateReplacement',false,has(o.late,card))
-    notes.push('O alias posterior foi consultado separadamente. Não demonstra execução dupla.')
+    if (!hasManip) notes.push('O alias posterior foi consultado separadamente. Não demonstra execução dupla.')
   } else if (f.automatic) {
     if (has(o.early,card) && has(o.roll,card)) notes.push('Ajuste em duas janelas. Deduplicação não observada.')
     if (o.post.some(h=>h.card===703700)) notes.push('Reação de falha exposta antes de executar o +1.')
   } else if (card===708500) {
     if (f.interpretation==='exact_when_sufficient') {
       check('quantityPolicy',f.doom,op?.amount==='igual_perdicao_espaco'?f.doom:op?.amount ?? null)
-      notes.push('Divergência no plano pela interpretação de referência. Recusa real não observável.')
+      if (!hasManip) notes.push('Divergência no plano pela interpretação de referência. Recusa real não observável.')
     } else if (f.reject) {
-      notes.push('O compilador fornece uma habilidade. Não valida a unicidade de dieIds.')
+      if (!hasManip) notes.push('O compilador fornece uma habilidade. Não valida a unicidade de dieIds.')
     } else {
       check('quantityCompatible',true,[f.doom,'ate_perdicao_espaco','igual_perdicao_espaco'].includes(op?.amount))
     }
@@ -120,6 +121,33 @@ export function assessBrain(p,f,o,skill) {
       check('six.eventOffer',false,has(o.six.roll,card))
       check('six.postOffer',false,has(o.six.post,card))
     }
+  }
+  if (hasManip) {
+    const m = o.manipulation
+    if (f.reject) {
+      check('manipOk',false,m.ok)
+      check('manipReject',f.reject,m.reject ?? null)
+      check('manipUnchanged',f.unchanged,m.unchanged)
+      check('manipDrawsAfterRoll',0,m.drawsAfterRoll)
+    } else {
+      check('manipOk',true,m.ok)
+      if ('score' in f) check('manipScore',f.score,m.score)
+      if ('effective' in f) check('manipEffective',f.effective,m.effective)
+      if ('after' in f) check('manipAfter',f.after,m.after)
+      if ('cluesSpent' in f) check('manipCluesSpent',f.cluesSpent,m.cluesSpent)
+      check('manipDrawsAfterRoll',f.drawsAfterRoll ?? 0,m.drawsAfterRoll)
+      if (f.automatic) {
+        check('prematureConfirmReject','mandatory_pending',m.prematureConfirmReject ?? null)
+        const shouldPass = sum(f.after) > 0
+        check('confirmedPassed',shouldPass,m.confirmedPassed ?? null)
+        check('confirmedFailureReaction703700',!shouldPass,(m.confirmedFailureTriggers ?? []).includes(703700))
+      }
+    }
+    if (o.six?.manipulation) {
+      const sm = o.six.manipulation
+      check('six.manipRefused',true,sm.ok===false && sm.reject==='invalid_target' && sm.unchanged===true && sm.drawsAfterRoll===0)
+    }
+    notes.push('Avaliação stateless da manipulação de faces conferida; persistência de partida e reconexão não executadas no cérebro.')
   }
   return finish()
 }

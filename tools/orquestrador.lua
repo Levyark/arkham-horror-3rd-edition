@@ -2887,70 +2887,1004 @@ function M.despachar_evento(estado_mesa, evento)
     }
 end
 
-function M.resolver_pos_teste(estado_inv, resultado_teste)
-    if type(estado_inv) ~= "table" or type(resultado_teste) ~= "table" then
-        return nil, "Informe estado_inv e resultado_teste"
-    end
-    local dados = tonumber(resultado_teste.dados_rolados) or 0
-    local suc = tonumber(resultado_teste.sucessos) or 0
-    local falhou = (suc == 0)
-    local tem_falha = (dados > suc)
-    local rec = type(estado_inv.recursos) == "table" and estado_inv.recursos or {}
-    local conc = type(rec.concentracoes) == "table" and rec.concentracoes or {}
-    local pistas = tonumber(rec.pistas) or 0
-    local tem_fatigado = false
-    for _, c in ipairs(estado_inv.condicoes_ativas or {}) do
-        if type(c) == "table" and c.tts == 103200 and c.lado == "Face" then tem_fatigado = true end
+-- ==================== MANIPULAÇÃO DE FACES E PÓS-TESTE (CONTRATO 0.1.0 · F01–F13) ====================
+
+;(function()
+    local function manipNormAcao(raw)
+        local low = tostring(raw or ""):match("^%s*(.-)%s*$"):lower()
+        if low == "feitiço" or low == "feitico" or low == "lancar_feitico" then return "feitico" end
+        return low
     end
 
-    local opcoes_rerrolagem = {}
-    if tem_falha and #conc > 0 then
-        opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
-            tipo="foco",
-            custo_extra_fatigado=tem_fatigado,
-            ops={{op="descartar_concentracao", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
-            eventos_em_cadeia={"gastar_concentracao", "rerrolar_dado"},
+    local function manipContem(lista, alvo)
+        if type(lista) ~= "table" then return false end
+        for _, v in ipairs(lista) do
+            if v == alvo then return true end
+        end
+        return false
+    end
+
+    local function manipOwnedInfo(estado_inv)
+        local owned = {}
+        local lados = {}
+        local function add(item)
+            if type(item) == "number" then
+                local n = math.floor(item)
+                owned[n] = true
+                if lados[n] == nil then lados[n] = "Face" end
+            elseif type(item) == "table" and item.tts ~= nil then
+                local n = tonumber(item.tts)
+                if n then
+                    n = math.floor(n)
+                    owned[n] = true
+                    lados[n] = item.lado or "Face"
+                end
+            end
+        end
+        if type(estado_inv) == "table" then
+            if type(estado_inv.cartas) == "table" then
+                for _, c in ipairs(estado_inv.cartas) do add(c) end
+            end
+            if estado_inv.investigador ~= nil then add(tonumber(estado_inv.investigador)) end
+        end
+        return owned, lados
+    end
+
+    local function manipNormalizarRecursos(estado_inv, owned)
+        local r = (type(estado_inv) == "table" and type(estado_inv.recursos) == "table") and estado_inv.recursos or {}
+        local maos_max = r.maos_max ~= nil and math.floor(tonumber(r.maos_max) or 2) or (2 + (owned[43100] and 1 or 0))
+        local maos_usadas = 0
+        if r.maos_usadas ~= nil then
+            maos_usadas = math.max(0, math.floor(tonumber(r.maos_usadas) or 0))
+        elseif r.maos_livres ~= nil then
+            maos_usadas = math.max(0, maos_max - math.floor(tonumber(r.maos_livres) or 0))
+        end
+        local out = copia(r)
+        out.pistas = tonumber(r.pistas) or 0
+        out.concentracoes = type(r.concentracoes) == "table" and copia(r.concentracoes) or {}
+        out.maos_max = maos_max
+        out.maos_usadas = maos_usadas
+        return out
+    end
+
+    local function manipDetectCondicoes(estado_inv)
+        local abencoado, amaldicoado, fatigado = false, false, false
+        if type(estado_inv) == "table" then
+            for _, c in ipairs(estado_inv.condicoes_ativas or {}) do
+                if type(c) == "table" then
+                    local t = tonumber(c.tts)
+                    local ld = c.lado or "Face"
+                    if t == 589700 and ld == "Face" then abencoado = true end
+                    if t == 589700 and ld == "Back" then amaldicoado = true end
+                    if t == 103200 and ld == "Face" then fatigado = true end
+                end
+            end
+            local est = type(estado_inv.estado) == "table" and estado_inv.estado or {}
+            local conds_est = type(est.condicoes) == "table" and est.condicoes or {}
+            if manipContem(conds_est, "Abençoado") then abencoado = true end
+            if manipContem(conds_est, "Amaldiçoado") then amaldicoado = true end
+            if manipContem(conds_est, "Fatigado") then fatigado = true end
+        end
+        return {abencoado=abencoado, amaldicoado=amaldicoado, fatigado=fatigado}
+    end
+
+    local function manipAvaliarFacesEstado(estado_inv, resultado_teste)
+        local owned, lados = manipOwnedInfo(estado_inv)
+        local rec = manipNormalizarRecursos(estado_inv, owned)
+        local conds = manipDetectCondicoes(estado_inv)
+        local tipo_acao = manipNormAcao(resultado_teste.tipo_acao or resultado_teste.acao or "")
+
+        local limiar = 5
+        if type(resultado_teste.limiar) == "number" then
+            limiar = math.floor(resultado_teste.limiar)
+        elseif type(resultado_teste.threshold) == "number" then
+            limiar = math.floor(resultado_teste.threshold)
+        elseif owned[703700] then
+            limiar = 6
+        elseif owned[565616] then
+            limiar = 4
+        elseif conds.abencoado then
+            limiar = 4
+        elseif conds.amaldicoado then
+            limiar = 6
+        end
+
+        local sel_raw = type(resultado_teste.selected) == "table" and resultado_teste.selected or (type(resultado_teste.selecao) == "table" and resultado_teste.selecao or nil)
+        local sel_set = nil
+        if sel_raw ~= nil then
+            sel_set = {}
+            for _, x in ipairs(sel_raw) do
+                if type(x) == "number" then
+                    sel_set[math.floor(x)] = true
+                elseif type(x) == "string" then
+                    sel_set[x] = true
+                    local pref = x:match("^([^:]+):")
+                    local mt = tonumber(pref)
+                    if mt then sel_set[math.floor(mt)] = true end
+                elseif type(x) == "table" and x.tts ~= nil then
+                    local mt = tonumber(x.tts)
+                    if mt then sel_set[math.floor(mt)] = true end
+                end
+            end
+        end
+        local res_set = {}
+        if type(resultado_teste.copias_reservadas) == "table" then
+            for _, x in ipairs(resultado_teste.copias_reservadas) do
+                local mt = type(x) == "table" and tonumber(x.tts) or tonumber(x)
+                if mt then res_set[math.floor(mt)] = true end
+            end
+        end
+        local maos_livres = math.max(0, rec.maos_max - rec.maos_usadas)
+
+        local owned_sorted = {}
+        for tid in pairs(owned) do owned_sorted[#owned_sorted+1] = tid end
+        table.sort(owned_sorted)
+
+        local seis_duplo = false
+        for _, tid in ipairs(owned_sorted) do
+            local info = base.orq_cartas_ativaveis[tostring(tid)]
+            if info then
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if cl.efeito_tipo == "seis_vale_dois_sucessos" then
+                        local ac_ok = (cl.acao == "qualquer" or cl.acao == tipo_acao)
+                        if ac_ok then
+                            local sel_ok = (sel_set == nil) or sel_set[tid] or sel_set[cl.id]
+                            local maos_ok = res_set[tid] or ((cl.maos or 0) <= maos_livres)
+                            if sel_ok and maos_ok then
+                                seis_duplo = true
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+            if seis_duplo then break end
+        end
+
+        local src_list = {}
+        if type(resultado_teste.dados) == "table" then src_list = resultado_teste.dados
+        elseif type(resultado_teste.faces) == "table" then src_list = resultado_teste.faces end
+
+        local dados = {}
+        local faces_naturais = {}
+        local faces_efetivas = {}
+        local contribuicoes = {}
+        local alertas_regra = {}
+        local soma_contrib = 0
+        local tem_dado_falha = false
+        local dado_menor_que_6 = false
+        local rolou_um = false
+        local dados_ativos = 0
+
+        for i, item in ipairs(src_list) do
+            local die_id = "d" .. tostring(i)
+            local generation = 0
+            local rolled_face = 1
+            local adjustments = {}
+            local ativo = true
+            local historico = nil
+
+            if type(item) == "number" then
+                rolled_face = math.floor(item)
+            elseif type(item) == "table" then
+                if type(item.dieId) == "string" and item.dieId ~= "" then die_id = item.dieId end
+                if type(item.generation) == "number" then generation = math.floor(item.generation) end
+                if type(item.rolledFace) == "number" then rolled_face = math.floor(item.rolledFace)
+                elseif type(item.face) == "number" then rolled_face = math.floor(item.face) end
+                if type(item.adjustments) == "table" then
+                    for _, a in ipairs(item.adjustments) do
+                        adjustments[#adjustments+1] = {
+                            fonte=tostring(a.fonte or ""),
+                            valor=math.floor(tonumber(a.valor) or 0),
+                            geracao=math.floor(tonumber(a.geracao ~= nil and a.geracao or generation) or 0),
+                        }
+                    end
+                end
+                ativo = (item.ativo ~= false) and true or false
+                if type(item.historico) == "table" and #item.historico > 0 then
+                    historico = copia(item.historico)
+                end
+            end
+
+            local delta = 0
+            for _, a in ipairs(adjustments) do delta = delta + a.valor end
+            local effective_face = rolled_face + delta
+            local is_success = (ativo and effective_face >= limiar) and true or false
+            local success_count = 0
+            if ativo and is_success then
+                success_count = (seis_duplo and effective_face == 6) and 2 or 1
+            end
+            if ativo and effective_face > 6 and seis_duplo and not manipContem(alertas_regra, "face_acima_6_gatilho_exato") then
+                alertas_regra[#alertas_regra+1] = "face_acima_6_gatilho_exato"
+            end
+
+            local row = {
+                dieId=die_id,
+                generation=generation,
+                rolledFace=rolled_face,
+                adjustments=adjustments,
+                effectiveFace=effective_face,
+                isSuccess=is_success,
+                successCount=success_count,
+                ativo=ativo,
+            }
+            if historico ~= nil then row.historico = historico end
+            dados[#dados+1] = row
+
+            if ativo then
+                dados_ativos = dados_ativos + 1
+                faces_naturais[#faces_naturais+1] = rolled_face
+                faces_efetivas[#faces_efetivas+1] = effective_face
+                contribuicoes[#contribuicoes+1] = success_count
+                soma_contrib = soma_contrib + success_count
+                if not is_success then tem_dado_falha = true end
+                if effective_face < 6 then dado_menor_que_6 = true end
+                if effective_face == 1 then rolou_um = true end
+            end
+        end
+
+        local sucessos_extras = 0
+        if type(resultado_teste.sucessos_extras) == "number" then
+            sucessos_extras = math.max(0, math.floor(resultado_teste.sucessos_extras))
+        end
+        local sucessos = soma_contrib + sucessos_extras
+        local passou = (sucessos >= 1) and true or false
+
+        local obrigatorios_pendentes = {}
+        for _, tid in ipairs(owned_sorted) do
+            local info = base.orq_cartas_ativaveis[tostring(tid)]
+            if info then
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if cl.papel == "ajuste_face" and cl.opcional == false and cl.efeito_tipo == "somar_dado" and cl.quantidade_simbolica == "todos" then
+                        if manipContem(cl.janelas, "apos_rolar_dados") and (cl.acao == "qualquer" or cl.acao == tipo_acao) then
+                            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                            if pr.lado_ativo == nil or lados[tid] == pr.lado_ativo then
+                                local pendentes = {}
+                                for _, d in ipairs(dados) do
+                                    if d.ativo then
+                                        local ja = false
+                                        for _, a in ipairs(d.adjustments) do
+                                            if a.fonte == cl.id and a.geracao == d.generation then ja = true; break end
+                                        end
+                                        if not ja then pendentes[#pendentes+1] = d.dieId end
+                                    end
+                                end
+                                if #pendentes > 0 then
+                                    obrigatorios_pendentes[#obrigatorios_pendentes+1] = {
+                                        id=cl.id,
+                                        tts=tid,
+                                        papel=cl.papel,
+                                        efeito_tipo=cl.efeito_tipo,
+                                        valor=cl.valor or 1,
+                                        quantidade=cl.quantidade_simbolica,
+                                        dieIds_pendentes=pendentes,
+                                    }
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(obrigatorios_pendentes, function(a, b) return tostring(a.id) < tostring(b.id) end)
+
+        return {
+            owned=owned,
+            rec=rec,
+            conds=conds,
+            tipo_acao=tipo_acao,
+            limiar=limiar,
+            seis_duplo=seis_duplo,
+            dados=dados,
+            dados_rolados=dados_ativos,
+            faces_naturais=faces_naturais,
+            faces_efetivas=faces_efetivas,
+            contribuicoes=contribuicoes,
+            sucessos_extras=sucessos_extras,
+            sucessos=sucessos,
+            passou=passou,
+            tem_dado_falha=tem_dado_falha,
+            dado_menor_que_6=dado_menor_que_6,
+            rolou_um=rolou_um,
+            obrigatorios_pendentes=obrigatorios_pendentes,
+            alertas_regra=alertas_regra,
+            res_set=res_set,
         }
     end
-    if tem_falha and pistas > 0 then
-        opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
-            tipo="pista",
-            ops={{op="alterar_pista", acao="gastar", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
-            eventos_em_cadeia={"rerrolar_dado"},
+
+    local function manipMotivoRecusa(motivos)
+        if type(motivos) ~= "table" then return "invalid_target" end
+        if manipContem(motivos, "mandatory_pending") then return "mandatory_pending" end
+        if manipContem(motivos, "alvos_elegiveis_insuficientes") then return "unsupported_rule" end
+        if manipContem(motivos, "limite_atingido") then return "already_used" end
+        if manipContem(motivos, "custo_insuficiente:maos") then return "hands_exceeded" end
+        for _, m in ipairs(motivos) do
+            if type(m) == "string" and m:sub(1, 19) == "custo_insuficiente:" then return "cost_unavailable" end
+        end
+        if manipContem(motivos, "janela_incompativel") then return "invalid_window" end
+        if manipContem(motivos, "prerequisito:dado_menor_que_6") or manipContem(motivos, "carta_ausente") then return "invalid_target" end
+        return "invalid_target"
+    end
+
+    local function manipParseAlvo(item)
+        if type(item) == "string" then return item, nil end
+        if type(item) == "table" and type(item.dieId) == "string" then
+            local g = type(item.generation) == "number" and math.floor(item.generation) or nil
+            return item.dieId, g
+        end
+        return nil, nil
+    end
+
+    local function manipSnapshotResumo(ev)
+        local out = {
+            limiar=ev.limiar,
+            dados_rolados=ev.dados_rolados,
+            dados=copia(ev.dados),
+            faces_naturais=copia(ev.faces_naturais),
+            faces_efetivas=copia(ev.faces_efetivas),
+            contribuicoes=copia(ev.contribuicoes),
+            sucessos_extras=ev.sucessos_extras,
+            sucessos=ev.sucessos,
+            passou=ev.passou and true or false,
+            tem_dado_falha=ev.tem_dado_falha and true or false,
+            dado_menor_que_6=ev.dado_menor_que_6 and true or false,
+            rolou_um=ev.rolou_um and true or false,
+            obrigatorios_pendentes=copia(ev.obrigatorios_pendentes),
+        }
+        if #ev.alertas_regra > 0 then out.alertas_regra = copia(ev.alertas_regra) end
+        return out
+    end
+
+    function M.resolver_pos_teste(estado_inv, resultado_teste)
+        if type(estado_inv) ~= "table" or type(resultado_teste) ~= "table" then
+            return nil, "Informe estado_inv e resultado_teste"
+        end
+        local manip_ver = tonumber(base.orq_projecao_manipulacao_versao or (base.orquestrador_resumo and base.orquestrador_resumo.projecao_manipulacao_versao) or 0) or 0
+        local tem_faces = type(resultado_teste.faces) == "table" or type(resultado_teste.dados) == "table"
+
+        if manip_ver >= 1 and tem_faces then
+            local ev = manipAvaliarFacesEstado(estado_inv, resultado_teste)
+            local opcoes_rerrolagem = {}
+            if ev.tem_dado_falha and #ev.rec.concentracoes > 0 then
+                opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
+                    tipo="foco",
+                    custo_extra_fatigado=ev.conds.fatigado,
+                    ops={{op="descartar_concentracao", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
+                    eventos_em_cadeia={"gastar_concentracao", "rerrolar_dado"},
+                }
+            end
+            if ev.tem_dado_falha and ev.rec.pistas > 0 then
+                opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
+                    tipo="pista",
+                    ops={{op="alterar_pista", acao="gastar", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
+                    eventos_em_cadeia={"rerrolar_dado"},
+                }
+            end
+
+            local base_ev = {
+                dados_rolados=ev.dados_rolados,
+                sucessos=ev.sucessos,
+                falhou=(not ev.passou),
+                passou=ev.passou,
+                proficiencia=resultado_teste.proficiencia,
+                tipo_acao=(ev.tipo_acao ~= "" and ev.tipo_acao or resultado_teste.tipo_acao),
+                faces=ev.faces_efetivas,
+                limiar=ev.limiar,
+                tem_dado_falha=ev.tem_dado_falha,
+                dado_menor_que_6=ev.dado_menor_que_6,
+                rolou_um=ev.rolou_um,
+                dieIds=type(resultado_teste.dieIds) == "table" and copia(resultado_teste.dieIds) or {},
+            }
+
+            local jans_pos = (not ev.passou) and {"apos_rolar_dados", "ao_falhar_teste"} or {"apos_rolar_dados"}
+            local hab_seen = {}
+            local habilidades_pos_rolagem = {}
+            local destaques_raw = {}
+            for _, jt in ipairs(jans_pos) do
+                local ev_j = copia(base_ev)
+                ev_j.tipo = jt
+                local d = M.despachar_evento({investigadores={estado_inv}}, ev_j)
+                if d then
+                    for _, h in ipairs(d.habilidades_disponiveis or {}) do
+                        if not hab_seen[h.id] then
+                            hab_seen[h.id] = true
+                            habilidades_pos_rolagem[#habilidades_pos_rolagem+1] = h
+                            destaques_raw[#destaques_raw+1] = h.tts
+                        end
+                    end
+                end
+            end
+            table.sort(habilidades_pos_rolagem, function(a, b)
+                if a.tts ~= b.tts then return a.tts < b.tts end
+                return tostring(a.id) < tostring(b.id)
+            end)
+
+            local confirmacao_bloqueada = (#ev.obrigatorios_pendentes > 0) and true or false
+            local reacoes_condicoes_confirmacao = {}
+            local operacoes_confirmacao = {}
+            local reacoes_confirmacao = {}
+            if not confirmacao_bloqueada then
+                local ev_fim = copia(base_ev)
+                ev_fim.tipo = (not ev.passou) and "apos_falhar_teste" or "apos_passar_teste"
+                local disp_fim = M.despachar_evento({investigadores={estado_inv}}, ev_fim)
+                if disp_fim then
+                    reacoes_condicoes_confirmacao = disp_fim.reacoes_condicoes or {}
+                    operacoes_confirmacao = disp_fim.operacoes_automaticas or {}
+                    for _, h in ipairs(disp_fim.habilidades_disponiveis or {}) do
+                        reacoes_confirmacao[#reacoes_confirmacao+1] = h
+                    end
+                    table.sort(reacoes_confirmacao, function(a, b)
+                        if a.tts ~= b.tts then return a.tts < b.tts end
+                        return tostring(a.id) < tostring(b.id)
+                    end)
+                end
+            end
+
+            local out = {
+                projecao_manipulacao_versao=manip_ver,
+                limiar=ev.limiar,
+                dados_rolados=ev.dados_rolados,
+                dados=ev.dados,
+                faces_naturais=ev.faces_naturais,
+                faces_efetivas=ev.faces_efetivas,
+                contribuicoes=ev.contribuicoes,
+                sucessos_extras=ev.sucessos_extras,
+                sucessos=ev.sucessos,
+                passou=ev.passou and true or false,
+                tem_dado_falha=ev.tem_dado_falha and true or false,
+                dado_menor_que_6=ev.dado_menor_que_6 and true or false,
+                rolou_um=ev.rolou_um and true or false,
+                obrigatorios_pendentes=ev.obrigatorios_pendentes,
+                confirmacao_bloqueada=confirmacao_bloqueada,
+                opcoes_rerrolagem=opcoes_rerrolagem,
+                habilidades_pos_rolagem=habilidades_pos_rolagem,
+                reacoes_confirmacao=reacoes_confirmacao,
+                reacoes_condicoes_confirmacao=reacoes_condicoes_confirmacao,
+                operacoes_confirmacao=operacoes_confirmacao,
+                destaques_cartas=orqSortUniqueNums(destaques_raw),
+            }
+            if confirmacao_bloqueada then out.recusa_confirmacao = "mandatory_pending" end
+            if #ev.alertas_regra > 0 then out.alertas_regra = ev.alertas_regra end
+            return out
+        end
+
+        local dados = tonumber(resultado_teste.dados_rolados) or 0
+        local suc = tonumber(resultado_teste.sucessos) or 0
+        local falhou = (suc == 0)
+        local tem_falha = (dados > suc)
+        local rec = type(estado_inv.recursos) == "table" and estado_inv.recursos or {}
+        local conc = type(rec.concentracoes) == "table" and rec.concentracoes or {}
+        local pistas = tonumber(rec.pistas) or 0
+        local tem_fatigado = false
+        for _, c in ipairs(estado_inv.condicoes_ativas or {}) do
+            if type(c) == "table" and c.tts == 103200 and c.lado == "Face" then tem_fatigado = true end
+        end
+
+        local opcoes_rerrolagem = {}
+        if tem_falha and #conc > 0 then
+            opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
+                tipo="foco",
+                custo_extra_fatigado=tem_fatigado,
+                ops={{op="descartar_concentracao", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
+                eventos_em_cadeia={"gastar_concentracao", "rerrolar_dado"},
+            }
+        end
+        if tem_falha and pistas > 0 then
+            opcoes_rerrolagem[#opcoes_rerrolagem+1] = {
+                tipo="pista",
+                ops={{op="alterar_pista", acao="gastar", quantidade=1}, {op="rerrolar_dado", quantidade=1}},
+                eventos_em_cadeia={"rerrolar_dado"},
+            }
+        end
+
+        local ev_pos = falhou and "ao_falhar_teste" or "apos_rolar_dados"
+        local disp_pos = M.despachar_evento({investigadores={estado_inv}}, {
+            tipo=ev_pos,
+            dados_rolados=dados,
+            sucessos=suc,
+            falhou=falhou,
+            proficiencia=resultado_teste.proficiencia,
+            tipo_acao=resultado_teste.tipo_acao,
+            tem_dado_falha=tem_falha,
+        })
+        local ev_fim = falhou and "apos_falhar_teste" or "apos_passar_teste"
+        local disp_fim = M.despachar_evento({investigadores={estado_inv}}, {
+            tipo=ev_fim,
+            dados_rolados=dados,
+            sucessos=suc,
+            falhou=falhou,
+            passou=(not falhou),
+        })
+
+        return {
+            dados_rolados=dados,
+            sucessos=suc,
+            passou=(not falhou) and true or false,
+            tem_dado_falha=tem_falha and true or false,
+            opcoes_rerrolagem=opcoes_rerrolagem,
+            habilidades_pos_rolagem=disp_pos and disp_pos.habilidades_disponiveis or {},
+            reacoes_condicoes_confirmacao=disp_fim and disp_fim.reacoes_condicoes or {},
+            operacoes_confirmacao=disp_fim and disp_fim.operacoes_automaticas or {},
+            destaques_cartas=disp_pos and disp_pos.destaques_cartas or {},
         }
     end
 
-    local ev_pos = falhou and "ao_falhar_teste" or "apos_rolar_dados"
-    local disp_pos = M.despachar_evento({investigadores={estado_inv}}, {
-        tipo=ev_pos,
-        dados_rolados=dados,
-        sucessos=suc,
-        falhou=falhou,
-        proficiencia=resultado_teste.proficiencia,
-        tipo_acao=resultado_teste.tipo_acao,
-        tem_dado_falha=tem_falha,
-    })
-    local ev_fim = falhou and "apos_falhar_teste" or "apos_passar_teste"
-    local disp_fim = M.despachar_evento({investigadores={estado_inv}}, {
-        tipo=ev_fim,
-        dados_rolados=dados,
-        sucessos=suc,
-        falhou=falhou,
-        passou=(not falhou),
-    })
+    function M.aplicar_manipulacao_teste(estado_inv, estado_teste, acao)
+        if type(estado_inv) ~= "table" or type(estado_teste) ~= "table" or type(acao) ~= "table" then
+            return nil, "Informe estado_inv, estado_teste e acao"
+        end
+        local antes_eval = manipAvaliarFacesEstado(estado_inv, estado_teste)
+        local antes_snap = manipSnapshotResumo(antes_eval)
+        local tipo = tostring(acao.tipo or "")
+        local est_norm = type(estado_inv.estado) == "table" and estado_inv.estado or {}
 
-    return {
-        dados_rolados=dados,
-        sucessos=suc,
-        passou=(not falhou) and true or false,
-        tem_dado_falha=tem_falha and true or false,
-        opcoes_rerrolagem=opcoes_rerrolagem,
-        habilidades_pos_rolagem=disp_pos and disp_pos.habilidades_disponiveis or {},
-        reacoes_condicoes_confirmacao=disp_fim and disp_fim.reacoes_condicoes or {},
-        operacoes_confirmacao=disp_fim and disp_fim.operacoes_automaticas or {},
-        destaques_cartas=disp_pos and disp_pos.destaques_cartas or {},
-    }
-end
+        local function fail(recusa, motivos, extra)
+            local r = {
+                ok=false,
+                acao=tipo,
+                recusa=recusa,
+                motivos=type(motivos) == "table" and motivos or {recusa},
+                inalterado=true,
+                sorteios_extras=0,
+                pistas_gastas=0,
+                concentracoes_gastas=0,
+                usos_registrados={},
+                eventos_emitidos={},
+                antes=antes_snap,
+                depois=copia(antes_snap),
+            }
+            if type(extra) == "table" then
+                for k, v in pairs(extra) do r[k] = v end
+            end
+            return r
+        end
+
+        local function compilarComReserva(hid, janela)
+            local h_spec = (base.habilidades_lista or {})[hid]
+            local maos_carta = 0
+            if h_spec then
+                for _, c in ipairs(h_spec.custos or {}) do
+                    if c.tipo == "maos" then maos_carta = maos_carta + (tonumber(c.quantidade) or 0) end
+                end
+            end
+            local rec_ctx = copia(antes_eval.rec)
+            if h_spec and antes_eval.res_set[h_spec.tts] and maos_carta > 0 then
+                rec_ctx.maos_usadas = math.max(0, rec_ctx.maos_usadas - maos_carta)
+            end
+            return M.compilar_habilidade(hid, {
+                investigador=estado_inv.investigador,
+                cartas=copia(estado_inv.cartas or {}),
+                recursos=rec_ctx,
+                estado=copia(est_norm),
+                usos=copia(estado_inv.usos or {}),
+                evento={
+                    janela=janela,
+                    ator="proprio",
+                    tipo_acao=(antes_eval.tipo_acao ~= "" and antes_eval.tipo_acao or estado_teste.tipo_acao),
+                    proficiencia=estado_teste.proficiencia,
+                    dados_rolados=antes_eval.dados_rolados,
+                    sucessos=antes_eval.sucessos,
+                    falhou=(not antes_eval.passou),
+                    passou=antes_eval.passou,
+                    faces=antes_eval.faces_efetivas,
+                    limiar=antes_eval.limiar,
+                    tem_dado_falha=antes_eval.tem_dado_falha,
+                    dado_menor_que_6=antes_eval.dado_menor_que_6,
+                    rolou_um=antes_eval.rolou_um,
+                },
+            })
+        end
+
+        local function acharHabilidadeCarta(carta_tts, janelas_alvo, tipos_ef)
+            local nt = tonumber(carta_tts)
+            if not nt then return nil end
+            local c_spec = (base.habilidades_cartas or {})[tostring(math.floor(nt))]
+            if not c_spec then return nil end
+            for _, hid in ipairs(c_spec.habilidades or {}) do
+                local h = (base.habilidades_lista or {})[hid]
+                if h then
+                    local jan_ok = false
+                    for _, j in ipairs(h.janelas or {}) do
+                        if manipContem(janelas_alvo, j) then jan_ok = true; break end
+                    end
+                    local ef_ok = (tipos_ef == nil)
+                    if not ef_ok then
+                        for _, e in ipairs(h.efeitos or {}) do
+                            if manipContem(tipos_ef, e.tipo) then ef_ok = true; break end
+                        end
+                    end
+                    if jan_ok and ef_ok then return hid end
+                end
+            end
+            return nil
+        end
+
+        local by_die_id = {}
+        for i, d in ipairs(antes_eval.dados) do by_die_id[d.dieId] = i end
+
+        local function validarListaAlvos(raw_targets, exigir_menor_6)
+            if type(raw_targets) ~= "table" or #raw_targets == 0 then
+                return false, {"alvo_ausente"}, nil
+            end
+            local indices = {}
+            local seen = {}
+            for _, item in ipairs(raw_targets) do
+                local die_id, generation = manipParseAlvo(item)
+                if not die_id or not by_die_id[die_id] then return false, {"dado_inexistente"}, nil end
+                if seen[die_id] then return false, {"dado_duplicado"}, nil end
+                seen[die_id] = true
+                local idx = by_die_id[die_id]
+                local d = antes_eval.dados[idx]
+                if not d.ativo then return false, {"dado_inativo"}, nil end
+                if generation ~= nil and generation ~= d.generation then return false, {"geracao_incompativel"}, nil end
+                if exigir_menor_6 and d.effectiveFace >= 6 then return false, {"dado_nao_menor_que_6"}, nil end
+                indices[#indices+1] = idx
+            end
+            return true, nil, indices
+        end
+
+        if tipo == "confirmar" then
+            if #antes_eval.obrigatorios_pendentes > 0 then
+                return fail("mandatory_pending", {"mandatory_pending"}, {
+                    obrigatorios_pendentes=copia(antes_eval.obrigatorios_pendentes),
+                })
+            end
+            local ev_fim = (not antes_eval.passou) and "apos_falhar_teste" or "apos_passar_teste"
+            local disp_fim = M.despachar_evento({investigadores={estado_inv}}, {
+                tipo=ev_fim,
+                dados_rolados=antes_eval.dados_rolados,
+                sucessos=antes_eval.sucessos,
+                falhou=(not antes_eval.passou),
+                passou=antes_eval.passou,
+                proficiencia=estado_teste.proficiencia,
+                tipo_acao=(antes_eval.tipo_acao ~= "" and antes_eval.tipo_acao or estado_teste.tipo_acao),
+                faces=antes_eval.faces_efetivas,
+                limiar=antes_eval.limiar,
+                tem_dado_falha=antes_eval.tem_dado_falha,
+                dado_menor_que_6=antes_eval.dado_menor_que_6,
+                rolou_um=antes_eval.rolou_um,
+            })
+            local reacoes_conf = {}
+            if disp_fim then
+                for _, h in ipairs(disp_fim.habilidades_disponiveis or {}) do reacoes_conf[#reacoes_conf+1] = h end
+                table.sort(reacoes_conf, function(a, b)
+                    if a.tts ~= b.tts then return a.tts < b.tts end
+                    return tostring(a.id) < tostring(b.id)
+                end)
+            end
+            return {
+                ok=true,
+                acao=tipo,
+                inalterado=false,
+                sorteios_extras=0,
+                pistas_gastas=0,
+                concentracoes_gastas=0,
+                usos_registrados={},
+                eventos_emitidos={"result_confirmed", "test_closed"},
+                antes=antes_snap,
+                depois=copia(antes_snap),
+                confirmacao={
+                    status="resolved",
+                    passou=antes_eval.passou and true or false,
+                    sucessos=antes_eval.sucessos,
+                    contribuicoes=copia(antes_eval.contribuicoes),
+                    sucessos_extras=antes_eval.sucessos_extras,
+                    saldo_sucessos=antes_eval.sucessos,
+                    reacoes_confirmacao=reacoes_conf,
+                    reacoes_condicoes_confirmacao=disp_fim and (disp_fim.reacoes_condicoes or {}) or {},
+                    operacoes_confirmacao=disp_fim and (disp_fim.operacoes_automaticas or {}) or {},
+                },
+            }
+        end
+
+        if tipo == "ativar" then
+            local hid = type(acao.habilidade_id) == "string" and acao.habilidade_id
+                or acharHabilidadeCarta(acao.carta_tts, {"apos_rolar_dados", "ao_falhar_teste"}, {"somar_dado", "mudar_dado", "adicionar_sucessos"})
+            if not hid then return fail("invalid_target", {"habilidade_nao_encontrada"}) end
+            local h_spec = (base.habilidades_lista or {})[hid]
+            if not h_spec then return fail("invalid_target", {"habilidade_desconhecida"}) end
+
+            local jan_esc = type(acao.janela) == "string" and acao.janela
+                or (manipContem(h_spec.janelas, "apos_rolar_dados") and "apos_rolar_dados" or ((h_spec.janelas or {})[1] or "apos_rolar_dados"))
+            local plan = compilarComReserva(hid, jan_esc)
+            if not plan or not plan.ok then
+                local mots = (plan and plan.motivos) or {"habilidade_indisponivel"}
+                return fail(manipMotivoRecusa(mots), mots)
+            end
+
+            local ef_soma, ef_add_suc = nil, nil
+            for _, e in ipairs(h_spec.efeitos or {}) do
+                if e.tipo == "somar_dado" and ef_soma == nil then ef_soma = e end
+                if e.tipo == "adicionar_sucessos" and ef_add_suc == nil then ef_add_suc = e end
+            end
+            if ef_add_suc and not ef_soma then
+                local add_q = type(ef_add_suc.quantidade) == "number" and math.floor(ef_add_suc.quantidade) or 0
+                if add_q <= 0 then return fail("unsupported_rule", {"quantidade_sucessos_simbolica"}) end
+                local prox_est = copia(estado_teste)
+                prox_est.dados = copia(antes_eval.dados)
+                prox_est.sucessos_extras = antes_eval.sucessos_extras + add_q
+                local dep_eval = manipAvaliarFacesEstado(estado_inv, prox_est)
+                local usos_reg = {}
+                if plan.registrar_uso and plan.registrar_uso.escopo ~= "nenhum" then usos_reg[1] = copia(plan.registrar_uso) end
+                local evs = {"successes_added"}
+                if #usos_reg > 0 then evs[#evs+1] = "usage_recorded" end
+                return {
+                    ok=true,
+                    acao=tipo,
+                    habilidade_id=hid,
+                    inalterado=false,
+                    sorteios_extras=0,
+                    pistas_gastas=0,
+                    concentracoes_gastas=0,
+                    usos_registrados=usos_reg,
+                    eventos_emitidos=evs,
+                    antes=antes_snap,
+                    depois=manipSnapshotResumo(dep_eval),
+                }
+            end
+            if not ef_soma then return fail("unsupported_rule", {"efeito_nao_suportado_em_manipulacao"}) end
+
+            local valor = math.floor(tonumber(ef_soma.valor) or 1)
+            local qtd = ef_soma.quantidade
+            local exigir_menor_6 = (type(h_spec.prerequisitos) == "table" and h_spec.prerequisitos.dado_menor_que_6 == true) and true or false
+            local alvos_idx = {}
+
+            if qtd == "todos" then
+                for i, d in ipairs(antes_eval.dados) do
+                    if d.ativo then
+                        local ja = false
+                        for _, a in ipairs(d.adjustments) do
+                            if a.fonte == hid and a.geracao == d.generation then ja = true; break end
+                        end
+                        if not ja then alvos_idx[#alvos_idx+1] = i end
+                    end
+                end
+                if #alvos_idx == 0 then
+                    return fail("already_used", {"ja_aplicado_na_geracao_atual"})
+                end
+            else
+                local raw_t = type(acao.dieIds) == "table" and acao.dieIds or (type(acao.targets) == "table" and acao.targets or {})
+                local v_ok, v_mots, v_idx = validarListaAlvos(raw_t, exigir_menor_6)
+                if not v_ok then return fail("invalid_target", v_mots) end
+                alvos_idx = v_idx
+
+                if type(qtd) == "number" then
+                    if #alvos_idx ~= math.floor(qtd) then return fail("invalid_target", {"quantidade_alvos_incompativel"}) end
+                elseif qtd == "igual_perdicao_espaco" then
+                    local doom = math.floor(tonumber(est_norm.espaco_perdicao) or 0)
+                    local elegiveis = 0
+                    for _, d in ipairs(antes_eval.dados) do
+                        if d.ativo and ((not exigir_menor_6) or d.effectiveFace < 6) then elegiveis = elegiveis + 1 end
+                    end
+                    if doom <= 0 then return fail("cost_unavailable", {"espaco_sem_perdicao"}) end
+                    if elegiveis < doom then
+                        return fail("unsupported_rule", {"alvos_elegiveis_insuficientes"}, {decisao_assistida=true})
+                    end
+                    if #alvos_idx ~= doom then
+                        return fail("invalid_target", {"quantidade_alvos_exata_exigida"})
+                    end
+                elseif qtd == "ate_perdicao_espaco" then
+                    local doom = math.floor(tonumber(est_norm.espaco_perdicao) or 0)
+                    if doom <= 0 or #alvos_idx > doom then return fail("invalid_target", {"quantidade_alvos_excede_perdicao"}) end
+                elseif qtd == "ate_pistas_vizinhanca" then
+                    local pistas_viz = math.floor(tonumber(est_norm.vizinhanca_pistas) or 0)
+                    if pistas_viz <= 0 or #alvos_idx > pistas_viz then return fail("invalid_target", {"quantidade_alvos_excede_pistas"}) end
+                else
+                    return fail("unsupported_rule", {"politica_quantidade_desconhecida"})
+                end
+            end
+
+            local novos_dados = copia(antes_eval.dados)
+            for _, idx in ipairs(alvos_idx) do
+                novos_dados[idx].adjustments[#novos_dados[idx].adjustments+1] = {
+                    fonte=hid,
+                    valor=valor,
+                    geracao=novos_dados[idx].generation,
+                }
+            end
+            local prox_est = copia(estado_teste)
+            prox_est.dados = novos_dados
+            local dep_eval = manipAvaliarFacesEstado(estado_inv, prox_est)
+            local usos_reg = {}
+            if plan.registrar_uso and plan.registrar_uso.escopo ~= "nenhum" then usos_reg[1] = copia(plan.registrar_uso) end
+            local evs = {"face_changed"}
+            if #usos_reg > 0 then evs[#evs+1] = "usage_recorded" end
+            return {
+                ok=true,
+                acao=tipo,
+                habilidade_id=hid,
+                inalterado=false,
+                sorteios_extras=0,
+                pistas_gastas=0,
+                concentracoes_gastas=0,
+                usos_registrados=usos_reg,
+                eventos_emitidos=evs,
+                antes=antes_snap,
+                depois=manipSnapshotResumo(dep_eval),
+            }
+        end
+
+        if tipo == "substituir_rerrolagem" then
+            local origem = acao.origem_rerrolagem ~= nil and acao.origem_rerrolagem or acao.rerollSource
+            local pistas_gastas = 0
+            local conc_gastas = 0
+            local usos_reg = {}
+
+            if origem == "token.clue" or origem == "pista" then
+                if not antes_eval.tem_dado_falha then return fail("invalid_target", {"sem_dado_falha_para_rerrolar"}) end
+                if antes_eval.rec.pistas < 1 then return fail("cost_unavailable", {"custo_insuficiente:pista"}) end
+                pistas_gastas = 1
+            elseif origem == "token.focus" or origem == "foco" then
+                if not antes_eval.tem_dado_falha then return fail("invalid_target", {"sem_dado_falha_para_rerrolar"}) end
+                if #antes_eval.rec.concentracoes < 1 then return fail("cost_unavailable", {"custo_insuficiente:concentracao"}) end
+                conc_gastas = 1
+            elseif type(origem) == "number" then
+                local src_hid = acharHabilidadeCarta(origem, {"apos_rolar_dados", "ao_falhar_teste"}, {"rerrolar_dados"})
+                if not src_hid then return fail("invalid_target", {"origem_rerrolagem_invalida"}) end
+                local src_plan = compilarComReserva(src_hid, "apos_rolar_dados")
+                if not src_plan or not src_plan.ok then
+                    local mots = (src_plan and src_plan.motivos) or {"origem_rerrolagem_indisponivel"}
+                    return fail(manipMotivoRecusa(mots), mots)
+                end
+                if src_plan.registrar_uso and src_plan.registrar_uso.escopo ~= "nenhum" then
+                    usos_reg[#usos_reg+1] = copia(src_plan.registrar_uso)
+                end
+            else
+                return fail("invalid_target", {"origem_rerrolagem_ausente"})
+            end
+
+            local rep_card = acao.carta_tts ~= nil and acao.carta_tts or (acao.replaceWith ~= nil and acao.replaceWith or 708900)
+            local rep_hid = type(acao.habilidade_id) == "string" and acao.habilidade_id
+                or acharHabilidadeCarta(rep_card, {"ao_rerrolar_dado"}, {"somar_dado"})
+            if not rep_hid then return fail("invalid_target", {"substituicao_nao_encontrada"}) end
+            local rep_spec = (base.habilidades_lista or {})[rep_hid]
+            local rep_plan = compilarComReserva(rep_hid, "ao_rerrolar_dado")
+            if not rep_plan or not rep_plan.ok then
+                local mots = (rep_plan and rep_plan.motivos) or {"substituicao_indisponivel"}
+                return fail(manipMotivoRecusa(mots), mots)
+            end
+
+            local raw_t = type(acao.dieIds) == "table" and acao.dieIds or (type(acao.targets) == "table" and acao.targets or {})
+            local v_ok, v_mots, v_idx = validarListaAlvos(raw_t, true)
+            if not v_ok then return fail("invalid_target", v_mots) end
+            if #v_idx ~= 1 then return fail("invalid_target", {"quantidade_alvos_incompativel"}) end
+
+            local valor = 1
+            if rep_spec then
+                for _, e in ipairs(rep_spec.efeitos or {}) do
+                    if e.tipo == "somar_dado" then valor = math.floor(tonumber(e.valor) or 1); break end
+                end
+            end
+            local novos_dados = copia(antes_eval.dados)
+            local idx = v_idx[1]
+            novos_dados[idx].adjustments[#novos_dados[idx].adjustments+1] = {
+                fonte=rep_hid,
+                valor=valor,
+                geracao=novos_dados[idx].generation,
+            }
+            if rep_plan.registrar_uso and rep_plan.registrar_uso.escopo ~= "nenhum" then
+                usos_reg[#usos_reg+1] = copia(rep_plan.registrar_uso)
+            end
+            local prox_est = copia(estado_teste)
+            prox_est.dados = novos_dados
+            local dep_eval = manipAvaliarFacesEstado(estado_inv, prox_est)
+            return {
+                ok=true,
+                acao=tipo,
+                habilidade_id=rep_hid,
+                origem_rerrolagem=origem,
+                inalterado=false,
+                sorteios_extras=0,
+                pistas_gastas=pistas_gastas,
+                concentracoes_gastas=conc_gastas,
+                usos_registrados=usos_reg,
+                eventos_emitidos={"reroll_proposed", "reroll_replaced", "face_changed", "usage_recorded"},
+                antes=antes_snap,
+                depois=manipSnapshotResumo(dep_eval),
+            }
+        end
+
+        if tipo == "rerrolar" then
+            local origem = acao.origem_rerrolagem ~= nil and acao.origem_rerrolagem or (acao.rerollSource ~= nil and acao.rerollSource or "token.clue")
+            local pistas_gastas = 0
+            local conc_gastas = 0
+            local usos_reg = {}
+            if origem == "token.clue" or origem == "pista" then
+                if not antes_eval.tem_dado_falha then return fail("invalid_target", {"sem_dado_falha_para_rerrolar"}) end
+                if antes_eval.rec.pistas < 1 then return fail("cost_unavailable", {"custo_insuficiente:pista"}) end
+                pistas_gastas = 1
+            elseif origem == "token.focus" or origem == "foco" then
+                if not antes_eval.tem_dado_falha then return fail("invalid_target", {"sem_dado_falha_para_rerrolar"}) end
+                if #antes_eval.rec.concentracoes < 1 then return fail("cost_unavailable", {"custo_insuficiente:concentracao"}) end
+                conc_gastas = 1
+            elseif type(origem) == "number" then
+                local src_hid = acharHabilidadeCarta(origem, {"apos_rolar_dados", "ao_falhar_teste"}, {"rerrolar_dados"})
+                if not src_hid then return fail("invalid_target", {"origem_rerrolagem_invalida"}) end
+                local src_plan = compilarComReserva(src_hid, "apos_rolar_dados")
+                if not src_plan or not src_plan.ok then
+                    local mots = (src_plan and src_plan.motivos) or {"origem_rerrolagem_indisponivel"}
+                    return fail(manipMotivoRecusa(mots), mots)
+                end
+                if src_plan.registrar_uso and src_plan.registrar_uso.escopo ~= "nenhum" then
+                    usos_reg[#usos_reg+1] = copia(src_plan.registrar_uso)
+                end
+            else
+                return fail("invalid_target", {"origem_rerrolagem_ausente"})
+            end
+
+            local raw_t = type(acao.dieIds) == "table" and acao.dieIds or (type(acao.targets) == "table" and acao.targets or {})
+            local novas_faces = type(acao.novas_faces) == "table" and acao.novas_faces or {}
+            local v_ok, v_mots, v_idx = validarListaAlvos(raw_t, false)
+            if not v_ok then return fail("invalid_target", v_mots) end
+            if #novas_faces ~= #v_idx then return fail("invalid_target", {"novas_faces_invalidas"}) end
+            for _, nf in ipairs(novas_faces) do
+                if type(nf) ~= "number" or nf % 1 ~= 0 or nf < 1 or nf > 6 then
+                    return fail("invalid_target", {"novas_faces_invalidas"})
+                end
+            end
+
+            local novos_dados = copia(antes_eval.dados)
+            for k, idx in ipairs(v_idx) do
+                local d = novos_dados[idx]
+                local hist = type(d.historico) == "table" and d.historico or {}
+                hist[#hist+1] = {
+                    generation=d.generation,
+                    rolledFace=d.rolledFace,
+                    effectiveFace=d.effectiveFace,
+                    adjustments=copia(d.adjustments),
+                }
+                d.historico = hist
+                d.generation = d.generation + 1
+                d.rolledFace = novas_faces[k]
+                d.adjustments = {}
+            end
+
+            local prox_est = copia(estado_teste)
+            prox_est.dados = novos_dados
+            local dep_eval = manipAvaliarFacesEstado(estado_inv, prox_est)
+            local disp_pos_rer = M.despachar_evento({investigadores={estado_inv}}, {
+                tipo="apos_rerrolar_dado",
+                dados_rolados=dep_eval.dados_rolados,
+                sucessos=dep_eval.sucessos,
+                falhou=(not dep_eval.passou),
+                passou=dep_eval.passou,
+                proficiencia=estado_teste.proficiencia,
+                tipo_acao=(dep_eval.tipo_acao ~= "" and dep_eval.tipo_acao or estado_teste.tipo_acao),
+                faces=dep_eval.faces_efetivas,
+                limiar=dep_eval.limiar,
+                tem_dado_falha=dep_eval.tem_dado_falha,
+                dado_menor_que_6=dep_eval.dado_menor_que_6,
+                rolou_um=dep_eval.rolou_um,
+            })
+            local reacoes_pos_rer = {}
+            if disp_pos_rer then
+                for _, h in ipairs(disp_pos_rer.habilidades_disponiveis or {}) do reacoes_pos_rer[#reacoes_pos_rer+1] = h end
+                table.sort(reacoes_pos_rer, function(a, b)
+                    if a.tts ~= b.tts then return a.tts < b.tts end
+                    return tostring(a.id) < tostring(b.id)
+                end)
+            end
+            local evs = {"reroll_proposed", "dice_rolled"}
+            if #usos_reg > 0 then evs[#evs+1] = "usage_recorded" end
+            return {
+                ok=true,
+                acao=tipo,
+                origem_rerrolagem=origem,
+                inalterado=false,
+                sorteios_extras=#v_idx,
+                pistas_gastas=pistas_gastas,
+                concentracoes_gastas=conc_gastas,
+                usos_registrados=usos_reg,
+                eventos_emitidos=evs,
+                antes=antes_snap,
+                depois=manipSnapshotResumo(dep_eval),
+                reacoes_pos_rerrolagem=reacoes_pos_rer,
+            }
+        end
+
+        return fail("unsupported_rule", {"acao_manipulacao_desconhecida"})
+    end
+end)()
 
 function M.processar_ficha_mito_completo(estado, ficha)
     local base_res, err = M.processar_ficha_mito(estado, ficha)

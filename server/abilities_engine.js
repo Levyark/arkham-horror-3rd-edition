@@ -208,7 +208,9 @@ function avaliar(h, cartaSpec, estadoCarta, ctx, mapa, rec, est, ev) {
   const capDano = (attrs.vida ?? 0) - (estadoCarta.dano ?? 0)
   const capHorror = (attrs.sanidade ?? 0) - (estadoCarta.horror ?? 0)
   const maosLivres = rec.maos_max - rec.maos_usadas
-  const dadosRol = ev.dados_rolados ?? 0
+  const facesArr = Array.isArray(ev.faces) ? ev.faces.filter(x => typeof x === 'number' && Number.isFinite(x)) : null
+  const dadosRol = ev.dados_rolados ?? (facesArr !== null ? facesArr.length : 0)
+  const limiarEf = typeof ev.limiar === 'number' ? ev.limiar : (typeof ev.threshold === 'number' ? ev.threshold : 5)
   const suc = ev.sucessos
   const falhouEf = ev.falhou !== undefined && ev.falhou !== null
     ? ev.falhou === true
@@ -218,10 +220,13 @@ function avaliar(h, cartaSpec, estadoCarta, ctx, mapa, rec, est, ev) {
     : (suc !== undefined && suc !== null ? suc >= 1 : false)
   const temDadoFalhaEf = ev.tem_dado_falha !== undefined && ev.tem_dado_falha !== null
     ? ev.tem_dado_falha === true
-    : dadosRol > (suc ?? 0)
+    : (facesArr !== null ? facesArr.some(f => f < limiarEf) : dadosRol > (suc ?? 0))
   const dadoMenor6Ef = ev.dado_menor_que_6 !== undefined && ev.dado_menor_que_6 !== null
     ? ev.dado_menor_que_6 === true
-    : (dadosRol > 0 && (falhouEf || (suc ?? 0) < dadosRol))
+    : (facesArr !== null ? facesArr.some(f => f < 6) : (dadosRol > 0 && (falhouEf || (suc ?? 0) < dadosRol)))
+  const rolouUmEf = ev.rolou_um !== undefined && ev.rolou_um !== null
+    ? ev.rolou_um === true
+    : (facesArr !== null ? facesArr.some(f => f === 1) : false)
 
   for (const pk of pkeys) {
     const pv = h.prerequisitos[pk]
@@ -236,7 +241,7 @@ function avaliar(h, cartaSpec, estadoCarta, ctx, mapa, rec, est, ev) {
     else if (pk === 'teste_falhou') ok = falhouEf === pv
     else if (pk === 'teste_passou') ok = passouEf === pv
     else if (pk === 'sucessos_min') ok = (suc ?? 0) >= pv
-    else if (pk === 'rolou_um') ok = (ev.rolou_um === true) === pv
+    else if (pk === 'rolou_um') ok = rolouUmEf === pv
     else if (pk === 'dado_menor_que_6') ok = dadoMenor6Ef === pv
     else if (pk === 'dados_min') ok = dadosRol >= pv
     else if (pk === 'tem_dado_falha') ok = temDadoFalhaEf === pv

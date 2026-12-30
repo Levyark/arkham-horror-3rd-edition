@@ -31,6 +31,7 @@ MANUAL_WINDOWS = {
 }
 
 PROJECAO_ACERVO_VERSAO = 1
+PROJECAO_MANIPULACAO_VERSAO = 1
 
 SKILLS = ('Força', 'Observação', 'Determinação', 'Influência', 'Conhecimento')
 
@@ -742,9 +743,11 @@ def export_orchestrator_bundle(cards, scenarios, areas, abilities=None, codex=No
     bundle = {
         'versao': 3,
         'projecao_acervo_versao': PROJECAO_ACERVO_VERSAO,
+        'projecao_manipulacao_versao': PROJECAO_MANIPULACAO_VERSAO,
         'resumo': {
             'versao_orquestrador': 3,
             'projecao_acervo_versao': PROJECAO_ACERVO_VERSAO,
+            'projecao_manipulacao_versao': PROJECAO_MANIPULACAO_VERSAO,
             'total_cenarios': len(grafos),
             'total_cartas_vitais': len(cartas_vitais),
             'total_investigadores_stats': len(investigadores_stats),

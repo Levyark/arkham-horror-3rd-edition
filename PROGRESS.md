@@ -5646,3 +5646,80 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; respeitar o limite de 200 variáveis locais de topo em Lua 5.4; preservar o trabalho paralelo do lote 7 de efeitos.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Faces individuais e pós-teste F01–F13 nos cérebros JS e Lua (base isolada)
+
+**Estado.** Concluída no recorte isolado (`private/base-nova`). O commit local da etapa anterior foi criado em `40a12d5` (*Corrigir previsao de acervo e restricoes de maos em JS e Lua*). Nesta etapa, a biblioteca ativa promovida (`private/biblioteca/`), o motor Web (`server/abilities.js`), as 13 divergências de FAQ em `revisao/faq/validacao.mjs` e o trabalho paralelo do lote 7 de efeitos foram preservados intactos (sem `--trocar` e sem commit desta nova etapa).
+
+### Escopo e alterações (sem commit)
+
+- **Gerador e projeção versionada (`projecao_manipulacao_versao: 1`):**
+  - [tools/orquestrador_spec.py](tools/orquestrador_spec.py) e [tools/tabletop.py](tools/tabletop.py): adicionada e exportada `projecao_manipulacao_versao = 1` (`orq_projecao_manipulacao_versao` em Lua e `metadadosBase()` em JS).
+  - [tools/operacoes_spec.py](tools/operacoes_spec.py): separação explícita no Barramento de Eventos entre `rerrolar_dado` (`['ao_rerrolar_dado']`) e `apos_rerrolar_dado` (`['apos_rerrolar_dado']`, removendo o alias tardio que reabria Kate `708900` após o sorteio) e entre `ao_falhar_teste` (`['ao_falhar_teste']`) e `apos_falhar_teste` (`['apos_falhar_teste']`, evitando vazar `703700:nao_desista_nunca` antes da confirmação). Mantidas as 64/64 janelas conectadas.
+  - [tools/habilidades_bens.py](tools/habilidades_bens.py): removida a janela pré-rolagem `ao_analisar` de `704000:somar_um_analise` (*Tudo Faz Sentido* agora atua apenas em `['apos_rolar_dados', 'ao_falhar_teste']`, permanecendo em `oportunidades_ajuste` e `destaques_cartas` na prévia); atualizada `708500:somar_por_perdicao` (*Conhecimento Obscuro*) de `ate_perdicao_espaco` para `igual_perdicao_espaco` conforme o texto impresso e FAQ EN p. 4 (*Dark Insight*), preservando `703500` (*Manual de Astronomia*) como `ate_perdicao_espaco`.
+- **Avaliação por face individual e redutor stateless simétrico em JS e Lua:**
+  - [server/abilities_engine.js](server/abilities_engine.js) e [tools/habilidades.lua](tools/habilidades.lua): quando `ev.faces` está presente e `dado_menor_que_6`, `tem_dado_falha` ou `rolou_um` não foram fornecidos explicitamente, deriva esses predicados diretamente das faces individuais e do limiar efetivo em vez de inferi-los do total de sucessos.
+  - [server/orchestrator.js](server/orchestrator.js) e [tools/orquestrador.lua](tools/orquestrador.lua):
+    - Atualizado `resolverPosTeste` / `resolver_pos_teste` (ativado quando `projecao_manipulacao_versao >= 1` e `faces`/`dados` fornecidos, preservando o comportamento legado na base ativa `private/biblioteca/`): avalia dados individuais (`dieId`, `generation`, `rolledFace`, `adjustments`, `effectiveFace`, `isSuccess`, `successCount`, `ativo`), limiar (`4`/`5`/`6` incluindo Rex `703700` e Benção Sombria `565616`), regra de 6 duplo (`565000`, `45100`), `tem_dado_falha`, `dado_menor_que_6`, `obrigatorios_pendentes` e bloqueio de confirmação (`confirmacao_bloqueada`, `recusa_confirmacao: 'mandatory_pending'`), consultando `apos_rolar_dados` (+ `ao_falhar_teste` na falha provisória) sem vazar `apos_falhar_teste`.
+    - Adicionado redutor puro `aplicarManipulacaoTeste` / `aplicar_manipulacao_teste` cobrindo `ativar` (`F01–F06`, `F04six–F06six`, `F09–F10`, `F11–F13`, `R07`, consistência de mãos com `copias_reservadas`, aritmética preservada acima de 6 e sinalização `unsupported_rule` + `decisao_assistida: true` quando Diana tem menos dados elegíveis que perdições), `substituir_rerrolagem` (`F07` pista e `F08` Pé de Coelho `565006` sem novo sorteio), `rerrolar` (`R01` e `R08` com incremento de `generation`, descarte de ajustes transitórios da geração anterior e consulta limpa a `apos_rerrolar_dado`) e `confirmar` (`R05`, `F09–F10`).
+    - No Lua, todo o bloco foi encapsulado em função imediata `;(function() ... end)()` para manter o chunk principal abaixo do limite de 200 variáveis locais do Lua 5.4 (evitando o estouro encontrado com `do ... end` na primeira compilação).
+- **Verificador e testes:**
+  - Criado [revisao/contrato/validar_manipulacao_isolada.mjs](revisao/contrato/validar_manipulacao_isolada.mjs) (7 grupos cobrindo `F01–F13`, `F04six–F06six`, `R01`, `R05`, `R07`, `R08`, Diana insuficiente e aritmética >6 com paridade profunda JS↔Lua).
+  - Atualizados [revisao/contrato/ponte.lua](revisao/contrato/ponte.lua), [revisao/contrato/cerebros.mjs](revisao/contrato/cerebros.mjs), [revisao/contrato/avaliar.mjs](revisao/contrato/avaliar.mjs), [revisao/contrato/verificar.mjs](revisao/contrato/verificar.mjs), [revisao/contrato/avaliar.test.mjs](revisao/contrato/avaliar.test.mjs) (8/8) e [revisao/contrato/test_geracao_acervo.py](revisao/contrato/test_geracao_acervo.py) (6/6), preservando [revisao/contrato/vetores.json](revisao/contrato/vetores.json) intacto e mantendo o escopo honesto `parcial` para cérebros stateless em `F01–F15`.
+
+### Evidências (candidata `private/base-nova` vs base ativa `private/biblioteca`)
+
+- **Geração determinística:** `python tools/gerar_base.py` gerou duas vezes em `private/base-nova` idênticas byte a byte (`origem=090924d2b74d...`, `projecao_acervo_versao=1`, `projecao_manipulacao_versao=1`). Todos os 13 arquivos gerados em `private/biblioteca/` permanecem idênticos byte a byte a `private/biblioteca/manifesto.json`.
+- **Verificador independente (`AH_BASE_DIR=private/base-nova node revisao/contrato/verificar.mjs`):** duas execuções consecutivas produziram JSON idêntico (`SHA256: 02F4F66379A796D8357FF78161F177A7B79A7D814D7F9CB2E466D3227FBADC6B`, código 1 devido apenas às 2 divergências preservadas no Web `F08` e `F13`):
+  - `web P`: **46 confere / 0 diverge**; `web F`: **13 confere / 2 diverge** (`F08`, `F13`).
+  - `js P`: **46 confere / 0 diverge**; `js F`: **0 diverge / 15 parcial / 0 nao_observado** (antes 9 diverge / 5 parcial / 1 nao_observado).
+  - `lua P`: **46 confere / 0 diverge**; `lua F`: **0 diverge / 15 parcial / 0 nao_observado** (antes 9 diverge / 5 parcial / 1 nao_observado).
+  - Paridade JS/Lua nos campos observados: **61/61**.
+
+### Validação executada
+
+| Comando | Ambiente / base | Resultado | Código |
+|---|---|---|---:|
+| `python tools/gerar_base.py` | Isolada `private/base-nova` | 2 gerações idênticas byte a byte (`private/biblioteca` preservada) | 0 |
+| `luac -p private/base-nova/tabletop.lua` | Lua 5.4.6 (`private/base-nova`) | Sintaxe e limite de locais OK | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py` | Gerador em memória | **6/6** aprovados | 0 |
+| `AH_BASE_DIR=private/base-nova node revisao/contrato/verificar.mjs` (2x) | Candidata JS/Lua + Web | **0 divergências** em JS e Lua (`46/0` P, `15` parcial `0` diverge F), **61/61** paridade, determinístico | 1 (Web `F08`/`F13`) |
+| `AH_BASE_DIR=private/base-nova node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | Candidata JS/Lua | **21/21** aprovados | 0 |
+| `tools/test_cobertura_total.py` redirecionado para `private/base-nova` | Candidata JS/Lua (330 lados, 92 monstros, APIs v11) | **4/4** aprovados | 0 |
+| `tools/test_tabletop.lua` redirecionado para `private/base-nova/tabletop.lua` | Lua 5.4.6 (candidata) | Aprovado | 0 |
+| `AH_BASE_DIR=private/base-nova node --test tests/*.test.js` (exceto `base-gerada.test.js`) | Candidata | **345/345** aprovados | 0 |
+| `node --test tests/base-gerada.test.js` | Base ativa preservada | 4/5 (única falha esperada: 6 arquivos-fonte alterados antes de `--trocar`) | 1 |
+| `node revisao/contrato/verificar.mjs` | Base ativa preservada | Linha de base pós-acervo intacta (`js/lua P 46/0`, `js/lua F 0/9/5/1`, **61/61**) | 1 |
+| `python -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | Base ativa preservada | **43/43** e aprovado | 0 |
+| `node revisao/faq/piloto.mjs` e `node --test revisao/faq/validacao.mjs` | Base ativa preservada | **75/75** (`0/0/0`) e **25/38** (13 divergências preservadas) | 0 / 1 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico, suíte Playwright de navegador e migração de partidas salvas. As 2 divergências do Web (`F08` Kate + Pé de Coelho e `F13` Diana contagem exata) e as 13 da FAQ permanecem intocadas e fora do escopo desta entrega.
+
+### Retomada
+
+- **Último passo concluído.** Implementação e validação isolada de faces individuais e pós-teste `F01–F13` (+ `R01`, `R05`, `R07`, `R08`) nos cérebros JS e Lua (`private/base-nova`), zerando todas as divergências de JS e Lua no verificador do contrato 0.1.0 (`61/61` paridade) com `private/biblioteca/` preservada.
+- **Próximo passo seguro.** Revisar o diff desta etapa e decidir entre: (a) promover a base candidata com `python tools/gerar_base.py --trocar` (mantendo backup reversível em `private/base-anterior-*` e fechando `350/350` em `npm.cmd test`) e criar o commit local desta etapa (preservando o lote 7 de efeitos fora do commit); ou (b) atacar as 2 divergências restantes do motor Web no contrato 0.1.0 (`F08` em `server/abilities.js` — substituição de rerrolagem vinda de carta como Pé de Coelho — e `F13` — contagem exata da Diana quando há dados suficientes, atentando ao impacto em `revisao/faq/validacao.mjs`).
+- **Restrições.** Não editar arquivos gerados à mão; manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; usar função imediata `;(function() ... end)()` ao adicionar blocos em `tools/orquestrador.lua` para não exceder o limite de 200 variáveis locais do Lua 5.4; preservar o trabalho paralelo do lote 7 de efeitos.
+- **Modelo/esforço recomendado.** Esforço alto para revisão/promoção ou para o alinhamento do motor Web (`F08`/`F13`) e próximas famílias do contrato (`R02–R04`, `M01–M08`).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Promoção da projeção de manipulação F01–F13 (v1) para a biblioteca ativa
+
+**Estado.** Concluída e consolidada em commit local. A base candidata (`projecao_manipulacao_versao: 1`) foi promovida para `private/biblioteca/` com cópia de segurança reversível em `private/base-anterior-2026-12-30-145218` (`python tools/gerar_base.py --restaurar "private/base-anterior-2026-12-30-145218"`), preservando fora do commit o trabalho paralelo do lote 7 de efeitos.
+
+### Validação pós-promoção (base ativa `private/biblioteca/`)
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `python tools/gerar_base.py --trocar` | 2 gerações idênticas; backup em `private/base-anterior-2026-12-30-145218` | 0 |
+| `npm.cmd test` | **350/350** aprovados (inclui `tests/base-gerada.test.js` 5/5 e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | `web P` 46/0, `web F` 13/2 (`F08`, `F13`), `js P` 46/0, `js F` 0/15 parcial, `lua P` 46/0, `lua F` 0/15 parcial, **61/61** paridade, determinístico (`SHA256: D53B7C30AC9F1EA717C8963931940FE9A986C0588F1215F9F5B4DBE8634D2A82`) | 1 (Web `F08`/`F13`) |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py` | **6/6** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"`, `luac -p` e `lua tools/test_tabletop.lua` | **43/43** e aprovado | 0 |
+| `node --test tests/reserva-sol/*.test.js` e `node revisao/faq/piloto.mjs` | **235/235** e **75/75** (`0/0/0`) | 0 |
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

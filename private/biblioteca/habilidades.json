@@ -14917,7 +14917,6 @@
    "categoria": "modificador_dado",
    "opcional": false,
    "janelas": [
-    "ao_analisar",
     "apos_rolar_dados",
     "ao_falhar_teste"
    ],
@@ -17030,7 +17029,7 @@
     {
      "tipo": "somar_dado",
      "valor": 1,
-     "quantidade": "ate_perdicao_espaco"
+     "quantidade": "igual_perdicao_espaco"
     }
    ],
    "aviso": "Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço."
@@ -20173,8 +20172,7 @@
   "ao_analisar": [
    "565010:bonus_analise_escritura",
    "565015:bonus_analise_lupa",
-   "565606:analisar_reporter",
-   "704000:somar_um_analise"
+   "565606:analisar_reporter"
   ],
   "ao_atacar": [
    "44500:ataque_donohue",

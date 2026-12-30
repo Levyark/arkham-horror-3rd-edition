@@ -1,9 +1,11 @@
 {
  "versao": 3,
  "projecao_acervo_versao": 1,
+ "projecao_manipulacao_versao": 1,
  "resumo": {
   "versao_orquestrador": 3,
   "projecao_acervo_versao": 1,
+  "projecao_manipulacao_versao": 1,
   "total_cenarios": 13,
   "total_cartas_vitais": 78,
   "total_investigadores_stats": 36,
@@ -10761,7 +10763,6 @@
      "rotulo": "Tudo Faz Sentido",
      "aviso": "Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado.",
      "janelas": [
-      "ao_analisar",
       "apos_rolar_dados",
       "ao_falhar_teste"
      ],
@@ -10779,7 +10780,6 @@
      "efeito_tipo": "somar_dado",
      "papel": "ajuste_face",
      "janelas": [
-      "ao_analisar",
       "apos_rolar_dados",
       "ao_falhar_teste"
      ],
@@ -12153,7 +12153,7 @@
       "escopo": "rodada"
      },
      "apenas_encontro": false,
-     "quantidade_simbolica": "ate_perdicao_espaco",
+     "quantidade_simbolica": "igual_perdicao_espaco",
      "quantidade_tipo": "simbolico",
      "valor": 1
     }
@@ -36976,6 +36976,9 @@
    "ao_evadir": [
     "ao_evadir"
    ],
+   "ao_falhar_teste": [
+    "ao_falhar_teste"
+   ],
    "ao_lancar_feitico": [
     "ao_lancar_feitico"
    ],
@@ -36997,8 +37000,14 @@
    "apos_evadir": [
     "apos_evadir"
    ],
+   "apos_falhar_teste": [
+    "apos_falhar_teste"
+   ],
    "apos_lancar_feitico": [
     "apos_lancar_feitico"
+   ],
+   "apos_rerrolar_dado": [
+    "apos_rerrolar_dado"
    ],
    "apos_rolar_dados": [
     "apos_rolar_dados"
@@ -37100,8 +37109,7 @@
     "apos_remover_perdicao"
    ],
    "rerrolar_dado": [
-    "ao_rerrolar_dado",
-    "apos_rerrolar_dado"
+    "ao_rerrolar_dado"
    ],
    "sofrer_dano": [
     "ao_sofrer_dano",
@@ -37133,7 +37141,6 @@
    "ao_desengajar": "desengajar",
    "ao_engajar": "engajar_monstro",
    "ao_exaurir": "ativar_monstro",
-   "ao_falhar_teste": "falhar_teste",
    "ao_ganhar_espolio": "ganhar_espolio",
    "ao_gastar_concentracao": "gastar_concentracao",
    "ao_receber_carta": "receber_carta",
@@ -37152,7 +37159,6 @@
    "apos_derrotar": "derrotar_monstro",
    "apos_derrotar_monstro": "derrotar_monstro",
    "apos_engajar": "engajar_monstro",
-   "apos_falhar_teste": "falhar_teste",
    "apos_ficar_atrasado": "ficar_atrasado",
    "apos_ganhar_espolio": "ganhar_espolio",
    "apos_gastar_espolio": "gastar_espolio",
@@ -37161,7 +37167,6 @@
    "apos_receber_pista": "receber_pista",
    "apos_recuperar_vida_sanidade": "recuperar_vida_sanidade",
    "apos_remover_perdicao": "remover_perdicao",
-   "apos_rerrolar_dado": "rerrolar_dado",
    "apos_sofrer_dano": "sofrer_dano",
    "apos_sofrer_horror": "sofrer_horror"
   }

@@ -54,3 +54,33 @@ test('validação explícita de seleção em F14 acusa aceitação indevida e ap
   assert.equal(resBad.status,'diverge')
   assert.deepEqual(resBad.errors.map(e=>e.field),['selectionValid','selectionReject'])
 })
+test('manipulação stateless em F01, F09 e F12 acusa divergências reais e preserva escopo parcial',()=>{
+  const h565={card:565013,optional:true,effects:[{op:'alterar_dado',amount:1,value:1,replace:false}]}
+  const hShot={card:565000,optional:false,effects:[{op:'registrar_efeito_passivo',type:'seis_vale_dois_sucessos'}]}
+  const f1=face('F01')
+  const baseF1={skill:'Determinação',maximum:2,hasFailedDie:true,plan:{ok:true},roll:[h565,hShot],post:[h565,hShot],
+    manipulation:{ok:true,reject:null,unchanged:false,score:[2,0],effective:[6,5],after:[2,1],cluesSpent:0,drawsAfterRoll:0}}
+  assert.equal(assessBrain(pool(f1.pool),f1,baseF1,'Determinação').status,'parcial')
+  assert.deepEqual(assessBrain(pool(f1.pool),f1,baseF1,'Determinação').errors,[])
+  const badF1={...baseF1,manipulation:{...baseF1.manipulation,after:[1,2],drawsAfterRoll:1}}
+  assert.deepEqual(assessBrain(pool(f1.pool),f1,badF1,'Determinação').errors.map(e=>e.field),['manipAfter','manipDrawsAfterRoll'])
+
+  const h7085={card:708500,optional:true,effects:[{op:'alterar_dado',amount:'igual_perdicao_espaco',value:1,replace:false}]}
+  const f12=face('F12')
+  const okF12={skill:'Conhecimento',maximum:4,plan:{ok:true},roll:[h7085],post:[h7085],
+    manipulation:{ok:false,reject:'invalid_target',unchanged:true,drawsAfterRoll:0}}
+  assert.equal(assessBrain(pool(f12.pool),f12,okF12,'Conhecimento').status,'parcial')
+  assert.deepEqual(assessBrain(pool(f12.pool),f12,okF12,'Conhecimento').errors,[])
+  const badF12={...okF12,manipulation:{ok:true,reject:null,unchanged:false,drawsAfterRoll:0}}
+  assert.deepEqual(assessBrain(pool(f12.pool),f12,badF12,'Conhecimento').errors.map(e=>e.field),['manipOk','manipReject','manipUnchanged'])
+
+  const h7040={card:704000,optional:false,effects:[{op:'alterar_dado',amount:'todos',value:1,replace:false}]}
+  const f9=face('F09')
+  const okF9={skill:'Observação',maximum:3,plan:{ok:true},early:[],roll:[h7040],post:[h7040],
+    manipulation:{ok:true,reject:null,unchanged:false,effective:[6,5,4],after:[1,0,0],drawsAfterRoll:0,
+      prematureConfirmReject:'mandatory_pending',confirmedPassed:true,confirmedFailureTriggers:[]}}
+  assert.equal(assessBrain(pool(f9.pool),f9,okF9,'Observação').status,'parcial')
+  assert.deepEqual(assessBrain(pool(f9.pool),f9,okF9,'Observação').errors,[])
+  const badF9={...okF9,manipulation:{...okF9.manipulation,prematureConfirmReject:null,confirmedFailureTriggers:[703700]}}
+  assert.deepEqual(assessBrain(pool(f9.pool),f9,badF9,'Observação').errors.map(e=>e.field),['prematureConfirmReject','confirmedFailureReaction703700'])
+})

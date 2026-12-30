@@ -30,6 +30,9 @@ const ENCOUNTERS_SUMMARY = JSON.parse(readFileSync(resolve(BASE_DIR, 'encontros.
 const PROJECAO_ACERVO_VERSAO = Number(
   BUNDLE.projecao_acervo_versao || (BUNDLE.resumo && BUNDLE.resumo.projecao_acervo_versao) || 0
 )
+const PROJECAO_MANIPULACAO_VERSAO = Number(
+  BUNDLE.projecao_manipulacao_versao || (BUNDLE.resumo && BUNDLE.resumo.projecao_manipulacao_versao) || 0
+)
 
 export function metadadosBase() {
   return {
@@ -37,6 +40,7 @@ export function metadadosBase() {
     origem: BOOK.sha256,
     versao_orquestrador: BUNDLE.versao,
     projecao_acervo_versao: PROJECAO_ACERVO_VERSAO,
+    projecao_manipulacao_versao: PROJECAO_MANIPULACAO_VERSAO,
   }
 }
 const ARQUIVO = {}
@@ -2734,10 +2738,417 @@ export function despacharEvento(estadoMesa, evento) {
   ]
 }
 
+// ==================== MANIPULAÇÃO DE FACES E PÓS-TESTE (CONTRATO 0.1.0 · F01–F13) ====================
+
+function manipNormAcao(raw) {
+  const low = String(raw ?? '').trim().toLowerCase()
+  if (low === 'feitiço' || low === 'feitico' || low === 'lancar_feitico') return 'feitico'
+  return low
+}
+
+function manipOwnedInfo(estadoInv) {
+  const owned = new Set()
+  const lados = new Map()
+  const add = item => {
+    if (typeof item === 'number' && Number.isFinite(item)) {
+      const n = Math.floor(item)
+      owned.add(n)
+      if (!lados.has(n)) lados.set(n, 'Face')
+    } else if (item && typeof item === 'object' && item.tts != null) {
+      const n = Math.floor(Number(item.tts))
+      if (Number.isFinite(n)) {
+        owned.add(n)
+        lados.set(n, item.lado || 'Face')
+      }
+    }
+  }
+  if (Array.isArray(estadoInv?.cartas)) {
+    for (const c of estadoInv.cartas) add(c)
+  }
+  if (estadoInv?.investigador != null) add(Number(estadoInv.investigador))
+  return { owned, lados }
+}
+
+function manipNormalizarRecursos(estadoInv, owned) {
+  const r = estadoInv?.recursos && typeof estadoInv.recursos === 'object' ? estadoInv.recursos : {}
+  const maosMax = r.maos_max !== undefined && r.maos_max !== null ? Math.floor(Number(r.maos_max)) : (2 + (owned.has(43100) ? 1 : 0))
+  let maosUsadas = 0
+  if (r.maos_usadas !== undefined && r.maos_usadas !== null) {
+    maosUsadas = Math.max(0, Math.floor(Number(r.maos_usadas)))
+  } else if (r.maos_livres !== undefined && r.maos_livres !== null) {
+    maosUsadas = Math.max(0, maosMax - Math.floor(Number(r.maos_livres)))
+  }
+  return {
+    ...clone(r),
+    pistas: Number(r.pistas) || 0,
+    concentracoes: Array.isArray(r.concentracoes) ? clone(r.concentracoes) : [],
+    maos_max: maosMax,
+    maos_usadas: maosUsadas,
+  }
+}
+
+function manipDetectCondicoes(estadoInv) {
+  let abencoado = false
+  let amaldicoado = false
+  let fatigado = false
+  for (const c of estadoInv?.condicoes_ativas || []) {
+    if (!c || typeof c !== 'object') continue
+    const t = Number(c.tts)
+    const ld = c.lado || 'Face'
+    if (t === 589700 && ld === 'Face') abencoado = true
+    if (t === 589700 && ld === 'Back') amaldicoado = true
+    if (t === 103200 && ld === 'Face') fatigado = true
+  }
+  const condsEst = Array.isArray(estadoInv?.estado?.condicoes) ? estadoInv.estado.condicoes : []
+  if (condsEst.includes('Abençoado')) abencoado = true
+  if (condsEst.includes('Amaldiçoado')) amaldicoado = true
+  if (condsEst.includes('Fatigado')) fatigado = true
+  return { abencoado, amaldicoado, fatigado }
+}
+
+function manipAvaliarFacesEstado(estadoInv, resultadoTeste) {
+  const { owned, lados } = manipOwnedInfo(estadoInv)
+  const rec = manipNormalizarRecursos(estadoInv, owned)
+  const conds = manipDetectCondicoes(estadoInv)
+  const tipoAcao = manipNormAcao(resultadoTeste.tipo_acao ?? resultadoTeste.acao ?? '')
+
+  // Limiar de sucesso (regra especial de carta/investigador > condições > padrão 5)
+  let limiar = 5
+  if (typeof resultadoTeste.limiar === 'number' && Number.isFinite(resultadoTeste.limiar)) {
+    limiar = Math.floor(resultadoTeste.limiar)
+  } else if (typeof resultadoTeste.threshold === 'number' && Number.isFinite(resultadoTeste.threshold)) {
+    limiar = Math.floor(resultadoTeste.threshold)
+  } else if (owned.has(703700)) {
+    // Rex Murphy: apenas 6+ vale sucesso e é imune a Abençoado/Amaldiçoado
+    limiar = 6
+  } else if (owned.has(565616)) {
+    // Benção Sombria: 4+ vale sucesso e é imune a Abençoado/Amaldiçoado
+    limiar = 4
+  } else if (conds.abencoado) {
+    limiar = 4
+  } else if (conds.amaldicoado) {
+    limiar = 6
+  }
+
+  // Seleção / cópias reservadas para verificar pontuação condicional (ex.: 565000 Espingarda, 45100 Mágica Verdadeira)
+  const selRaw = Array.isArray(resultadoTeste.selected)
+    ? resultadoTeste.selected
+    : (Array.isArray(resultadoTeste.selecao) ? resultadoTeste.selecao : null)
+  const selSet = selRaw !== null ? new Set(selRaw.map(x => {
+    if (typeof x === 'number') return Math.floor(x)
+    if (typeof x === 'string' && x.includes(':')) return Math.floor(Number(x.split(':')[0]))
+    if (x && typeof x === 'object' && x.tts != null) return Math.floor(Number(x.tts))
+    return x
+  })) : null
+  const resRaw = Array.isArray(resultadoTeste.copias_reservadas) ? resultadoTeste.copias_reservadas : []
+  const resSet = new Set(resRaw.map(x => (typeof x === 'object' && x && x.tts != null) ? Math.floor(Number(x.tts)) : Math.floor(Number(x))).filter(Number.isFinite))
+  const maosLivres = Math.max(0, rec.maos_max - rec.maos_usadas)
+
+  let seisDuplo = false
+  const ownedSorted = Array.from(owned).sort((a, b) => a - b)
+  for (const tid of ownedSorted) {
+    const info = BUNDLE.cartas_ativaveis[String(tid)]
+    if (!info) continue
+    for (const cl of info.clausulas_teste || []) {
+      if (cl.efeito_tipo !== 'seis_vale_dois_sucessos') continue
+      const acOk = cl.acao === 'qualquer' || cl.acao === tipoAcao
+      if (!acOk) continue
+      if (selSet !== null && !selSet.has(tid) && !selSet.has(cl.id)) continue
+      const maosOk = resSet.has(tid) || (cl.maos || 0) <= maosLivres
+      if (maosOk) {
+        seisDuplo = true
+        break
+      }
+    }
+    if (seisDuplo) break
+  }
+
+  // Normalizar dados individuais mantendo identidade, geração, face natural e ajustes
+  const rawDados = Array.isArray(resultadoTeste.dados) ? resultadoTeste.dados : null
+  const rawFaces = Array.isArray(resultadoTeste.faces) ? resultadoTeste.faces : null
+  const srcList = rawDados !== null ? rawDados : (rawFaces !== null ? rawFaces : [])
+
+  const dados = []
+  const facesNaturais = []
+  const facesEfetivas = []
+  const contribuicoes = []
+  const alertasRegra = []
+  let somaContrib = 0
+  let temDadoFalha = false
+  let dadoMenorQue6 = false
+  let rolouUm = false
+  let dadosAtivos = 0
+
+  for (let i = 0; i < srcList.length; i++) {
+    const item = srcList[i]
+    let dieId = `d${i + 1}`
+    let generation = 0
+    let rolledFace = 1
+    let adjustments = []
+    let ativo = true
+    let historico = null
+
+    if (typeof item === 'number' && Number.isFinite(item)) {
+      rolledFace = Math.floor(item)
+    } else if (item && typeof item === 'object') {
+      if (typeof item.dieId === 'string' && item.dieId !== '') dieId = item.dieId
+      generation = typeof item.generation === 'number' && Number.isFinite(item.generation) ? Math.floor(item.generation) : 0
+      rolledFace = typeof item.rolledFace === 'number' && Number.isFinite(item.rolledFace)
+        ? Math.floor(item.rolledFace)
+        : (typeof item.face === 'number' && Number.isFinite(item.face) ? Math.floor(item.face) : 1)
+      adjustments = Array.isArray(item.adjustments)
+        ? item.adjustments.map(a => ({
+            fonte: String(a.fonte || ''),
+            valor: Math.floor(Number(a.valor) || 0),
+            geracao: Math.floor(Number(a.geracao ?? generation) || 0),
+          }))
+        : []
+      ativo = item.ativo !== false
+      if (Array.isArray(item.historico) && item.historico.length > 0) {
+        historico = clone(item.historico)
+      }
+    }
+
+    let delta = 0
+    for (const a of adjustments) delta += a.valor
+    const effectiveFace = rolledFace + delta
+    const isSuccess = ativo ? (effectiveFace >= limiar) : false
+    let successCount = 0
+    if (ativo && isSuccess) {
+      successCount = (seisDuplo && effectiveFace === 6) ? 2 : 1
+    }
+    if (ativo && effectiveFace > 6 && seisDuplo && !alertasRegra.includes('face_acima_6_gatilho_exato')) {
+      alertasRegra.push('face_acima_6_gatilho_exato')
+    }
+
+    const row = {
+      dieId,
+      generation,
+      rolledFace,
+      adjustments,
+      effectiveFace,
+      isSuccess,
+      successCount,
+      ativo,
+    }
+    if (historico !== null) row.historico = historico
+    dados.push(row)
+
+    if (ativo) {
+      dadosAtivos += 1
+      facesNaturais.push(rolledFace)
+      facesEfetivas.push(effectiveFace)
+      contribuicoes.push(successCount)
+      somaContrib += successCount
+      if (!isSuccess) temDadoFalha = true
+      if (effectiveFace < 6) dadoMenorQue6 = true
+      if (effectiveFace === 1) rolouUm = true
+    }
+  }
+
+  const sucessosExtras = typeof resultadoTeste.sucessos_extras === 'number' && Number.isFinite(resultadoTeste.sucessos_extras)
+    ? Math.max(0, Math.floor(resultadoTeste.sucessos_extras))
+    : 0
+  const sucessos = somaContrib + sucessosExtras
+  const passou = sucessos >= 1
+
+  // Detectar ajustes obrigatórios pendentes na geração corrente (ex.: 704000 Tudo Faz Sentido)
+  const obrigatoriosPendentes = []
+  for (const tid of ownedSorted) {
+    const info = BUNDLE.cartas_ativaveis[String(tid)]
+    if (!info) continue
+    for (const cl of info.clausulas_teste || []) {
+      if (cl.papel !== 'ajuste_face' || cl.opcional !== false) continue
+      if (cl.efeito_tipo !== 'somar_dado' || cl.quantidade_simbolica !== 'todos') continue
+      const jans = Array.isArray(cl.janelas) ? cl.janelas : []
+      if (!jans.includes('apos_rolar_dados')) continue
+      if (cl.acao !== 'qualquer' && cl.acao !== tipoAcao) continue
+      const pr = cl.prerequisitos || {}
+      if (pr.lado_ativo !== undefined && lados.get(tid) !== pr.lado_ativo) continue
+      const pendentes = []
+      for (const d of dados) {
+        if (!d.ativo) continue
+        const jaAplicado = d.adjustments.some(a => a.fonte === cl.id && a.geracao === d.generation)
+        if (!jaAplicado) pendentes.push(d.dieId)
+      }
+      if (pendentes.length > 0) {
+        obrigatoriosPendentes.push({
+          id: cl.id,
+          tts: tid,
+          papel: cl.papel,
+          efeito_tipo: cl.efeito_tipo,
+          valor: cl.valor || 1,
+          quantidade: cl.quantidade_simbolica,
+          dieIds_pendentes: pendentes,
+        })
+      }
+    }
+  }
+  obrigatoriosPendentes.sort((a, b) => sortStr(a.id, b.id))
+
+  return {
+    owned,
+    rec,
+    conds,
+    tipoAcao,
+    limiar,
+    seisDuplo,
+    dados,
+    dadosRolados: dadosAtivos,
+    facesNaturais,
+    facesEfetivas,
+    contribuicoes,
+    sucessosExtras,
+    sucessos,
+    passou,
+    temDadoFalha,
+    dadoMenorQue6,
+    rolouUm,
+    obrigatoriosPendentes,
+    alertasRegra,
+    resSet,
+  }
+}
+
+function manipMotivoRecusa(motivos) {
+  const list = Array.isArray(motivos) ? motivos : []
+  if (list.includes('mandatory_pending')) return 'mandatory_pending'
+  if (list.includes('alvos_elegiveis_insuficientes')) return 'unsupported_rule'
+  if (list.includes('limite_atingido')) return 'already_used'
+  if (list.includes('custo_insuficiente:maos')) return 'hands_exceeded'
+  if (list.some(m => m.startsWith('custo_insuficiente:'))) return 'cost_unavailable'
+  if (list.includes('janela_incompativel')) return 'invalid_window'
+  if (list.includes('prerequisito:dado_menor_que_6') || list.includes('carta_ausente')) return 'invalid_target'
+  return list.length > 0 ? 'invalid_target' : 'invalid_target'
+}
+
+function manipParseAlvo(item) {
+  if (typeof item === 'string') return { dieId: item, generation: null }
+  if (item && typeof item === 'object' && typeof item.dieId === 'string') {
+    const g = typeof item.generation === 'number' && Number.isFinite(item.generation) ? Math.floor(item.generation) : null
+    return { dieId: item.dieId, generation: g }
+  }
+  return { dieId: null, generation: null }
+}
+
+function manipSnapshotResumo(evalRes) {
+  const out = {
+    limiar: evalRes.limiar,
+    dados_rolados: evalRes.dadosRolados,
+    dados: clone(evalRes.dados),
+    faces_naturais: clone(evalRes.facesNaturais),
+    faces_efetivas: clone(evalRes.facesEfetivas),
+    contribuicoes: clone(evalRes.contribuicoes),
+    sucessos_extras: evalRes.sucessosExtras,
+    sucessos: evalRes.sucessos,
+    passou: evalRes.passou,
+    tem_dado_falha: evalRes.temDadoFalha,
+    dado_menor_que_6: evalRes.dadoMenorQue6,
+    rolou_um: evalRes.rolouUm,
+    obrigatorios_pendentes: clone(evalRes.obrigatoriosPendentes),
+  }
+  if (evalRes.alertasRegra.length > 0) out.alertas_regra = clone(evalRes.alertasRegra)
+  return out
+}
+
 export function resolverPosTeste(estadoInv, resultadoTeste) {
   if (!estadoInv || typeof estadoInv !== 'object' || !resultadoTeste || typeof resultadoTeste !== 'object') {
     return [null, 'Informe estado_inv e resultado_teste']
   }
+
+  const temFaces = Array.isArray(resultadoTeste.faces) || Array.isArray(resultadoTeste.dados)
+  if (PROJECAO_MANIPULACAO_VERSAO >= 1 && temFaces) {
+    const ev = manipAvaliarFacesEstado(estadoInv, resultadoTeste)
+    const opcoesRerrolagem = []
+    if (ev.temDadoFalha && ev.rec.concentracoes.length > 0) {
+      opcoesRerrolagem.push({
+        tipo: 'foco',
+        custo_extra_fatigado: ev.conds.fatigado,
+        ops: [{ op: 'descartar_concentracao', quantidade: 1 }, { op: 'rerrolar_dado', quantidade: 1 }],
+        eventos_em_cadeia: ['gastar_concentracao', 'rerrolar_dado'],
+      })
+    }
+    if (ev.temDadoFalha && ev.rec.pistas > 0) {
+      opcoesRerrolagem.push({
+        tipo: 'pista',
+        ops: [{ op: 'alterar_pista', acao: 'gastar', quantidade: 1 }, { op: 'rerrolar_dado', quantidade: 1 }],
+        eventos_em_cadeia: ['rerrolar_dado'],
+      })
+    }
+
+    const baseEv = {
+      dados_rolados: ev.dadosRolados,
+      sucessos: ev.sucessos,
+      falhou: !ev.passou,
+      passou: ev.passou,
+      proficiencia: resultadoTeste.proficiencia,
+      tipo_acao: ev.tipoAcao || resultadoTeste.tipo_acao,
+      faces: ev.facesEfetivas,
+      limiar: ev.limiar,
+      tem_dado_falha: ev.temDadoFalha,
+      dado_menor_que_6: ev.dadoMenorQue6,
+      rolou_um: ev.rolouUm,
+      dieIds: Array.isArray(resultadoTeste.dieIds) ? clone(resultadoTeste.dieIds) : [],
+    }
+
+    const jansPos = !ev.passou ? ['apos_rolar_dados', 'ao_falhar_teste'] : ['apos_rolar_dados']
+    const habMap = new Map()
+    const destaquesRaw = []
+    for (const jt of jansPos) {
+      const [d] = despacharEvento({ investigadores: [estadoInv] }, { ...baseEv, tipo: jt })
+      if (d) {
+        for (const h of d.habilidades_disponiveis || []) {
+          if (!habMap.has(h.id)) {
+            habMap.set(h.id, h)
+            destaquesRaw.push(h.tts)
+          }
+        }
+      }
+    }
+    const habilidadesPosRolagem = Array.from(habMap.values()).sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.id, b.id)))
+
+    const confirmacaoBloqueada = ev.obrigatoriosPendentes.length > 0
+    let reacoesCondicoesConfirmacao = []
+    let operacoesConfirmacao = []
+    let reacoesConfirmacao = []
+    if (!confirmacaoBloqueada) {
+      const evFim = !ev.passou ? 'apos_falhar_teste' : 'apos_passar_teste'
+      const [dispFim] = despacharEvento({ investigadores: [estadoInv] }, { ...baseEv, tipo: evFim })
+      if (dispFim) {
+        reacoesCondicoesConfirmacao = dispFim.reacoes_condicoes || []
+        operacoesConfirmacao = dispFim.operacoes_automaticas || []
+        reacoesConfirmacao = (dispFim.habilidades_disponiveis || []).slice().sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.id, b.id)))
+      }
+    }
+
+    const out = {
+      projecao_manipulacao_versao: PROJECAO_MANIPULACAO_VERSAO,
+      limiar: ev.limiar,
+      dados_rolados: ev.dadosRolados,
+      dados: ev.dados,
+      faces_naturais: ev.facesNaturais,
+      faces_efetivas: ev.facesEfetivas,
+      contribuicoes: ev.contribuicoes,
+      sucessos_extras: ev.sucessosExtras,
+      sucessos: ev.sucessos,
+      passou: ev.passou,
+      tem_dado_falha: ev.temDadoFalha,
+      dado_menor_que_6: ev.dadoMenorQue6,
+      rolou_um: ev.rolouUm,
+      obrigatorios_pendentes: ev.obrigatoriosPendentes,
+      confirmacao_bloqueada: confirmacaoBloqueada,
+      opcoes_rerrolagem: opcoesRerrolagem,
+      habilidades_pos_rolagem: habilidadesPosRolagem,
+      reacoes_confirmacao: reacoesConfirmacao,
+      reacoes_condicoes_confirmacao: reacoesCondicoesConfirmacao,
+      operacoes_confirmacao: operacoesConfirmacao,
+      destaques_cartas: sortUniqueNums(destaquesRaw),
+    }
+    if (confirmacaoBloqueada) out.recusa_confirmacao = 'mandatory_pending'
+    if (ev.alertasRegra.length > 0) out.alertas_regra = ev.alertasRegra
+    return [out, null]
+  }
+
   const dados = Number(resultadoTeste.dados_rolados) || 0
   const suc = Number(resultadoTeste.sucessos) || 0
   const falhou = suc === 0
@@ -2797,6 +3208,448 @@ export function resolverPosTeste(estadoInv, resultadoTeste) {
     },
     null,
   ]
+}
+
+export function aplicarManipulacaoTeste(estadoInv, estadoTeste, acao) {
+  if (!estadoInv || typeof estadoInv !== 'object' || !estadoTeste || typeof estadoTeste !== 'object' || !acao || typeof acao !== 'object') {
+    return [null, 'Informe estado_inv, estado_teste e acao']
+  }
+  const antesEval = manipAvaliarFacesEstado(estadoInv, estadoTeste)
+  const antesSnap = manipSnapshotResumo(antesEval)
+  const tipo = String(acao.tipo || '')
+  const estNorm = estadoInv.estado && typeof estadoInv.estado === 'object' ? estadoInv.estado : {}
+
+  const fail = (recusa, motivos, extra = {}) => [
+    {
+      ok: false,
+      acao: tipo,
+      recusa,
+      motivos: Array.isArray(motivos) ? motivos : [recusa],
+      inalterado: true,
+      sorteios_extras: 0,
+      pistas_gastas: 0,
+      concentracoes_gastas: 0,
+      usos_registrados: [],
+      eventos_emitidos: [],
+      antes: antesSnap,
+      depois: clone(antesSnap),
+      ...extra,
+    },
+    null,
+  ]
+
+  const compilarComReserva = (hid, janela) => {
+    const hSpec = (HABILIDADES.habilidades || {})[hid]
+    const maosCarta = hSpec ? (hSpec.custos || []).reduce((s, c) => s + (c.tipo === 'maos' ? Number(c.quantidade || 0) : 0), 0) : 0
+    const recCtx = clone(antesEval.rec)
+    if (hSpec && antesEval.resSet.has(hSpec.tts) && maosCarta > 0) {
+      recCtx.maos_usadas = Math.max(0, recCtx.maos_usadas - maosCarta)
+    }
+    return compilarHabilidade(hid, {
+      investigador: estadoInv.investigador,
+      cartas: clone(estadoInv.cartas || []),
+      recursos: recCtx,
+      estado: clone(estNorm),
+      usos: clone(estadoInv.usos || {}),
+      evento: {
+        janela,
+        ator: 'proprio',
+        tipo_acao: antesEval.tipoAcao || estadoTeste.tipo_acao,
+        proficiencia: estadoTeste.proficiencia,
+        dados_rolados: antesEval.dadosRolados,
+        sucessos: antesEval.sucessos,
+        falhou: !antesEval.passou,
+        passou: antesEval.passou,
+        faces: antesEval.facesEfetivas,
+        limiar: antesEval.limiar,
+        tem_dado_falha: antesEval.temDadoFalha,
+        dado_menor_que_6: antesEval.dadoMenorQue6,
+        rolou_um: antesEval.rolouUm,
+      },
+    })
+  }
+
+  const acharHabilidadeCarta = (cartaTts, janelasAlvo, tiposEf) => {
+    const cSpec = (HABILIDADES.cartas || {})[String(Math.floor(Number(cartaTts)))]
+    if (!cSpec) return null
+    for (const hid of cSpec.habilidades || []) {
+      const h = (HABILIDADES.habilidades || {})[hid]
+      if (!h) continue
+      const janOk = (h.janelas || []).some(j => janelasAlvo.includes(j))
+      const efOk = !tiposEf || (h.efeitos || []).some(e => tiposEf.includes(e.tipo))
+      if (janOk && efOk) return hid
+    }
+    return null
+  }
+
+  const byDieId = new Map()
+  for (let i = 0; i < antesEval.dados.length; i++) {
+    byDieId.set(antesEval.dados[i].dieId, i)
+  }
+
+  const validarListaAlvos = (rawTargets, exigirMenor6) => {
+    if (!Array.isArray(rawTargets) || rawTargets.length === 0) {
+      return { ok: false, motivos: ['alvo_ausente'] }
+    }
+    const indices = []
+    const seen = new Set()
+    for (const item of rawTargets) {
+      const { dieId, generation } = manipParseAlvo(item)
+      if (!dieId || !byDieId.has(dieId)) return { ok: false, motivos: ['dado_inexistente'] }
+      if (seen.has(dieId)) return { ok: false, motivos: ['dado_duplicado'] }
+      seen.add(dieId)
+      const idx = byDieId.get(dieId)
+      const d = antesEval.dados[idx]
+      if (!d.ativo) return { ok: false, motivos: ['dado_inativo'] }
+      if (generation !== null && generation !== d.generation) return { ok: false, motivos: ['geracao_incompativel'] }
+      if (exigirMenor6 && d.effectiveFace >= 6) return { ok: false, motivos: ['dado_nao_menor_que_6'] }
+      indices.push(idx)
+    }
+    return { ok: true, indices }
+  }
+
+  if (tipo === 'confirmar') {
+    if (antesEval.obrigatoriosPendentes.length > 0) {
+      return fail('mandatory_pending', ['mandatory_pending'], {
+        obrigatorios_pendentes: clone(antesEval.obrigatoriosPendentes),
+      })
+    }
+    const evFim = !antesEval.passou ? 'apos_falhar_teste' : 'apos_passar_teste'
+    const [dispFim] = despacharEvento({ investigadores: [estadoInv] }, {
+      tipo: evFim,
+      dados_rolados: antesEval.dadosRolados,
+      sucessos: antesEval.sucessos,
+      falhou: !antesEval.passou,
+      passou: antesEval.passou,
+      proficiencia: estadoTeste.proficiencia,
+      tipo_acao: antesEval.tipoAcao || estadoTeste.tipo_acao,
+      faces: antesEval.facesEfetivas,
+      limiar: antesEval.limiar,
+      tem_dado_falha: antesEval.temDadoFalha,
+      dado_menor_que_6: antesEval.dadoMenorQue6,
+      rolou_um: antesEval.rolouUm,
+    })
+    const reacoesConf = (dispFim?.habilidades_disponiveis || []).slice().sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.id, b.id)))
+    return [
+      {
+        ok: true,
+        acao: tipo,
+        inalterado: false,
+        sorteios_extras: 0,
+        pistas_gastas: 0,
+        concentracoes_gastas: 0,
+        usos_registrados: [],
+        eventos_emitidos: ['result_confirmed', 'test_closed'],
+        antes: antesSnap,
+        depois: clone(antesSnap),
+        confirmacao: {
+          status: 'resolved',
+          passou: antesEval.passou,
+          sucessos: antesEval.sucessos,
+          contribuicoes: clone(antesEval.contribuicoes),
+          sucessos_extras: antesEval.sucessosExtras,
+          saldo_sucessos: antesEval.sucessos,
+          reacoes_confirmacao: reacoesConf,
+          reacoes_condicoes_confirmacao: dispFim ? (dispFim.reacoes_condicoes || []) : [],
+          operacoes_confirmacao: dispFim ? (dispFim.operacoes_automaticas || []) : [],
+        },
+      },
+      null,
+    ]
+  }
+
+  if (tipo === 'ativar') {
+    const hid = typeof acao.habilidade_id === 'string'
+      ? acao.habilidade_id
+      : acharHabilidadeCarta(acao.carta_tts, ['apos_rolar_dados', 'ao_falhar_teste'], ['somar_dado', 'mudar_dado', 'adicionar_sucessos'])
+    if (!hid) return fail('invalid_target', ['habilidade_nao_encontrada'])
+    const hSpec = (HABILIDADES.habilidades || {})[hid]
+    if (!hSpec) return fail('invalid_target', ['habilidade_desconhecida'])
+
+    const janEsc = typeof acao.janela === 'string'
+      ? acao.janela
+      : ((hSpec.janelas || []).includes('apos_rolar_dados') ? 'apos_rolar_dados' : ((hSpec.janelas || [])[0] || 'apos_rolar_dados'))
+    const [plan] = compilarComReserva(hid, janEsc)
+    if (!plan || !plan.ok) {
+      const mots = plan?.motivos || ['habilidade_indisponivel']
+      return fail(manipMotivoRecusa(mots), mots)
+    }
+
+    const efSoma = (hSpec.efeitos || []).find(e => e.tipo === 'somar_dado')
+    const efAddSuc = (hSpec.efeitos || []).find(e => e.tipo === 'adicionar_sucessos')
+    if (efAddSuc && !efSoma) {
+      const addQ = typeof efAddSuc.quantidade === 'number' ? Math.floor(efAddSuc.quantidade) : 0
+      if (addQ <= 0) return fail('unsupported_rule', ['quantidade_sucessos_simbolica'])
+      const proxEstado = {
+        ...clone(estadoTeste),
+        dados: clone(antesEval.dados),
+        sucessos_extras: antesEval.sucessosExtras + addQ,
+      }
+      const depEval = manipAvaliarFacesEstado(estadoInv, proxEstado)
+      const usosReg = plan.registrar_uso && plan.registrar_uso.escopo !== 'nenhum' ? [clone(plan.registrar_uso)] : []
+      return [
+        {
+          ok: true,
+          acao: tipo,
+          habilidade_id: hid,
+          inalterado: false,
+          sorteios_extras: 0,
+          pistas_gastas: 0,
+          concentracoes_gastas: 0,
+          usos_registrados: usosReg,
+          eventos_emitidos: ['successes_added', ...(usosReg.length ? ['usage_recorded'] : [])],
+          antes: antesSnap,
+          depois: manipSnapshotResumo(depEval),
+        },
+        null,
+      ]
+    }
+    if (!efSoma) return fail('unsupported_rule', ['efeito_nao_suportado_em_manipulacao'])
+
+    const valor = Math.floor(Number(efSoma.valor) || 1)
+    const qtd = efSoma.quantidade
+    const exigirMenor6 = Boolean((hSpec.prerequisitos || {}).dado_menor_que_6)
+    let alvosIdx = []
+
+    if (qtd === 'todos') {
+      for (let i = 0; i < antesEval.dados.length; i++) {
+        const d = antesEval.dados[i]
+        if (!d.ativo) continue
+        const ja = d.adjustments.some(a => a.fonte === hid && a.geracao === d.generation)
+        if (!ja) alvosIdx.push(i)
+      }
+      if (alvosIdx.length === 0) {
+        return fail('already_used', ['ja_aplicado_na_geracao_atual'])
+      }
+    } else {
+      const rawT = Array.isArray(acao.dieIds) ? acao.dieIds : (Array.isArray(acao.targets) ? acao.targets : [])
+      const valRes = validarListaAlvos(rawT, exigirMenor6)
+      if (!valRes.ok) return fail('invalid_target', valRes.motivos)
+      alvosIdx = valRes.indices
+
+      if (typeof qtd === 'number') {
+        if (alvosIdx.length !== Math.floor(qtd)) {
+          return fail('invalid_target', ['quantidade_alvos_incompativel'])
+        }
+      } else if (qtd === 'igual_perdicao_espaco') {
+        const doom = Math.floor(Number(estNorm.espaco_perdicao) || 0)
+        const elegiveis = antesEval.dados.filter(d => d.ativo && (!exigirMenor6 || d.effectiveFace < 6)).length
+        if (doom <= 0) return fail('cost_unavailable', ['espaco_sem_perdicao'])
+        if (elegiveis < doom) {
+          return fail('unsupported_rule', ['alvos_elegiveis_insuficientes'], { decisao_assistida: true })
+        }
+        if (alvosIdx.length !== doom) {
+          return fail('invalid_target', ['quantidade_alvos_exata_exigida'])
+        }
+      } else if (qtd === 'ate_perdicao_espaco') {
+        const doom = Math.floor(Number(estNorm.espaco_perdicao) || 0)
+        if (doom <= 0 || alvosIdx.length > doom) return fail('invalid_target', ['quantidade_alvos_excede_perdicao'])
+      } else if (qtd === 'ate_pistas_vizinhanca') {
+        const pistasViz = Math.floor(Number(estNorm.vizinhanca_pistas) || 0)
+        if (pistasViz <= 0 || alvosIdx.length > pistasViz) return fail('invalid_target', ['quantidade_alvos_excede_pistas'])
+      } else {
+        return fail('unsupported_rule', ['politica_quantidade_desconhecida'])
+      }
+    }
+
+    const novosDados = clone(antesEval.dados)
+    for (const idx of alvosIdx) {
+      novosDados[idx].adjustments.push({
+        fonte: hid,
+        valor,
+        geracao: novosDados[idx].generation,
+      })
+    }
+    const proxEstado = { ...clone(estadoTeste), dados: novosDados }
+    const depEval = manipAvaliarFacesEstado(estadoInv, proxEstado)
+    const usosReg = plan.registrar_uso && plan.registrar_uso.escopo !== 'nenhum' ? [clone(plan.registrar_uso)] : []
+    return [
+      {
+        ok: true,
+        acao: tipo,
+        habilidade_id: hid,
+        inalterado: false,
+        sorteios_extras: 0,
+        pistas_gastas: 0,
+        concentracoes_gastas: 0,
+        usos_registrados: usosReg,
+        eventos_emitidos: ['face_changed', ...(usosReg.length ? ['usage_recorded'] : [])],
+        antes: antesSnap,
+        depois: manipSnapshotResumo(depEval),
+      },
+      null,
+    ]
+  }
+
+  if (tipo === 'substituir_rerrolagem') {
+    const origem = acao.origem_rerrolagem ?? acao.rerollSource
+    let pistasGastas = 0
+    let concGastas = 0
+    const usosReg = []
+
+    if (origem === 'token.clue' || origem === 'pista') {
+      if (!antesEval.temDadoFalha) return fail('invalid_target', ['sem_dado_falha_para_rerrolar'])
+      if (antesEval.rec.pistas < 1) return fail('cost_unavailable', ['custo_insuficiente:pista'])
+      pistasGastas = 1
+    } else if (origem === 'token.focus' || origem === 'foco') {
+      if (!antesEval.temDadoFalha) return fail('invalid_target', ['sem_dado_falha_para_rerrolar'])
+      if (antesEval.rec.concentracoes.length < 1) return fail('cost_unavailable', ['custo_insuficiente:concentracao'])
+      concGastas = 1
+    } else if (typeof origem === 'number' && Number.isFinite(origem)) {
+      const srcHid = acharHabilidadeCarta(origem, ['apos_rolar_dados', 'ao_falhar_teste'], ['rerrolar_dados'])
+      if (!srcHid) return fail('invalid_target', ['origem_rerrolagem_invalida'])
+      const [srcPlan] = compilarComReserva(srcHid, 'apos_rolar_dados')
+      if (!srcPlan || !srcPlan.ok) {
+        const mots = srcPlan?.motivos || ['origem_rerrolagem_indisponivel']
+        return fail(manipMotivoRecusa(mots), mots)
+      }
+      if (srcPlan.registrar_uso && srcPlan.registrar_uso.escopo !== 'nenhum') {
+        usosReg.push(clone(srcPlan.registrar_uso))
+      }
+    } else {
+      return fail('invalid_target', ['origem_rerrolagem_ausente'])
+    }
+
+    const repHid = typeof acao.habilidade_id === 'string'
+      ? acao.habilidade_id
+      : acharHabilidadeCarta(acao.carta_tts ?? acao.replaceWith ?? 708900, ['ao_rerrolar_dado'], ['somar_dado'])
+    if (!repHid) return fail('invalid_target', ['substituicao_nao_encontrada'])
+    const repSpec = (HABILIDADES.habilidades || {})[repHid]
+    const [repPlan] = compilarComReserva(repHid, 'ao_rerrolar_dado')
+    if (!repPlan || !repPlan.ok) {
+      const mots = repPlan?.motivos || ['substituicao_indisponivel']
+      return fail(manipMotivoRecusa(mots), mots)
+    }
+
+    const rawT = Array.isArray(acao.dieIds) ? acao.dieIds : (Array.isArray(acao.targets) ? acao.targets : [])
+    const valRes = validarListaAlvos(rawT, true)
+    if (!valRes.ok) return fail('invalid_target', valRes.motivos)
+    if (valRes.indices.length !== 1) return fail('invalid_target', ['quantidade_alvos_incompativel'])
+
+    const efSoma = (repSpec?.efeitos || []).find(e => e.tipo === 'somar_dado')
+    const valor = Math.floor(Number(efSoma?.valor) || 1)
+    const novosDados = clone(antesEval.dados)
+    const idx = valRes.indices[0]
+    novosDados[idx].adjustments.push({
+      fonte: repHid,
+      valor,
+      geracao: novosDados[idx].generation,
+    })
+    if (repPlan.registrar_uso && repPlan.registrar_uso.escopo !== 'nenhum') {
+      usosReg.push(clone(repPlan.registrar_uso))
+    }
+    const proxEstado = { ...clone(estadoTeste), dados: novosDados }
+    const depEval = manipAvaliarFacesEstado(estadoInv, proxEstado)
+    return [
+      {
+        ok: true,
+        acao: tipo,
+        habilidade_id: repHid,
+        origem_rerrolagem: origem,
+        inalterado: false,
+        sorteios_extras: 0,
+        pistas_gastas: pistasGastas,
+        concentracoes_gastas: concGastas,
+        usos_registrados: usosReg,
+        eventos_emitidos: ['reroll_proposed', 'reroll_replaced', 'face_changed', 'usage_recorded'],
+        antes: antesSnap,
+        depois: manipSnapshotResumo(depEval),
+      },
+      null,
+    ]
+  }
+
+  if (tipo === 'rerrolar') {
+    const origem = acao.origem_rerrolagem ?? acao.rerollSource ?? 'token.clue'
+    let pistasGastas = 0
+    let concGastas = 0
+    const usosReg = []
+    if (origem === 'token.clue' || origem === 'pista') {
+      if (!antesEval.temDadoFalha) return fail('invalid_target', ['sem_dado_falha_para_rerrolar'])
+      if (antesEval.rec.pistas < 1) return fail('cost_unavailable', ['custo_insuficiente:pista'])
+      pistasGastas = 1
+    } else if (origem === 'token.focus' || origem === 'foco') {
+      if (!antesEval.temDadoFalha) return fail('invalid_target', ['sem_dado_falha_para_rerrolar'])
+      if (antesEval.rec.concentracoes.length < 1) return fail('cost_unavailable', ['custo_insuficiente:concentracao'])
+      concGastas = 1
+    } else if (typeof origem === 'number' && Number.isFinite(origem)) {
+      const srcHid = acharHabilidadeCarta(origem, ['apos_rolar_dados', 'ao_falhar_teste'], ['rerrolar_dados'])
+      if (!srcHid) return fail('invalid_target', ['origem_rerrolagem_invalida'])
+      const [srcPlan] = compilarComReserva(srcHid, 'apos_rolar_dados')
+      if (!srcPlan || !srcPlan.ok) {
+        const mots = srcPlan?.motivos || ['origem_rerrolagem_indisponivel']
+        return fail(manipMotivoRecusa(mots), mots)
+      }
+      if (srcPlan.registrar_uso && srcPlan.registrar_uso.escopo !== 'nenhum') {
+        usosReg.push(clone(srcPlan.registrar_uso))
+      }
+    } else {
+      return fail('invalid_target', ['origem_rerrolagem_ausente'])
+    }
+
+    const rawT = Array.isArray(acao.dieIds) ? acao.dieIds : (Array.isArray(acao.targets) ? acao.targets : [])
+    const novasFaces = Array.isArray(acao.novas_faces) ? acao.novas_faces : []
+    const valRes = validarListaAlvos(rawT, false)
+    if (!valRes.ok) return fail('invalid_target', valRes.motivos)
+    if (novasFaces.length !== valRes.indices.length || !novasFaces.every(n => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 6)) {
+      return fail('invalid_target', ['novas_faces_invalidas'])
+    }
+
+    const novosDados = clone(antesEval.dados)
+    for (let k = 0; k < valRes.indices.length; k++) {
+      const idx = valRes.indices[k]
+      const d = novosDados[idx]
+      const hist = Array.isArray(d.historico) ? d.historico : []
+      hist.push({
+        generation: d.generation,
+        rolledFace: d.rolledFace,
+        effectiveFace: d.effectiveFace,
+        adjustments: clone(d.adjustments),
+      })
+      d.historico = hist
+      d.generation = d.generation + 1
+      d.rolledFace = novasFaces[k]
+      // Ajustes instantâneos da geração anterior não são transportados para a nova geração (R08)
+      d.adjustments = []
+    }
+
+    const proxEstado = { ...clone(estadoTeste), dados: novosDados }
+    const depEval = manipAvaliarFacesEstado(estadoInv, proxEstado)
+    const [dispPosRer] = despacharEvento({ investigadores: [estadoInv] }, {
+      tipo: 'apos_rerrolar_dado',
+      dados_rolados: depEval.dadosRolados,
+      sucessos: depEval.sucessos,
+      falhou: !depEval.passou,
+      passou: depEval.passou,
+      proficiencia: estadoTeste.proficiencia,
+      tipo_acao: depEval.tipoAcao || estadoTeste.tipo_acao,
+      faces: depEval.facesEfetivas,
+      limiar: depEval.limiar,
+      tem_dado_falha: depEval.temDadoFalha,
+      dado_menor_que_6: depEval.dadoMenorQue6,
+      rolou_um: depEval.rolouUm,
+    })
+    const reacoesPosRer = (dispPosRer?.habilidades_disponiveis || []).slice().sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.id, b.id)))
+    return [
+      {
+        ok: true,
+        acao: tipo,
+        origem_rerrolagem: origem,
+        inalterado: false,
+        sorteios_extras: valRes.indices.length,
+        pistas_gastas: pistasGastas,
+        concentracoes_gastas: concGastas,
+        usos_registrados: usosReg,
+        eventos_emitidos: ['reroll_proposed', 'dice_rolled', ...(usosReg.length ? ['usage_recorded'] : [])],
+        antes: antesSnap,
+        depois: manipSnapshotResumo(depEval),
+        reacoes_pos_rerrolagem: reacoesPosRer,
+      },
+      null,
+    ]
+  }
+
+  return fail('unsupported_rule', ['acao_manipulacao_desconhecida'])
 }
 
 export function processarFichaMitoCompleto(estado, ficha) {

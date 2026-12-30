@@ -242,7 +242,16 @@ local function habAvaliar(h, carta_spec, estado_carta, ctx, mapa, rec, est, ev)
     local cap_dano = (attrs.vida or 0) - (estado_carta.dano or 0)
     local cap_horror = (attrs.sanidade or 0) - (estado_carta.horror or 0)
     local maos_livres = rec.maos_max - rec.maos_usadas
-    local dados_rol = ev.dados_rolados or 0
+    local faces_arr = nil
+    if type(ev.faces) == "table" then
+        faces_arr = {}
+        for _, fv in ipairs(ev.faces) do
+            if type(fv) == "number" then faces_arr[#faces_arr+1] = fv end
+        end
+    end
+    local dados_rol = ev.dados_rolados
+    if dados_rol == nil then dados_rol = faces_arr ~= nil and #faces_arr or 0 end
+    local limiar_ef = type(ev.limiar) == "number" and ev.limiar or (type(ev.threshold) == "number" and ev.threshold or 5)
     local suc = ev.sucessos
     local falhou_ef = false
     if ev.falhou ~= nil then falhou_ef = (ev.falhou == true)
@@ -251,11 +260,33 @@ local function habAvaliar(h, carta_spec, estado_carta, ctx, mapa, rec, est, ev)
     if ev.passou ~= nil then passou_ef = (ev.passou == true)
     elseif suc ~= nil then passou_ef = (suc >= 1) end
     local tem_dado_falha_ef = false
-    if ev.tem_dado_falha ~= nil then tem_dado_falha_ef = (ev.tem_dado_falha == true)
-    else tem_dado_falha_ef = (dados_rol > (suc or 0)) end
+    if ev.tem_dado_falha ~= nil then
+        tem_dado_falha_ef = (ev.tem_dado_falha == true)
+    elseif faces_arr ~= nil then
+        for _, fv in ipairs(faces_arr) do
+            if fv < limiar_ef then tem_dado_falha_ef = true; break end
+        end
+    else
+        tem_dado_falha_ef = (dados_rol > (suc or 0))
+    end
     local dado_menor_6_ef = false
-    if ev.dado_menor_que_6 ~= nil then dado_menor_6_ef = (ev.dado_menor_que_6 == true)
-    else dado_menor_6_ef = (dados_rol > 0 and (falhou_ef or (suc or 0) < dados_rol)) end
+    if ev.dado_menor_que_6 ~= nil then
+        dado_menor_6_ef = (ev.dado_menor_que_6 == true)
+    elseif faces_arr ~= nil then
+        for _, fv in ipairs(faces_arr) do
+            if fv < 6 then dado_menor_6_ef = true; break end
+        end
+    else
+        dado_menor_6_ef = (dados_rol > 0 and (falhou_ef or (suc or 0) < dados_rol))
+    end
+    local rolou_um_ef = false
+    if ev.rolou_um ~= nil then
+        rolou_um_ef = (ev.rolou_um == true)
+    elseif faces_arr ~= nil then
+        for _, fv in ipairs(faces_arr) do
+            if fv == 1 then rolou_um_ef = true; break end
+        end
+    end
 
     for _, pk in ipairs(pkeys) do
         local pv = h.prerequisitos[pk]
@@ -276,7 +307,7 @@ local function habAvaliar(h, carta_spec, estado_carta, ctx, mapa, rec, est, ev)
         elseif pk == "teste_falhou" then ok = (falhou_ef == pv)
         elseif pk == "teste_passou" then ok = (passou_ef == pv)
         elseif pk == "sucessos_min" then ok = ((suc or 0) >= pv)
-        elseif pk == "rolou_um" then ok = ((ev.rolou_um == true) == pv)
+        elseif pk == "rolou_um" then ok = (rolou_um_ef == pv)
         elseif pk == "dado_menor_que_6" then ok = (dado_menor_6_ef == pv)
         elseif pk == "dados_min" then ok = (dados_rol >= pv)
         elseif pk == "tem_dado_falha" then ok = (tem_dado_falha_ef == pv)

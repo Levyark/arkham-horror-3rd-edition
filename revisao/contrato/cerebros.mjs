@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process'
-import {calcularTeste,despacharEvento,resolverPosTeste,compilarHabilidade,metadadosBase} from '../../server/orchestrator.js'
+import {calcularTeste,despacharEvento,resolverPosTeste,compilarHabilidade,aplicarManipulacaoTeste,metadadosBase} from '../../server/orchestrator.js'
 
 const api = {
   meta: () => [metadadosBase(), null],
@@ -7,6 +7,7 @@ const api = {
   event: despacharEvento,
   post: resolverPosTeste,
   compile: compilarHabilidade,
+  manip: (a) => aplicarManipulacaoTeste(a.estado_inv, a.estado_teste, a.acao),
 }
 
 // Serializa só dados locais. Cada byte de texto vira uma sequência decimal Lua.
@@ -115,6 +116,68 @@ export function measureBrain(inputs, language) {
   const compiled = execute(plans,language)
   for (const [id,plan] of Object.entries(compiled)) {
     rows[id].plan = {ok:plan.ok, reasons:plan.motivos ?? [], operations:plan.efeitos_ops.map(o=>o.op)}
+  }
+
+  // Avaliação stateless de manipulação de faces (somente quando projecao_manipulacao_versao >= 1)
+  const manipCalls = []
+  const manipMeta = {}
+  for (const p of inputs.filter(x=>x.rolled)) {
+    const post = answers[p.id+'post']
+    if (!(post && post.projecao_manipulacao_versao >= 1)) continue
+    const inv = context(p)
+    const testState = {
+      tipo_acao: p.action.toLowerCase(),
+      proficiencia: pools[p.id].proficiencia,
+      faces: p.rolled,
+      ...(p.threshold ? {limiar: p.threshold} : {}),
+    }
+    let acao
+    if (p.replaceWith) {
+      acao = {tipo:'substituir_rerrolagem', carta_tts:p.replaceWith, origem_rerrolagem:p.rerollSource, dieIds:p.dieIds ?? []}
+    } else if (p.automatic) {
+      acao = {tipo:'ativar', carta_tts:p.automatic}
+      manipCalls.push([p.id+'preconf','manip',{estado_inv:inv, estado_teste:testState, acao:{tipo:'confirmar'}},{}])
+    } else {
+      acao = {tipo:'ativar', carta_tts:p.activate, dieIds:p.dieIds ?? []}
+    }
+    manipMeta[p.id] = {inv, testState, automatic: Boolean(p.automatic)}
+    manipCalls.push([p.id+'manip','manip',{estado_inv:inv, estado_teste:testState, acao},{}])
+  }
+  if (manipCalls.length) {
+    const manipAns = execute(manipCalls,language)
+    const postConfCalls = []
+    for (const [id, info] of Object.entries(manipMeta)) {
+      const m = manipAns[id+'manip']
+      const pre = manipAns[id+'preconf']
+      const rec = {
+        ok: m.ok,
+        reject: m.recusa ?? null,
+        unchanged: m.inalterado,
+        score: m.antes.contribuicoes,
+        effective: m.depois.faces_efetivas,
+        after: m.depois.contribuicoes,
+        cluesSpent: m.pistas_gastas,
+        drawsAfterRoll: m.sorteios_extras,
+      }
+      if (pre) rec.prematureConfirmReject = pre.recusa ?? null
+      rows[id].manipulation = rec
+      if (info.automatic && m.ok) {
+        postConfCalls.push([id+'conf','manip',{
+          estado_inv: info.inv,
+          estado_teste: {...info.testState, dados: m.depois.dados},
+          acao: {tipo:'confirmar'},
+        },{}])
+      }
+    }
+    if (postConfCalls.length) {
+      const confAns = execute(postConfCalls,language)
+      for (const [cid] of postConfCalls) {
+        const id = cid.slice(0,-4)
+        const c = confAns[cid]
+        rows[id].manipulation.confirmedPassed = c.confirmacao?.passou ?? null
+        rows[id].manipulation.confirmedFailureTriggers = (c.confirmacao?.reacoes_confirmacao ?? []).map(h=>h.tts)
+      }
+    }
   }
   return rows
 }

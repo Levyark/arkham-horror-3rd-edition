@@ -50,6 +50,8 @@ class TestGeracaoProjecaoAcervo(unittest.TestCase):
     def test_versao_e_resumo(self):
         self.assertEqual(self.bundle['projecao_acervo_versao'], 1)
         self.assertEqual(self.bundle['resumo']['projecao_acervo_versao'], 1)
+        self.assertEqual(self.bundle['projecao_manipulacao_versao'], 1)
+        self.assertEqual(self.bundle['resumo']['projecao_manipulacao_versao'], 1)
         self.assertGreater(self.bundle['resumo']['total_clausulas_teste'], 100)
 
     def test_quatro_ajustes_inteiros_e_quatro_simbolicos_fora_de_bonus_dados(self):
@@ -62,7 +64,7 @@ class TestGeracaoProjecaoAcervo(unittest.TestCase):
         simbolicos = {
             704000: ('704000:somar_um_analise', 'ajuste_face', 'todos'),
             708100: ('708100:bonus_pos_rerrolagem', 'ajuste_face', 'dados_rerrolados'),
-            708500: ('708500:somar_por_perdicao', 'ajuste_face', 'ate_perdicao_espaco'),
+            708500: ('708500:somar_por_perdicao', 'ajuste_face', 'igual_perdicao_espaco'),
             709200: ('709200:lute_pela_verdade', 'ajuste_face', 'ate_pistas_vizinhanca'),
         }
 
@@ -173,6 +175,30 @@ class TestGeracaoProjecaoAcervo(unittest.TestCase):
                 world=self.world,
             )
         self.assertIn('não classificada', str(ctx.exception))
+
+    def test_janelas_e_politicas_f07_f13(self):
+        # 704000 (Tudo Faz Sentido) não expõe ajuste executável antes da rolagem em ao_analisar
+        h7040 = self.abilities['habilidades']['704000:somar_um_analise']
+        self.assertEqual(h7040['janelas'], ['apos_rolar_dados', 'ao_falhar_teste'])
+        self.assertNotIn('ao_analisar', h7040['janelas'])
+
+        # 708500 (Conhecimento Obscuro) usa igual_perdicao_espaco; 703500 (Manual de Astronomia) preserva ate_perdicao_espaco
+        h7085 = self.abilities['habilidades']['708500:somar_por_perdicao']
+        self.assertEqual(h7085['efeitos'][0]['quantidade'], 'igual_perdicao_espaco')
+        h7035 = self.abilities['habilidades']['703500:rerrolar_por_perdicao']
+        self.assertEqual(h7035['efeitos'][0]['quantidade'], 'ate_perdicao_espaco')
+
+        # Barramento de eventos separa proposta de rerrolagem (ao_rerrolar_dado) de reação posterior (apos_rerrolar_dado)
+        # e separa manipulação na falha provisória (ao_falhar_teste) de confirmação (apos_falhar_teste)
+        ev_cfg = self.bundle['eventos_janelas']
+        self.assertEqual(ev_cfg['eventos']['rerrolar_dado'], ['ao_rerrolar_dado'])
+        self.assertEqual(ev_cfg['eventos']['apos_rerrolar_dado'], ['apos_rerrolar_dado'])
+        self.assertNotIn('apos_rerrolar_dado', ev_cfg['aliases'])
+        self.assertEqual(ev_cfg['eventos']['ao_falhar_teste'], ['ao_falhar_teste'])
+        self.assertEqual(ev_cfg['eventos']['apos_falhar_teste'], ['apos_falhar_teste'])
+        self.assertNotIn('ao_falhar_teste', ev_cfg['aliases'])
+        self.assertNotIn('apos_falhar_teste', ev_cfg['aliases'])
+        self.assertEqual(self.bundle['resumo']['total_janelas_conectadas'], 64)
 
 
 if __name__ == '__main__':

@@ -43,8 +43,9 @@ const customBase = process.env.AH_BASE_DIR || null
 const meta = {js: brainMeta('js'), lua: brainMeta('lua')}
 assert.equal(meta.js.origem, meta.lua.origem, 'Origem divergente entre JS e Lua')
 assert.equal(meta.js.projecao_acervo_versao, meta.lua.projecao_acervo_versao, 'Versão de projeção divergente entre JS e Lua')
+assert.equal(meta.js.projecao_manipulacao_versao, meta.lua.projecao_manipulacao_versao, 'Versão de manipulação divergente entre JS e Lua')
 if (customBase) {
-  console.log('Base isolada verificada:', customBase, 'origem=' + meta.js.origem.slice(0, 12), 'projecao_acervo_versao=' + meta.js.projecao_acervo_versao)
+  console.log('Base isolada verificada:', customBase, 'origem=' + meta.js.origem.slice(0, 12), 'projecao_acervo_versao=' + meta.js.projecao_acervo_versao, 'projecao_manipulacao_versao=' + meta.js.projecao_manipulacao_versao)
 }
 const adapters = ['web','js','lua']
 const observations = {
@@ -81,6 +82,7 @@ const report = {contractVersion,profileId,referenceNamespace,
   baseDir: customBase || 'private/biblioteca',
   originSHA256: meta.js.origem,
   projectionVersion: meta.js.projecao_acervo_versao,
+  manipulationVersion: meta.js.projecao_manipulacao_versao,
   vectorsSHA256:createHash('sha256').update(raw).digest('hex'),summary,parity,rows}
 const labels = ['caso','ambiente','resultado','campo','esperado','observado']
 const lines = [labels.join('\t')]

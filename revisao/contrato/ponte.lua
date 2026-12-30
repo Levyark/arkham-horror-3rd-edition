@@ -12,12 +12,16 @@ local api = {
       origem = m.origem,
       versao = m.versao,
       projecao_acervo_versao = r.projecao_acervo_versao or 0,
+      projecao_manipulacao_versao = r.projecao_manipulacao_versao or 0,
     }
   end,
   pool = m.calcular_teste,
   event = m.despachar_evento,
   post = m.resolver_pos_teste,
-  compile = m.compilar_habilidade
+  compile = m.compilar_habilidade,
+  manip = function(a, _)
+    return m.aplicar_manipulacao_teste(a.estado_inv, a.estado_teste, a.acao)
+  end
 }
 local function json(x)
   if type(x) == "string" then
