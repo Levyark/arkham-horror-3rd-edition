@@ -16,7 +16,7 @@ from encontros_overrides import (
 
 SKILL_LIST = r'Conhecimento|Influência|Observação|Força|Determinação'
 SKILL_RE = re.compile(rf'\[({SKILL_LIST})\](?:\s*([−+\-]\d+))?')
-CONCENTRAR_SKILL_RE = re.compile(rf'\bconcentr(?:ar|e)\s+(?:\[({SKILL_LIST})\])', re.I)
+CONCENTRAR_SKILL_RE = re.compile(rf'\bconcentr(?:ar|e|a)\s+(?:em\s+)?\[({SKILL_LIST})\]', re.I)
 
 NUM_WORDS = {
     'um': 1, 'uma': 1, 'dois': 2, 'duas': 2, 'três': 3, 'tres': 3,
@@ -25,7 +25,7 @@ NUM_WORDS = {
 NUM_TOKEN = r'(?:um|uma|dois|duas|três|tres|quatro|cinco|seis|\d+)'
 
 ALWAYS_AFTER_RE = re.compile(
-    r'(?:^|(?<=[.!?]))\s*(Em qualquer um dos casos|Em ambos os casos|Fazendo ou não(?: isso)?|Passando ou não|Independente(?:mente)?\s+(?:do\s+resultado|disso|da\s+escolha)|(?=Você\s+pode\s+continuar\s+comprando))(?:\b[,:\s]*)?(.*)$',
+    r'(?:^|(?<=[.!?]))\s*(Em qualquer um dos casos|Em ambos os casos|Fazendo ou não(?: isso)?|Passando ou não|Comprando ou não(?:\s+comprando\s+algo|\s+um\s+feitiço)?|Independente(?:mente)?\s+(?:do\s+resultado|disso|da\s+escolha)|(?=Você\s+pode\s+continuar\s+comprando))(?:\b[,:\s]*)?(.*)$',
     re.I,
 )
 
@@ -164,29 +164,36 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
     for m in re.finditer(r'\bgast(?:ar|e)\s+(um|uma|dois|duas|\d+)\s+(?:fichas?\s+de\s+|de\s+)?concentraç(?:ão|ões)\b', sent, re.I):
         if include_costs:
             add(m.start(), {'tipo': 'concentrar', 'acao': 'gastar', 'quantidade': _parse_int(m.group(1))})
-    for m in re.finditer(rf'\bconcentr(?:ar|e)\s+(?:\[({SKILL_LIST})\])', sent, re.I):
-        add(m.start(), {
+    for m in re.finditer(rf'\bconcentr(?:ar|e|a)\s+(?:em\s+)?\[({SKILL_LIST})\]', sent, re.I):
+        step = {
             'tipo': 'concentrar',
             'habilidade': m.group(1),
             'quantidade': 1,
             'opcional': bool(re.search(r'\bpode\b', sent[:m.start() + 12], re.I)),
-        })
-    for m in re.finditer(r'\bconcentr(?:e|ar)(?:-se)?\b', sent, re.I):
+        }
+        if re.search(r'acima do limite|além do limite|mesmo se já|exced[ae]r?\s+(?:o\s+)?(?:seu\s+)?limite', low):
+            step['acima_limite'] = True
+        add(m.start(), step)
+    for m in re.finditer(r'\bconcentr(?:e|ar|a)(?:-se)?\b', sent, re.I):
         if any(e[1]['tipo'] == 'concentrar' and abs(e[0] - m.start()) < 12 for e in events):
             continue
         tail = sent[m.start():m.start() + 70]
-        if not re.search(r'\[|uma habilidade|profici|uma vez|duas vezes|cada uma das suas', tail, re.I):
+        if not re.search(r'\[|uma habilidade|profici|per[íi]ci|uma vez|duas vezes|cada uma das suas', tail, re.I):
             continue
         step = {'tipo': 'concentrar', 'quantidade': 1}
-        if re.search(r'cada\s+uma\s+das\s+suas\s+profici|todas\s+as\s+suas\s+profici', tail, re.I):
+        if re.search(r'cada\s+uma\s+das\s+suas\s+(?:profici|per[íi]ci)|todas\s+as\s+(?:suas\s+)?(?:profici|per[íi]ci)', tail, re.I):
             step['todas'] = True
         elif re.search(r'\b(?:duas|2)\b', tail[:40], re.I):
             step['quantidade'] = 2
+            if re.search(r'\bat[ée]\s+(?:duas|2)\b', tail[:40], re.I):
+                step['opcional'] = True
         if re.search(r'acima do limite|além do limite|mesmo se já|exced[ae]r?\s+(?:o\s+)?(?:seu\s+)?limite', low):
             step['acima_limite'] = True
         add(m.start(), step)
 
     # 2. Pistas (inclui frases compostas e analisar/fazer aparecer)
+    for m in re.finditer(r'\bcoloque\s+(?:na\s+ficha\s+d[eo]\s+cenário\s+(?:uma?|1)\s+pista|(?:uma?|1)\s+pista[^.]{0,30}ficha\s+d[eo]\s+cenário)', sent, re.I):
+        add(m.start(), {'tipo': 'receber_pista', 'destino': 'ficha_cenario', 'quantidade': 1})
     for m in re.finditer(r'\bfaça\s+aparecer\s+(um|uma|dois|duas|três|\d+)\s+pistas?\b', sent, re.I):
         add(m.start(), {'tipo': 'fazer_aparecer_pista', 'quantidade': _parse_int(m.group(1))})
     for m in re.finditer(r'\bfazer\s+aparecer(?:\s+ou\s+analisar)?\s+(?:(um|uma|dois|duas|três|\d+)\s+)?pistas?\b', sent, re.I):
@@ -227,6 +234,8 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
 
     # 3. Dinheiro ($N)
     dollar_covered = set()
+    for m in re.finditer(r'\bcom\s+(?:o\s+)?valor\s+de\s+\$(\d+)\s+ou\s+(?:mais|menos)\b', sent, re.I):
+        dollar_covered.add(m.start(1))
     for m in re.finditer(r'\breceb(?:a|er|e)\s+(?:um\s+espólio\s+e\s+)?\$(\d+)\b(\s+para\s+cada\s+sucesso)?', sent, re.I):
         step = {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': int(m.group(1))}
         if m.group(2):
@@ -352,19 +361,19 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
         add(m.start(), {'tipo': 'recuperar', 'vida': 99, 'sanidade': 99, 'alvo': alvo})
         heal_spans.append((m.start(), m.end()))
     for m in re.finditer(
-        rf'\b(?:recuper(?:ar|e|a|em)|recupe|receb(?:a|er|e))\s+(?:mais\s+)?({NUM_TOKEN})\s+(?:pontos?\s+(?:adicionais\s+)?de\s+|de\s+)(vida|sanidade)(?:\s+e\s+(?:mais\s+)?({NUM_TOKEN})\s+(?:pontos?\s+(?:adicionais\s+)?de\s+|de\s+)(vida|sanidade))?',
+        rf'\b(?:recuper(?:ar|e|a|em)|recupe|receb(?:a|er|e))\s+(?:mais\s+)?({NUM_TOKEN})\s+(?:pontos?\s+(?:adicionais\s+)?de\s+|de\s+)?(vidas?|sanidades?)(?:\s+e\s+(?:mais\s+)?({NUM_TOKEN})\s+(?:pontos?\s+(?:adicionais\s+)?de\s+|de\s+)?(vidas?|sanidades?))?',
         sent,
         re.I,
     ):
         if any(a <= m.start() < b for a, b in heal_spans):
             continue
         vida, san = 0, 0
-        if m.group(2).lower() == 'vida':
+        if m.group(2).lower().startswith('vida'):
             vida = _parse_int(m.group(1))
         else:
             san = _parse_int(m.group(1))
         if m.group(3) and m.group(4):
-            if m.group(4).lower() == 'vida':
+            if m.group(4).lower().startswith('vida'):
                 vida = _parse_int(m.group(3))
             else:
                 san = _parse_int(m.group(3))
@@ -401,6 +410,8 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             alvo = 'dois_espacos'
         elif 'vizinhança' in frag_after:
             alvo = 'vizinhanca'
+        elif 'qualquer um espaço' in frag_after or 'um único espaço' in frag_after:
+            alvo = 'um_espaco'
         elif 'qualquer' in frag_after:
             alvo = 'qualquer_espaco'
         elif 'ficha' in frag_after:
@@ -429,7 +440,7 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
     for m in re.finditer(r'\bfaça\s+aparecer\s+(um|uma|dois|duas|\d+)\s+monstros?\b', sent, re.I):
         step = {'tipo': 'monstro', 'acao': 'aparecer', 'quantidade': _parse_int(m.group(1))}
         after = sent[m.end():m.end() + 45].lower()
-        if 'não-humano' in after or 'nao-humano' in after:
+        if any(w in after for w in ('não-humano', 'nao-humano', 'não humano', 'nao humano')):
             step['filtro'] = 'nao_humano'
         if 'seu espaço' in after or 'no seu espaço' in after:
             step['espaco'] = 'atual'
@@ -440,18 +451,50 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
         add(m.start(), {'tipo': 'monstro', 'acao': 'exaurir', 'quantidade': _parse_int(m.group(1)), 'alvo': 'qualquer_espaco' if 'qualquer espaço' in low else 'espaco'})
 
     # 11. Movimento
-    for m in re.finditer(r'\bmov(?:a|er|e)(?:-se)?\s+(?:até\s+)?(um|uma|dois|duas|\d+)\s+espaços?\b', sent, re.I):
+    for m in re.finditer(r'\bmov(?:a|er|e)(?:-se)?\s+diretamente\s+(?:para\s+o|ao)\s+espaço\s+instável\b', sent, re.I):
+        add(m.start(), {'tipo': 'mover', 'destino': 'espaco_instavel'})
+    for m in re.finditer(r'\bmov(?:a|er|e)(?:-se)?\s+para\s+qualquer\s+espaço\b', sent, re.I):
+        add(m.start(), {'tipo': 'mover', 'destino': 'qualquer_espaco'})
+    for m in re.finditer(r'\b(?:mov(?:a|er|e)(?:-se)?|pode\s+(?:se|ser)\s+mover)\s+(?:até\s+)?(um|uma|dois|duas|\d+)\s+espaços?\b', sent, re.I):
         step = {'tipo': 'mover', 'destino': 'espaco', 'quantidade': _parse_int(m.group(1))}
-        if re.search(r'\bpode\b', sent[max(0, m.start() - 15):m.start()], re.I):
+        before_mv = sent[max(0, m.start() - 15):m.start()].lower()
+        if 'pode' in m.group(0).lower() or re.search(r'\bpode\b', before_mv):
             step['opcional'] = True
+        if 'qualquer investigador' in sent[max(0, m.start() - 40):m.start()].lower():
+            step['alvo'] = 'qualquer_investigador'
         if 'estrada rural' in low or 'terminal de balsa' in low or 'plataforma de trem' in low or 'passagem selvagem' in low or 'portal decrépito' in low or 'caminho oculto' in low:
             step['destino'] = 'espaco_ou_mesmo_tipo'
         add(m.start(), step)
 
     # 12. Cartas genéricas (item comum, item de curiosidade, feitiço, aliado, condição, vitrine, revelar)
-    for m in re.finditer(r'\brevele\s+(?:os\s+|as\s+)?(um|uma|dois|duas|três|quatro|\d+)\s+primeir[oa]s?\s+(itens?|feitiços?|aliados?)', sent, re.I):
-        cat = 'feitico' if m.group(2).lower().startswith('feit') else ('aliado' if m.group(2).lower().startswith('aliad') else 'item')
+    revelar_covered = set()
+    for m in re.finditer(r'\brevele\s+(?:os\s+|as\s+)?(um|uma|dois|duas|três|quatro|\d+)\s+(?:primeir[oa]s?\s+)?(itens?|feitiços?|aliados?|cartas?)(?:\s+do\s+topo(?:\s+do\s+baralho(?:\s+de\s+(itens?|feitiços?|aliados?))?)?)?', sent, re.I):
+        kind_tok = (m.group(3) or m.group(2)).lower()
+        if kind_tok.startswith('carta') and not m.group(3):
+            continue
+        cat = 'feitico' if kind_tok.startswith('feit') else ('aliado' if kind_tok.startswith('aliad') else 'item')
         add(m.start(), {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': cat, 'quantidade': _parse_int(m.group(1))})
+        revelar_covered.add(m.start())
+    for m in re.finditer(r'\brevele\s+o\s+(feitiço|item|aliado)\s+do\s+topo\s+do\s+baralho\b', sent, re.I):
+        if any(abs(m.start() - c) < 10 for c in revelar_covered):
+            continue
+        kind_tok = m.group(1).lower()
+        cat = 'feitico' if kind_tok.startswith('feit') else ('aliado' if kind_tok.startswith('aliad') else 'item')
+        add(m.start(), {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': cat, 'quantidade': 1})
+        revelar_covered.add(m.start())
+    for m in re.finditer(r'\bcompre\s+(?:os\s+)?(dois|duas|três|quatro|\d+)\s+feitiços?\s+(?:do\s+topo\s+)?do\s+baralho[,;]?\s*receba\s+um\b', sent, re.I):
+        add(m.start(), {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': 'feitico', 'quantidade': _parse_int(m.group(1))})
+        add(m.start() + 1, {'tipo': 'carta', 'acao': 'receber_uma_revelada', 'categoria': 'feitico'})
+        add(m.start() + 2, {'tipo': 'carta', 'acao': 'restante_fundo', 'categoria': 'feitico'})
+        revelar_covered.add(m.start())
+    for m in re.finditer(r'\bcoloque\s+uma\s+das\s+cartas\s+restantes\s+no\s+topo\s+do\s+baralho\b', sent, re.I):
+        add(m.start(), {'tipo': 'carta', 'acao': 'restante_uma_topo', 'categoria': 'feitico'})
+    for m in re.finditer(r'\bcoloque\s+o\s+feitiço\s+ou\s+em\s+cima\s+ou\s+debaixo\s+do\s+baralho\b', sent, re.I):
+        add(m.start(), {'tipo': 'carta', 'acao': 'topo_ou_fundo', 'categoria': 'feitico'})
+    for m in re.finditer(r'\breceb(?:a|er)\s+(?:um\s+deles|esse\s+feitiço)\b', sent, re.I):
+        if any(e[1].get('acao') == 'receber_uma_revelada' for e in events):
+            continue
+        add(m.start(), {'tipo': 'carta', 'acao': 'receber_uma_revelada', 'categoria': 'feitico'})
     for m in re.finditer(r'\b(?:adquir(?:a|ir)|compr(?:e|ar)|continuar\s+comprando)\s+(?:da\s+vitrine\s+)?(?:qualquer\s+(?:n[úu]mero|quantidade)\s+(?:de\s+)?|um|uma|quantos|quanto|qualquer|até\s+\w+)?\s*(?:dos?\s+|deles?\s+)?(?:da\s+vitrine\s+)?(ite(?:m|ns)\s+comu(?:m|ns)|ite(?:m|ns)\s+de\s+curiosidade|feitiços?|aliados?|deles)\b', sent, re.I):
         frag = m.group(1).lower()
         step = {'tipo': 'carta', 'acao': 'comprar'}
@@ -522,6 +565,9 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             step['categoria'] = 'recurso'
         else:
             step['categoria'] = 'item'
+        val_m = re.search(r'^\s*com\s+(?:o\s+)?valor\s+de\s+\$(\d+)\s+ou\s+(mais|menos)\b', sent[m.end():m.end() + 45], re.I)
+        if val_m:
+            step['custo_min' if val_m.group(2).lower() == 'mais' else 'custo_max'] = int(val_m.group(1))
         add(m.start(), step)
     for m in re.finditer(r'\be\s+(?:(um|uma|dois|duas|três|tres|\d+)\s+)(ite(?:m|ns)\s+comu(?:m|ns)|ite(?:m|ns)\s+de\s+curiosidade|ite(?:m|ns)\s+do\s+tipo\s+tomo|curiosidades?|tomos?|feitiços?|aliados?)\b', sent, re.I):
         if not re.search(r'\breceb|\bganh|\bobtenh', sent[:m.start()], re.I):
@@ -554,6 +600,8 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
         add(low.index('aposent'), {'tipo': 'aposentar'})
     if re.search(r'\bação\s+adicional\b', low):
         add(low.index('ação'), {'tipo': 'acao_adicional', 'quantidade': 1})
+    for m in re.finditer(r'\bcompr(?:e|ar)\s+(?:e\s+resolv(?:a|er)\s+)?(um|uma|dois|duas|\d+)\s+fichas?\s+do\s+mito\b', sent, re.I):
+        add(m.start(), {'tipo': 'comprar_fichas_mito', 'quantidade': _parse_int(m.group(1))})
     if re.search(r'\brepositório\s+do\s+mito\b', low):
         add(low.index('repositório'), {'tipo': 'mito', 'resumo': sent})
 
@@ -583,6 +631,8 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             step = {'tipo': 'condicao', 'acao': acao, 'nome': name}
             if cid is not None:
                 step['card_tts'] = cid
+            if re.search(r'\boutro\s+investigador\b', sent[max(0, m.start() - 45):m.start()], re.I):
+                step['alvo'] = 'outro_investigador'
             add(m.start(), step)
         else:
             if re.search(r'\b(?:receb|ganh|fique|ficar)\w*\b', clause_before):
@@ -929,8 +979,13 @@ def parse_section(card, sec, all_sections, card_lookup):
             safe_end = sent_start + cut_rel
 
         passos_iniciais = _extract_effects(prefix, card_lookup) if prefix else []
+        # Caso "Revele os N feitiços do topo do baralho; você pode comprar..." na mesma frase
+        semi_opt = re.search(r';\s*(?=você\s+pode\b)', opt_sent, re.I)
+        if semi_opt and re.search(r'\brevele\b', opt_sent[:semi_opt.start()], re.I):
+            passos_iniciais.extend(_extract_effects(opt_sent[:semi_opt.start()], card_lookup))
+            opt_sent = opt_sent[semi_opt.end():].strip()
         # Separar custo e eventual recompensa na mesma frase ("Você pode gastar $1 para receber ...")
-        split_para = re.split(r'\s+para\s+(?=(?:que\s+|cada\s+|receb|recuper|recupe|remov|coloc|ganh|compr|adquir|mov|atrair|ajudar|descart|deixar|continuar|ficar|fazer|aceitar))|\s+e\s+(?=(?:receb|recuper|recupe|remov|coloc|ganh|fique|ficar|se\s+concentr))', opt_sent, maxsplit=1, flags=re.I)
+        split_para = re.split(r'(?<!investigador)\s+para\s+(?=(?:que\s+|cada\s+|receb|recuper|recupe|remov|coloc|ganh|compr|adquir|mov|atrair|ajudar|descart|deixar|continuar|ficar|fazer|aceitar))|\s+e\s+(?=(?:receb|recuper|recupe|remov|coloc|ganh|fique|ficar|se\s+concentr))', opt_sent, maxsplit=1, flags=re.I)
         cost_txt = split_para[0]
         inline_reward_txt = split_para[1] if len(split_para) > 1 else ''
         cost_steps = _extract_effects(cost_txt, card_lookup)

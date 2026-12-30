@@ -180,7 +180,7 @@ def validate_bundle(bundle, cards):
             parsed_tests, focus_skills = _section_tests_and_focus(sec)
             if sorted(printed_tests) != sorted(parsed_tests):
                 issues.append(f'{tag}: testes divergentes impresso={printed_tests} parsed={parsed_tests}')
-            raw_focus = re.findall(r'\bconcentr(?:ar|e)\s+\[(Conhecimento|Influência|Observação|Força|Determinação)\]', body, re.I)
+            raw_focus = re.findall(r'\bconcentr(?:ar|e|a)\s+(?:em\s+)?\[(Conhecimento|Influência|Observação|Força|Determinação)\]', body, re.I)
             if sorted(raw_focus) != sorted(focus_skills):
                 issues.append(f'{tag}: concentrar divergente impresso={raw_focus} parsed={focus_skills}')
 
@@ -191,6 +191,11 @@ def validate_bundle(bundle, cards):
             for st in all_steps:
                 if st.get('tipo') == 'dinheiro' and 'quantidade' in st:
                     money_vals.append(int(st['quantidade']))
+                elif st.get('tipo') == 'carta' and ('custo_min' in st or 'custo_max' in st):
+                    if 'custo_min' in st:
+                        money_vals.append(int(st['custo_min']))
+                    if 'custo_max' in st:
+                        money_vals.append(int(st['custo_max']))
                 elif st.get('tipo') == 'apostar':
                     money_vals.extend([int(st['ganho']), int(st['perda'])])
             if dollars and not money_vals:

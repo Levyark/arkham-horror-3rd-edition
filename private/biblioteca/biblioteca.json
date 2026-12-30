@@ -196717,7 +196717,7 @@
     "escolha": 36,
     "terror na vizinhança": 24
    },
-   "secoes_com_teste": 1261,
+   "secoes_com_teste": 1260,
    "secoes_sanford": 7
   },
   "mapa_baralhos": {
@@ -263015,7 +263015,7 @@
     "title": "Cidade Alta (967900)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:967900",
-    "digest": "364727a70435575e75797461b057a9065f334f9b07367f86104c6a8bede300e0",
+    "digest": "397fa68f241d75cb670794d5fc695207a978346fe77d3b28c2d7c43903e6ba46",
     "mentions": [],
     "scenarios": [
      "a-chave-e-o-portal",
@@ -263028,7 +263028,7 @@
      "veu-do-crepusculo"
     ],
     "tts": 967900,
-    "text": "Tipo: encontro · Baralho: Vizinhança - Cidade Alta · Modo: espaço · Retorno: fundo_baralho\n[1] Morro do Carrasco (teste) · Desfecho oculto (Regra 443.10)\n[2] Hospital de Sta. Maria (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] A Vedra Botica de Magia (teste) · Desfecho oculto (Regra 443.10)"
+    "text": "Tipo: encontro · Baralho: Vizinhança - Cidade Alta · Modo: espaço · Retorno: fundo_baralho\n[1] Morro do Carrasco (teste) · Desfecho oculto (Regra 443.10)\n[2] Hospital de Sta. Maria (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] A Vedra Botica de Magia (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:968000",

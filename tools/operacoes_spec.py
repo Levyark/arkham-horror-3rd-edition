@@ -842,6 +842,7 @@ MAPA_PASSOS_ENCONTRO = {
     "apostar": "escolha_jogador",
     "atrasado": "ficar_atrasado",
     "carta": "entregar_carta",
+    "comprar_fichas_mito": "comprar_ficha_mito",
     "concentrar": "concentrar",
     "condicao": "receber_condicao",
     "custo_opcional": "escolha_jogador",

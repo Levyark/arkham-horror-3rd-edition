@@ -76,8 +76,9 @@ test('565604 Acesso aos Livros Raros · dispara após encontro na Universidade d
   assert.ok(g.table.filter(c => c.owner === 0 && c.zone === 'Mão').length >= handCountBefore)
 
   // Segundo encontro na Universidade: agora JÁ possui 1 tomo -> deve oferecer descartar esse tomo para receber outro
-  // Remover feitiços aleatórios ganhos no encontro anterior para evitar interrupção aleatória (ex.: Induzir Coragem)
-  g.table = g.table.filter(c => !(c.owner === 0 && c.zone === 'Mão' && cards[c.key]?.deck === 'feiticos'))
+  // Manter apenas 565604 e o tomo recém-ganho na mão (evita interrupção aleatória de feitiços de expansão como Induzir Coragem)
+  const oldTomeId = tomesOwned[0].id
+  g.table = g.table.filter(c => !(c.owner === 0 && c.zone === 'Mão' && c.id !== 'rare-1' && c.id !== oldTomeId))
   g.players[0].encounter = false
   g.table.push({id: 'enc-uni-2', key: encKey, zone: 'Mão', owner: 0, spot: null, side: 'back', angle: 0, encounter: 'Biblioteca Orne'})
   g.players[0].stats.Sanidade = 8
@@ -86,7 +87,6 @@ test('565604 Acesso aos Livros Raros · dispara após encontro na Universidade d
     g = play(g, 'answer', {nonce: g.question.nonce, rows: []}, 0)
   }
   assert.equal(g.question?.title, 'Acesso aos Livros Raros')
-  const oldTomeId = tomesOwned[0].id
   assert.ok(g.question.options.some(([k]) => k === oldTomeId), 'Com tomo na mão, deve oferecer descartá-lo para receber outro')
   g = play(g, 'answer', {nonce: g.question.nonce, value: oldTomeId}, 0)
   assert.ok(!g.table.some(c => c.id === oldTomeId), 'Tomo antigo deve ter sido descartado')
@@ -260,4 +260,86 @@ test('Base compilada (encontros.json) e paridade JS↔Lua nas correções sistê
     assert.equal(r.passos.filter(s => s.tipo === 'carta' && s.acao === 'comprar').length, 0)
     assert.ok(r.sempre_depois.some(s => s.tipo === 'carta' && s.acao === 'comprar' && s.subtipo === 'curiosidade' && s.multiplo === true))
   })
+
+  // Unificação dos antigos overrides de server/programs.js na fonte compilada (JS↔Lua):
+  // 967900 p3 (concentrar [Conhecimento], não teste!), 32600 p2 & 35700 p3 (revelar+receber),
+  // 61600 p3 (topo_ou_fundo), 61700 p3 (horror em sempre_depois), 35300 p3 (restante_uma_topo),
+  // 95300 p2 & 976200 p2 (espaço instável), 969300 p3 (ficha do mito), 968000 p2 (pista na ficha),
+  // 962400 p1 (um_espaco), 96900 p2 (custo_min 4 sem dinheiro falso), 93500 p2 (qualquer_espaco),
+  // 973100 p2 (3 sanidades), 990407 p1 (qualquer_investigador), 95000 p3 (sempre_depois),
+  // 964000 p1 (concentrar), 95400 p3 (Fatigado outro_investigador)
+  const [ab9679, err9679] = abrirEncontro(967900, {espaco: 'A Vedra Botica de Magia'})
+  assert.equal(err9679, null)
+  assert.equal(ab9679.interacao.tipo, 'custo_opcional')
+  assert.ok(ab9679.passos_iniciais.some(s => s.tipo === 'concentrar' && s.habilidade === 'Conhecimento' && s.acima_limite === true))
+  assert.ok(ab9679.passos_iniciais.some(s => s.tipo === 'carta' && s.acao === 'revelar_topo' && s.quantidade === 3))
+
+  const [ab326, err326] = abrirEncontro(32600, {espaco: 'Biblioteca Orne'})
+  assert.equal(err326, null)
+  assert.ok(ab326.passos_iniciais.some(s => s.tipo === 'carta' && s.acao === 'revelar_topo' && s.quantidade === 2))
+  assert.ok(ab326.passos_iniciais.some(s => s.tipo === 'carta' && s.acao === 'receber_uma_revelada'))
+
+  checkBoth(35700, {espaco: 'A Vedra Botica de Magia', passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'revelar_topo' && s.quantidade === 2))
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'receber_uma_revelada'))
+  })
+  checkBoth(61600, {espaco: 'A Vedra Botica de Magia', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'receber_uma_revelada'))
+  })
+  checkBoth(61600, {espaco: 'A Vedra Botica de Magia', pagou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'topo_ou_fundo'))
+  })
+  checkBoth(61700, {espaco: 'A Vedra Botica de Magia', pagou: false}, r => {
+    assert.ok(r.sempre_depois.some(s => s.tipo === 'horror' && s.quantidade === 1))
+  })
+  checkBoth(35300, {espaco: 'A Vedra Botica de Magia', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'restante_uma_topo'))
+  })
+  checkBoth(94400, {espaco: 'A Casa da Bruxa', escolha: 2, pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.nome === 'Pacto Obscuro'))
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'receber_uma_revelada'))
+  })
+  checkBoth(95300, {espaco: 'Caminho Oculto', passou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'mover' && s.destino === 'espaco_instavel'))
+  })
+  checkBoth(976200, {espaco: 'Insólita Casa Alta', escolha: 2, passou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'mover' && s.destino === 'espaco_instavel'))
+  })
+  checkBoth(969300, {quantidade: 4, pagou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'comprar_fichas_mito' && s.quantidade === 1))
+  })
+  checkBoth(968000, {espaco: 'Hospital de Sta. Maria', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'receber_pista' && s.destino === 'ficha_cenario'))
+  })
+  checkBoth(962400, {espaco: 'Observatório', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'perdicao' && s.acao === 'remover' && s.quantidade === 3 && s.alvo === 'um_espaco'))
+  })
+  checkBoth(96900, {espaco: 'Vale de Pnath', pagou: true}, r => {
+    assert.equal(r.passos.filter(s => s.tipo === 'dinheiro').length, 0)
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.subtipo === 'comum' && s.custo_min === 4))
+  })
+  checkBoth(93500, {espaco: 'A Inominável', escolha: 2, passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'mover' && s.destino === 'qualquer_espaco'))
+    assert.ok(r.passos.some(s => s.tipo === 'perdicao' && s.acao === 'remover' && s.alvo === 'espaco'))
+  })
+  checkBoth(973100, {espaco: 'Recife do Diabo', escolha: 2, passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'recuperar' && s.sanidade === 3))
+  })
+  checkBoth(990407, {espaco: 'Farol da Ponta Norte', passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'mover' && s.alvo === 'qualquer_investigador'))
+  })
+  checkBoth(95000, {espaco: 'Passagem Selvagem', pagou: false}, r => {
+    assert.ok(r.sempre_depois.some(s => s.tipo === 'mover' && s.destino === 'espaco_ou_mesmo_tipo'))
+  })
+  checkBoth(964000, {espaco: 'Residencial'}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'concentrar' && s.quantidade === 1))
+  })
+  checkBoth(95400, {espaco: 'Passagem Selvagem', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.nome === 'Fatigado' && s.alvo === 'outro_investigador'))
+  })
+
+  // Invariante: server/programs.js não mantém mais tabela de OVERRIDES exclusiva do Web
+  const progSrc = readFileSync('server/programs.js', 'utf8')
+  assert.ok(!progSrc.includes('const OVERRIDES='), 'server/programs.js deve compilar diretamente da base sem tabela OVERRIDES')
+  assert.ok(!progSrc.includes('FALSE_DROP_CONDITIONS'), 'FALSE_DROP_CONDITIONS deve permanecer removido')
 })

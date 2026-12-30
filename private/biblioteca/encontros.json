@@ -15,7 +15,7 @@
    "escolha": 36,
    "terror na vizinhança": 24
   },
-  "secoes_com_teste": 1261,
+  "secoes_com_teste": 1260,
   "secoes_sanford": 7
  },
  "mapa_baralhos": {
@@ -8359,7 +8359,24 @@
      "rotulo": "Biblioteca Orne",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber_uma_revelada",
+        "categoria": "feitico"
+       },
+       {
+        "tipo": "carta",
+        "acao": "restante_fundo",
+        "categoria": "feitico"
+       }
+      ],
       "interacao": {
        "tipo": "teste",
        "habilidade": "Determinação",
@@ -11463,6 +11480,11 @@
         "acao": "comprar",
         "categoria": "feitico",
         "multiplo": true
+       },
+       {
+        "tipo": "carta",
+        "acao": "restante_uma_topo",
+        "categoria": "feitico"
        }
       ],
       "se_recusar": []
@@ -11930,7 +11952,24 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber_uma_revelada",
+        "categoria": "feitico"
+       },
+       {
+        "tipo": "carta",
+        "acao": "restante_fundo",
+        "categoria": "feitico"
+       }
+      ],
       "falha": []
      },
      "texto_seguro": "Miriam Beecher lhe diz que ela encontrou o livro em uma venda de imóveis no sul, mas parece que está escrito em códigos ([Conhecimento]).",
@@ -25832,6 +25871,12 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 3
        }
       ],
       "interacao": {
@@ -25843,7 +25888,7 @@
          "categoria": "feitico"
         }
        ],
-       "prompt": "Revele as três cartas do topo do baralho de feitiços; você pode adquirir um deles."
+       "prompt": "você pode adquirir um deles."
       },
       "desfecho_oculto": true
      },
@@ -27360,7 +27405,14 @@
      "rotulo": "A Vedra Botica de Magia",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 4
+       }
+      ],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -27372,7 +27424,7 @@
          "arredondamento": "cima"
         }
        ],
-       "prompt": "Revele os quatro feitiços do topo do baralho; você pode comprar um deles por metade do preço (arredondado para cima)."
+       "prompt": "você pode comprar um deles por metade do preço (arredondado para cima)."
       },
       "desfecho_oculto": true
      },
@@ -27630,6 +27682,12 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 3
        }
       ],
       "interacao": {
@@ -30911,6 +30969,12 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 2
        }
       ],
       "interacao": {
@@ -31288,6 +31352,12 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 4
        }
       ],
       "interacao": {
@@ -34479,6 +34549,11 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -34703,7 +34778,14 @@
      "rotulo": "A Vedra Botica de Magia",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 1
+       }
+      ],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -34723,9 +34805,20 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Maculado"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber_uma_revelada",
+        "categoria": "feitico"
        }
       ],
-      "se_recusar": []
+      "se_recusar": [
+       {
+        "tipo": "carta",
+        "acao": "topo_ou_fundo",
+        "categoria": "feitico"
+       }
+      ]
      },
      "texto_seguro": "A proprietária avisa que o livro em suas mãos é perigoso, mas que não impedirá caso você queira continuar a lê-lo. Revele o feitiço do topo do baralho. Você pode ficar MACULADO para receber esse feitiço.",
      "texto_integral": "A proprietária avisa que o livro em suas mãos é perigoso, mas que não impedirá caso você queira continuar a lê-lo. Revele o feitiço do topo do baralho. Você pode ficar MACULADO para receber esse feitiço. Se não o fizer, coloque o feitiço ou em cima ou debaixo do baralho."
@@ -34825,8 +34918,10 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "horror",
-        "quantidade": 1
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 4
        }
       ],
       "interacao": {
@@ -34854,7 +34949,13 @@
         "arredondamento": "cima"
        }
       ],
-      "se_recusar": []
+      "se_recusar": [],
+      "sempre_depois": [
+       {
+        "tipo": "horror",
+        "quantidade": 1
+       }
+      ]
      },
      "texto_seguro": "A botica está aquecida, mas a rua lá fora está coberta por uma grossa neblina. Revele os quatro feitiços do topo do baralho. Você pode comprar um deles por metade do preço (arredondado para cima).",
      "texto_integral": "A botica está aquecida, mas a rua lá fora está coberta por uma grossa neblina. Revele os quatro feitiços do topo do baralho. Você pode comprar um deles por metade do preço (arredondado para cima). Devolva o resto para debaixo do baralho. Comprando ou não um feitiço, quando você deixa a botica, tem a impressão de ver rostos esqueletais na bruma; sofra um horror."
@@ -35456,6 +35557,7 @@
        {
         "tipo": "concentrar",
         "quantidade": 2,
+        "opcional": true,
         "acima_limite": true
        }
       ],
@@ -43277,6 +43379,10 @@
      "desfechos": {
       "sucesso": [
        {
+        "tipo": "mover",
+        "destino": "qualquer_espaco"
+       },
+       {
         "tipo": "perdicao",
         "acao": "remover",
         "quantidade": 1,
@@ -43887,7 +43993,8 @@
        {
         "tipo": "monstro",
         "acao": "aparecer",
-        "quantidade": 1
+        "quantidade": 1,
+        "filtro": "nao_humano"
        }
       ]
      },
@@ -44295,6 +44402,11 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber_uma_revelada",
+        "categoria": "feitico"
        }
       ],
       "se_recusar": []
@@ -44964,14 +45076,7 @@
      "rotulo": "Passagem Selvagem",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "mover",
-        "destino": "espaco_ou_mesmo_tipo",
-        "quantidade": 1,
-        "opcional": true
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -45000,7 +45105,15 @@
         "subtipo": "curiosidade"
        }
       ],
-      "se_recusar": []
+      "se_recusar": [],
+      "sempre_depois": [
+       {
+        "tipo": "mover",
+        "destino": "espaco_ou_mesmo_tipo",
+        "quantidade": 1,
+        "opcional": true
+       }
+      ]
      },
      "texto_seguro": "Uma porta ondulante no ar leva você até um posto de comércio em um deserto de areias negras. O preço dos produtos de um dos mercadores chama sua atenção, mas ele não se interessa por dinheiro. Você pode gastar um espólio para receber um item de curiosidade.",
      "texto_integral": "Uma porta ondulante no ar leva você até um posto de comércio em um deserto de areias negras. O preço dos produtos de um dos mercadores chama sua atenção, mas ele não se interessa por dinheiro. Você pode gastar um espólio para receber um item de curiosidade. Comprando ou não comprando algo, você pode se mover um espaço ou para outra passagem selvagem."
@@ -45308,7 +45421,12 @@
         "opcional": true
        }
       ],
-      "falha": []
+      "falha": [
+       {
+        "tipo": "mover",
+        "destino": "espaco_instavel"
+       }
+      ]
      },
      "texto_seguro": "O caminho diante de você se agita, criando expectativa, e algo que não consegue ver faz voar um punhado de folhas secas ([Conhecimento]).",
      "texto_integral": "O caminho diante de você se agita, criando expectativa, e algo que não consegue ver faz voar um punhado de folhas secas ([Conhecimento]). Se passar, você usa a luz da lanterna para manter a presença afastada e passa correndo; você pode se mover um espaço. Se falhar, as folhas farfalhantes rodopiam ao seu redor e afugentam você; mova-se diretamente para o espaço instável."
@@ -45428,6 +45546,13 @@
          "tipo": "espolio",
          "acao": "gastar",
          "quantidade": 1
+        },
+        {
+         "tipo": "condicao",
+         "acao": "receber",
+         "nome": "Fatigado",
+         "card_tts": 103200,
+         "alvo": "outro_investigador"
         }
        ],
        "prompt": "Você pode gastar um espólio ou escolher outro investigador para ficar FATIGADO."
@@ -45445,7 +45570,8 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Fatigado",
-        "card_tts": 103200
+        "card_tts": 103200,
+        "alvo": "outro_investigador"
        },
        {
         "tipo": "mover",
@@ -47155,12 +47281,8 @@
         "acao": "receber",
         "quantidade": 1,
         "categoria": "item",
-        "subtipo": "comum"
-       },
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 4
+        "subtipo": "comum",
+        "custo_min": 4
        }
       ],
       "se_recusar": []
@@ -51421,6 +51543,11 @@
         "acao": "receber",
         "nome": "Fatigado",
         "card_tts": 103200
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber_uma_revelada",
+        "categoria": "feitico"
        }
       ],
       "se_recusar": []
@@ -57400,7 +57527,7 @@
         "tipo": "perdicao",
         "acao": "remover",
         "quantidade": 3,
-        "alvo": "qualquer_espaco"
+        "alvo": "um_espaco"
        },
        {
         "tipo": "espolio",
@@ -57798,6 +57925,7 @@
        {
         "tipo": "concentrar",
         "quantidade": 1,
+        "todas": true,
         "acima_limite": true
        }
       ],
@@ -57816,6 +57944,7 @@
        {
         "tipo": "concentrar",
         "quantidade": 1,
+        "todas": true,
         "acima_limite": true
        }
       ]
@@ -59297,6 +59426,10 @@
         "vida": 0,
         "sanidade": 1,
         "alvo": "voce_ou_aliado"
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
        }
       ],
       "interacao": {
@@ -59311,6 +59444,10 @@
         "vida": 0,
         "sanidade": 1,
         "alvo": "voce_ou_aliado"
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
        }
       ]
      },
@@ -64299,31 +64436,45 @@
      "rotulo": "A Vedra Botica de Magia",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
-      "interacao": {
-       "tipo": "teste",
-       "habilidade": "Conhecimento",
-       "modificador": 0
-      },
-      "desfecho_oculto": true
-     },
-     "desfechos": {
-      "sucesso": [
+      "passos_iniciais": [
+       {
+        "tipo": "concentrar",
+        "habilidade": "Conhecimento",
+        "quantidade": 1,
+        "opcional": false,
+        "acima_limite": true
+       },
        {
         "tipo": "carta",
         "acao": "revelar_topo",
         "categoria": "feitico",
         "quantidade": 3
-       },
+       }
+      ],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "carta",
+         "acao": "comprar",
+         "categoria": "feitico"
+        }
+       ],
+       "prompt": "Você pode adquirir um deles."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "carta",
         "acao": "comprar",
         "categoria": "feitico"
        }
       ],
-      "falha": []
+      "se_recusar": []
      },
-     "texto_seguro": "Miriam Beecher concorda em lhe ensinar alguns exercícios de meditação. Você se concentra em [Conhecimento], mesmo que isso exceda o seu limite de concentração.",
+     "texto_seguro": "Miriam Beecher concorda em lhe ensinar alguns exercícios de meditação. Você se concentra em [Conhecimento], mesmo que isso exceda o seu limite de concentração. \"Isso foi só pra dar um gostinho\", diz ela. \"As aulas avançadas eu cobro à parte.\" Revele os três primeiros feitiços do baralho. Você pode adquirir um deles.",
      "texto_integral": "Miriam Beecher concorda em lhe ensinar alguns exercícios de meditação. Você se concentra em [Conhecimento], mesmo que isso exceda o seu limite de concentração. \"Isso foi só pra dar um gostinho\", diz ela. \"As aulas avançadas eu cobro à parte.\" Revele os três primeiros feitiços do baralho. Você pode adquirir um deles. Coloque os demais na base do baralho."
     }
    ]
@@ -64430,6 +64581,11 @@
        {
         "tipo": "espolio",
         "acao": "gastar",
+        "quantidade": 1
+       },
+       {
+        "tipo": "receber_pista",
+        "destino": "ficha_cenario",
         "quantidade": 1
        }
       ],
@@ -65980,7 +66136,12 @@
         "card_tts": 589700
        }
       ],
-      "se_recusar": [],
+      "se_recusar": [
+       {
+        "tipo": "comprar_fichas_mito",
+        "quantidade": 1
+       }
+      ],
       "sempre_depois": [
        {
         "tipo": "terror",
@@ -70384,7 +70545,14 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 3,
+        "alvo": "voce_ou_aliado"
+       }
+      ],
       "falha": [
        {
         "tipo": "dano",
@@ -73248,7 +73416,8 @@
         "tipo": "mover",
         "destino": "espaco",
         "quantidade": 1,
-        "opcional": true
+        "opcional": true,
+        "alvo": "qualquer_investigador"
        }
       ],
       "falha": []
@@ -73362,7 +73531,8 @@
         "tipo": "mover",
         "destino": "espaco",
         "quantidade": 1,
-        "opcional": true
+        "opcional": true,
+        "alvo": "qualquer_investigador"
        }
       ],
       "falha": [
@@ -73822,7 +73992,12 @@
         "card_tts": 589700
        }
       ],
-      "falha": []
+      "falha": [
+       {
+        "tipo": "mover",
+        "destino": "espaco_instavel"
+       }
+      ]
      },
      "texto_seguro": "Você coloca a mão na maçaneta e prepara os nervos ([Determinação]).",
      "texto_integral": "Você coloca a mão na maçaneta e prepara os nervos ([Determinação]). Se passar, assusta o noctétrico que espreita além do batente e o afasta com um golpe na cabeça; fique ABENÇOADO. Se falhar, você hesita, e o noctétrico ergue você de qualquer jeito pelo braço antes de sair voando pela noite repleta de neblina; mova-se diretamente ao espaço instável."
@@ -73921,7 +74096,12 @@
         "card_tts": 589700
        }
       ],
-      "falha": []
+      "falha": [
+       {
+        "tipo": "mover",
+        "destino": "espaco_instavel"
+       }
+      ]
      },
      "texto_seguro": "Você segue a luz com cautela, mas a névoa rodopiante ameaçar fazer com que você se perca ([Determinação]).",
      "texto_integral": "Você segue a luz com cautela, mas a névoa rodopiante ameaçar fazer com que você se perca ([Determinação]). Se passar, você cumprimenta tranquilamente os três altos sacerdotes de longas túnicas azuis. Os servos de Nodens concedem a graça de seus mestres sobre você; fique ABENÇOADO. Se falhar, você perde completamente a direção, e a neblina leva você para muito longe; mova-se diretamente ao espaço instável."
@@ -74176,7 +74356,12 @@
         "card_tts": 589700
        }
       ],
-      "falha": []
+      "falha": [
+       {
+        "tipo": "mover",
+        "destino": "espaco_instavel"
+       }
+      ]
      },
      "texto_seguro": "Irredutível quanto ao desafio à sua frente, você se força a continuar contra o vento na direção da receptiva lareira que ilumina a Casa Alta ([Força]).",
      "texto_integral": "Irredutível quanto ao desafio à sua frente, você se força a continuar contra o vento na direção da receptiva lareira que ilumina a Casa Alta ([Força]). Se passar, William Bain fica impressionado com o fato de que você conseguiu chegar ao lugar; fique ABENÇOADO. Se falhar, um golpe de vento joga você das pedras na direção da neblina; mova-se diretamente ao espaço instável."
@@ -80577,7 +80762,8 @@
         "tipo": "mover",
         "destino": "espaco",
         "quantidade": 1,
-        "opcional": true
+        "opcional": true,
+        "alvo": "qualquer_investigador"
        }
       ],
       "falha": [

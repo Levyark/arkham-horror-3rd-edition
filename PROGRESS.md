@@ -6013,3 +6013,67 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Limite.** O servidor só conta a associação da Arma Enfeitiçada a quem empunha a arma. Em outra tela, a lâmina acesa não aparece.
 - **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 29/29, também contra os arquivos atuais de `server/`. Em partidas reais, em Chrome sem tela: atacar, defender, Crucifixo com sucesso e no último uso, associar a Arma Enfeitiçada, rerrolar por ela e derrotar um monstro de elite para atender ao chamado. As cenas também foram vistas em celular em pé, qualidade econômica, movimento reduzido e em `ABRIR_CENA`.
 - **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
+
+
+## 30/12/2026 · Unificação integral dos 116 overrides de encontros na fonte compilada e publicação no GitHub
+
+**Estado.** Concluída, consolidada em commit local e enviada ao repositório remoto privado `Levyark/arkham-horror-3rd-edition` (`origin/estado-atual-2026-12-26`) conforme autorização explícita do usuário. A etapa anterior foi consolidada no commit local `cac7e93` (*Corrigir logica do motor Web e parser da base compilada (88 cartas)*). Nesta etapa, todos os **116 overrides declarativos** que antes existiam exclusivamente em [server/programs.js](server/programs.js) foram auditados, migrados para a fonte oficial do compilador de encontros e aposentados (`116 → 0`), garantindo que [private/biblioteca/encontros.json](private/biblioteca/encontros.json) (JS), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) (Lua/TTS), [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json) e [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite) compartilhem a mesma verdade sem remendos paralelos no Web.
+
+### Escopo e alterações
+
+- **Fonte da base compilada (Python → JS/Lua/SQLite):**
+  - [tools/encontros_parser.py](tools/encontros_parser.py):
+    - `CONCENTRAR_SKILL_RE` e seção 1 estendidos para `concentr(?:ar|e|a)\s+(?:em\s+)?[Proficiência]` (corrigindo `967900 p3`, que antes era compilado como teste de Conhecimento em vez de concentração!), `concentra-se` / `perícias?` (`61400 p3`, `964000 p1`), `todas as proficiências` (`962700 p3`) e `até duas` (`opcional: true` em `64800 p1`).
+    - `ALWAYS_AFTER_RE` estendido com `Comprando ou não(?: comprando algo| um feitiço)?` (movendo efeitos pós-oferta de `passos_iniciais` para `sempre_depois` em `61700 p3` e `95000 p3`).
+    - Pista direto na ficha do cenário (`coloque na ficha de cenário uma pista` → `destino: 'ficha_cenario'`, `968000 p2`).
+    - Restrição de preço (`com o valor de $4 ou mais` → `custo_min: 4` sem falso passo de dinheiro, `96900 p2`).
+    - Cura com plural sem `"de"` (`recuperar três sanidades`, `973100 p2`).
+    - Perdição em um único espaço (`qualquer um espaço` / `um único espaço` → `alvo: 'um_espaco'`, `962400 p1`).
+    - Monstro `"não humano"` sem hífen (`94000 p3`).
+    - Movimento direto ao espaço instável (`95300 p2`, `976200 p2`, `976300 p2`, `976500 p3`), para qualquer espaço (`93500 p2`) e `"qualquer investigador pode se[r] mover"` (`alvo: 'qualquer_investigador'` em `990407 p1`, `975700 p1` e `975800 p1`).
+    - Ofertas de feitiços revelados: `revelar_topo` ampliado para `"do topo do baralho"`, `"o feitiço do topo"`, `"as três cartas do topo do baralho de feitiços"` e `"compre os N feitiços do baralho; receba um"`, além de `receber_uma_revelada`, `restante_uma_topo` (`35300 p3`), `topo_ou_fundo` (`61600 p3`) e separação de `"Revele ...; você pode ..."` para `passos_iniciais` (`50200 p3`, `53400 p3`, `53600 p3`, `56500 p3`, `56800 p3`, `61600 p3`, `61700 p3`, `32600 p2`, `35700 p3`, `94400 p2`).
+    - Compra de ficha do mito (`comprar_fichas_mito`, `969300 p3`) e condição aplicada a outro investigador (`alvo: 'outro_investigador'` + `(?<!investigador)` em `split_para`, `95400 p3`).
+  - [tools/encontros_spec.py](tools/encontros_spec.py): atualizadas as verificações de `validate_bundle` para `concentra em [Proficiência]` e `$N` explicado por `custo_min`/`custo_max`.
+  - [tools/operacoes_spec.py](tools/operacoes_spec.py): adicionado `"comprar_fichas_mito": "comprar_ficha_mito"` em `MAPA_PASSOS_ENCONTRO`, fechando a cobertura do orquestrador JS/Lua.
+  - Regeneração determinística oficial via `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte`, `CONTENT_VERSION`: `ahb3-lib-636da8fbd7dd`): atualizados [private/biblioteca/encontros.json](private/biblioteca/encontros.json) (**+33 cartas / 33 seções** frente a `cac7e93`), [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua), [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite), `private/biblioteca/biblioteca.json`, `private/biblioteca/dados.js` e [private/biblioteca/manifesto.json](private/biblioteca/manifesto.json).
+- **Eliminação completa de overrides no tradutor Web ([server/programs.js](server/programs.js)):**
+  - Removida integralmente a tabela `OVERRIDES` (`116 → 0`), o conjunto obsoleto `FALSE_DROP_CONDITIONS` e o remendo hardcoded `36300|Ponte`.
+  - `convert()`, `steps()` e `compileSection()` corrigidos para traduzir nativamente todos os campos da base (`repeat(n, item(...))` — corrigindo bug real que entregava apenas 1 item quando `quantidade > 1` fora de overrides —, `healAll`, `focusAll`, `exhaustAny`, `wardOneSpace`, `boardClue`, `moveAny` + `cleanseAfter`, `moveAnyPlayer`, `horrorForDoom`, `payOrOtherFatigue`, custo composto `Atraso+Maculado`, `Descartar:Aliado`, fusão de `dano + horror` simultâneos, `isCostStep` para opcionais sem custo e fusão estrutural de `spellOffer`).
+- **Testes ampliados ([tests/logica-base-e-motor.test.js](tests/logica-base-e-motor.test.js)):**
+  - Cobertura de paridade exata JS ↔ Lua ampliada para 35+ cartas corrigidas (`967900`, `32600`, `35700`, `61600`, `61700`, `35300`, `94400`, `95300`, `976200`, `969300`, `968000`, `962400`, `96900`, `93500`, `973100`, `990407`, `95000`, `964000`, `95400`, etc.), invariante explícita proibindo a volta de `const OVERRIDES=` / `FALSE_DROP_CONDITIONS` em [server/programs.js](server/programs.js) e estabilização 100% determinística do ensaio de `565604` (isolando a mão antes do segundo encontro contra interrupções aleatórias de feitiços de expansão como `Induzir Coragem`).
+- **Partes preservadas intactas e fora dos commits:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e o bloco não commitado do lote 7 em [PROGRESS.md](PROGRESS.md)); `Nathaniel Cho` e `Bob Jenkins` mantidos fora de todos os novos casos.
+
+### Evidências
+
+- **Paridade na aposentadoria de overrides:** comparação automatizada antes/depois contra instantâneo das 116 entradas antigas de `OVERRIDES` obteve **116/116** equivalência semântica exata compilando 100% direto de [private/biblioteca/encontros.json](private/biblioteca/encontros.json).
+- **Determinismo do ensaio `565604`:** `node --test tests/logica-base-e-motor.test.js` aprovado **5/5 execuções consecutivas** sem oscilação.
+- **Publicação no GitHub:** branch `estado-atual-2026-12-26` sincronizada com `origin/estado-atual-2026-12-26` após este commit.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `python tools/gerar_base.py --trocar` | Determinística byte a byte (`CONTENT_VERSION=ahb3-lib-636da8fbd7dd`) | 0 |
+| `node --test tests/logica-base-e-motor.test.js` (5x consecutivas) | **4/4** aprovados em 5/5 rodadas (motor Web + paridade JS↔Lua + invariante 0 overrides) | 0 |
+| `node --test tests/automacao-encontros-pendentes.test.js` | **10/10** aprovados | 0 |
+| `npm.cmd test` | **374/374** aprovados (0 falhas; inclui 696 cartas / 2.088 seções, `base-gerada` 5/5 e `efeitos-gatilhos` 29/29) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados (**0 falhas**) | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | **0 divergências** (`web 46+15/0`, `js 46/0 + 15 parcial`, `lua 46/0 + 15 parcial`), **61/61** paridade JS/Lua, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (apenas `parcial` honesto nos cérebros stateless) |
+| `python -B revisao/contrato/test_geracao_acervo.py` | **6/6** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"` | **43/43** aprovados (incluindo `test_cobertura_total.py`) | 0 |
+| `lua tools/test_tabletop.lua` | **OK** (`1352 cartas`, `13 cenários`, `306 habilidades`, `696 cartas / 2088 seções`, `Orquestrador v10`) | 0 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico e regressão integral de navegador Playwright (escopo puramente lógico/base/compilador).
+
+### Retomada
+
+- **Último passo concluído.** Consolidação local de `cac7e93`, unificação completa dos 116 overrides de [server/programs.js](server/programs.js) → `0` diretamente na fonte compilada (`+33 cartas / 33 seções` + `comprar_fichas_mito` no orquestrador), validação 100% verde em JS/Lua/Python/Web e envio (`git push`) para `origin/estado-atual-2026-12-26`.
+- **Operações pendentes.** Nenhuma pendência desta frente lógica. Os arquivos paralelos de efeitos 3D/áudio permanecem no working tree sem commit para o fluxo paralelo correspondente.
+- **Próximo passo seguro (foco lógico).** (1) Delimitar e encerrar com o usuário as 4 decisões pendentes de regras de borda em [ACEITACAO.md](revisao/contrato/ACEITACAO.md) (*Diana com menos dados elegíveis que perdições*, *face efetiva acima de 6*, *conflitos de substituição/repetição* e *teste filho que elimina o alvo*), atualizando em seguida a coluna `Evidência` da matriz do [contrato 0.1.0](CONTRATO_TESTES.md); ou (2) validar em seguida o adaptador físico no Tabletop Simulator real (`tabletop.lua`) / integração do bot leitor (`server/simulate.js`).
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; nunca editar arquivos gerados em `private/biblioteca/` à mão (sempre `python tools/gerar_base.py --trocar`); preservar intactos os arquivos paralelos de efeitos 3D/áudio fora de commits lógicos; não executar novo `git push` futuro sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço médio para decisão/atualização documental em [ACEITACAO.md](revisao/contrato/ACEITACAO.md); esforço alto para validação no Tabletop Simulator físico ou camada de bot leitor.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
