@@ -327,8 +327,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
    options.push({id:r.id,name:r.name,hands:r.hands,amount,chosen,optional,reason})
   }
-  check(!explicit||m.selected.every(id=>selected.includes(id))&&new Set(m.selected).size===m.selected.length,'Seleção incompatível com o teste.')
-  check(hands<=capacity,'Limite de mãos excedido.')
+  if(explicit){const knownIds=new Set(inventory.map(r=>r.id));const unknown=m.selected.find(id=>!knownIds.has(id));check(!unknown,'Componente desconhecido ou indisponível: '+unknown,'unsupported_rule')}
+  check(!explicit||m.selected.every(id=>selected.includes(id))&&new Set(m.selected).size===m.selected.length,'Seleção incompatível com o teste.','invalid_target')
+  check(hands<=capacity,'Limite de mãos excedido.','hands_exceeded')
   if(skill==='Força'&&names.includes('Chave Inglesa')&&hands===1){bonus+=2;names.push('Mão livre +2')}
   const study=(p.study||0)+(p.studyActive||0)
   if(study){bonus+=study;names.push('Enciclopédia +'+study)}
@@ -396,7 +397,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!g.liveRoll||g.roll.skill==='Livre'&&g.test?.name!=='Carta 57')return
   if(g.liveRoll.bookPenalty&&!g.roll.hits)creatures.queue(g,losses(i,0,g.liveRoll.bookPenalty,'Livro das Sombras',{noShield:true}))
   if(kit.has(g,i,'O Observador')){
-   check(g.liveRoll.used.includes('base:O Observador')||!g.roll.dice.some(n=>n+g.roll.adjust>=g.roll.threshold),'O Observador exige rerrolar um sucesso.')
+   check(g.liveRoll.used.includes('base:O Observador')||!g.roll.dice.some(n=>n+g.roll.adjust>=g.roll.threshold),'O Observador exige rerrolar um sucesso.','mandatory_pending')
    if(g.roll.hits)emit(g,i,'passed')
   }
   const p=g.players[i]
@@ -429,9 +430,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   let ids=m.indices??[m.index]
   check(Array.isArray(ids)&&ids.length&&ids.every(j=>Number.isInteger(j)&&j>=0&&j<a.dice.length)&&new Set(ids).size===ids.length,'Escolha os dados.')
   let max=1
-  check(!m.resource||r)
+  check(!m.resource||r,'Componente de rerrolagem desconhecido.','unsupported_rule')
   if(r){
-   check(canUse(g,i,r)&&r.when==='dice'&&!['cat','blast','rain','shirt','extraDie','reckless','carson','nearby'].includes(r.op))
+   check(canUse(g,i,r)&&r.when==='dice'&&!['cat','blast','rain','shirt','extraDie','reckless','carson','nearby'].includes(r.op),'Efeito de rerrolagem indisponível.','invalid_window')
    if(['watcher','dream'].includes(r.op))check(a.dice[ids[0]]+a.adjust>=a.threshold,'Selecione um sucesso.')
    if(r.hands&&!l.selected.includes(r.id)){l.hands+=r.hands;l.selected.push(r.id)}
    if(r.weaponID&&!l.selected.includes(r.weaponID)){l.hands+=r.weaponHands;l.selected.push(r.weaponID)}
@@ -681,7 +682,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function activate(g,i,m){
   const p=g.players[i],r=get(g,i,m.id)
-  check(r&&canUse(g,i,r),'Esse efeito não está disponível agora.')
+  check(r,'Componente ou habilidade desconhecida.','unsupported_rule')
+  check(canUse(g,i,r),'Esse efeito não está disponível agora.','invalid_window')
   if(r.cost)return cast(g,i,m)
   const {op,when}=r
   if(when==='dice'){
@@ -769,7 +771,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   else if(op==='analyse'||op==='statue'){
    if(op==='statue')creatures.queue(g,losses(i,0,1,r.name))
    analyse(g,i)
-  }else check(false,'Use a opção no momento indicado.')
+  }else check(false,'Operação não suportada para este componente.','unsupported_rule')
   use(g,i,r)
   const window=g.triggers?.[i]?.[when]
   if(window)(window.used??=[]).push(r.id)

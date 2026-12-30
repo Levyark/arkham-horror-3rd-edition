@@ -18,7 +18,7 @@ export function monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,r
   else creatures.queue(g,...batch)
  }
  function enter(g,i,c,immediate=false){
-  if(!cards[c.key].reserve&&!cards[c.key].scenarioMonster||c.entered===i)return false
+  if(c.publicConcealed||!cards[c.key]?.reserve&&!cards[c.key]?.scenarioMonster||c.entered===i)return false
   const queue=tasks(i,c,'ao_engajar')
   if(cards[c.key].hidden&&c.damage>=creatures.info(g,c).hp)queue.unshift({type:'defeatOnReveal',id:c.id,i})
   if(!queue.length)return false
@@ -30,7 +30,7 @@ export function monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,r
  function collect(before,g){
   const pending=[]
   for(const c of all(g)){
-   if(!cards[c.key].reserve&&!cards[c.key].scenarioMonster)continue
+   if(c.publicConcealed||!cards[c.key]?.reserve&&!cards[c.key]?.scenarioMonster)continue
    const prior=before.table.find(x=>x.id===c.id)
    if(prior?.engaged!=null&&c.engaged!==prior.engaged&&c.interceptedFrom!==prior.engaged)pending.push(...tasks(prior.engaged,c,'ao_desengajar'))
    if(c.engaged!=null&&c.engaged!==prior?.engaged&&!g.steps?.some(x=>x.type==='onEngage'&&x.id===c.id))enter(g,c.engaged,c)

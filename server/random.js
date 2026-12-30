@@ -6,6 +6,28 @@ const context=new AsyncLocalStorage()
 function sample(kind,generate){
  const run=context.getStore()
  if(!run)return generate()
+ if(run.hypothetical){
+  if(kind==='nonce'){run.used.nonces++;return 'sim-nonce-'+run.used.nonces}
+  if(kind==='piece'){run.used.pieces++;return 'sim-piece-'+run.used.pieces}
+  if(kind==='int/1/7'&&run.diceIndex<run.dice.length){
+   const value=run.dice[run.diceIndex++]
+   run.used.dice.push(value)
+   return value
+  }
+  if(run.sampleIndex<run.samples.length){
+   const entry=run.samples[run.sampleIndex++]
+   if(entry?.kind!==kind){
+    const e=new Error('Amostra hipotética incompatível · '+kind)
+    e.reasonCode='missing_hypothesis'
+    throw e
+   }
+   run.used.samples.push(entry)
+   return entry.value
+  }
+  const e=new Error('A simulação requer hipótese declarada para '+kind)
+  e.reasonCode='missing_hypothesis'
+  throw e
+ }
  if(run.playback){
   const entry=run.samples[run.index++]
   if(entry?.kind!==kind)throw Error('Sequência aleatória incompatível · '+kind)
@@ -34,4 +56,18 @@ export function playback(samples,run){
  const result=context.run(tape,run)
  if(tape.index!==samples.length)throw Error('Sorteios não consumidos')
  return result
+}
+export function withHypotheses(hypotheses,run){
+ const dice=Array.isArray(hypotheses?.dice)?hypotheses.dice.slice():[]
+ for(const d of dice){
+  if(!Number.isInteger(d)||d<1||d>6){
+   const e=new Error('Dado hipotético inválido: '+d)
+   e.reasonCode='invalid_target'
+   throw e
+  }
+ }
+ const samples=Array.isArray(hypotheses?.samples)?hypotheses.samples.map(s=>({...s})):[]
+ const store={hypothetical:true,dice,diceIndex:0,samples,sampleIndex:0,used:{dice:[],samples:[],nonces:0,pieces:0}}
+ const result=context.run(store,run)
+ return {result,used:store.used}
 }

@@ -116,13 +116,13 @@ export function creatures(catalog,cards,doom,initial,kit){
  const ctxOf=g=>mapOf(g,catalog)
  const streetsOf=g=>{const m=ctxOf(g);return Object.keys(m.adjacent).filter(s=>['ruas','rotas_viagem'].includes(m.spots[s]?.[2]))}
  const placesOf=g=>Object.values(ctxOf(g).locs).flat()
- const monsters=g=>g.table.filter(c=>c.zone==='Mapa'&&(c.conditionMonster||cards[c.key].deck==='monstros'||cards[c.key].epic))
+ const monsters=g=>g.table.filter(c=>c.zone==='Mapa'&&(c.conditionMonster||c.publicConcealed||cards[c.key]?.deck==='monstros'||cards[c.key]?.epic))
  const isHugeTts=tts=>[EPIC_TTS[19],EPIC_TTS[39],EPIC_TTS[40],EPIC_TTS[60],EPIC_TTS[74],EPIC_TTS[75],EPIC_TTS[89],EPIC_TTS[105],EPIC_TTS[145],EPIC_TTS[146]].includes(tts)
- const has=(c,key)=>key==='enorme'?(isHugeTts(cards[c.key].tts)&&!(cards[c.key].tts===EPIC_TTS[89]&&c.blanked)||!!world.monstros[cards[c.key].tts]?.palavras_chave.includes('enorme')&&cards[c.key].tts!==EPIC_TTS[89]):!!world.monstros[cards[c.key].tts]?.palavras_chave.includes(key)
- const huge=c=>cards[c.key].tts===EPIC_TTS[89]?!(c.blanked):has(c,'enorme')
+ const has=(c,key)=>c.publicConcealed?false:key==='enorme'?(isHugeTts(cards[c.key].tts)&&!(cards[c.key].tts===EPIC_TTS[89]&&c.blanked)||!!world.monstros[cards[c.key].tts]?.palavras_chave.includes('enorme')&&cards[c.key].tts!==EPIC_TTS[89]):!!world.monstros[cards[c.key].tts]?.palavras_chave.includes(key)
+ const huge=c=>c.publicConcealed?false:cards[c.key].tts===EPIC_TTS[89]?!(c.blanked):has(c,'enorme')
  const canExhaust=c=>!huge(c)&&!has(c,'implacavel')&&!has(c,'nao_exaure')
  // Encoberto preparado também não pode ser exaurido (Segredos da Ordem, p. 6).
- const exhaustible=c=>!c.exhausted&&canExhaust(c)&&!(cards[c.key].hidden&&ready(c))
+ const exhaustible=c=>!c.publicConcealed&&!c.exhausted&&canExhaust(c)&&!(cards[c.key].hidden&&ready(c))
  const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i):c.engaged===i)
  function evade(g,c,i){
   setState(c,null,true)
@@ -154,6 +154,7 @@ export function creatures(catalog,cards,doom,initial,kit){
   return [...new Set(cards[g.discards.eventos.at(-1)]?.doom||[ctxOf(g).initial])]
  }
  function info(g,c){
+  if(c.publicConcealed)return {...c.publicConcealed.monster,concealed:true,locked:false,keywords:[],effects:[],rewards:[]}
   const k=cards[c.key].tts
   if(c.conditionMonster){
    const m=world.condicoes[k].lados.Face.monstro

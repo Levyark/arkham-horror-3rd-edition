@@ -5878,3 +5878,62 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Modelo/esforço recomendado.** Esforço alto para `M05–M08` (fechamento da matriz do contrato 0.1.0).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Fechamento da matriz do contrato 0.1.0 no motor Web (`M05–M08` e `R05`/`R07`/`R08`)
+
+**Estado.** Concluída (sem commit, aguardando revisão). A etapa anterior (`M01–M04`, `R03`/`R06` e Playwright E2E) foi consolidada no commit local `80d370b` (*Implementar integridade transacional M01-M04, R03/R06 e E2E Playwright*), preservando intacto e fora do commit todo o trabalho paralelo do lote 7 de efeitos. Nesta etapa, foram implementados e validados os critérios finais **`M05`**, **`M06`**, **`M07`** e **`M08`** — além da cobertura automatizada explícita de **`R05`**, **`R07`** e **`R08`** — fechando toda a matriz do [contrato 0.1.0](CONTRATO_TESTES.md) / [ACEITACAO.md](revisao/contrato/ACEITACAO.md) no motor Web.
+
+### Escopo e alterações (sem commit)
+
+- **Simulador hipotético isolado e bot leitor (`M05`):**
+  - [server/random.js](server/random.js): adicionado `withHypotheses(hypotheses, run)` sobre `AsyncLocalStorage`, que serve apenas dados hipotéticos declarados (`1..6`), amostras explícitas e identificadores sintéticos determinísticos (`sim-nonce-*` / `sim-piece-*`), **sem jamais invocar o gerador real do sistema** e lançando `missing_hypothesis` quando faltar hipótese declarada.
+  - [server/engine.js](server/engine.js) (`blindGameForSeat`), [server/monsters.js](server/monsters.js) e [server/monster-events.js](server/monster-events.js): construção de cópia cega por assento sem pilhas ocultas (preservando contagens públicas e `especiais`), sem ordem da bolsa, sem descartes ocultos (preservando apenas o topo público de `eventos`), sem mãos ou `gear`/`usage` de outros assentos, sem `secret` de fichas e sem frente de monstros encobertos (`publicConcealed`).
+  - Criado [server/simulate.js](server/simulate.js): `legalOptions(visible, seat)` (derivado 100% da vista filtrada do assento, nunca emitindo exceções manuais nem decisões de outros assentos), `botView(g, seat, opts)` e `simulate(g, seat, command, hypotheses, opts)` (zero mutação autoritativa, zero RNG real e recusa `hidden_information` para compras/Mito/ataques a monstros encobertos).
+- **Recusas explícitas sem fallback silencioso e versionamento por partida (`M06`):**
+  - [server/engine.js](server/engine.js): exportados `CONTRACT_VERSION` (`0.1.0`), `CONTENT_VERSION` (hash estável do manifesto da biblioteca ativa), `OFFICIAL_PROFILE` (`official`) e `isValidProfile`; `lobby()` fixa as versões/perfil e recusa cenário desconhecido (`unsupported_rule`) ou perfil inválido (`profile_mismatch`) sem fallback silencioso; `migrate()` valida esquema (`incompatible_save`), `contractVersion` (`version_mismatch`), `contentVersion` (`content_version_mismatch`), `profileId` (`profile_mismatch`), cenário (`unsupported_rule`), definições variantes e componentes desconhecidos de saves ativos (`unsupported_component`) **antes** de qualquer mutação, preservando o arquivo intacto e mantendo a migração de saves legados `schema: 1`.
+  - [server/abilities.js](server/abilities.js) e [server/engine.js](server/engine.js): códigos estáveis `unsupported_rule`, `invalid_target`, `hands_exceeded`, `invalid_window` e `mandatory_pending` (`O Observador`) para componentes/operações desconhecidos, preservando a retomada do estado e testes abertos.
+  - [server/store.js](server/store.js): `enter()` propaga perfil/versões/políticas/variantes em `create` e recusa `join`/`resume` divergentes (`profile_mismatch`, `version_mismatch`, `content_version_mismatch`).
+- **Auditoria de exceções manuais, exclusão do treino oficial e bloqueio total para bots (`M07`):**
+  - [server/engine.js](server/engine.js) (`review`, `apply`, `view`) e [server/history.js](server/history.js): bloqueio `not_authorized` para bots em exceções manuais (`confirmRule: true` com irregularidade), controles administrativos (`undo`, `mode`, `retrieve`, `move`, etc.) e decisões de outros assentos; validação de `allowManualExceptions`, `manualExceptionPolicy: 'hostOnly'`, `requireExceptionReason`, motivo não vazio (`invalid_reason`/`missing_reason`) e revisão vigente (`stale_revision`); registro auditado em `g.manualExceptions` + `trainingExcluded: true` (preservado inclusive após `undo`). Movimento pago previsto na regra (sem violação) permanece permitido e elegível ao treino.
+  - [server/replay.js](server/replay.js): `recordCommand` propaga `opts` e marca `trace.trainingExcluded`; adicionado `exportTrainingSample(game, trace)`, que recusa partidas com exceção manual (`training_excluded`) ou perfil não oficial (`profile_mismatch`).
+  - [server/session.js](server/session.js): suporte a `role: 'bot'` (sempre `isHost: false`, bloqueado de `addSeat`/`removeSeat`/`switchSeat` e exceções manuais), além dos comandos somente leitura `simulate`, `botView` e `setLang`.
+- **Projeção bilíngue sem mutar identificadores e variantes autorais isoladas (`M08`):**
+  - Criado [server/i18n.js](server/i18n.js): leitura de [revisao/faq/termos.tsv](revisao/faq/termos.tsv) com projeção `pt-BR` / `en` para rótulos de ações, proficiências, fases, atributos, tipos, termos e códigos de motivo (`localizeView`), sem alterar nenhum identificador estável nem comando; exportado `project(g, i, opts)` em [server/engine.js](server/engine.js).
+  - [server/resources.js](server/resources.js) e [server/engine.js](server/engine.js): `validateVariantDef` (lista fechada de operações/janelas suportadas, recusando operações inéditas com `unsupported_rule`), `defineVariantAsset(g, def)` e resolução isolada de `g.variantDefs` apenas em partidas `profileId: 'variant:*'`, sem jamais alterar `catalog`, `cardIndex`, `cards` ou mesas oficiais abertas.
+- **Testes automatizados:**
+  - Criado [tests/contrato-m05-m08.test.js](tests/contrato-m05-m08.test.js) (5 grupos cobrindo `M05`, `M06`, `M07`, `M08` e `R05`/`R07`/`R08`, incluindo sessão WebSocket/SQLite com `role: 'bot'`, invariância a pilhas/mãos/monstros encobertos com mesmo verso `Morto Assombroso`, 10 saves incompatíveis preservados sem mutação, auditoria resistente a `undo`, projeção `pt-BR`/`en` e carta variante `Amuleto Lunar` em paralelo a mesa oficial aberta).
+- **Preservado.** `private/biblioteca/` (intacto, `tests/base-gerada.test.js` 5/5), [revisao/contrato/vetores.json](revisao/contrato/vetores.json), [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs) e todo o trabalho paralelo do lote 7 de efeitos (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e sua entrada em `PROGRESS.md`).
+
+### Evidências
+
+- **`M05`:** `capture()` em volta de `botView` e `simulate` (ataque com dados hipotéticos declarados, concentração e recusa `missing_hypothesis` sem hipótese) registrou `0` sorteios reais e manteve `canonicalDigest(g)` inalterado; inverter pilhas ocultas, bolsa, `secret`, mão do assento 1 e trocar `reserve-91500` por `reserve-91600` (ambos *Morto Assombroso* encobertos) produziu `botView` e `simulate` bit a bit idênticos; `draw`/`myth`/ataque a encoberto foram recusados com `hidden_information`.
+- **`M06`:** cenário desconhecido, comando/componente/operação desconhecida e perfis/versões divergentes falharam com `reasonCode` tipado mantendo a retomada de testes e SQLite intacta; todos os 10 saves incompatíveis/corrompidos foram recusados em `migrate()` com `assert.deepEqual(save, before)`, enquanto `schema: 1` continuou migrando para `schema: 2`.
+- **`M07`:** bot recebeu `not_authorized` em exceções manuais e controles administrativos (motor e sessão); humano autorizado com revisão vigente e motivo explícito gravou `manualExceptions` com `trainingExcluded: true` (preservado após `undo`) e foi recusado por `exportTrainingSample` (`training_excluded`), enquanto movimento pago legal permaneceu elegível ao treino oficial.
+- **`M08`:** `project(g, 0, {lang:'pt-BR'})` vs `{lang:'en'}` manteve 100% dos identificadores e comandos de `legalOptions` idênticos mudando apenas `locale` e rótulos; `Amuleto Lunar` em `variant:autor-lunar` executou prévia, rolagem (`+2`, 1 mão), `+1` (`op:'plus'`), limite por rodada e recarga SQLite sem alterar `catalog`, `cardIndex` nem a sala `official` concorrente.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `node --test tests/contrato-m05-m08.test.js` | **5/5** aprovados (`M05–M08`, `R05`/`R07`/`R08`) | 0 |
+| `npm.cmd test` | **369/369** aprovados (inclui `tests/contrato-m05-m08.test.js` 5/5, `tests/contrato-integridade.test.js` 6/6, `tests/faq-conformidade.test.js` 7/7, `tests/base-gerada.test.js` 5/5 e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados (**0 falhas**) | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | **0 divergências** (`web 46+15/0`, `js 46/0 + 15 parcial`, `lua 46/0 + 15 parcial`), **61/61** paridade, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (apenas `parcial` honesto nos cérebros stateless) |
+| `python -B revisao/contrato/test_geracao_acervo.py`, `python -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | **6/6**, **43/43** e Lua OK | 0 |
+| `npx.cmd playwright test tests/contrato-faq-ui.spec.js` (`PORT=4198`, `DB=artifacts/playwright-contrato-m05-m08.sqlite`) | **3/3** aprovados em 9,6s (0 erros console/page/HTTP) | 0 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico (adaptador físico de rolagem em `M02`), suíte integral de todos os demais `.spec.js` de navegador do Playwright e um adaptador de UI/cliente consumindo `setLang` ou `simulate` no frontend.
+
+### Retomada
+
+- **Último passo concluído.** Commit local `80d370b` (`M01–M04`, `R03`/`R06` e Playwright E2E) e entrega validada de `M05–M08` + `R05`/`R07`/`R08` (`369/369` `npm.cmd test`, `38/38` FAQ, `235/235` `reserva-sol`, `21/21` isolados, `75/75` piloto, `3/3` Playwright E2E, `0` divergências no [contrato 0.1.0](CONTRATO_TESTES.md)).
+- **Operações pendentes.** Revisão e commit local desta etapa ([server/i18n.js](server/i18n.js), [server/simulate.js](server/simulate.js), [server/random.js](server/random.js), [server/resources.js](server/resources.js), [server/abilities.js](server/abilities.js), [server/monsters.js](server/monsters.js), [server/monster-events.js](server/monster-events.js), [server/engine.js](server/engine.js), [server/history.js](server/history.js), [server/replay.js](server/replay.js), [server/store.js](server/store.js), [server/session.js](server/session.js), [tests/contrato-m05-m08.test.js](tests/contrato-m05-m08.test.js) e a entrada de [PROGRESS.md](PROGRESS.md), preservando o lote 7 paralelo separado).
+- **Próximo passo seguro.** Consolidar esta etapa num commit local (mantendo o lote 7 separado) e então decidir entre: (1) atualizar o status documental da matriz em [ACEITACAO.md](revisao/contrato/ACEITACAO.md) refletindo as evidências conquistadas e rodar regressão ampliada de navegador (`npm.cmd run e2e` excluindo `Nathaniel|Bob` em porta/banco isolados), ou (2) avançar para a validação no Tabletop Simulator físico / integração do protocolo de bot leitor ou desktop Tauri.
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; não editar arquivos gerados em `private/biblioteca/` à mão; preservar o trabalho paralelo do lote 7 de efeitos fora dos commits do motor/contrato; não executar `git push` sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço médio para consolidação/documentação e regressão Playwright ampliada; esforço alto para nova frente arquitetural (TTS real, bot leitor ou Tauri).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

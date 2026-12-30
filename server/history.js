@@ -24,6 +24,7 @@ export function undo(g,i,m,check,isHost=i===0){
  const restored=structuredClone(step.before)
  restored.history=g.history.slice(0,-1);restored.chat=g.chat;restored.elapsed=g.elapsed||0
  restored.commandReceipts=g.commandReceipts||[]
+ if(g.manualExceptions?.length){restored.manualExceptions=g.manualExceptions;restored.trainingExcluded=true}
  restored.revision=g.revision+1
  restored.lastAction={code:'undo',i,revision:restored.revision}
  if(restored.question)restored.question.nonce=randomUUID()

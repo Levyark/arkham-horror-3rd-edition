@@ -1,7 +1,7 @@
 import {tick} from './history.js'
 import {DatabaseSync} from 'node:sqlite'
 import {createHash,randomBytes} from 'node:crypto'
-import {join,lobby,check,migrate} from './engine.js'
+import {join,lobby,check,migrate,CONTRACT_VERSION,CONTENT_VERSION,OFFICIAL_PROFILE} from './engine.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
 export function store(path){
  const db=new DatabaseSync(path)
@@ -14,14 +14,19 @@ export function store(path){
   tick(room,game,!!room.clients?.size)
   write.run(game.code,JSON.stringify({game,keys:room.keys}),Date.now());room.game=game
  }
- function enter({a,code,name,token,scenario}){
+ function enter({a,code,name,token,scenario,profileId,contractVersion,contentVersion,variantDefs,allowManualExceptions,requireExceptionReason,manualExceptionPolicy}){
   let room,seat
   if(a==='create'){
-   do{code=randomBytes(5).toString('hex').toUpperCase()}while(find.get(code));room={game:lobby(code,scenario),keys:[]}
+   do{code=randomBytes(5).toString('hex').toUpperCase()}while(find.get(code));room={game:lobby(code,scenario,{profileId,variantDefs,allowManualExceptions,requireExceptionReason,manualExceptionPolicy}),keys:[]}
   }else{
    check(typeof code==='string'&&/^[A-F0-9]{10}$/.test(code),'Código inválido');const data=find.get(code)?.data;check(data,'Sala não encontrada');room=active.get(code)||JSON.parse(data)
   }
   migrate(room.game)
+  if(a!=='create'){
+   if(profileId!=null)check(profileId===(room.game.profileId||OFFICIAL_PROFILE),'Perfil da partida divergente.','profile_mismatch')
+   if(contractVersion!=null)check(contractVersion===(room.game.contractVersion||CONTRACT_VERSION),'Versão do contrato incompatível.','version_mismatch')
+   if(contentVersion!=null)check(contentVersion===(room.game.contentVersion||CONTENT_VERSION),'Versão de conteúdo incompatível.','content_version_mismatch')
+  }
   if(a==='resume'){
    check(typeof token==='string');seat=room.keys.indexOf(digest(token));check(seat!==-1,'Identificação local inválida')
   }else{

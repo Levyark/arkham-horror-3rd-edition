@@ -8,7 +8,7 @@ import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
 import {condition,emit,expire,eventQueue,stamp} from './effects.js'
-import {inventory} from './resources.js'
+import {inventory,validateVariantDef} from './resources.js'
 import {abilities} from './abilities.js'
 import {decisions} from './decisions.js'
 import {creatures as createCreatures} from './monsters.js'
@@ -21,6 +21,7 @@ import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf
 import {SCENARIO_SPECS,EPIC_TTS,hiddenPathCorner} from './scenarios-data.js'
 import {createHash} from 'node:crypto'
 import {canonicalDigest} from './canonical.js'
+import {localizeView} from './i18n.js'
 import {randomInt,pieceID as id} from './random.js'
 import {readFileSync,existsSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(resourcePath(`private/${name}.json`),'utf8'))
@@ -83,8 +84,43 @@ const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.c
 // Antes da correção do importador, o banco guardava a chave física da
 // outra carta para #2 e #3. Preservamos a posição, o id e o lado em jogo.
 export const saveSchema=2
+export const CONTRACT_VERSION='0.1.0'
+export const OFFICIAL_PROFILE='official'
+export const CONTENT_VERSION=(()=>{
+ const mf=resourcePath('private/biblioteca/manifesto.json')
+ if(existsSync(mf))return 'ahb3-lib-'+createHash('sha256').update(readFileSync(mf,'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,12)
+ return 'ahb3-base-schema-'+saveSchema
+})()
+export const isValidProfile=id=>id===OFFICIAL_PROFILE||(typeof id==='string'&&/^variant:[a-z0-9][a-z0-9._-]{0,48}$/i.test(id))
+export function defineVariantAsset(g,def){
+ check(g?.profileId?.startsWith('variant:'),'Cartas variantes exigem uma partida com perfil variante.','profile_mismatch')
+ const clean=validateVariantDef(def,check)
+ const next=structuredClone(g)
+ next.variantDefs={...(next.variantDefs||{}),[clean.name]:clean}
+ return next
+}
 export function migrate(g){
- check(g.schema==null||Number.isInteger(g.schema)&&g.schema>=0&&g.schema<=saveSchema,'Versão de partida incompatível. O arquivo foi preservado.')
+ check(g&&typeof g==='object','Arquivo de partida incompatível. O arquivo foi preservado.','incompatible_save')
+ check(g.schema==null||Number.isInteger(g.schema)&&g.schema>=0&&g.schema<=saveSchema,'Versão de partida incompatível. O arquivo foi preservado.','incompatible_save')
+ check(g.contractVersion==null||g.contractVersion===CONTRACT_VERSION,'Versão do contrato incompatível. O arquivo foi preservado.','version_mismatch')
+ check(g.contentVersion==null||g.contentVersion===CONTENT_VERSION,'Versão de conteúdo incompatível. O arquivo foi preservado.','content_version_mismatch')
+ check(g.profileId==null||isValidProfile(g.profileId),'Perfil de partida incompatível. O arquivo foi preservado.','profile_mismatch')
+ check(g.scenario==null||Object.hasOwn(SCENARIO_SPECS,g.scenario),'Cenário não suportado neste motor. O arquivo foi preservado.','unsupported_rule')
+ if(g.variantDefs!=null){
+  check(g.profileId?.startsWith('variant:')&&typeof g.variantDefs==='object'&&!Array.isArray(g.variantDefs),'Definições variantes incompatíveis com o perfil da partida.','profile_mismatch')
+  for(const def of Object.values(g.variantDefs))validateVariantDef(def,check)
+ }
+ if(g.status==='game'){
+  for(const p of g.players||[]){
+   check(Object.hasOwn(people,p.hero),'Investigador desconhecido no arquivo salvo: '+p.hero,'unsupported_component')
+   for(const asset of p.assets||[]){
+    check(kit.definition(asset,g),'Componente desconhecido no arquivo salvo: '+asset,'unsupported_component')
+   }
+  }
+  for(const c of g.table||[]){
+   check(c.key&&Object.hasOwn(cards,c.key),'Carta desconhecida no arquivo salvo: '+c.key,'unsupported_component')
+  }
+ }
  if(g.schema===saveSchema)return g
  if(g.table){
   const [two,three]=['2','3'].map(n=>decks.arquivo.find(k=>cards[k].name===n))
@@ -110,9 +146,22 @@ export function findReceipt(g,i,m){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const stats=['Vida','Sanidade','Dinheiro','Espólios','Pistas','Atraso']
-export function lobby(code,scenario=DEFAULT_SCENARIO){
- const scen=Object.hasOwn(SCENARIO_SPECS,scenario)?scenario:DEFAULT_SCENARIO
- return {schema:saveSchema,code,scenario:scen,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}
+export function lobby(code,scenario=DEFAULT_SCENARIO,opts={}){
+ const scen=scenario==null?DEFAULT_SCENARIO:scenario
+ check(Object.hasOwn(SCENARIO_SPECS,scen),'Cenário não suportado neste motor.','unsupported_rule')
+ const profileId=opts?.profileId??OFFICIAL_PROFILE
+ check(isValidProfile(profileId),'Perfil de regras não suportado: '+profileId,'profile_mismatch')
+ let variantDefs
+ if(opts?.variantDefs!=null){
+  check(profileId.startsWith('variant:'),'Cartas variantes exigem um perfil variante explícito.','profile_mismatch')
+  check(typeof opts.variantDefs==='object'&&!Array.isArray(opts.variantDefs),'Definições variantes inválidas.','unsupported_rule')
+  variantDefs={}
+  for(const def of Object.values(opts.variantDefs)){
+   const clean=validateVariantDef(def,check)
+   variantDefs[clean.name]=clean
+  }
+ }
+ return {schema:saveSchema,contractVersion:CONTRACT_VERSION,contentVersion:CONTENT_VERSION,profileId,...(opts?.allowManualExceptions===false?{allowManualExceptions:false}:{}),...(opts?.requireExceptionReason===true?{requireExceptionReason:true}:{}),...(opts?.manualExceptionPolicy?{manualExceptionPolicy:opts.manualExceptionPolicy}:{}),...(variantDefs?{variantDefs}:{}),code,scenario:scen,status:'lobby',players:[],log:[],chat:[],auto:true,leader:0,turn:0,phase:0,round:1,revision:0}
 }
 export function join(g,name){
  check(g.status==='lobby'&&g.players.length<6,'Partida iniciada ou sala cheia')
@@ -521,7 +570,7 @@ function useCard(g,i,m){
   else if(g.auto&&d==='eventos'&&c.encounter)mix(g,c.key)
   else g.discards[d].push(c.key)
  }
- else check(false)
+ else check(false,'Operação de carta não suportada.','unsupported_rule')
  if(c.stored)g.piles.itens.push(...c.stored)
  if(c.encounter&&g.roll?.i===i&&!g.test&&g.liveRoll){powers.finishRoll(g,i);g.liveRoll=null}
  if(c.observed&&c.owner===i)emit(g,i,'observed')
@@ -531,7 +580,7 @@ function adjust(x,n){check([1,-1].includes(n));return Math.min(999,Math.max(0,x+
 const actionList=['Mover','Coletar recursos','Concentrar','Defender','Atacar','Evadir','Analisar','Trocar','Componente']
 // As exceções são por comando e por revisão. Nunca dispensam controle do assento,
 // validação do alvo, propriedade de cartas ou decisões em curso.
-function review(g,i,m){
+function review(g,i,m,opts={}){
  if(!g.auto||g.status!=='game')return
  const q=g.question,t=g.steps?.[0]
  const special=m.a==='answer'&&q?.destinations&&q.seat===i&&m.nonce===q.nonce&&t?.type==='pickMove'
@@ -604,17 +653,29 @@ function review(g,i,m){
  }
  if(m.a==='action'&&issues.length&&['Atacar','Evadir','Trocar','Concentrar'].includes(name))issues.push('A ação será registrada. Resolva os efeitos sem alvo pela mesa.')
  if(!issues.length&&!move?.cost)return
+ const isBot=!!(opts?.isBot||opts?.role==='bot')
+ const isHost=isBot?false:(opts?.isHost??(i===0))
+ if(issues.length&&isBot)check(false,'Um bot não pode autorizar exceções manuais de regra.','not_authorized')
  const cost=move?Math.min(move.cost,funds(p)):0
- if(m.confirmRule!==true||m.expected!==g.revision){
+ const expected=m.expected??m.expectedRevision
+ if(m.confirmRule!==true||expected!==g.revision){
   const e=Error(issues.join(' ')||'Confirme o pagamento do movimento.')
   e.review={issues,cost,name,spot:special?m.value:m.spot,path:move?.path,revision:g.revision}
   throw e
  }
- if(issues.length)g.house=issues.join(' ')
+ if(issues.length){
+  check(g.allowManualExceptions!==false,'Este perfil não permite exceções manuais de regra.','not_authorized')
+  if(g.manualExceptionPolicy==='hostOnly')check(isHost,'Apenas o anfitrião pode autorizar exceções manuais nesta mesa.','not_authorized')
+  if(m.reason!==undefined)check(typeof m.reason==='string'&&m.reason.trim().length>0&&m.reason.trim().length<=300,'Informe um motivo válido para a exceção manual.','invalid_reason')
+  if(g.requireExceptionReason===true&&m.reason===undefined)check(false,'Informe o motivo para registrar a exceção manual.','missing_reason')
+  const explicitReason=typeof m.reason==='string'&&m.reason.trim()?m.reason.trim():null
+  g.house=issues.join(' ')
+  g._manualException={name:name||m.a,issues:[...issues],reason:explicitReason||issues.join(' '),reasonSource:explicitReason?'explicit':'review',command:m.a}
+ }
 }
 function act(g,i,m,opts={}){
- review(g,i,m)
- const isHost=opts?.isHost??(i===0),mySeats=opts?.mySeats||[i]
+ review(g,i,m,opts)
+ const isBot=!!(opts?.isBot||opts?.role==='bot'),isHost=isBot?false:(opts?.isHost??(i===0)),mySeats=isBot?[i]:(opts?.mySeats||[i])
  const p=g.players[i],host=isHost,h=people[p.hero],a=m.a,target=m.player??i,q=g.players[target]
  const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(g.house||host||g.turn===i||!g.auto,'Aguarde a sua vez')
  if(a==='save')return 'Salvou a partida'
@@ -934,7 +995,7 @@ function act(g,i,m,opts={}){
  case 'myth':turn();check(!g.auto||g.turn===i,'Aguarde seu turno do Mito.');return mythos(g,i)
  case 'event':turn();check(['clue','burst','doom'].includes(m.kind));return event(g,m.kind)
  case 'notes':check(typeof m.text==='string');g.notes=m.text.slice(0,3000);return 'Atualizou o diário'
- default:check(false)
+ default:check(false,'Operação não suportada.','unsupported_rule')
  }
 }
 function defeat(g,i,retired=false,devoured=false){
@@ -972,11 +1033,22 @@ export function preview(g,i,command){
 }
 export function apply(g,i,m,opts={}){
  check(g.players[i]&&!Object.hasOwn(m,'internalCarry'))
+ if(m.profileId!=null)check(m.profileId===(g.profileId||OFFICIAL_PROFILE),'Perfil da partida divergente.','profile_mismatch')
+ if(m.contractVersion!=null)check(m.contractVersion===(g.contractVersion||CONTRACT_VERSION),'Versão do contrato incompatível.','version_mismatch')
+ if(m.contentVersion!=null)check(m.contentVersion===(g.contentVersion||CONTENT_VERSION),'Versão de conteúdo incompatível.','content_version_mismatch')
+ const isBot=!!(opts?.isBot||opts?.role==='bot')
+ if(isBot){
+  const botBlocked=['undo','mode','finish','leader','turn','addMyth','reserve','retrieve','fetch','shuffle','recover','token','remove','rotate','move']
+  check(!botBlocked.includes(m.a),'Um bot não pode alterar controles administrativos ou corrigir a mesa.','not_authorized')
+  check(!(m.a==='resolve'&&m.manual),'Um bot não pode encerrar testes manualmente.','not_authorized')
+  check(!(m.player!=null&&m.player!==i&&['stat','injury','condition','focus','clear','replace','hero','counter'].includes(m.a)),'Um bot não pode decidir ou ajustar outro assento.','not_authorized')
+  check(!(m.confirmRule===true&&!(m.a==='guided'&&m.name==='Mover')),'Um bot não pode autorizar exceções manuais de regra.','not_authorized')
+ }
  const cached=findReceipt(g,i,m)
  if(cached)return g
  const expected=m.expected??m.expectedRevision
  if(expected!=null)check(g.revision===expected,'A mesa mudou. Confira a prévia novamente.','stale_revision')
- const isHost=opts?.isHost??(i===0)
+ const isHost=isBot?false:(opts?.isHost??(i===0))
  if(m.a==='undo'){
   const restored=undo(g,i,m,check,isHost)
   if(m.commandId!=null){
@@ -1000,7 +1072,15 @@ export function apply(g,i,m,opts={}){
    g.roll?.i===loan.to&&g.liveRoll?.selected.includes(id)&&next.liveRoll!==undefined&&(!next.liveRoll||next.roll?.i!==loan.to))loan.used=true
  }
  if(g.astral&&next.astral&&next.players[g.astral.i].used.length>g.players[g.astral.i].used.length)next.astral.acted=true
- if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
+ if(next._manualException){
+  const ex=next._manualException;delete next._manualException
+  next.manualExceptions=[...(next.manualExceptions||[]),{revision:next.revision+1,seat:i,actor:next.players[i].name,actorType:'human',command:ex.command,name:ex.name,issues:ex.issues,reason:ex.reason,reasonSource:ex.reasonSource,trainingExcluded:true}]
+  next.trainingExcluded=true
+  if(next.house){
+   text='Regra da mesa · '+text+(ex.reasonSource==='explicit'?' · Motivo: '+ex.reason:'')+' · '+next.house
+   delete next.house
+  }
+ }else if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
  if(!next.test&&g.table&&next.auto){
   if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.name)
@@ -1109,8 +1189,13 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i,opts={}){
- const {history,story:encounter,receipts,commandReceipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,...visible}=g
- if(!piles)return visible
+ const {history,story:encounter,receipts,commandReceipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,_manualException,...visible}=g
+ visible.contractVersion=g.contractVersion||CONTRACT_VERSION
+ visible.contentVersion=g.contentVersion||CONTENT_VERSION
+ visible.profileId=g.profileId||OFFICIAL_PROFILE
+ visible.trainingExcluded=Boolean(g.trainingExcluded||g.manualExceptions?.length)
+ visible.manualExceptions=(g.manualExceptions||[]).map(e=>({...e}))
+ if(!piles)return opts?.lang?localizeView(visible,opts.lang):visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null
  visible.walk=walk(g,i)
@@ -1203,15 +1288,85 @@ export function view(g,i,opts={}){
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot,g)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,usedPhase,tradeLockedRound,...c})=>{
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,usedPhase,tradeLockedRound,publicConcealed,...c})=>{
+  if(publicConcealed)return {...c,name:publicConcealed.name,deck:publicConcealed.deck,monster:{...publicConcealed.monster}}
   const card=cards[key],monster=!c.converted&&(c.conditionMonster||card.deck==='monstros'||card.epic)?creatures.info(g,{key,...c}):undefined
   if(monster?.keywords?.includes('enorme'))monster.engagedHere=creatures.engaged(g,i).some(x=>x.id===c.id)
   const hidden=monster?.concealed&&g.auto
-  return {...c,price:c.zone==='Vitrine'?kit.definition(key)?.price+surcharge(g,i):undefined,
+  return {...c,price:c.zone==='Vitrine'?kit.definition(key,g)?.price+surcharge(g,i):undefined,
    name:hidden?card.backName:c.name||card.name,deck:c.conditionMonster?'monstros':card.deck,nb:card.nb,band:bandFor(card.tts,c.encounterTerror??c.encounterDoom),
    monster:hidden?{concealed:true,speed:monster.speed,elusive:monster.elusive,spawn:monster.spawn}:monster}
  })
- return visible
+ return opts?.lang?localizeView(visible,opts.lang):visible
+}
+export function project(g,i,opts={}){
+ return localizeView(view(g,i,{...opts,lang:undefined}),opts?.lang)
+}
+export function blindGameForSeat(g,seat){
+ check(g?.players?.[seat],'Assento inválido para simulação.')
+ const blindState=g.scenarioState?structuredClone(g.scenarioState):{}
+ for(const k of ['obannion','sheldon','setAsideLinks','underworldEvents','investigationDeck','declan']){
+  if(Array.isArray(blindState[k]))blindState[k]=Array(blindState[k].length).fill('__hidden__')
+ }
+ if(blindState.rlyehEvents&&typeof blindState.rlyehEvents==='object'){
+  for(const [k,list] of Object.entries(blindState.rlyehEvents))if(Array.isArray(list))blindState.rlyehEvents[k]=Array(list.length).fill('__hidden__')
+ }
+ const clone={
+  schema:g.schema,
+  contractVersion:g.contractVersion||CONTRACT_VERSION,
+  contentVersion:g.contentVersion||CONTENT_VERSION,
+  profileId:g.profileId||OFFICIAL_PROFILE,
+  ...(g.variantDefs?{variantDefs:structuredClone(g.variantDefs)}:{}),
+  ...(g.allowManualExceptions===false?{allowManualExceptions:false}:{}),
+  code:g.code,scenario:g.scenario,status:g.status,auto:g.auto,
+  leader:g.leader,turn:g.turn,phase:g.phase,round:g.round,revision:g.revision,
+  expanded:g.expanded,initialCount:g.initialCount,monsterRound:g.monsterRound,
+  turnId:g.turnId,epicenter:g.epicenter,ritualSpot:g.ritualSpot,
+  futureClues:g.futureClues,scenarioMarkers:g.scenarioMarkers,
+  lastMyth:g.lastMyth,lastMythName:g.lastMythName,mythDetail:g.mythDetail,
+  burst:g.burst?structuredClone(g.burst):undefined,
+  ending:g.ending,notes:'',chat:[],log:[],
+  done:structuredClone(g.done||[]),
+  retired:structuredClone(g.retired||[]),
+  track:structuredClone(g.track||{Perdição:0,Pistas:0,Terror:0}),
+  rumor:g.rumor?structuredClone(g.rumor):null,
+  test:g.test?structuredClone(g.test):null,
+  roll:g.roll?structuredClone(g.roll):null,
+  liveRoll:g.liveRoll&&g.roll?.i===seat?structuredClone(g.liveRoll):null,
+  question:g.question?(g.question.seat===seat?structuredClone(g.question):{seat:g.question.seat,type:'waiting'}):null,
+  story:g.story&&g.story.i===seat?structuredClone(g.story):null,
+  bonusAction:g.bonusAction?structuredClone(g.bonusAction):null,
+  astral:g.astral?structuredClone(g.astral):null,
+  triggers:g.triggers?.[seat]?{[seat]:structuredClone(g.triggers[seat])}:{},
+  loans:(g.loans||[]).filter(l=>l.to===seat||l.from===seat).map(l=>structuredClone(l)),
+  scenarioState:blindState,
+  terrorAttached:Object.fromEntries(Object.entries(g.terrorAttached||{}).map(([k,v])=>[k,Array(v.length).fill('__hidden__')])),
+  tokens:(g.tokens||[]).map(({secret,...t})=>structuredClone(t)),
+  players:(g.players||[]).map((p,j)=>{
+   if(j===seat)return structuredClone(p)
+   const {gear,usage,...pub}=p
+   return structuredClone({...pub,gear:{},usage:{}})
+  }),
+  piles:g.piles?Object.fromEntries(Object.entries(g.piles).map(([d,list])=>[d,d==='especiais'?[...list]:Array(list.length).fill('__hidden__')])):undefined,
+  discards:g.discards?Object.fromEntries(Object.entries(g.discards).map(([d,list])=>[d,d==='eventos'&&list.length?[...Array(list.length-1).fill('__hidden__'),list.at(-1)]:Array(list.length).fill('__hidden__')])):undefined,
+  bag:Array(g.bag?.length||0).fill(-1),
+  drawn:[],
+  table:(g.table||[]).filter(c=>c.owner==null||c.owner===seat).map(c=>{
+   const card=cards[c.key]
+   const isConcealed=!c.converted&&(c.conditionMonster||card?.deck==='monstros'||card?.epic)&&card?.hidden&&c.engaged==null&&!c.exhausted&&g.auto
+   if(isConcealed){
+    const info=creatures.info(g,c)
+    const {key,stored,roundUsed,usedPhase,tradeLockedRound,...pub}=c
+    return structuredClone({...pub,key:'__concealed__',publicConcealed:{name:card.backName,deck:'monstros',monster:{concealed:true,speed:info.speed,elusive:info.elusive,spawn:info.spawn}}})
+   }
+   const copy=structuredClone(c)
+   if(copy.stored)copy.stored=Array(copy.stored.length).fill('__hidden__')
+   return copy
+  }),
+ }
+ if(g.test?.i===seat&&g.suspended)clone.suspended=structuredClone(g.suspended)
+ if(g.steps?.length&&g.question?.seat===seat)clone.steps=structuredClone(g.steps)
+ return clone
 }
 export function image(g,i,msg){
  if(g.story?.i===i&&typeof msg.id==='string'&&msg.id.startsWith('spell:')){

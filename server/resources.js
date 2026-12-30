@@ -23,6 +23,54 @@ const capacity={
 }
 const allies=['Daniel Chesterfield','Lita Chantler','Cão de Rua','Ezra Graves','Gato de Rua','Cão de Caça','Gato Preto','Dayana Esperence']
 const talents=['Benção Sombria','Coveiro','Artista','Policial de Arkham','Membro do Clube Clover','Olhar de Innsmouth','Atendente na Lanchonete','Estivador','Acesso aos Livros Raros','Bico como Repórter']
+export const SUPPORTED_VARIANT_TYPES=new Set(['Item','Feitiço','Aliado','Talento','Condição'])
+export const SUPPORTED_VARIANT_WHEN=new Set(['dice','action','attack','evade','turn','before','harm','shop','replacement','collect','clue','cast','horror','analysed','kill','human','moved','focusSpent','opening','interrupt','combat','assist','reckoning'])
+export const SUPPORTED_VARIANT_DURING=new Set(['Atacar','Evadir','Analisar','Defender','Feitiço'])
+export const SUPPORTED_VARIANT_OPS=new Set([
+ 'plus','one','many','all','localDoom','district','doomPlus','districtPlus','pay','team','cat','blast','rain','shirt','extraDie','reckless','carson','nearby','watcher','dream','mateo','portrait','voice','pact','isabelle','grit','smoke',
+ 'life','mind','delphinia','serum','ezra','bag','job','whisky','club','repeat','amulet','flee','net','camera','ward','cuffs','focus','restore','analyse','statue','car','research','prepared',
+ 'bind','wither','assist','gold','boost','travel','shield','holdDarkness','portal','heal','mist','storm','ruin','banish','scry','hunt','lure','courage','beast','flash','enchant','liturgy','astral','tempest','summon'
+])
+export function validateVariantDef(def,check){
+ const assertValid=(ok,msg)=>{
+  if(check)return check(ok,msg,'unsupported_rule')
+  if(!ok){const e=new Error(msg);e.reasonCode='unsupported_rule';throw e}
+ }
+ assertValid(def&&typeof def==='object'&&!Array.isArray(def),'Definição variante inválida.')
+ assertValid(typeof def.name==='string'&&def.name.trim().length>0&&def.name.length<=80,'Nome da carta variante inválido.')
+ assertValid(SUPPORTED_VARIANT_TYPES.has(def.type),'Tipo de carta variante não suportado: '+def.type)
+ assertValid(def.hands==null||(Number.isInteger(def.hands)&&def.hands>=0&&def.hands<=2),'Mãos inválidas na carta variante.')
+ assertValid(def.hp==null||(Number.isInteger(def.hp)&&def.hp>=0&&def.hp<=20),'Vida inválida na carta variante.')
+ assertValid(def.san==null||(Number.isInteger(def.san)&&def.san>=0&&def.san<=20),'Sanidade inválida na carta variante.')
+ assertValid(def.cost==null||(Number.isInteger(def.cost)&&def.cost>=0&&def.cost<=10),'Custo inválido na carta variante.')
+ assertValid(def.bonus==null||(Number.isInteger(def.bonus)&&def.bonus>=-10&&def.bonus<=10)||['clues','human','knife','water','loot'].includes(def.bonus),'Bônus não suportado na carta variante.')
+ if(def.during!=null){
+  assertValid(typeof def.during==='string'&&def.during.split('|').every(d=>SUPPORTED_VARIANT_DURING.has(d)),'Contexto não suportado na carta variante: '+def.during)
+ }
+ assertValid(def.when==null||SUPPORTED_VARIANT_WHEN.has(def.when),'Janela não suportada na carta variante: '+def.when)
+ assertValid(def.op==null||SUPPORTED_VARIANT_OPS.has(def.op),'Operação não suportada na carta variante: '+def.op)
+ assertValid(def.period==null||['turn','round','phase'].includes(def.period),'Período não suportado na carta variante.')
+ const clean={
+  name:def.name.trim(),
+  type:def.type,
+  hp:def.hp||0,
+  san:def.san||0,
+  hands:def.hands||0,
+  hint:typeof def.hint==='string'?def.hint.slice(0,300):'',
+  variant:true,
+ }
+ if(def.definitionId!=null)clean.definitionId=String(def.definitionId)
+ if(def.bonus!==undefined)clean.bonus=def.bonus
+ if(def.during!=null)clean.during=def.during
+ if(def.when!=null)clean.when=def.when
+ if(def.op!=null)clean.op=def.op
+ if(def.cost!=null)clean.cost=def.cost
+ if(def.once!==undefined)clean.once=!!def.once
+ if(def.period!=null)clean.period=def.period
+ if(def.weapon!==undefined)clean.weapon=!!def.weapon
+ if(def.labels&&typeof def.labels==='object')clean.labels={...def.labels}
+ return clean
+}
 const dice=(names,op,hint,extra={})=>rule(names,hint,{op,when:'dice',once:true,...extra})
 rule('Arpão','Ataque com +3 de Força. Antes de atacar, pode puxar um monstro adjacente.',{hands:1,bonus:3,during:'Atacar'})
 rule('Luvas de Boxe','Cada 2 causa 1 dano, cada 4 rende $1 e cada 6 causa 2 danos.',{hands:2,bonus:2,during:'Atacar'})
@@ -215,6 +263,10 @@ export function inventory(catalog,cards,decks){
   }
   entries.set(key,{tts:cards[key].tts,type,hp,san:name==='A Lua'?3:san,hands:0,...rules.get(name),price:deck==='itens'?prices[index]:null,curiosity:deck==='itens'&&curiosity.includes(index),common:deck==='itens'&&common.includes(index)})
  }
+ function variantDef(g,key){
+  if(!g?.profileId?.startsWith('variant:')||!g.variantDefs||!Object.hasOwn(g.variantDefs,key))return null
+  return g.variantDefs[key]
+ }
  function list(g,i,includeLoans=true){
   const p=g.players[i]
   const result=[]
@@ -223,8 +275,8 @@ export function inventory(catalog,cards,decks){
    const locked=state?.tradeLockedRound===g.round
    result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,tradeLocked:locked,spent:locked||(def.period?state?.periodUsed===stamp(g,def.period):state?.roundUsed===g.round)})
   }
-  for(const name of p.assets||[])add('base:'+name,name,entries.get(name),p.gear?.[name])
-  for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key].name,entries.get(c.key),c)
+  for(const name of p.assets||[])add('base:'+name,name,entries.get(name)||variantDef(g,name),p.gear?.[name])
+  for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key]?.name||variantDef(g,c.key)?.name||c.name,entries.get(c.key)||variantDef(g,c.key),c)
   if(includeLoans)for(const loan of g.loans||[]){
    if(loan.to!==i||loan.round!==g.round||loan.used||g.players[loan.from]?.defeated||!(sameDistrict(g,i,loan.from)||g.players[loan.from].spot===p.spot))continue
    const own=list(g,loan.from,false)
@@ -308,5 +360,5 @@ export function inventory(catalog,cards,decks){
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
  const sameDistrict=(g,i,j)=>sameNeighborhood(g.players[i].spot,g.players[j].spot,mapOf(g,catalog))
- return {looseEnchantments,shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ return {looseEnchantments,shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:(key,g)=>entries.get(key)||variantDef(g,key)}
 }

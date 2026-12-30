@@ -1,18 +1,25 @@
-import {apply,check,findReceipt,image,join,leaveLobby,preview,view} from './engine.js'
+import {apply,check,findReceipt,image,join,leaveLobby,preview,project,view} from './engine.js'
+import {normalizeLang} from './i18n.js'
+import {botView,simulate} from './simulate.js'
 import {elapsed} from './history.js'
 
 export const protocol=1
 const ownedSeats=(room,keyHash)=>room.keys.flatMap((k,idx)=>k===keyHash?[idx]:[])
+function stateForPeer(room,peer,online,time){
+ const isBot=peer.role==='bot'
+ const mySeats=isBot?[peer.seat]:ownedSeats(room,peer.keyHash)
+ if(!isBot&&!mySeats.includes(peer.seat)&&mySeats.length)peer.seat=mySeats[0]
+ const isHost=isBot?false:mySeats.includes(0)
+ const base=peer.lang?project(room.game,peer.seat,{isHost,lang:peer.lang}):view(room.game,peer.seat,{isHost})
+ return {...base,online,elapsed:time,mySeats,seat:peer.seat,...(isBot?{role:'bot'}:{})}
+}
 // A sala só conhece pares {seat, keyHash, send, previous}. Cada par recebe sua própria vista.
 function broadcast(room,reset=false){
  const onlineKeys=new Set([...room.clients].map(c=>c.keyHash))
  const online=room.keys.flatMap((k,idx)=>onlineKeys.has(k)?[idx]:[])
  const time=elapsed(room)
  for(const peer of room.clients){
-  const mySeats=ownedSeats(room,peer.keyHash)
-  if(!mySeats.includes(peer.seat)&&mySeats.length)peer.seat=mySeats[0]
-  const isHost=mySeats.includes(0)
-  const state={...view(room.game,peer.seat,{isHost}),online,elapsed:time,mySeats,seat:peer.seat}
+  const state=stateForPeer(room,peer,online,time)
   const previous=reset?null:peer.previous
   const patch={}
   for(const [k,v] of Object.entries(state)){
@@ -26,20 +33,36 @@ function broadcast(room,reset=false){
 
 export function openSession(db,send,readPicture){
  let room,closed=false
- const peer={send}
+ const peer={send,role:'human',lang:null}
  function receive(msg){
   if(closed)return
   try{
    check(msg&&typeof msg.a==='string')
    if(!room){
     check(msg.protocol==null||msg.protocol===protocol,'Versão de protocolo incompatível.')
+    if(msg.lang!=null)peer.lang=normalizeLang(msg.lang)
+    peer.role=msg.role==='bot'?'bot':'human'
     const session=db.enter(msg)
     room=session.room
     peer.seat=session.seat
     peer.keyHash=room.keys[session.seat]
     room.clients.add(peer)
-    send({welcome:{code:room.game.code,seat:peer.seat,token:session.token},protocol})
+    send({welcome:{code:room.game.code,seat:peer.seat,token:session.token,role:peer.role,profileId:room.game.profileId,contractVersion:room.game.contractVersion,contentVersion:room.game.contentVersion},protocol})
+   }else if(msg.a==='setLang'){
+    peer.lang=normalizeLang(msg.lang)
+    peer.previous=null
+    const onlineKeys=new Set([...room.clients].map(c=>c.keyHash))
+    const online=room.keys.flatMap((k,idx)=>onlineKeys.has(k)?[idx]:[])
+    const state=stateForPeer(room,peer,online,elapsed(room))
+    peer.send({patch:state,reset:true})
+    peer.previous=state
+    return
+   }else if(msg.a==='simulate'){
+    return send({simulation:simulate(room.game,peer.seat,msg.command,msg.hypotheses,{lang:peer.lang}),revision:room.game.revision,request:msg.request})
+   }else if(msg.a==='botView'){
+    return send({botView:botView(room.game,peer.seat,{lang:peer.lang}),revision:room.game.revision,request:msg.request})
    }else if(msg.a==='switchSeat'){
+    check(peer.role!=='bot','Um bot não pode trocar de assento.','not_authorized')
     const mine=ownedSeats(room,peer.keyHash)
     check(Number.isInteger(msg.seat)&&mine.includes(msg.seat),'Você não controla este investigador.')
     peer.seat=msg.seat
@@ -48,6 +71,7 @@ export function openSession(db,send,readPicture){
     broadcast(room)
     return
    }else if(msg.a==='addSeat'){
+    check(peer.role!=='bot','Um bot não pode adicionar investigadores.','not_authorized')
     const mine=ownedSeats(room,peer.keyHash)
     check(room.game.status==='lobby','Adicione investigadores antes de iniciar a partida.')
     check(mine.length<5,'Cada jogador pode controlar até 5 investigadores.')
@@ -63,6 +87,7 @@ export function openSession(db,send,readPicture){
     broadcast(room,true)
     return
    }else if(msg.a==='removeSeat'){
+    check(peer.role!=='bot','Um bot não pode remover investigadores.','not_authorized')
     const mine=ownedSeats(room,peer.keyHash)
     const target=Number.isInteger(msg.seat)?msg.seat:peer.seat
     check(room.game.status==='lobby','Remova investigadores antes de iniciar a partida.')
@@ -89,21 +114,22 @@ export function openSession(db,send,readPicture){
     try{data=readPicture(file)}catch{}
     return send({picture:msg.id,data,png:file?.endsWith('.png'),side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else{
-    const mine=ownedSeats(room,peer.keyHash)
-    const isHost=mine.includes(0)
+    const isBot=peer.role==='bot'
+    const mine=isBot?[peer.seat]:ownedSeats(room,peer.keyHash)
+    const isHost=isBot?false:mine.includes(0)
     const actor=msg.a==='start'&&room.game.status==='lobby'&&isHost?0:peer.seat
     const cached=findReceipt(room.game,actor,msg)
     if(cached){
      send({receipt:cached})
      return
     }
-    const nextGame=apply(room.game,actor,msg,{isHost,mySeats:mine})
+    const nextGame=apply(room.game,actor,msg,{isHost,isBot,mySeats:mine})
     db.save(room,nextGame)
     if(msg.commandId!=null){
      const rec=nextGame.commandReceipts?.at(-1)
      send({receipt:{commandId:msg.commandId,revision:nextGame.revision,text:rec?.text||'',seat:actor,replayed:false}})
     }
-    if(nextGame.status==='game'){
+    if(nextGame.status==='game'&&!isBot){
      const qSeat=nextGame.question?.seat
      const switchTarget=(['next','yieldTurn','turn','answerTurnRequest'].includes(msg.a)&&nextGame.turn!==peer.seat&&mine.includes(nextGame.turn))
       ?nextGame.turn
