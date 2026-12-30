@@ -1,9 +1,32 @@
 node_modules/
 .npm-cache/
-private/
+# Dos dados privados, só entram os que não se refazem e os compilados pequenos.
+private/*
+!private/catalog.json
+!private/erratas.json
+!private/game.json
+!private/inventory.json
+!private/manchetes.json
+!private/rules.json
+!private/biblioteca/
+private/biblioteca/*
+!private/biblioteca/*.json
+!private/biblioteca/tabletop.lua
+!private/biblioteca/dados.js
+!private/biblioteca/index.html
 artifacts/
 *.sqlite*
+!private/biblioteca/arkham.sqlite
 __pycache__/
 .env
 probe.py
 check.jpg
+# Provas das auditorias visuais e fontes de som. Ficam só neste computador.
+.playwright-mcp/
+arkham_cerebro_completo.zip
+Sound-*/
+Espiritos-*/
+experimental/visual-lab/auditoria-*/**/*.png
+experimental/visual-lab/auditoria-*/**/*.webm
+experimental/visual-lab/auditoria-*/**/*.zip
+experimental/visual-lab/auditoria-*/**/*.log

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Arkham · Biblioteca de estudo</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark;--paper:#f3e9cd;--gold:#e1bc73;--muted:#b2c5bc;--line:#344a46;--panel:#132823;--green:#90c8b2}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#0c1c1a;color:var(--paper);font:15px/1.5 "Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:#0f211e;padding:7px 11px;min-width:0}
+button,select{cursor:pointer}button:hover{background:#29443c;border-color:#849e8d}
+button[aria-pressed=true]{color:#192821;background:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+header,.row,nav,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:#0b1917;border-bottom:1px solid #755f3c;padding:14px 24px;gap:24px}
+header h1{font:normal 25px Georgia,serif;letter-spacing:.4px}
+header small{margin-left:auto;color:var(--gold)}
+.emblem{color:var(--gold);padding-right:9px}
+nav button,.tabs button{padding:5px 14px}
+main{display:grid;min-height:0;grid-template-columns:clamp(270px,23vw,366px) minmax(0,1fr)}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+#filters{padding:16px;display:grid;gap:9px;border-bottom:1px solid var(--line)}
+input,select{width:100%}input::placeholder{color:var(--muted)}
+#selects{display:grid;gap:6px;min-width:0}#selects select{max-width:100%}
+.setup{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.setup button{color:var(--green);background:var(--panel)}
+.setup button:hover{color:var(--paper);background:#29443c}
+@media(max-width:720px){#stage{grid-column:1/-1}}
+#count,small{font-size:13px;color:var(--muted)}
+#results{min-height:0;overflow:auto;scrollbar-color:#547064 transparent}
+.entry{display:block;width:100%;border:0;text-align:left;border-bottom:1px solid #263b36;border-radius:0;background:transparent;padding:11px 16px}
+.entry strong{display:block;font:normal 17px/1.25 Georgia,serif;margin-bottom:4px}
+.entry[aria-current=true]{box-shadow:inset 3px 0 var(--gold);background:#29443c;color:#f7d69a}
+article{overflow:auto;min-width:0;scrollbar-color:#547064 transparent}
+#detail{max-width:1500px;margin:auto;padding:clamp(18px,2.4vw,42px)}
+.eyebrow{font:600 12px/1.45 "Segoe UI",sans-serif;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;display:block}
+h2{font:normal clamp(25px,2.7vw,39px)/1.15 Georgia,serif;margin:6px 0 10px}
+h3{font:normal 21px/1.25 Georgia,serif;color:var(--gold);margin:20px 0 8px}
+.split{display:grid;grid-template-columns:minmax(260px,40%) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);margin-top:19px}
+.art{position:sticky;top:16px;align-self:start;text-align:center}.art button{display:block;margin:auto;padding:7px;cursor:zoom-in;background:#192724;border:1px solid #857243;box-shadow:0 14px 38px #0006}
+.art img{max-width:100%;max-height:calc(100dvh - 282px);object-fit:contain;display:block}
+.art small{display:block;margin-top:12px}
+.copy{min-width:0}.label,.badge{font-size:13px;color:var(--green);padding:3px 9px;background:#18352e;border:1px solid #34574b;border-radius:4px}
+.badge{color:var(--gold);border-color:#675738;background:#342e20}
+.prose{white-space:pre-wrap;line-height:1.56;font:normal 18px/1.55 Georgia,serif;max-width:77ch;overflow-wrap:anywhere}
+.prose+.prose{margin-top:14px}
+details{border-top:1px solid var(--line);padding:12px 0;margin-top:12px}
+summary{cursor:pointer;color:var(--gold)}summary+*{margin-top:10px}
+.note{padding:12px 14px;background:var(--panel);margin:12px 0;border-left:3px solid var(--green)}
+.warning{border-color:var(--gold);color:#eed3a0}
+.code{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace;color:var(--muted)}
+#zoom{border:1px solid var(--gold);background:#0c1917;max-width:96vw;max-height:96dvh;padding:12px}
+#zoom::backdrop{background:#000c}
+#zoom button{position:sticky;top:0;float:right;margin-left:8px}
+#zoom img{display:block;margin:auto;max-width:100%;max-height:89dvh;cursor:zoom-in}
+#zoom img.full{max-height:none;max-width:none;cursor:zoom-out}
+@media(max-width:1020px){.split{grid-template-columns:1fr}.art{position:static}.art img{max-height:46dvh}header{gap:12px}}
+@media(max-width:720px){body{display:block;height:auto}header{padding:14px}header small{display:none}header h1{font-size:22px}main{display:block}#results{max-height:154px}aside{border-bottom:1px solid var(--line)}article{overflow:visible}#filters{padding:10px 14px;gap:7px}#filters section{display:grid;grid-template-columns:1fr 1.3fr;gap:6px}select{font-size:14px}nav button,.tabs button{padding:5px 10px}.entry{padding:8px 14px}.prose{font-size:17px}}
+</style>
+<header>
+  <h1><span class="emblem">✧</span>Arkham · Biblioteca</h1>
+  <nav><button id="cards">Cartas</button><button id="scenes">Cenários</button><button id="rules">Regras</button></nav>
+  <small>Consulta privada · Contém spoilers</small>
+</header>
+<main>
+<aside>
+ <div id="filters">
+  <input type="search" id="search" placeholder="Nome, texto, # do arquivo ou CardID" aria-label="Buscar">
+  <section id="selects">
+    <select id="kind" aria-label="Tipo"></select><select id="scene" aria-label="Cenário"></select>
+    <select id="stage" aria-label="Filtrar cartas">
+      <option value="">Todas as cartas</option>
+      <option value="pending">OCR a conferir</option>
+      <option value="reviewed">Revisão visual ou errata</option>
+      <option value="guided">Trechos guiados</option>
+      <option value="initial">Eventos da preparação</option>
+      <option value="reserve">Eventos separados</option>
+    </select>
+  </section>
+  <div id="count" role="status"></div>
+ </div>
+ <div id="results" aria-label="Resultados"></div>
+</aside>
+<article><div id="detail"></div></article>
+</main>
+<dialog id="zoom"><button>Fechar</button><img alt="Imagem ampliada"></dialog>
+<script src="dados.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const {cards,scenarios,rules,instances,raw} = biblioteca
+const normalize = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const byName = (a,b) => a.name.localeCompare(b.name,'pt-BR',{numeric:true})
+const names = Object.fromEntries(Object.entries(scenarios).map(([k,v])=>[k,v.name]))
+const archive = {}, copies = {}, entries = Object.values(cards)
+const cardTitle = c => c.number ? '#'+c.number+' · '+c.name : c.name
+const capitalize = s => s[0].toUpperCase()+s.slice(1)
+const scenario = c => names[c.scenario || c.group] || ''
+const sceneList = Object.entries(scenarios).map(([id,s])=>({...s,id})).sort(byName)
+const references = [...rules.glossary.map(g=>({name:g.term,body:g.definition,ref:g.id})),...rules.references.map(v=>({name:v.title,body:v.text,ref:"Carta de referência · "+v.id})),...rules.pages.map(p=>({name:p.name,body:p.text,ref:p.book+' · p. '+p.page}))]
+for(const r of instances)(copies[r.tts]??=[]).push(r)
+for(const c of entries){
+  if(c.number)archive[c.number]=c
+  if(c.event)c.groupKey=scenarios[c.scenario].eventGroups.reserve.includes(c.tts)?'reserve':'initial'
+  c.search=normalize([c.tts,c.name,c.deck,c.kind,scenario(c),...Object.values(c.sides).flatMap(s=>[s.text,...s.hints,s.source]),...c.sections.flatMap(p=>[p.label,...p.skills.map(a=>a.name)]),...(c.notes||[])].join(' '))
+}
+entries.sort((a,b)=>(a.number||999)-(b.number||999)||byName(a,b)||a.tts-b.tts)
+const make = (parent, tag, value, cls) => {
+  const node=document.createElement(tag)
+  if(value!=null)node.textContent=value
+  if(cls)node.className=cls
+  parent.append(node)
+  return node
+}
+function button(parent,name,cb,cls){
+  const b=make(parent,'button',name,cls)
+  b.onclick=cb
+  return b
+}
+function option(parent,label,value){make(parent,'option',label).value=value}
+option($('kind'),'Todos os tipos','')
+for(const t of [...new Set(entries.map(c=>c.kind))].sort((a,b)=>a.localeCompare(b,'pt-BR')))option($('kind'),capitalize(t),t)
+option($('scene'),'Todos os cenários','')
+for(const s of sceneList)option($('scene'),s.name,s.id)
+let mode='cards', current=cards[700100], side='Face', list=[]
+const panel=$('detail')
+function fold(parent,title,open=false){
+  const d=make(parent,'details')
+  make(d,'summary',title)
+  d.open=open
+  return d
+}
+function jump(c){
+  mode='cards'
+  current=c
+  side='Face'
+  $('search').value=''
+  $('kind').value=''
+  $('scene').value=''
+  $('stage').value=''
+  refresh()
+  $('results').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
+}
+function link(parent,num){button(parent,'#'+num+' · '+archive[num].name,()=>jump(archive[num]))}
+function imagePanel(parent,c,record){
+  const box=make(parent,'div',null,'art')
+  const open=button(box,null,()=>{
+    const image=$('zoom').querySelector('img')
+    image.src=img.src
+    image.className=''
+    $('zoom').showModal()
+  })
+  const img=make(open,'img')
+  img.src='faces/'+record.image+'.png'
+  img.alt=cardTitle(c)+' · '+(side==='Face'?'Frente':'Verso')
+  make(box,'small','Clique na carta para ampliar')
+}
+function cardView(c){
+  make(panel,'div',capitalize(c.kind)+'   /   CardID '+c.tts,'eyebrow')
+  make(panel,'h2',cardTitle(c))
+  const toolbar=make(panel,'div',null,'tabs')
+  for(const [k,label] of [['Face','Frente'],['Back','Verso']]){
+    const b=button(toolbar,label,()=>{side=k; render()})
+    b.setAttribute('aria-pressed',side===k)
+  }
+  if(scenario(c))make(toolbar,'small',scenario(c))
+  else if(c.deck)make(toolbar,'small',c.deck)
+  const box=make(panel,'div',null,'split')
+  const record=c.sides[side]
+  imagePanel(box,c,record)
+  const copy=make(box,'div',null,'copy')
+  const badges=make(copy,'div',null,'row')
+  make(badges,'span',record.source==='OCR'?'OCR · conferir imagem':capitalize(record.source),record.source==='OCR'?'badge':'label')
+  if(c.sides.Face.source==='errata'&&side==='Face')make(badges,'small','Imagem do proprietário')
+  if(c.warning)make(copy,'p',c.warning,'note warning')
+  if(c.event){
+    make(badges,'span',c.groupKey==='reserve'?'Separado na preparação':'Baralho inicial','label')
+    make(copy,'p','Perdição do evento · '+c.event.doom.map(([place,n])=>place+' × '+n).join('   /   '),'note')
+    make(copy,'small','Se estiver no topo do descarte, '+(c.event.doom.length===1?'o espaço instável é ':'os espaços instáveis são ')+c.event.doom.map(([place])=>place).join(' e ')+'.')
+  }
+  if(c.warning && c.person && side==='Back'){
+    make(fold(copy,'Comparar com o verso do catálogo'),'p',c.person.faces.find(f=>f.side==='back').text,'prose')
+  }
+  if(side==='Face' && c.ops)make(fold(copy,'Operações do motor'),'div',JSON.stringify(c.ops,null,2),'code')
+  if(side==='Face' && c.sections.length){
+    make(copy,'h3','Trechos da carta')
+    for(const p of c.sections){
+      const details=fold(copy,p.label+' · '+p.mode,p.index===1)
+      if(p.mentionsSanford){
+        const notice=make(details,'div',null,'note')
+        make(notice,'p','Se #27 estiver ativa em Véu do Crepúsculo, interrompa este trecho ao ler o nome de Carl Sanford e resolva o efeito do Serviçal.')
+        link(notice,27)
+      }
+      make(details,'p',p.text,'prose')
+      if(p.skills.length)make(details,'p','Símbolos detectados · '+p.skills.map(x=>x.name).join(', '),'note')
+      if(p.ops)make(fold(details,'Operações do motor'),'div',JSON.stringify(p.ops,null,2),'code')
+      if(p.plan)make(fold(details,'Plano para o Tabletop'),'div',JSON.stringify(p.plan,null,2),'code')
+    }
+  }
+  if(c.notes?.length){
+    make(copy,'h3','Regras da carta')
+    for(const note of c.notes) make(copy,'p',note,'note')
+  }
+  if(c.number===31){
+    make(copy,'h3','Anexos de vizinhança')
+    make(copy,'small','Sorteie uma das cartas que ainda estão separadas. O teste vem depois do encontro.')
+    for(const a of Object.values(archive).filter(a=>a.attachment)){
+      const row=make(copy,'div',null,'row')
+      link(row,a.number)
+      make(row,'span',a.attachment.skill+' '+String(a.attachment.modifier).replace('-','−'),'label')
+    }
+  }
+  const refs=[...new Set(c.citations?.filter(a=>a.side===side).map(a=>a.target))]
+  if(refs.length){
+    make(copy,'h3','Menções neste lado')
+    const line=make(copy,'div',null,'row')
+    refs.forEach(n=>link(line,n))
+  }
+  make(copy,'h3','Transcrição')
+  make(copy,'p',record.text || 'Verso ilustrado, sem texto.','prose')
+  for(const [i,title] of ['Windows OCR','Tesseract'].entries()){
+    make(fold(copy,'Leitura bruta · '+title),'div',raw?.[record.image]?.[i]||'Sem texto detectado','code')
+  }
+  const all=copies[c.tts]
+  const provenance=fold(copy,'Origem no Tabletop · '+all.length+(all.length===1?' ocorrência':' ocorrências'))
+  for (const r of all)make(provenance,'p',r.guid+' · '+r.parents.map(p=>p[1]||p[0]).join(' / ')+'\n'+r.path,'code')
+}
+function sceneView(s){
+  const d=s.setup
+  make(panel,'div','Preparo · '+({anomaly:'Anomalias',terror:'Terror',surge:'Surto'}[s.rule]),'eyebrow')
+  make(panel,'h2',s.name)
+  make(panel,'p','Espaço inicial · '+s.space+'   /   '+d.mythos_total+' fichas no repositório   /   '+d.total_starting_doom+' perdições iniciais','note')
+  const links=make(panel,'div',null,'row')
+  button(links,'Abrir ficha',()=>jump(cards[s.tts]))
+  const events=(stage='')=>{
+    mode='cards';current=null;$('search').value=''
+    $('search').placeholder='Nome, texto, # do arquivo ou CardID'
+    $('kind').value='evento';$('scene').value=s.id;$('stage').value=stage
+    refresh()
+  }
+  button(links,'Ver eventos',()=>events())
+  const groups=make(panel,'div',null,'setup')
+  button(groups,'Baralho inicial · '+s.eventGroups.initial.length,()=>events('initial'))
+  if(s.eventGroups.reserve.length)button(groups,'Separados · '+s.eventGroups.reserve.length,()=>events('reserve'))
+  if(s.adjustments.length){
+    const notes=fold(panel,'Diferenças entre a ficha e o cadastro · '+s.adjustments.length)
+    for(const note of s.adjustments)make(notes,'p',note,'note')
+  }
+  make(panel,'h3','Códice inicial')
+  const start=make(panel,'div',null,'row')
+  s.codex.forEach(n=>link(start,n))
+  if(d.anomaly_deck || d.terror_deck)make(panel,'p','Baralho · '+(d.anomaly_deck||d.terror_deck),'note')
+  for (const [k,v] of [['Acerto de contas',d.reckoning_text],['Baralho de monstros',d.monster_deck_text],['Preparo',d.setup_notes],['História',d.story]]){
+    if(v){make(panel,'h3',k);make(panel,'p',v,'prose')}
+  }
+  for(const r of JSON.parse(d.special_rules_json)){
+    make(panel,'h3',r.title)
+    make(panel,'p',r.text,'prose')
+  }
+  const board=fold(panel,'Composição do repositório e preparação do mapa')
+  const labels={doom:'Perdição',monster:'Monstro',clue:'Pista',headline:'Manchete',gate_burst:'Explosão',reckoning:'Acerto de contas',terror:'Terror',blank:'Em branco'}
+  const amounts=make(board,'div',null,'row')
+  for(const [key,value] of Object.entries(labels)){
+    if(d['mythos_'+key])make(amounts,'span',value+' × '+d['mythos_'+key],'label')
+  }
+  make(board,'h3','Perdição por vizinhança')
+  make(board,'p',s.board.map_nodes.map(n=>n.node_name+' × '+n.starting_doom).join('   /   '),'prose')
+  for(const e of s.board.starting_entities)make(board,'p',e.entity_name+' · '+(e.space_name||e.neighborhood),'note')
+  make(board,'h3','Conexões')
+  for(const e of s.board.map_edges)make(board,'p',e.from_node+' — '+e.street_type+' — '+e.to_node)
+  for(const r of s.board.travel_routes)make(board,'p',r.attached_node+' · '+r.route_type)
+  make(panel,'h3','Grupo do arquivo')
+  const links2=make(panel,'div',null,'row')
+  for(const c of entries.filter(c=>c.group===s.id))link(links2,c.number)
+}
+function render(){
+  panel.replaceChildren()
+  panel.parentElement.scrollTop=0
+  if(!current){ make(panel,'h2','Nenhum resultado'); return }
+  if(mode==='cards')cardView(current)
+  else if(mode==='scenes')sceneView(current)
+  else {
+    make(panel,'div',current.ref,'eyebrow')
+    make(panel,'h2',current.name)
+    make(panel,'p',current.body,'prose')
+  }
+}
+function matchingSide(c){
+  const stage=$('stage').value
+  if(stage==='pending'||stage==='reviewed'){
+    return Object.keys(c.sides).find(k=>stage==='pending'?c.sides[k].source==='OCR':
+        ['revisão visual','leitura visual','errata'].includes(c.sides[k].source))
+  }
+  if(stage==='guided')return c.sections.some(p=>p.ops)?'Face':null
+  if(stage&&c.groupKey!==stage)return null
+  return c.initialSide||'Face'
+}
+function refresh(){
+  for(const tab of ['cards','scenes','rules'])$(tab).setAttribute('aria-pressed',mode===tab)
+  $('selects').hidden=mode!=='cards'
+  const query=normalize($('search').value.trim())
+  const type=$('kind').value, scene=$('scene').value
+  if(mode==='cards'){
+    list=entries.filter(c=>matchingSide(c)&&(!type||c.kind===type)&&(!scene||c.scenario===scene||c.group===scene||
+        (scene==='azatoth-se-aproxima'&&c.kind==='encontro'&&c.sections.some(p=>p.ops))||
+        (c.number&&scenarios[scene].codex.includes(c.number))||
+        (['anomalia','terror'].includes(c.kind)&&[scenarios[scene].setup.anomaly_deck,scenarios[scene].setup.terror_deck].includes(c.name)))
+      &&(/^#\d+$/.test(query)?c.number===Number(query.slice(1)):c.search.includes(query)))
+  }else if(mode==='rules')list=references.filter(r=>normalize([r.name,r.body,r.ref].join(' ')).includes(query))
+  else list=sceneList.filter(s=>normalize([s.name,s.space,s.setup.story].join(' ')).includes(query))
+  if(!list.includes(current))current=list[0]
+  if(mode==='cards'&&current)side=matchingSide(current)
+  $('count').textContent=list.length.toLocaleString('pt-BR')+(list.length===1?' resultado':' resultados')
+  if(mode==='cards'&&$('stage').value==='pending'){
+    const pending=new Set(list.flatMap(c=>Object.values(c.sides).filter(s=>s.source==='OCR').map(s=>s.image)))
+    $('count').textContent+=' · '+pending.size+(pending.size===1?' imagem':' imagens')
+  }
+  const results=$('results')
+  results.replaceChildren()
+  results.scrollTop=0
+  const fragment=document.createDocumentFragment()
+  for(const c of list){
+    const b=button(fragment,null,()=>{
+      current=c; side=mode==='cards'?matchingSide(c):'Face'
+      results.querySelector('[aria-current=true]')?.removeAttribute('aria-current')
+      b.setAttribute('aria-current','true')
+      render()
+      if(innerWidth<=720)panel.scrollIntoView()
+    },'entry')
+    if(c===current)b.setAttribute('aria-current','true')
+    make(b,'strong',mode==='cards'?cardTitle(c):c.name)
+    make(b,'small',mode==='cards'?capitalize(c.kind)+' · '+c.tts:mode==='rules'?c.ref:c.space)
+  }
+  results.append(fragment)
+  render()
+}
+function setMode(tab){
+  mode=tab;side='Face'
+  $('search').value='';$('kind').value='';$('scene').value='';$('stage').value=''
+  $('search').placeholder=mode==='cards'?'Nome, texto, # do arquivo ou CardID':'Buscar em '+(mode==='rules'?'regras':'cenários')
+  current=mode==='cards'?cards[700100]:null
+  refresh()
+}
+for(const tab of ['cards','rules','scenes'])$(tab).onclick=()=>setMode(tab)
+for(const name of ['search','kind','scene','stage'])$(name).oninput=()=>{side='Face';refresh()}
+$('zoom').querySelector('button').onclick=()=>$('zoom').close()
+$('zoom').querySelector('img').onclick=event=>event.target.classList.toggle('full')
+refresh()
+</script>
+</html>

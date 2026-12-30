@@ -1,0 +1,3624 @@
+{
+ "cards": {
+  "eventos-0-e98ff0": {
+   "guid": "e98ff0",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9B283FC131F2C1126F255261DC34352666979275-7-3-10.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 39610,
+   "nb": "centro",
+   "doom": [
+    "Praça da Independência"
+   ],
+   "ref": "viz_c_0049"
+  },
+  "eventos-1-2a9b35": {
+   "guid": "2a9b35",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "EF7E2988DA925A8199E91C1AD28D40357BB1E0B7-6-5-18.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 39918,
+   "nb": "ribeira",
+   "doom": [
+    "Cemitério"
+   ],
+   "ref": "viz_c_0068"
+  },
+  "eventos-2-14b65b": {
+   "guid": "14b65b",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "EF7E2988DA925A8199E91C1AD28D40357BB1E0B7-6-5-22.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 39922,
+   "nb": "ribeira",
+   "doom": [
+    "Cemitério"
+   ],
+   "ref": "viz_c_0072"
+  },
+  "eventos-3-092350": {
+   "guid": "092350",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "EF7E2988DA925A8199E91C1AD28D40357BB1E0B7-6-5-23.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 39923,
+   "nb": "ribeira",
+   "doom": [
+    "Caverna Negra"
+   ],
+   "ref": "viz_c_0073"
+  },
+  "eventos-4-589783": {
+   "guid": "589783",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "EF7E2988DA925A8199E91C1AD28D40357BB1E0B7-6-5-21.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 39921,
+   "nb": "ribeira",
+   "doom": [
+    "Caverna Negra"
+   ],
+   "ref": "viz_c_0071"
+  },
+  "eventos-5-3b3ea8": {
+   "guid": "3b3ea8",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9B283FC131F2C1126F255261DC34352666979275-7-3-8.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 39608,
+   "nb": "centro",
+   "doom": [
+    "Praça da Independência"
+   ],
+   "ref": "viz_c_0047"
+  },
+  "eventos-6-61b1b5": {
+   "guid": "61b1b5",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9B283FC131F2C1126F255261DC34352666979275-7-3-5.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 39605,
+   "nb": "centro",
+   "doom": [
+    "La Bella Luna"
+   ],
+   "ref": "viz_c_0044"
+  },
+  "eventos-7-2744a3": {
+   "guid": "2744a3",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9B283FC131F2C1126F255261DC34352666979275-7-3-6.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 39606,
+   "nb": "centro",
+   "doom": [
+    "La Bella Luna"
+   ],
+   "ref": "viz_c_0045"
+  },
+  "eventos-8-cce49a": {
+   "guid": "cce49a",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-15.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1915,
+   "nb": "zona_norte",
+   "doom": [
+    "Botica de Curiosidades"
+   ],
+   "ref": "viz_c_0038"
+  },
+  "eventos-9-9ca353": {
+   "guid": "9ca353",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-14.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1914,
+   "nb": "zona_norte",
+   "doom": [
+    "Estação Ferroviária"
+   ],
+   "ref": "viz_c_0037"
+  },
+  "eventos-10-063d6e": {
+   "guid": "063d6e",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-11.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1911,
+   "nb": "zona_norte",
+   "doom": [
+    "Gazeta de Arkham"
+   ],
+   "ref": "viz_c_0034"
+  },
+  "eventos-11-b8e830": {
+   "guid": "b8e830",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-13.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1913,
+   "nb": "zona_norte",
+   "doom": [
+    "Estação Ferroviária"
+   ],
+   "ref": "viz_c_0036"
+  },
+  "eventos-12-6522fa": {
+   "guid": "6522fa",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-10.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1910,
+   "nb": "zona_norte",
+   "doom": [
+    "Botica de Curiosidades"
+   ],
+   "ref": "viz_c_0033"
+  },
+  "eventos-13-44de1f": {
+   "guid": "44de1f",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "9809E8FB643F9A2155B7DE55FC153EFF229AA5EA-8-3-12.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 1912,
+   "nb": "zona_norte",
+   "doom": [
+    "Gazeta de Arkham"
+   ],
+   "ref": "viz_c_0035"
+  },
+  "eventos-14-729ad4": {
+   "guid": "729ad4",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-6.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1706,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Clube do Tique-Taque"
+   ],
+   "ref": "viz_c_0007"
+  },
+  "eventos-15-8d98a1": {
+   "guid": "8d98a1",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-8.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1708,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Ilha Não Visitada"
+   ],
+   "ref": "viz_c_0009"
+  },
+  "eventos-16-cd002c": {
+   "guid": "cd002c",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-9.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1709,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Ilha Não Visitada"
+   ],
+   "ref": "viz_c_0010"
+  },
+  "eventos-17-2adeeb": {
+   "guid": "2adeeb",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-7.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1707,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Docas do Rio"
+   ],
+   "ref": "viz_c_0008"
+  },
+  "eventos-18-9e0dac": {
+   "guid": "9e0dac",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-10.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1710,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Clube do Tique-Taque"
+   ],
+   "ref": "viz_c_0011"
+  },
+  "eventos-19-5456b7": {
+   "guid": "5456b7",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "A5CC80AB793440FD8681F0F88847D78927F2C0CD-7-3-11.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 1711,
+   "nb": "distrito_comercial",
+   "doom": [
+    "Docas do Rio"
+   ],
+   "ref": "viz_c_0012"
+  },
+  "eventos-20-7602d7": {
+   "guid": "7602d7",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "754B845AEA333C1AC054C7AE55A88A9DBFDC51FB-6-3-13.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 39713,
+   "nb": "zona_leste",
+   "doom": [
+    "Lanchonete da Velma"
+   ],
+   "ref": "viz_c_0055"
+  },
+  "eventos-21-1ec2f1": {
+   "guid": "1ec2f1",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "754B845AEA333C1AC054C7AE55A88A9DBFDC51FB-6-3-15.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 39715,
+   "nb": "zona_leste",
+   "doom": [
+    "Lanchonete da Velma"
+   ],
+   "ref": "viz_c_0057"
+  },
+  "eventos-22-a04915": {
+   "guid": "a04915",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "754B845AEA333C1AC054C7AE55A88A9DBFDC51FB-6-3-12.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 39712,
+   "nb": "zona_leste",
+   "doom": [
+    "Bar do Hibb"
+   ],
+   "ref": "viz_c_0054"
+  },
+  "eventos-23-92ec66": {
+   "guid": "92ec66",
+   "name": "Eventos",
+   "deck": "eventos",
+   "front": "754B845AEA333C1AC054C7AE55A88A9DBFDC51FB-6-3-16.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 39716,
+   "nb": "zona_leste",
+   "doom": [
+    "Bar do Hibb"
+   ],
+   "ref": "viz_c_0058"
+  },
+  "monstros-0-190b06": {
+   "guid": "190b06",
+   "name": "Tíndalos Alfa - Cão de Tíndalos",
+   "deck": "monstros",
+   "front": "05FFFAAF82D9B8323792E547BD482B8C81280780-1-1-0.webp",
+   "back": "9E8CD99D26A8760EE863096508A818146B2AF0BB-1-1-0.webp",
+   "tts": 952300,
+   "elite": 1
+  },
+  "monstros-1-fb6d66": {
+   "guid": "fb6d66",
+   "name": "Predador Voraz - Cão de Tíndalos",
+   "deck": "monstros",
+   "front": "11FB1F3883E58DB384DC61630CDDA15BA8420ABB-1-1-0.webp",
+   "back": "3A8E05A4DE6296D4C3AD061066CDB76635EDC4C0-1-1-0.webp",
+   "tts": 952500
+  },
+  "monstros-2-81b50d": {
+   "guid": "81b50d",
+   "name": "Cão Uivador - Cão de Tíndalos",
+   "deck": "monstros",
+   "front": "3EDFF8752168239FB412CF43AC2BD36E02A6F47C-1-1-0.webp",
+   "back": "E0932E2A508AD63CB9AEBA2A354B4A16E286E5B9-1-1-0.webp",
+   "tts": 953000
+  },
+  "monstros-3-986426": {
+   "guid": "986426",
+   "name": "Byakhee Ágil - Byakhee",
+   "deck": "monstros",
+   "front": "0259FEE2D1588873C5E3E97B37C1339B93A6AF94-1-1-0.webp",
+   "back": "6758D304B86D795811926B56F2BA76055365FEF1-1-1-0.webp",
+   "tts": 952400
+  },
+  "monstros-4-0566b1": {
+   "guid": "0566b1",
+   "name": "Indivíduo de Túnica - Humano Cultista",
+   "deck": "monstros",
+   "front": "70BDD840D0CDB707229DECBC0928F0921D9BA0B9-1-1-0.webp",
+   "back": "F84524F708DD1A1AFDDDD90B3A63FB4406A598CE-1-1-0.webp",
+   "tts": 955100
+  },
+  "monstros-5-ac826e": {
+   "guid": "ac826e",
+   "name": "Indivíduo de Túnica - Humano Cultista",
+   "deck": "monstros",
+   "front": "70BDD840D0CDB707229DECBC0928F0921D9BA0B9-1-1-0.webp",
+   "back": "F84524F708DD1A1AFDDDD90B3A63FB4406A598CE-1-1-0.webp",
+   "tts": 955100
+  },
+  "monstros-6-4c30d7": {
+   "guid": "4c30d7",
+   "name": "Indivíduo de Túnica - Humano Cultista",
+   "deck": "monstros",
+   "front": "70BDD840D0CDB707229DECBC0928F0921D9BA0B9-1-1-0.webp",
+   "back": "F84524F708DD1A1AFDDDD90B3A63FB4406A598CE-1-1-0.webp",
+   "tts": 955100
+  },
+  "monstros-7-5ce92c": {
+   "guid": "5ce92c",
+   "name": "Ritualista do Oculto - Humano Cultista",
+   "deck": "monstros",
+   "front": "684292D0E6BB208889292FAB6B48C4B9678E47DC-1-1-0.webp",
+   "back": "FB93A69F0B75AA88DB4810EA0CA63808A3C7D954-1-1-0.webp",
+   "tts": 954500
+  },
+  "monstros-8-92447d": {
+   "guid": "92447d",
+   "name": "Ritualista do Oculto - Humano Cultista",
+   "deck": "monstros",
+   "front": "684292D0E6BB208889292FAB6B48C4B9678E47DC-1-1-0.webp",
+   "back": "FB93A69F0B75AA88DB4810EA0CA63808A3C7D954-1-1-0.webp",
+   "tts": 954500
+  },
+  "monstros-9-09aaca": {
+   "guid": "09aaca",
+   "name": "Perseguidor Encapuzado - Humano Cultista",
+   "deck": "monstros",
+   "front": "AFBACA5EEB04A224990FFE95508B3E36991876E0-1-1-0.webp",
+   "back": "07FFCE41644D5F79E14128222085D5A15931627A-1-1-0.webp",
+   "tts": 954700
+  },
+  "monstros-10-e8ff1b": {
+   "guid": "e8ff1b",
+   "name": "Perseguidor Encapuzado - Humano Cultista",
+   "deck": "monstros",
+   "front": "AFBACA5EEB04A224990FFE95508B3E36991876E0-1-1-0.webp",
+   "back": "07FFCE41644D5F79E14128222085D5A15931627A-1-1-0.webp",
+   "tts": 954700
+  },
+  "monstros-11-ad3a47": {
+   "guid": "ad3a47",
+   "name": "Sumo Sacerdote - Humano Cultista",
+   "deck": "monstros",
+   "front": "B0BC025F00CFDD354234441C70A037AA876B4F94-1-1-0.webp",
+   "back": "A619AC48341A6271BC38C99449CA5493BF7D13E2-1-1-0.webp",
+   "tts": 952900
+  },
+  "monstros-12-a0d7d1": {
+   "guid": "a0d7d1",
+   "name": "Observador Sem Olhos - Noctétrico",
+   "deck": "monstros",
+   "front": "3F44182D776BEDC9DF4FECF0E8382FF0C86AF9D5-1-1-0.webp",
+   "back": "8AC7F3E5CB3BFB8703E1ACFB87622467AFF09929-1-1-0.webp",
+   "tts": 953600
+  },
+  "monstros-13-32ae39": {
+   "guid": "32ae39",
+   "name": "Serviçal do Abismo - Noctétrico",
+   "deck": "monstros",
+   "front": "CEFEF67B250A258DDED1DCFB8E621CA6BC448832-1-1-0.webp",
+   "back": "505BA00D268C7BC629826482F6B768A1A43A0699-1-1-0.webp",
+   "tts": 954100
+  },
+  "zona_norte-0-6522fa": {
+   "guid": "6522fa",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "817B4D6259241BDEBA6DCF1BDBB239F1F82048EE-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963600
+  },
+  "zona_norte-1-28fee3": {
+   "guid": "28fee3",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "5B17374CE390FE01A95585D54FCF7D2F9B167469-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963500
+  },
+  "zona_norte-2-92264f": {
+   "guid": "92264f",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "9385A6AAE6702D8BF159846795CAE5E9C87EBAB7-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963400
+  },
+  "zona_norte-3-903618": {
+   "guid": "903618",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "EF94FA97BCB8721AD5188CAABEA906FF3FEA5F3E-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963300
+  },
+  "zona_norte-4-7d51f0": {
+   "guid": "7d51f0",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "712C6D17606BA9D0B71FA5AFAA754099885F8C0F-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963200
+  },
+  "zona_norte-5-b65795": {
+   "guid": "b65795",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "B278A4A40C5A16570F938EDC31BC8A8C87D6B376-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963100
+  },
+  "zona_norte-6-b8f045": {
+   "guid": "b8f045",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "2CFFF45616CDDD8858433EA997037854FF086816-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 963000
+  },
+  "zona_norte-7-ce132a": {
+   "guid": "ce132a",
+   "name": "Zona Norte",
+   "deck": "zona_norte",
+   "front": "96A0F6EDA6D8F89A9D3A5BD7DEB80D93E0C35188-1-1-0.webp",
+   "back": "8067B1CE19317F05EB9B36C4A52B9725903E4AEE-1-1-0.webp",
+   "tts": 962900
+  },
+  "centro-0-61b1b5": {
+   "guid": "61b1b5",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "127FDCEB4C2C2D65854AE6A8BE605D717E43F13B-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 965200
+  },
+  "centro-1-41b2cd": {
+   "guid": "41b2cd",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "3D27C950A03D4BE59E77A31329D02E3B08896A52-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 965100
+  },
+  "centro-2-b8cd3a": {
+   "guid": "b8cd3a",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "55A05740D8C079193F4D376023D884AFF730F4EB-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 965000
+  },
+  "centro-3-e1e143": {
+   "guid": "e1e143",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "A641EBC537EE997B04E84FC9CC3587EC231171A7-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 964800
+  },
+  "centro-4-719d93": {
+   "guid": "719d93",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "573183B4DD1EACCA1C2061E6D4647C68446968ED-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 964500
+  },
+  "centro-5-0741ac": {
+   "guid": "0741ac",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "D6F4A415486782FF8D8BAAE36024576E120ACD07-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 964600
+  },
+  "centro-6-66a4ea": {
+   "guid": "66a4ea",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "218774988D1249573A8973A04714EF961E28CD68-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 964700
+  },
+  "centro-7-fc677a": {
+   "guid": "fc677a",
+   "name": "Centro",
+   "deck": "centro",
+   "front": "BCBE2C3840E8C2129612A495BBB512BD56265A6F-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 964900
+  },
+  "zona_leste-0-92ec66": {
+   "guid": "92ec66",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "FE6764B81D566B4758D866B2EE75E5CFFC1C50E1-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 966000
+  },
+  "zona_leste-1-318611": {
+   "guid": "318611",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "A0461FC7DD90154742669A8AE923CD39B51F4455-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965600
+  },
+  "zona_leste-2-af7340": {
+   "guid": "af7340",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "3F5F79ECD578FF914FE52552669748602795EFD0-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965700
+  },
+  "zona_leste-3-d04f5d": {
+   "guid": "d04f5d",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "D7511B93165BBA34C3CBCE56C6CDC321364B6AA7-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965800
+  },
+  "zona_leste-4-aa155a": {
+   "guid": "aa155a",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "DAA3F2AEC08DE0285B2789A3A17F654C2F323BA9-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965900
+  },
+  "zona_leste-5-fcb98d": {
+   "guid": "fcb98d",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "AD6ACDD844E000D3176DB9A705F5B9451FDDD9C5-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965300
+  },
+  "zona_leste-6-e3ec8a": {
+   "guid": "e3ec8a",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "AB06ABF726D410071A79A583AFEBA1783C04830A-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965400
+  },
+  "zona_leste-7-c78938": {
+   "guid": "c78938",
+   "name": "Zona Leste",
+   "deck": "zona_leste",
+   "front": "2D29F358C33F9E30E636D012350617EE4BAB6E3E-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 965500
+  },
+  "ribeira-0-ab0d5b": {
+   "guid": "ab0d5b",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "3B2812EF856896273AD0C795320D46FAB686A94F-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966800
+  },
+  "ribeira-1-2a9b35": {
+   "guid": "2a9b35",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "60839C639658124FE72028170EBD754E94EC3F29-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966600
+  },
+  "ribeira-2-3a6c16": {
+   "guid": "3a6c16",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "635A35788683CF11FB8FB59D8D294EFD16FF4DDF-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966300
+  },
+  "ribeira-3-7de413": {
+   "guid": "7de413",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "E98C21426164235FCDB0401298B84EDA45134134-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966100
+  },
+  "ribeira-4-290109": {
+   "guid": "290109",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "CC0372B5137E9F222407EF0ED66DDE4879B46474-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966400
+  },
+  "ribeira-5-ef24b5": {
+   "guid": "ef24b5",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "5761E51434EBD4A6623EB67AED2AF979D10FDB32-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966200
+  },
+  "ribeira-6-14069c": {
+   "guid": "14069c",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "339CED1DFA30EACD55FA5B8A06BD7DEAAD62FF85-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966500
+  },
+  "ribeira-7-cbfb76": {
+   "guid": "cbfb76",
+   "name": "Ribeira",
+   "deck": "ribeira",
+   "front": "FB5372044E54BD1CCD2F6DC5DD37497C00EDBE91-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 966700
+  },
+  "distrito_comercial-0-4ca2da": {
+   "guid": "4ca2da",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "1BA1DE7971F05700937C771AE9C5BDFEC6654C56-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961300
+  },
+  "distrito_comercial-1-ab6e05": {
+   "guid": "ab6e05",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "9EE826B69DBC2AD200EFDEB97E63E1C391F2317C-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961400
+  },
+  "distrito_comercial-2-292ed5": {
+   "guid": "292ed5",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "99C1D95FFF61B8D4B7001CC5F9BC4AE0D0DF2C52-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961500
+  },
+  "distrito_comercial-3-e104b9": {
+   "guid": "e104b9",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "19B477D81E7402F42678E57127A7DAC7231135CE-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961700
+  },
+  "distrito_comercial-4-b05209": {
+   "guid": "b05209",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "1F31BE2D319F0459DA98CA1854C38474D02E804E-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961800
+  },
+  "distrito_comercial-5-120283": {
+   "guid": "120283",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "68A7FBFDB489D56AAE3D07E43D4DAA1637AF47DB-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961900
+  },
+  "distrito_comercial-6-729ad4": {
+   "guid": "729ad4",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "DAF5DF79FA280B1545D090B5DC008E6522A81116-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 962000
+  },
+  "distrito_comercial-7-17602e": {
+   "guid": "17602e",
+   "name": "Distrito Comercial",
+   "deck": "distrito_comercial",
+   "front": "279D31B9544F9E907CF4A33F39A72978E6EF6A9D-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 961600
+  },
+  "ruas-0-ccd7da": {
+   "guid": "ccd7da",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "1903010CCD9BDAD3A90E4FB51858DA8911A4E7B9-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 964400
+  },
+  "ruas-1-1e3130": {
+   "guid": "1e3130",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "8EDCCA0F874FA277E71E9B64258640B9B20FE569-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 964200
+  },
+  "ruas-2-2927a9": {
+   "guid": "2927a9",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "6883D8B026665E04341F7DE57660C2B2EFB3AAB5-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 964100
+  },
+  "ruas-3-0b487d": {
+   "guid": "0b487d",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "010DAC27524543CDDDF26B7B97412912074AE8C8-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 964000
+  },
+  "ruas-4-73a67a": {
+   "guid": "73a67a",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "FC5626D55B9F225992A3C7EECBDCB5055CEB4C97-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 963900
+  },
+  "ruas-5-195ce2": {
+   "guid": "195ce2",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "A7174AF13A914AE6997611A4DF26FED0208DC02F-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 963800
+  },
+  "ruas-6-b08fc3": {
+   "guid": "b08fc3",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "4F270BD9734EE292F7CE871BAA42B8F31A9530AD-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 963700
+  },
+  "ruas-7-57da8f": {
+   "guid": "57da8f",
+   "name": "As Ruas",
+   "deck": "ruas",
+   "front": "A26B9A1AEF50F8D8AD3485520C5C81E57FCB63D5-1-1-0.webp",
+   "back": "C9636BD2A3599E543B6BCA0A43EB4E6031A05B56-1-1-0.webp",
+   "tts": 964300
+  },
+  "anomalias-0-852413": {
+   "guid": "852413",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "87CF882CDD92F8298C19B4C3546310ED4E883AD5-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 961000
+  },
+  "anomalias-1-c8e01b": {
+   "guid": "c8e01b",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "2108BA1F84803E51D6415D4769FB2BE944114081-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960200
+  },
+  "anomalias-2-100ebb": {
+   "guid": "100ebb",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "0317581BAC6ECE10CBF9C92E36D2C9F0885FF3EA-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 961100
+  },
+  "anomalias-3-e78e88": {
+   "guid": "e78e88",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "48C616C03DFBAFD7CCB70C2CFED7CCA670884A62-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960700
+  },
+  "anomalias-4-e225c1": {
+   "guid": "e225c1",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "868E1093CB0F7BD1F36F2C433AB336DE16246DD2-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960300
+  },
+  "anomalias-5-e59c58": {
+   "guid": "e59c58",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "75997D80F8E845C9BB667902A4AA99C4A3DB799F-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960900
+  },
+  "anomalias-6-e50082": {
+   "guid": "e50082",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "EF11BF9BB45C0CFF2605B961EC1D745CA0E54837-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960800
+  },
+  "anomalias-7-633ae1": {
+   "guid": "633ae1",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "394DE6CAE771CC65F28BF19D30444AC44E43976F-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960600
+  },
+  "anomalias-8-d17b3c": {
+   "guid": "d17b3c",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "32916FF9C83C3743BF2AFDFFBC1610F26B33198D-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960100
+  },
+  "anomalias-9-95e7d3": {
+   "guid": "95e7d3",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "AC37CEE735D534ECFB22A06C9DB53B3C097CF337-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 961200
+  },
+  "anomalias-10-a51059": {
+   "guid": "a51059",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "15EDDEA2EBBBBE716F803E66F1266F3E687F230C-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960400
+  },
+  "anomalias-11-785952": {
+   "guid": "785952",
+   "name": "Fissura Temporal",
+   "deck": "anomalias",
+   "front": "E81EA1F3A08D1059AE0B544846C55BFF9B4602F9-1-1-0.webp",
+   "back": "A0E218613FFCFA0EDAAC8409CED9D87707FB7E4E-1-1-0.webp",
+   "tts": 960500
+  },
+  "itens-0-f5dbda": {
+   "guid": "f5dbda",
+   "name": "Lupa",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-15.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565015
+  },
+  "itens-1-bcb736": {
+   "guid": "bcb736",
+   "name": "Cigarreira da Sorte",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-13.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565013
+  },
+  "itens-2-a2f1a7": {
+   "guid": "a2f1a7",
+   "name": "Colete à Prova de Balas",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-20.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565120
+  },
+  "itens-3-0cab56": {
+   "guid": "0cab56",
+   "name": "Pé de Coelho",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-6.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565006
+  },
+  "itens-4-a483a0": {
+   "guid": "a483a0",
+   "name": "Pergaminho Místico",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-8.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565008
+  },
+  "itens-5-89b936": {
+   "guid": "89b936",
+   "name": "Kit de Primeiros Socorros",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-16.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565216
+  },
+  "itens-6-dc022c": {
+   "guid": "dc022c",
+   "name": "Analgésicos",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-4.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565004
+  },
+  "itens-7-fc684f": {
+   "guid": "fc684f",
+   "name": "Página Secreta",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-7.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565007
+  },
+  "itens-8-96c530": {
+   "guid": "96c530",
+   "name": "Thompson .45",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-27.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565327
+  },
+  "itens-9-774737": {
+   "guid": "774737",
+   "name": "Casaco de Couro",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-12.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565012
+  },
+  "itens-10-0465e4": {
+   "guid": "0465e4",
+   "name": "Chave Prateada",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-1.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565401
+  },
+  "itens-11-3334ff": {
+   "guid": "3334ff",
+   "name": "Amuleto do Símbolo Ancestral",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-21.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565021
+  },
+  "itens-12-63667e": {
+   "guid": "63667e",
+   "name": "Códice de Outro Mundo",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-11.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565011
+  },
+  "itens-13-90b34d": {
+   "guid": "90b34d",
+   "name": "Tomo Místico",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-9.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565009
+  },
+  "itens-14-6e366a": {
+   "guid": "6e366a",
+   "name": "Derringer .41",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-26.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565026
+  },
+  "itens-15-b10ac4": {
+   "guid": "b10ac4",
+   "name": "Relógio de Bolso",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-5.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565005
+  },
+  "itens-16-704d7f": {
+   "guid": "704d7f",
+   "name": "Contos de Fadas dos Irmãos Grimm",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-17.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565017
+  },
+  "itens-17-02373b": {
+   "guid": "02373b",
+   "name": "Coragem Líquida",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-14.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565014
+  },
+  "itens-18-8992bf": {
+   "guid": "8992bf",
+   "name": "Amuleto de Fé",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-3.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565003
+  },
+  "itens-19-3a0f8a": {
+   "guid": "3a0f8a",
+   "name": "Espingarda",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-0.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565000
+  },
+  "itens-20-7645a7": {
+   "guid": "7645a7",
+   "name": "Estátua Grotesca",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-18.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565518
+  },
+  "itens-21-23fe00": {
+   "guid": "23fe00",
+   "name": "Revólver .38",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-24.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565024
+  },
+  "itens-22-abbd6b": {
+   "guid": "abbd6b",
+   "name": "Manto Esfarrapado",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-2.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565002
+  },
+  "itens-23-5ecfbe": {
+   "guid": "5ecfbe",
+   "name": "Escritura do Oculto",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-10.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565010
+  },
+  "itens-24-fca707": {
+   "guid": "fca707",
+   "name": "Faca",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-19.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565019
+  },
+  "itens-25-43f20c": {
+   "guid": "43f20c",
+   "name": "Dinamite",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-22.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565022
+  },
+  "itens-26-8a412f": {
+   "guid": "8a412f",
+   "name": "Pistola Automática .45",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-25.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565025
+  },
+  "itens-27-d67681": {
+   "guid": "d67681",
+   "name": "Roupas Chiques",
+   "deck": "itens",
+   "front": "136FC938652C0EBF461F18ABAA6D9ED08DDDA479-7-4-23.webp",
+   "back": "CCD000657822AC975533AE8AEED70380E7789735-1-1-0.webp",
+   "tts": 565023
+  },
+  "aliados-0-b0615c": {
+   "guid": "b0615c",
+   "name": "Grace Bechman",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-7.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565707
+  },
+  "aliados-1-b9dd1e": {
+   "guid": "b9dd1e",
+   "name": "Lewis Hayes",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-3.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565703
+  },
+  "aliados-2-6b73d4": {
+   "guid": "6b73d4",
+   "name": "Gabriel Carillo",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-8.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565708
+  },
+  "aliados-3-c3732b": {
+   "guid": "c3732b",
+   "name": "Delphinia Bell",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-9.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565709
+  },
+  "aliados-4-757fdc": {
+   "guid": "757fdc",
+   "name": "Sachico Higa",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-0.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565700
+  },
+  "aliados-5-5d2e5a": {
+   "guid": "5d2e5a",
+   "name": "Jenica Capra",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-5.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565705
+  },
+  "aliados-6-ebfdc0": {
+   "guid": "ebfdc0",
+   "name": "Henry Wan",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-6.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565706
+  },
+  "aliados-7-f8af86": {
+   "guid": "f8af86",
+   "name": "Zora Larson",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-2.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565702
+  },
+  "aliados-8-a95a18": {
+   "guid": "a95a18",
+   "name": "Leland Williams",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-4.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565704
+  },
+  "aliados-9-9053b8": {
+   "guid": "9053b8",
+   "name": "Alice Luxley",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-11.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565711
+  },
+  "aliados-10-85bd6e": {
+   "guid": "85bd6e",
+   "name": "Arthur Johnson",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-10.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565710
+  },
+  "aliados-11-a85f0d": {
+   "guid": "a85f0d",
+   "name": "Tetsuo Mori",
+   "deck": "aliados",
+   "front": "FDB748DD510BEA92BB908F8CDDB4989A03A10284-4-3-1.webp",
+   "back": "6083BE56F150DC59EA43127C91F9677BFEA1E461-1-1-0.webp",
+   "tts": 565701
+  },
+  "feiticos-0-03f918": {
+   "guid": "03f918",
+   "name": "Aprisionar",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-9.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564909
+  },
+  "feiticos-1-8c8f25": {
+   "guid": "8c8f25",
+   "name": "Secagem",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-1.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564901
+  },
+  "feiticos-2-9709f2": {
+   "guid": "9709f2",
+   "name": "Intervenção",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-4.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564904
+  },
+  "feiticos-3-14b4a8": {
+   "guid": "14b4a8",
+   "name": "Processo Alquímico",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-8.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564908
+  },
+  "feiticos-4-2f1d76": {
+   "guid": "2f1d76",
+   "name": "Perda de Vigor",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-2.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564902
+  },
+  "feiticos-5-a1676b": {
+   "guid": "a1676b",
+   "name": "Viagem Astral",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-6.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564906
+  },
+  "feiticos-6-406946": {
+   "guid": "406946",
+   "name": "Proteção de Pele",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-3.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564903
+  },
+  "feiticos-7-b2f43d": {
+   "guid": "b2f43d",
+   "name": "Encontrar Portal",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-7.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564907
+  },
+  "feiticos-8-a8dd7c": {
+   "guid": "a8dd7c",
+   "name": "Palavras de Cura",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-5.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564905
+  },
+  "feiticos-9-0c13ce": {
+   "guid": "0c13ce",
+   "name": "Névoas de R'lyeh",
+   "deck": "feiticos",
+   "front": "F3EEFBECCC7F6D174A31C933AD10941ACCCBFA5A-5-2-0.webp",
+   "back": "466A5C3A8B72BAD1851090FD4B19A2CA28BF33FE-1-1-0.webp",
+   "tts": 564900
+  },
+  "especiais-0-2541ad": {
+   "guid": "2541ad",
+   "name": "Benção Sombria",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-16.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565616
+  },
+  "especiais-1-4b6ade": {
+   "guid": "4b6ade",
+   "name": "Revólver de Trabalho",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-5.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565605
+  },
+  "especiais-2-1c939b": {
+   "guid": "1c939b",
+   "name": "Coveiro",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-14.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565614
+  },
+  "especiais-3-cf9c1d": {
+   "guid": "cf9c1d",
+   "name": "Daniel Chesterfield",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-20.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565620
+  },
+  "especiais-4-79fba8": {
+   "guid": "79fba8",
+   "name": "Artista",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-9.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565609
+  },
+  "especiais-5-9478de": {
+   "guid": "9478de",
+   "name": "Lita Chantler",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-8.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565608
+  },
+  "especiais-6-669ca9": {
+   "guid": "669ca9",
+   "name": "Uísque Contrabandeado",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-21.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565621
+  },
+  "especiais-7-e8b2b2": {
+   "guid": "e8b2b2",
+   "name": "Astrolábio",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-24.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565624
+  },
+  "especiais-8-fa97da": {
+   "guid": "fa97da",
+   "name": "Ás de Paus",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-23.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565623
+  },
+  "especiais-9-7a913f": {
+   "guid": "7a913f",
+   "name": "Policial de Arkham",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-18.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565618
+  },
+  "especiais-10-2541ad": {
+   "guid": "2541ad",
+   "name": "Membro do Clube Clover",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-19.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565619
+  },
+  "especiais-11-284d62": {
+   "guid": "284d62",
+   "name": "Olhar de Innsmouth",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-13.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565613
+  },
+  "especiais-12-35e165": {
+   "guid": "35e165",
+   "name": "Soro Misterioso",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-11.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565611
+  },
+  "especiais-13-0b0825": {
+   "guid": "0b0825",
+   "name": "Atendente na Lanchonete",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-7.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565607
+  },
+  "especiais-14-dc6ab0": {
+   "guid": "dc6ab0",
+   "name": "Cão de Rua",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-2.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565602
+  },
+  "especiais-15-c75c84": {
+   "guid": "c75c84",
+   "name": "Ezra Graves",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-12.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565612
+  },
+  "especiais-16-bd4fd4": {
+   "guid": "bd4fd4",
+   "name": "Bagagem Abandonada",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-22.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565622
+  },
+  "especiais-17-9c407a": {
+   "guid": "9c407a",
+   "name": "Gato de Rua",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-1.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565601
+  },
+  "especiais-18-6f400e": {
+   "guid": "6f400e",
+   "name": "Cão de Caça",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-15.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565615
+  },
+  "especiais-19-d051db": {
+   "guid": "d051db",
+   "name": "Estivador",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-0.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565600
+  },
+  "especiais-20-375d12": {
+   "guid": "375d12",
+   "name": "Gato Preto",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-25.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565625
+  },
+  "especiais-21-5e0dac": {
+   "guid": "5e0dac",
+   "name": "Acesso aos Livros Raros",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-4.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565604
+  },
+  "especiais-22-0fc689": {
+   "guid": "0fc689",
+   "name": "Homúnculo de Madeira",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-3.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565603
+  },
+  "especiais-23-0fa917": {
+   "guid": "0fa917",
+   "name": "Dayana Esperence",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-17.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565617
+  },
+  "especiais-24-44926f": {
+   "guid": "44926f",
+   "name": "A Lua",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-10.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565610
+  },
+  "especiais-25-2541ad": {
+   "guid": "2541ad",
+   "name": "Bico como Repórter",
+   "deck": "especiais",
+   "front": "F1256ED89F4931C402E1C31B40AA80AEF692A061-9-3-6.webp",
+   "back": "3A757282A618288CE55B3058F99067321F8E55FB-1-1-0.webp",
+   "tts": 565606
+  },
+  "condicoes-0-3c78fa": {
+   "guid": "3c78fa",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "condicoes-1-caabc8": {
+   "guid": "caabc8",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "condicoes-2-828af6": {
+   "guid": "828af6",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "condicoes-3-fa8703": {
+   "guid": "fa8703",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "condicoes-4-597161": {
+   "guid": "597161",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "condicoes-5-d03de4": {
+   "guid": "d03de4",
+   "name": "Abençoado / Amaldiçoado",
+   "deck": "condicoes",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-0.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-0.webp",
+   "tts": 589700
+  },
+  "pactos-0-b0ca47": {
+   "guid": "b0ca47",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-6.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-6.webp",
+   "tts": 589806
+  },
+  "pactos-1-6f2f43": {
+   "guid": "6f2f43",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-3.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-3.webp",
+   "tts": 589803
+  },
+  "pactos-2-031074": {
+   "guid": "031074",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-1.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-1.webp",
+   "tts": 589801
+  },
+  "pactos-3-caabc8": {
+   "guid": "caabc8",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-4.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-4.webp",
+   "tts": 589804
+  },
+  "pactos-4-f86935": {
+   "guid": "f86935",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-5.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-5.webp",
+   "tts": 589805
+  },
+  "pactos-5-c8d0bb": {
+   "guid": "c8d0bb",
+   "name": "Pactos Obscuros",
+   "deck": "pactos",
+   "front": "202A25E17CFF00DD65312033C8CB7BF83EABBEB3-4-2-2.webp",
+   "back": "332BB8F99CC76F1F5D19BA3359E3B8D9272C02D6-4-2-2.webp",
+   "tts": 589802
+  },
+  "manchetes-0-abfc57": {
+   "guid": "abfc57",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-6.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589906
+  },
+  "manchetes-1-7533b2": {
+   "guid": "7533b2",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-8.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589908
+  },
+  "manchetes-2-6ba336": {
+   "guid": "6ba336",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-26.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589926
+  },
+  "manchetes-3-ae742f": {
+   "guid": "ae742f",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-15.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589915
+  },
+  "manchetes-4-590573": {
+   "guid": "590573",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-27.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589927
+  },
+  "manchetes-5-9bd359": {
+   "guid": "9bd359",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-12.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589912
+  },
+  "manchetes-6-d36ff8": {
+   "guid": "d36ff8",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-0.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589900
+  },
+  "manchetes-7-da120e": {
+   "guid": "da120e",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-4.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589904
+  },
+  "manchetes-8-78b3d6": {
+   "guid": "78b3d6",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-1.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589901
+  },
+  "manchetes-9-1dc875": {
+   "guid": "1dc875",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-10.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589910
+  },
+  "manchetes-10-328fe9": {
+   "guid": "328fe9",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-23.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589923
+  },
+  "manchetes-11-1c7fb8": {
+   "guid": "1c7fb8",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-2.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589902
+  },
+  "manchetes-12-603f98": {
+   "guid": "603f98",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-24.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589924
+  },
+  "manchetes-13-424e20": {
+   "guid": "424e20",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-20.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589920
+  },
+  "manchetes-14-631919": {
+   "guid": "631919",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-13.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589913
+  },
+  "manchetes-15-799399": {
+   "guid": "799399",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-17.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589917
+  },
+  "manchetes-16-45a861": {
+   "guid": "45a861",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-19.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589919
+  },
+  "manchetes-17-af927b": {
+   "guid": "af927b",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-31.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589931
+  },
+  "manchetes-18-7c1593": {
+   "guid": "7c1593",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-9.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589909
+  },
+  "manchetes-19-3c153a": {
+   "guid": "3c153a",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-22.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589922
+  },
+  "manchetes-20-0462d3": {
+   "guid": "0462d3",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-25.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589925
+  },
+  "manchetes-21-dc1c16": {
+   "guid": "dc1c16",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-16.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589916
+  },
+  "manchetes-22-a5c8db": {
+   "guid": "a5c8db",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-5.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589905
+  },
+  "manchetes-23-775796": {
+   "guid": "775796",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-11.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589911
+  },
+  "manchetes-24-d873e9": {
+   "guid": "d873e9",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-18.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589918
+  },
+  "manchetes-25-43693b": {
+   "guid": "43693b",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-30.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589930
+  },
+  "manchetes-26-1003b6": {
+   "guid": "1003b6",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-3.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589903
+  },
+  "manchetes-27-285ebd": {
+   "guid": "285ebd",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-14.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589914
+  },
+  "manchetes-28-eee6d7": {
+   "guid": "eee6d7",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-28.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589928
+  },
+  "manchetes-29-d297e6": {
+   "guid": "d297e6",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-29.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589929
+  },
+  "manchetes-30-305b7d": {
+   "guid": "305b7d",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-7.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589907
+  },
+  "manchetes-31-3325b7": {
+   "guid": "3325b7",
+   "name": "Manchetes",
+   "deck": "manchetes",
+   "front": "24A3E1A2ADFFEB04C66B17CC0171F2A79C8A00D6-8-4-21.webp",
+   "back": "10132528EDF607B64BC7FB6181A533650A54460A-1-1-0.webp",
+   "tts": 589921
+  },
+  "arquivo-0-ebfd00": {
+   "guid": "ebfd00",
+   "name": "165",
+   "deck": "arquivo",
+   "front": "C1B2B9AB4BA88A0109DAD614BAE2AF603F68CA00-1-1-0.webp",
+   "back": "9B990F453B9B63B00BE2B0DEEE727C25DCD73CA6-1-1-0.webp",
+   "tts": 566800
+  },
+  "arquivo-1-5025dc": {
+   "guid": "5025dc",
+   "name": "164",
+   "deck": "arquivo",
+   "front": "3016D158F3363A42B441060480B64143963A4D11-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 566900
+  },
+  "arquivo-2-abbc0b": {
+   "guid": "abbc0b",
+   "name": "163",
+   "deck": "arquivo",
+   "front": "3D10C23E465112DBBC37F2A7CD83EE55BD84D75F-1-1-0.webp",
+   "back": "0AC6D1C01466B368A9855A294A1B2B8416D92E82-1-1-0.webp",
+   "tts": 567000
+  },
+  "arquivo-3-048704": {
+   "guid": "048704",
+   "name": "162",
+   "deck": "arquivo",
+   "front": "F52569E7680771ADAC19F538D03CBA7C9E712408-1-1-0.webp",
+   "back": "DBED50BD78DBAE70C799F72ECFEFAF3A2BA61895-1-1-0.webp",
+   "tts": 101800
+  },
+  "arquivo-4-f948c3": {
+   "guid": "f948c3",
+   "name": "161",
+   "deck": "arquivo",
+   "front": "B009A7A220C95543DAF098C7495D938022664374-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 567100
+  },
+  "arquivo-5-9c4b81": {
+   "guid": "9c4b81",
+   "name": "160",
+   "deck": "arquivo",
+   "front": "B4220C69D3BCD72B5DACF5556E5EB4F90C21E246-1-1-0.webp",
+   "back": "E8E3AA6413F4387DFD4D4F124072F21194CA49D1-1-1-0.webp",
+   "tts": 79600
+  },
+  "arquivo-6-c6b6cb": {
+   "guid": "c6b6cb",
+   "name": "159",
+   "deck": "arquivo",
+   "front": "F409DC80952301623B6ABC0BDB4E8A31383A0078-1-1-0.webp",
+   "back": "C27A115E6953E6804A90DFF543663AC03FF850E6-1-1-0.webp",
+   "tts": 79500
+  },
+  "arquivo-7-9615b7": {
+   "guid": "9615b7",
+   "name": "158",
+   "deck": "arquivo",
+   "front": "478829F3966C48BBCC6C96E67641A783E8293617-1-1-0.webp",
+   "back": "16303E8CAD2046B40C84C14B4E48ABC196CF5951-1-1-0.webp",
+   "tts": 79400
+  },
+  "arquivo-8-d5b59a": {
+   "guid": "d5b59a",
+   "name": "157",
+   "deck": "arquivo",
+   "front": "C35426ED1D3E40843E8CADB8B246B3EAA53C44FA-1-1-0.webp",
+   "back": "68BDB893E6816E177952728348F6F97C2106DAA0-1-1-0.webp",
+   "tts": 79300
+  },
+  "arquivo-9-4974be": {
+   "guid": "4974be",
+   "name": "156",
+   "deck": "arquivo",
+   "front": "9FC654B926DF2DB9BE4C57695D6D1775F397E7F4-1-1-0.webp",
+   "back": "79D54DF1300B18F7B746F6F080867E79E43E8192-1-1-0.webp",
+   "tts": 79200
+  },
+  "arquivo-10-230948": {
+   "guid": "230948",
+   "name": "155",
+   "deck": "arquivo",
+   "front": "2D48A4424643C0D488E6AE6F519EF8BA3F6DFFA2-1-1-0.webp",
+   "back": "831A135A5EFB53400B44A2A039CA28F45F1DC52D-1-1-0.webp",
+   "tts": 79100
+  },
+  "arquivo-11-6a9de9": {
+   "guid": "6a9de9",
+   "name": "154",
+   "deck": "arquivo",
+   "front": "2A57928221BC0E7403C45FD9F5A529F16978F5F0-1-1-0.webp",
+   "back": "CE00F8D768A6A00E07AB34ED0E90BE16C3DE4053-1-1-0.webp",
+   "tts": 79000
+  },
+  "arquivo-12-424c94": {
+   "guid": "424c94",
+   "name": "153",
+   "deck": "arquivo",
+   "front": "0DA5AAE179D8DBCF5C6CADCAAF50FAFA1228B07D-1-1-0.webp",
+   "back": "E19814B40EC0A94A44400DD420CDCA779D2D7259-1-1-0.webp",
+   "tts": 78900
+  },
+  "arquivo-13-c19aee": {
+   "guid": "c19aee",
+   "name": "152",
+   "deck": "arquivo",
+   "front": "283AF755271FE53D94D278E9ABFA05F4E8205F27-1-1-0.webp",
+   "back": "7FFEB49B2EA92BAAC023634D4E85150A2E32A76E-1-1-0.webp",
+   "tts": 78800
+  },
+  "arquivo-14-5a391b": {
+   "guid": "5a391b",
+   "name": "151",
+   "deck": "arquivo",
+   "front": "3DA77C0011209C88C1361349612FA364EE0D182C-1-1-0.webp",
+   "back": "D8C67EF889427481106DC2D360C89AE989FF5D8D-1-1-0.webp",
+   "tts": 78700
+  },
+  "arquivo-15-0c834b": {
+   "guid": "0c834b",
+   "name": "150",
+   "deck": "arquivo",
+   "front": "31940A077366E10C12DF7B097EBD2692BB62A226-1-1-0.webp",
+   "back": "C27F459BB220866D5AE83C70514C6F1EB9E05528-1-1-0.webp",
+   "tts": 78600
+  },
+  "arquivo-16-b903a9": {
+   "guid": "b903a9",
+   "name": "149",
+   "deck": "arquivo",
+   "front": "D9F76BC937701EFB4BF7FCDDFAB197EAC1CB86EB-1-1-0.webp",
+   "back": "E9F5FA59FE537C7214E15F324B64CE45194B1FFF-1-1-0.webp",
+   "tts": 78500
+  },
+  "arquivo-17-47fb90": {
+   "guid": "47fb90",
+   "name": "148",
+   "deck": "arquivo",
+   "front": "C79E170F8B7B89A5C72876E512FDF81D0645974D-1-1-0.webp",
+   "back": "E9F5FA59FE537C7214E15F324B64CE45194B1FFF-1-1-0.webp",
+   "tts": 78400
+  },
+  "arquivo-18-71f9d9": {
+   "guid": "71f9d9",
+   "name": "147",
+   "deck": "arquivo",
+   "front": "6DF0567075D9160F3CB53E15D7584010463DED86-1-1-0.webp",
+   "back": "E9F5FA59FE537C7214E15F324B64CE45194B1FFF-1-1-0.webp",
+   "tts": 78300
+  },
+  "arquivo-19-d41f2e": {
+   "guid": "d41f2e",
+   "name": "146",
+   "deck": "arquivo",
+   "front": "CF8AF0C49C729069D31CD50B32092E71A15AF465-1-1-0.webp",
+   "back": "BEDAD572965922ADAA344091DA813BE16C2F26F7-1-1-0.webp",
+   "tts": 78200
+  },
+  "arquivo-20-05397c": {
+   "guid": "05397c",
+   "name": "145",
+   "deck": "arquivo",
+   "front": "8A97D09829D27A847DB6F06AAED826AA1F8FD1B0-1-1-0.webp",
+   "back": "D52CA32B6E403FC39EE70D40E03AF9DD01E247A4-1-1-0.webp",
+   "tts": 78000
+  },
+  "arquivo-21-91e01f": {
+   "guid": "91e01f",
+   "name": "144",
+   "deck": "arquivo",
+   "front": "7025C6C61F50C5208B2A06205BF6DE9BD2861EAD-1-1-0.webp",
+   "back": "E2A313AAD402CE9F47E17D27D7109480EB668344-1-1-0.webp",
+   "tts": 77900
+  },
+  "arquivo-22-9f6746": {
+   "guid": "9f6746",
+   "name": "143",
+   "deck": "arquivo",
+   "front": "585EE48277DF69F997723DB213ACB9FEC9A5D515-1-1-0.webp",
+   "back": "025871AD53975B842F7F66E520A077D7CA5386CA-1-1-0.webp",
+   "tts": 77800
+  },
+  "arquivo-23-665dd8": {
+   "guid": "665dd8",
+   "name": "142",
+   "deck": "arquivo",
+   "front": "220340ED7AE92E3333F57899A2283CD1BC8FB18B-1-1-0.webp",
+   "back": "C0DD908D667C3EACEFD4557FB225FA966828EEE4-1-1-0.webp",
+   "tts": 77700
+  },
+  "arquivo-24-e7e577": {
+   "guid": "e7e577",
+   "name": "141",
+   "deck": "arquivo",
+   "front": "E6777A5C793C3F58CB3AC56EA3AAD67093473D18-1-1-0.webp",
+   "back": "25C433891699C42628A1FFC5048E2B0596A5F863-1-1-0.webp",
+   "tts": 77600
+  },
+  "arquivo-25-9b0545": {
+   "guid": "9b0545",
+   "name": "140",
+   "deck": "arquivo",
+   "front": "50C1FB8EF4F7318F543A191571E343210DFE7964-1-1-0.webp",
+   "back": "8B483CA99031935445CDBCBA8AC251EFC1161249-1-1-0.webp",
+   "tts": 77500
+  },
+  "arquivo-26-fb9e48": {
+   "guid": "fb9e48",
+   "name": "139",
+   "deck": "arquivo",
+   "front": "5ECECF3F2B1921D3001F77CA0583042F58E7BFA2-1-1-0.webp",
+   "back": "16824EA923BA649BFB9F76B422AE6BCBBE454288-1-1-0.webp",
+   "tts": 77400
+  },
+  "arquivo-27-d56b60": {
+   "guid": "d56b60",
+   "name": "138",
+   "deck": "arquivo",
+   "front": "74FD52D9FA5433FBF410EAB9BFB92DF9BA99964A-1-1-0.webp",
+   "back": "CF58F7E4CAF13BE53BE5C7E50A1BB61BB928ABB7-1-1-0.webp",
+   "tts": 77300
+  },
+  "arquivo-28-2fc376": {
+   "guid": "2fc376",
+   "name": "137",
+   "deck": "arquivo",
+   "front": "B8E15AAD475DEC3D0200D10C83B7CC3FECBCB5E9-1-1-0.webp",
+   "back": "50F56A74B6E2B7843F15F8033AEE775E5E93B9B3-1-1-0.webp",
+   "tts": 77200
+  },
+  "arquivo-29-859040": {
+   "guid": "859040",
+   "name": "136",
+   "deck": "arquivo",
+   "front": "35CF98215DD36435923C708B0450188D81652782-1-1-0.webp",
+   "back": "0CEEF4A94DF9AA4D9EAC51027E981B57B07D0F5F-1-1-0.webp",
+   "tts": 77100
+  },
+  "arquivo-30-d7ce95": {
+   "guid": "d7ce95",
+   "name": "135",
+   "deck": "arquivo",
+   "front": "1FD4EF367DF59A3E3DCB4FFD5947F1AC1083F9E8-1-1-0.webp",
+   "back": "16C7CE25168D62CFFC5923D1E28D7ACE87E2CFF8-1-1-0.webp",
+   "tts": 77000
+  },
+  "arquivo-31-787ac3": {
+   "guid": "787ac3",
+   "name": "134",
+   "deck": "arquivo",
+   "front": "B5156AB0DF08B7DF59F2125D03B19539EF9D78C4-1-1-0.webp",
+   "back": "16C7CE25168D62CFFC5923D1E28D7ACE87E2CFF8-1-1-0.webp",
+   "tts": 76900
+  },
+  "arquivo-32-97024a": {
+   "guid": "97024a",
+   "name": "133",
+   "deck": "arquivo",
+   "front": "CE1B79F2CBCAC9D0A76AFD3E9E9BC28AC8C47EB7-1-1-0.webp",
+   "back": "16C7CE25168D62CFFC5923D1E28D7ACE87E2CFF8-1-1-0.webp",
+   "tts": 76800
+  },
+  "arquivo-33-aec18e": {
+   "guid": "aec18e",
+   "name": "132",
+   "deck": "arquivo",
+   "front": "EBF1F7952AFFBC89D753625C6F69824DA5FEF914-1-1-0.webp",
+   "back": "16C7CE25168D62CFFC5923D1E28D7ACE87E2CFF8-1-1-0.webp",
+   "tts": 76700
+  },
+  "arquivo-34-989260": {
+   "guid": "989260",
+   "name": "131",
+   "deck": "arquivo",
+   "front": "2A5C2134D78E962F1E5F85CD243A2F8F546CCDEE-1-1-0.webp",
+   "back": "16C7CE25168D62CFFC5923D1E28D7ACE87E2CFF8-1-1-0.webp",
+   "tts": 76600
+  },
+  "arquivo-35-3ef292": {
+   "guid": "3ef292",
+   "name": "130",
+   "deck": "arquivo",
+   "front": "316571D9F1F37B38A7B8EE963BCD9295A7E9B1CE-1-1-0.webp",
+   "back": "84C2D4C9E4D0F0946FEC903FA796B968A6217BE6-1-1-0.webp",
+   "tts": 76500
+  },
+  "arquivo-36-b3f859": {
+   "guid": "b3f859",
+   "name": "129",
+   "deck": "arquivo",
+   "front": "3C509142323AC25866EF9F470C389CDADD5ADF48-1-1-0.webp",
+   "back": "9B904E0011603CD719D4F156BD0B158802BCD567-1-1-0.webp",
+   "tts": 76400
+  },
+  "arquivo-37-e8cd09": {
+   "guid": "e8cd09",
+   "name": "128",
+   "deck": "arquivo",
+   "front": "39FFB960A610440E57E37AE4B7D3975EF5BCC8D4-1-1-0.webp",
+   "back": "DB9FBA4A2B26888B0FF52823872A554DDFB11E52-1-1-0.webp",
+   "tts": 76300
+  },
+  "arquivo-38-66708e": {
+   "guid": "66708e",
+   "name": "127",
+   "deck": "arquivo",
+   "front": "2BB10EF1326A882D5AD0DD88682AA4E902A97941-1-1-0.webp",
+   "back": "10EFF28550EB33E21FBE2A6D60CD8897E2C570C4-1-1-0.webp",
+   "tts": 76200
+  },
+  "arquivo-39-f8dfc7": {
+   "guid": "f8dfc7",
+   "name": "126",
+   "deck": "arquivo",
+   "front": "DD7E1763679AF4612C186F25DFE2031583B0D9A5-1-1-0.webp",
+   "back": "FC54694040C37EF0D5D05AA0584FB5C84C7A86E6-1-1-0.webp",
+   "tts": 76100
+  },
+  "arquivo-40-256365": {
+   "guid": "256365",
+   "name": "125",
+   "deck": "arquivo",
+   "front": "C53AB03F2C8337BAA9C78583FA909DB73F7DE934-1-1-0.webp",
+   "back": "BFA536882C737C646B237055A1EFD1873E9244B3-1-1-0.webp",
+   "tts": 76000
+  },
+  "arquivo-41-8a2341": {
+   "guid": "8a2341",
+   "name": "124",
+   "deck": "arquivo",
+   "front": "C122CA203A164CC7F9D9D92B67C898BA3C312345-1-1-0.webp",
+   "back": "5A68B12E69068440DB2B508C6F4102A8E2476E87-1-1-0.webp",
+   "tts": 75900
+  },
+  "arquivo-42-eb4d13": {
+   "guid": "eb4d13",
+   "name": "123",
+   "deck": "arquivo",
+   "front": "BD3B2D80A7F136626591CC7A2EEA6F392C63DF5B-1-1-0.webp",
+   "back": "D57368954D32495C973309B1A952165003E84A78-1-1-0.webp",
+   "tts": 75800
+  },
+  "arquivo-43-6f9973": {
+   "guid": "6f9973",
+   "name": "122",
+   "deck": "arquivo",
+   "front": "ACA3FBE2CEBE171F860ABFE967B07C1ED38AC332-1-1-0.webp",
+   "back": "C826162C532A88058177BCF6A7472F283F3C12F7-1-1-0.webp",
+   "tts": 75600
+  },
+  "arquivo-44-7eb4ef": {
+   "guid": "7eb4ef",
+   "name": "121",
+   "deck": "arquivo",
+   "front": "B131A0CB3F178C8D5897ABC0A3AB0AC1095A6B49-1-1-0.webp",
+   "back": "499FD9992C80D2C244579D6EBDA2DF8843C296DF-1-1-0.webp",
+   "tts": 75500
+  },
+  "arquivo-45-e2acf5": {
+   "guid": "e2acf5",
+   "name": "120",
+   "deck": "arquivo",
+   "front": "5BD7BDCBF0283CCACA67FDA616B25C14C775D641-1-1-0.webp",
+   "back": "8F94B10EE4444A642F9CA16515134BE1AE7736FC-1-1-0.webp",
+   "tts": 980500
+  },
+  "arquivo-46-c48e46": {
+   "guid": "c48e46",
+   "name": "119",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-58.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-58.webp",
+   "tts": 51058
+  },
+  "arquivo-47-a2c9ad": {
+   "guid": "a2c9ad",
+   "name": "118",
+   "deck": "arquivo",
+   "front": "CCF98CABCD91373A3DCD5E9F42D4E1627D3DF25D-1-1-0.webp",
+   "back": "E3600E3DE6638CE9888B1C78F6589EC92309D4A4-1-1-0.webp",
+   "tts": 980400
+  },
+  "arquivo-48-613144": {
+   "guid": "613144",
+   "name": "117",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-56.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-56.webp",
+   "tts": 51056
+  },
+  "arquivo-49-1c8fcb": {
+   "guid": "1c8fcb",
+   "name": "116",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-55.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-55.webp",
+   "tts": 51055
+  },
+  "arquivo-50-f7afdc": {
+   "guid": "f7afdc",
+   "name": "115",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-54.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-54.webp",
+   "tts": 51054
+  },
+  "arquivo-51-080eb1": {
+   "guid": "080eb1",
+   "name": "114",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-53.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-53.webp",
+   "tts": 51053
+  },
+  "arquivo-52-339a02": {
+   "guid": "339a02",
+   "name": "113",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-52.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-52.webp",
+   "tts": 51052
+  },
+  "arquivo-53-7aef89": {
+   "guid": "7aef89",
+   "name": "112",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-51.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-51.webp",
+   "tts": 51051
+  },
+  "arquivo-54-951d10": {
+   "guid": "951d10",
+   "name": "111",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-50.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-50.webp",
+   "tts": 51050
+  },
+  "arquivo-55-cf4724": {
+   "guid": "cf4724",
+   "name": "110",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-49.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-49.webp",
+   "tts": 51049
+  },
+  "arquivo-56-4932fd": {
+   "guid": "4932fd",
+   "name": "109",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-48.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-48.webp",
+   "tts": 51048
+  },
+  "arquivo-57-5df194": {
+   "guid": "5df194",
+   "name": "108",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-47.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-47.webp",
+   "tts": 51047
+  },
+  "arquivo-58-74a68d": {
+   "guid": "74a68d",
+   "name": "107",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-46.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-46.webp",
+   "tts": 51046
+  },
+  "arquivo-59-e7b270": {
+   "guid": "e7b270",
+   "name": "106",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-45.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-45.webp",
+   "tts": 51045
+  },
+  "arquivo-60-dde5b7": {
+   "guid": "dde5b7",
+   "name": "105",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-44.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-44.webp",
+   "tts": 51044
+  },
+  "arquivo-61-df6fdb": {
+   "guid": "df6fdb",
+   "name": "104",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-43.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-43.webp",
+   "tts": 51043
+  },
+  "arquivo-62-0cb722": {
+   "guid": "0cb722",
+   "name": "103",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-42.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-42.webp",
+   "tts": 51042
+  },
+  "arquivo-63-d7b536": {
+   "guid": "d7b536",
+   "name": "102",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-41.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-41.webp",
+   "tts": 51041
+  },
+  "arquivo-64-770928": {
+   "guid": "770928",
+   "name": "101",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-40.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-40.webp",
+   "tts": 51040
+  },
+  "arquivo-65-d6cc75": {
+   "guid": "d6cc75",
+   "name": "100",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-39.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-39.webp",
+   "tts": 51039
+  },
+  "arquivo-66-3d3e22": {
+   "guid": "3d3e22",
+   "name": "99",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-38.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-38.webp",
+   "tts": 51038
+  },
+  "arquivo-67-ac3475": {
+   "guid": "ac3475",
+   "name": "98",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-37.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-37.webp",
+   "tts": 51037
+  },
+  "arquivo-68-a2ced4": {
+   "guid": "a2ced4",
+   "name": "97",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-36.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-36.webp",
+   "tts": 51036
+  },
+  "arquivo-69-fca837": {
+   "guid": "fca837",
+   "name": "96",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-35.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-35.webp",
+   "tts": 51035
+  },
+  "arquivo-70-3eed1e": {
+   "guid": "3eed1e",
+   "name": "95",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-34.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-34.webp",
+   "tts": 51034
+  },
+  "arquivo-71-225264": {
+   "guid": "225264",
+   "name": "94",
+   "deck": "arquivo",
+   "front": "5CB3A2F8F9E73E2E3A89B2DA6F94483CF8BCBA97-1-1-0.webp",
+   "back": "7E9FE71D50B9733642A98FE6F2BA201A39183026-1-1-0.webp",
+   "tts": 940100
+  },
+  "arquivo-72-0eb973": {
+   "guid": "0eb973",
+   "name": "93",
+   "deck": "arquivo",
+   "front": "FB156AE284972129C2030949165E33EFE667023C-1-1-0.webp",
+   "back": "1B3C0F90BA853316C001F55E932395BEE26E82FC-1-1-0.webp",
+   "tts": 930100
+  },
+  "arquivo-73-a24615": {
+   "guid": "a24615",
+   "name": "92",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-31.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-31.webp",
+   "tts": 51031
+  },
+  "arquivo-74-ee27cc": {
+   "guid": "ee27cc",
+   "name": "91",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-30.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-30.webp",
+   "tts": 51030
+  },
+  "arquivo-75-59f778": {
+   "guid": "59f778",
+   "name": "90",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-29.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-29.webp",
+   "tts": 51029
+  },
+  "arquivo-76-3384d2": {
+   "guid": "3384d2",
+   "name": "89",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-28.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-28.webp",
+   "tts": 51028
+  },
+  "arquivo-77-6a556c": {
+   "guid": "6a556c",
+   "name": "88",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-27.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-27.webp",
+   "tts": 51027
+  },
+  "arquivo-78-6b5644": {
+   "guid": "6b5644",
+   "name": "87",
+   "deck": "arquivo",
+   "front": "1099E1A225953F2CF4A30410104C8CB0476EE9BA-1-1-0.webp",
+   "back": "CBB331EC4B7FA4828101B24457CAE824EBDF6BF6-1-1-0.webp",
+   "tts": 980700
+  },
+  "arquivo-79-779ad7": {
+   "guid": "779ad7",
+   "name": "86",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-25.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-25.webp",
+   "tts": 51025
+  },
+  "arquivo-80-9486dc": {
+   "guid": "9486dc",
+   "name": "85",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-24.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-24.webp",
+   "tts": 51024
+  },
+  "arquivo-81-704fa1": {
+   "guid": "704fa1",
+   "name": "84",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-23.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-23.webp",
+   "tts": 51023
+  },
+  "arquivo-82-74c464": {
+   "guid": "74c464",
+   "name": "83",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-22.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-22.webp",
+   "tts": 51022
+  },
+  "arquivo-83-39ef3b": {
+   "guid": "39ef3b",
+   "name": "82",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-21.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-21.webp",
+   "tts": 51021
+  },
+  "arquivo-84-0ed016": {
+   "guid": "0ed016",
+   "name": "81",
+   "deck": "arquivo",
+   "front": "5E3EAD5B5991ACCF5A1115E465D018EF75919318-1-1-0.webp",
+   "back": "4CAE5586F133CAB343A7EB2345FCCDD097B5E97A-1-1-0.webp",
+   "tts": 66600
+  },
+  "arquivo-85-6f4fa4": {
+   "guid": "6f4fa4",
+   "name": "80",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-19.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-19.webp",
+   "tts": 51019
+  },
+  "arquivo-86-e904a5": {
+   "guid": "e904a5",
+   "name": "79",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-18.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-18.webp",
+   "tts": 51018
+  },
+  "arquivo-87-9c1c14": {
+   "guid": "9c1c14",
+   "name": "78",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-17.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-17.webp",
+   "tts": 51017
+  },
+  "arquivo-88-463218": {
+   "guid": "463218",
+   "name": "77",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-16.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-16.webp",
+   "tts": 51016
+  },
+  "arquivo-89-5d25eb": {
+   "guid": "5d25eb",
+   "name": "76",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-15.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-15.webp",
+   "tts": 51015
+  },
+  "arquivo-90-d01bdc": {
+   "guid": "d01bdc",
+   "name": "75",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-14.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-14.webp",
+   "tts": 51014
+  },
+  "arquivo-91-ef7be5": {
+   "guid": "ef7be5",
+   "name": "74",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-13.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-13.webp",
+   "tts": 51013
+  },
+  "arquivo-92-6fce58": {
+   "guid": "6fce58",
+   "name": "73",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-12.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-12.webp",
+   "tts": 51012
+  },
+  "arquivo-93-0b2be6": {
+   "guid": "0b2be6",
+   "name": "72",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-11.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-11.webp",
+   "tts": 51011
+  },
+  "arquivo-94-d191bd": {
+   "guid": "d191bd",
+   "name": "71",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-10.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-10.webp",
+   "tts": 51010
+  },
+  "arquivo-95-c53080": {
+   "guid": "c53080",
+   "name": "70",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-9.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-9.webp",
+   "tts": 51009
+  },
+  "arquivo-96-f2d4ff": {
+   "guid": "f2d4ff",
+   "name": "69",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-8.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-8.webp",
+   "tts": 51008
+  },
+  "arquivo-97-a3ba5e": {
+   "guid": "a3ba5e",
+   "name": "68",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-7.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-7.webp",
+   "tts": 51007
+  },
+  "arquivo-98-8d6305": {
+   "guid": "8d6305",
+   "name": "67",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-6.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-6.webp",
+   "tts": 51006
+  },
+  "arquivo-99-194b2c": {
+   "guid": "194b2c",
+   "name": "66",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-5.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-5.webp",
+   "tts": 51005
+  },
+  "arquivo-100-f14f3a": {
+   "guid": "f14f3a",
+   "name": "65",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-4.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-4.webp",
+   "tts": 51004
+  },
+  "arquivo-101-c1308e": {
+   "guid": "c1308e",
+   "name": "64",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-3.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-3.webp",
+   "tts": 51003
+  },
+  "arquivo-102-b3da98": {
+   "guid": "b3da98",
+   "name": "63",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-2.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-2.webp",
+   "tts": 51002
+  },
+  "arquivo-103-13db0c": {
+   "guid": "13db0c",
+   "name": "62",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-1.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-1.webp",
+   "tts": 51001
+  },
+  "arquivo-104-04b7c4": {
+   "guid": "04b7c4",
+   "name": "61",
+   "deck": "arquivo",
+   "front": "7BFBCB4CD0694AE3ADF2C3114F0C7D10008C6CD3-10-7-0.webp",
+   "back": "1D68ECB725383A8B306AA655503E8DFB371443F7-10-7-0.webp",
+   "tts": 51000
+  },
+  "arquivo-105-56285d": {
+   "guid": "56285d",
+   "name": "60",
+   "deck": "arquivo",
+   "front": "B689C2541E5E36BF00FBD0F37E71658395FE21E9-1-1-0.webp",
+   "back": "D14B77C61971A5658FA8649F8906DE5BB618041C-1-1-0.webp",
+   "tts": 27100
+  },
+  "arquivo-106-0138b0": {
+   "guid": "0138b0",
+   "name": "59",
+   "deck": "arquivo",
+   "front": "CA65944252C0A977CE39C8733D0048C630958505-1-1-0.webp",
+   "back": "FD3A1FF06E564F3933032C633B259154905C9864-1-1-0.webp",
+   "tts": 27000
+  },
+  "arquivo-107-11e26a": {
+   "guid": "11e26a",
+   "name": "58",
+   "deck": "arquivo",
+   "front": "4ED17512B6CE5DB36A717191576F725023457B21-1-1-0.webp",
+   "back": "03B683768AFEF9A7BBC44641BC62B26B98839ED7-1-1-0.webp",
+   "tts": 26900
+  },
+  "arquivo-108-55b19b": {
+   "guid": "55b19b",
+   "name": "57",
+   "deck": "arquivo",
+   "front": "B0E8CF10B3B9D7512FDC755737F5377327044B13-1-1-0.webp",
+   "back": "E7DC5975F3724B878FE29082D58B48EC19F7567E-1-1-0.webp",
+   "tts": 26800
+  },
+  "arquivo-109-15f1c0": {
+   "guid": "15f1c0",
+   "name": "56",
+   "deck": "arquivo",
+   "front": "2206A44968A99796FA893FD77EB7769003B01AFC-1-1-0.webp",
+   "back": "589992C9B0684AA5CE34B5186CD7AECDB6531EFF-1-1-0.webp",
+   "tts": 26700
+  },
+  "arquivo-110-59f384": {
+   "guid": "59f384",
+   "name": "55",
+   "deck": "arquivo",
+   "front": "C67469477AF9D0C6CE9A5AE4A3E0EE0A9B4CDE11-1-1-0.webp",
+   "back": "5D608495F28D12E25C7222819D27F730EEFB3678-1-1-0.webp",
+   "tts": 26600
+  },
+  "arquivo-111-1c8ce0": {
+   "guid": "1c8ce0",
+   "name": "54",
+   "deck": "arquivo",
+   "front": "FD3CAA616C7F0F177E9378E717D087CDEF3B3525-1-1-0.webp",
+   "back": "230A954EBAD100676346FB8591A90690CC8C129A-1-1-0.webp",
+   "tts": 45800
+  },
+  "arquivo-112-e1749b": {
+   "guid": "e1749b",
+   "name": "53",
+   "deck": "arquivo",
+   "front": "E10678DC2489A74551B9000F8227A8B9C4B1F4DB-1-1-0.webp",
+   "back": "F90669990600DBA6B634488A0E9A4F9E0E3C8028-1-1-0.webp",
+   "tts": 26400
+  },
+  "arquivo-113-6ac1ff": {
+   "guid": "6ac1ff",
+   "name": "52",
+   "deck": "arquivo",
+   "front": "F3FB37A7F71F5DCE091AA42998DB9E3E82E4FD7C-1-1-0.webp",
+   "back": "CF783D8E3B593F36090AD8DDDC4C45F8652FE62A-1-1-0.webp",
+   "tts": 26300
+  },
+  "arquivo-114-1f84f2": {
+   "guid": "1f84f2",
+   "name": "51",
+   "deck": "arquivo",
+   "front": "940A3225762C42434BC0882FEAA27E52E2A2B80D-1-1-0.webp",
+   "back": "FDE83C3DC630A8518AF7093DA2FB18C12B3C2D1F-1-1-0.webp",
+   "tts": 26200
+  },
+  "arquivo-115-816b8e": {
+   "guid": "816b8e",
+   "name": "50",
+   "deck": "arquivo",
+   "front": "F84259D5B50C7427C4D74C0F5979AB0D27083A8F-1-1-0.webp",
+   "back": "73B2108CBB5A6870ADA0089D066A320781D05F50-1-1-0.webp",
+   "tts": 26100
+  },
+  "arquivo-116-9e22ec": {
+   "guid": "9e22ec",
+   "name": "49",
+   "deck": "arquivo",
+   "front": "B0F8E152A5C55A3CF8836AA700B5F1D6BF1CA03A-1-1-0.webp",
+   "back": "CDE117566FD9F0C9B6CE92617B8351114FE8A5DE-1-1-0.webp",
+   "tts": 26000
+  },
+  "arquivo-117-67c7c3": {
+   "guid": "67c7c3",
+   "name": "48",
+   "deck": "arquivo",
+   "front": "8869BC0F3FEB11077898B65E3C6C5CE84F626724-1-1-0.webp",
+   "back": "4A45782D22E9F4E912B878CD7EAB4EFC75836167-1-1-0.webp",
+   "tts": 25900
+  },
+  "arquivo-118-6811f9": {
+   "guid": "6811f9",
+   "name": "47",
+   "deck": "arquivo",
+   "front": "1CE044CB6E23DAE530B84ABB97CB2D1F9FE4D29F-1-1-0.webp",
+   "back": "A8410A0A67B5253721F1FE8A256D4C12CD3C238B-1-1-0.webp",
+   "tts": 25600
+  },
+  "arquivo-119-c701f5": {
+   "guid": "c701f5",
+   "name": "46",
+   "deck": "arquivo",
+   "front": "76A82E5DFCB7B5BBBBE7C586B3376598D35F9232-1-1-0.webp",
+   "back": "363A237005AE27614429F9D301621C2D3DEB5C5F-1-1-0.webp",
+   "tts": 25500
+  },
+  "arquivo-120-44bb33": {
+   "guid": "44bb33",
+   "name": "45",
+   "deck": "arquivo",
+   "front": "2A2DE284F9514B444975C0689706F9C3833A6EFF-1-1-0.webp",
+   "back": "64D0E2A1D09A00825C6F1C634DE1FA145E108F95-1-1-0.webp",
+   "tts": 27200
+  },
+  "arquivo-121-86afee": {
+   "guid": "86afee",
+   "name": "44",
+   "deck": "arquivo",
+   "front": "BC6812D61902F04DD27324E6E87B6A3628B0F6F4-1-1-0.webp",
+   "back": "B700EA0AAD05995E13590E5848F06D4871B20679-1-1-0.webp",
+   "tts": 25700
+  },
+  "arquivo-122-7a3357": {
+   "guid": "7a3357",
+   "name": "43",
+   "deck": "arquivo",
+   "front": "16BC88FEA136925D480FCDFA2F963AA054CF91A1-1-1-0.webp",
+   "back": "22FDA65E8826E512DC0E9DAE030408381862B214-1-1-0.webp",
+   "tts": 25200
+  },
+  "arquivo-123-851095": {
+   "guid": "851095",
+   "name": "42",
+   "deck": "arquivo",
+   "front": "E867B92455EFBCCD27A239E168BB27A9515FC752-1-1-0.webp",
+   "back": "8B5376F77D4D40BD36672C16E302FF03E5BD4CF0-1-1-0.webp",
+   "tts": 25100
+  },
+  "arquivo-124-f488bc": {
+   "guid": "f488bc",
+   "name": "41",
+   "deck": "arquivo",
+   "front": "6D522B341A2F943BA7D0F170D4EF1DF538744E73-1-1-0.webp",
+   "back": "9E2FAB639508EE1A176D94A9F1AE240FA8A9D9D6-1-1-0.webp",
+   "tts": 25000
+  },
+  "arquivo-125-e090c1": {
+   "guid": "e090c1",
+   "name": "40",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-34.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-34.webp",
+   "tts": 590934
+  },
+  "arquivo-126-77e955": {
+   "guid": "77e955",
+   "name": "39",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-33.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-33.webp",
+   "tts": 590933
+  },
+  "arquivo-127-ff3fc3": {
+   "guid": "ff3fc3",
+   "name": "38",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-32.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-32.webp",
+   "tts": 590932
+  },
+  "arquivo-128-7fe61e": {
+   "guid": "7fe61e",
+   "name": "37",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-31.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-31.webp",
+   "tts": 590931
+  },
+  "arquivo-129-dd98e5": {
+   "guid": "dd98e5",
+   "name": "36",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-30.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-30.webp",
+   "tts": 590930
+  },
+  "arquivo-130-89039c": {
+   "guid": "89039c",
+   "name": "35",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-29.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-29.webp",
+   "tts": 590929
+  },
+  "arquivo-131-68412e": {
+   "guid": "68412e",
+   "name": "34",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-28.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-28.webp",
+   "tts": 590928
+  },
+  "arquivo-132-f45b98": {
+   "guid": "f45b98",
+   "name": "33",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-27.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-27.webp",
+   "tts": 590927
+  },
+  "arquivo-133-79d37e": {
+   "guid": "79d37e",
+   "name": "32",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-26.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-26.webp",
+   "tts": 590926
+  },
+  "arquivo-134-f676b1": {
+   "guid": "f676b1",
+   "name": "31",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-25.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-25.webp",
+   "tts": 590925
+  },
+  "arquivo-135-c4bb2c": {
+   "guid": "c4bb2c",
+   "name": "30",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-24.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-24.webp",
+   "tts": 590924
+  },
+  "arquivo-136-83e335": {
+   "guid": "83e335",
+   "name": "29",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-23.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-23.webp",
+   "tts": 590923
+  },
+  "arquivo-137-10cd9c": {
+   "guid": "10cd9c",
+   "name": "28",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-22.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-22.webp",
+   "tts": 590922
+  },
+  "arquivo-138-3216d0": {
+   "guid": "3216d0",
+   "name": "27",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-21.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-21.webp",
+   "tts": 590921
+  },
+  "arquivo-139-5e3a99": {
+   "guid": "5e3a99",
+   "name": "26",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-20.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-20.webp",
+   "tts": 590920
+  },
+  "arquivo-140-8e0a1d": {
+   "guid": "8e0a1d",
+   "name": "25",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-19.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-19.webp",
+   "tts": 590919
+  },
+  "arquivo-141-7a3d4b": {
+   "guid": "7a3d4b",
+   "name": "24",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-18.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-18.webp",
+   "tts": 590918
+  },
+  "arquivo-142-8229ae": {
+   "guid": "8229ae",
+   "name": "23",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-17.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-17.webp",
+   "tts": 590917
+  },
+  "arquivo-143-b8fc9a": {
+   "guid": "b8fc9a",
+   "name": "22",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-16.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-16.webp",
+   "tts": 590916
+  },
+  "arquivo-144-054eb9": {
+   "guid": "054eb9",
+   "name": "21",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-15.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-15.webp",
+   "tts": 590915
+  },
+  "arquivo-145-195f53": {
+   "guid": "195f53",
+   "name": "20",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-14.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-14.webp",
+   "tts": 590914
+  },
+  "arquivo-146-456d8a": {
+   "guid": "456d8a",
+   "name": "19",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-13.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-13.webp",
+   "tts": 590913
+  },
+  "arquivo-147-a667b1": {
+   "guid": "a667b1",
+   "name": "18",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-12.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-12.webp",
+   "tts": 590912
+  },
+  "arquivo-148-153336": {
+   "guid": "153336",
+   "name": "17",
+   "deck": "arquivo",
+   "front": "CE290A184EA9D7A55B0841BE5A8899E524D3EBBC-1-1-0.webp",
+   "back": "E1B863FBDD30E5625DBCD6DCD341E2978044C38E-1-1-0.webp",
+   "tts": 979900
+  },
+  "arquivo-149-754da3": {
+   "guid": "754da3",
+   "name": "16",
+   "deck": "arquivo",
+   "front": "13842AB85D9267F1233CBB8C1ADBA78C273A6EF6-1-1-0.webp",
+   "back": "9B990F453B9B63B00BE2B0DEEE727C25DCD73CA6-1-1-0.webp",
+   "tts": 980000
+  },
+  "arquivo-150-2a9b35": {
+   "guid": "2a9b35",
+   "name": "15",
+   "deck": "arquivo",
+   "front": "6B71EA0B7582469A2B732028AEAA35BFF5AFD418-1-1-0.webp",
+   "back": "809C1959EC9BD5AD7525E16D8995A66E01885C3D-1-1-0.webp",
+   "tts": 980100
+  },
+  "arquivo-151-92ec66": {
+   "guid": "92ec66",
+   "name": "14",
+   "deck": "arquivo",
+   "front": "1B1BB9C7FA43CF3922712B4A790F7191C09F15A0-1-1-0.webp",
+   "back": "27C5D8ECCBEE1267BA3C6D19E5509E84381F0A37-1-1-0.webp",
+   "tts": 980200
+  },
+  "arquivo-152-61b1b5": {
+   "guid": "61b1b5",
+   "name": "13",
+   "deck": "arquivo",
+   "front": "72C82E251D6682B139D99C215FCAEF4458E7BDC6-1-1-0.webp",
+   "back": "7FE1CA7A0D1DBF3A90A078647B2FB54B94E9E325-1-1-0.webp",
+   "tts": 980300
+  },
+  "arquivo-153-c599e7": {
+   "guid": "c599e7",
+   "name": "12",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-11.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-11.webp",
+   "tts": 590911
+  },
+  "arquivo-154-a10a36": {
+   "guid": "a10a36",
+   "name": "11",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-10.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-10.webp",
+   "tts": 590910
+  },
+  "arquivo-155-8bd429": {
+   "guid": "8bd429",
+   "name": "10",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-9.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-9.webp",
+   "tts": 590909
+  },
+  "arquivo-156-6b2a6a": {
+   "guid": "6b2a6a",
+   "name": "9",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-8.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-8.webp",
+   "tts": 590908
+  },
+  "arquivo-157-f4dd92": {
+   "guid": "f4dd92",
+   "name": "8",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-7.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-7.webp",
+   "tts": 590907
+  },
+  "arquivo-158-cb16de": {
+   "guid": "cb16de",
+   "name": "7",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-6.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-6.webp",
+   "tts": 590906
+  },
+  "arquivo-159-c19345": {
+   "guid": "c19345",
+   "name": "6",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-5.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-5.webp",
+   "tts": 590905
+  },
+  "arquivo-160-53eb47": {
+   "guid": "53eb47",
+   "name": "5",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-4.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-4.webp",
+   "tts": 590904
+  },
+  "arquivo-161-4e0ba8": {
+   "guid": "4e0ba8",
+   "name": "4",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-3.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-3.webp",
+   "tts": 590903
+  },
+  "arquivo-162-46709a": {
+   "guid": "46709a",
+   "name": "3",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-2.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-2.webp",
+   "tts": 590902
+  },
+  "arquivo-163-a89957": {
+   "guid": "a89957",
+   "name": "2",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-1.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-1.webp",
+   "tts": 590901
+  },
+  "arquivo-164-7f56e8": {
+   "guid": "7f56e8",
+   "name": "1",
+   "deck": "arquivo",
+   "front": "F56EF25AE1E81A100C616FB1A06630BF589B48B3-9-4-0.webp",
+   "back": "E13E75489700E0921BD27BB095D869A33B2A6746-9-4-0.webp",
+   "tts": 590900
+  },
+  "observador": {
+   "guid": "ab7eae",
+   "name": "O Observador",
+   "deck": "monstros",
+   "front": "F31E463FEB7C980206CC9BB569B0C21523060720-1-1-0.webp",
+   "back": "D02AE1A139F96776F70A89F563AF06C2C0BFB243-1-1-0.webp",
+   "tts": 707100
+  },
+  "cenario": {
+   "guid": "77fd39",
+   "name": "Azathoth se Aproxima",
+   "deck": "cenario",
+   "front": "326D770573F5A8F22052150514C5F6E686BEBE15-2-2-3.webp",
+   "back": "858D6FE39E5AF5B7441699D8BCFBCC8321661319-2-2-3.webp",
+   "tts": 40403
+  }
+ },
+ "decks": {
+  "eventos": [
+   "eventos-0-e98ff0",
+   "eventos-1-2a9b35",
+   "eventos-2-14b65b",
+   "eventos-3-092350",
+   "eventos-4-589783",
+   "eventos-5-3b3ea8",
+   "eventos-6-61b1b5",
+   "eventos-7-2744a3",
+   "eventos-8-cce49a",
+   "eventos-9-9ca353",
+   "eventos-10-063d6e",
+   "eventos-11-b8e830",
+   "eventos-12-6522fa",
+   "eventos-13-44de1f",
+   "eventos-14-729ad4",
+   "eventos-15-8d98a1",
+   "eventos-16-cd002c",
+   "eventos-17-2adeeb",
+   "eventos-18-9e0dac",
+   "eventos-19-5456b7",
+   "eventos-20-7602d7",
+   "eventos-21-1ec2f1",
+   "eventos-22-a04915",
+   "eventos-23-92ec66"
+  ],
+  "monstros": [
+   "monstros-0-190b06",
+   "monstros-1-fb6d66",
+   "monstros-2-81b50d",
+   "monstros-3-986426",
+   "monstros-4-0566b1",
+   "monstros-5-ac826e",
+   "monstros-6-4c30d7",
+   "monstros-7-5ce92c",
+   "monstros-8-92447d",
+   "monstros-9-09aaca",
+   "monstros-10-e8ff1b",
+   "monstros-11-ad3a47",
+   "monstros-12-a0d7d1",
+   "monstros-13-32ae39"
+  ],
+  "zona_norte": [
+   "zona_norte-0-6522fa",
+   "zona_norte-1-28fee3",
+   "zona_norte-2-92264f",
+   "zona_norte-3-903618",
+   "zona_norte-4-7d51f0",
+   "zona_norte-5-b65795",
+   "zona_norte-6-b8f045",
+   "zona_norte-7-ce132a"
+  ],
+  "centro": [
+   "centro-0-61b1b5",
+   "centro-1-41b2cd",
+   "centro-2-b8cd3a",
+   "centro-3-e1e143",
+   "centro-4-719d93",
+   "centro-5-0741ac",
+   "centro-6-66a4ea",
+   "centro-7-fc677a"
+  ],
+  "zona_leste": [
+   "zona_leste-0-92ec66",
+   "zona_leste-1-318611",
+   "zona_leste-2-af7340",
+   "zona_leste-3-d04f5d",
+   "zona_leste-4-aa155a",
+   "zona_leste-5-fcb98d",
+   "zona_leste-6-e3ec8a",
+   "zona_leste-7-c78938"
+  ],
+  "ribeira": [
+   "ribeira-0-ab0d5b",
+   "ribeira-1-2a9b35",
+   "ribeira-2-3a6c16",
+   "ribeira-3-7de413",
+   "ribeira-4-290109",
+   "ribeira-5-ef24b5",
+   "ribeira-6-14069c",
+   "ribeira-7-cbfb76"
+  ],
+  "distrito_comercial": [
+   "distrito_comercial-0-4ca2da",
+   "distrito_comercial-1-ab6e05",
+   "distrito_comercial-2-292ed5",
+   "distrito_comercial-3-e104b9",
+   "distrito_comercial-4-b05209",
+   "distrito_comercial-5-120283",
+   "distrito_comercial-6-729ad4",
+   "distrito_comercial-7-17602e"
+  ],
+  "ruas": [
+   "ruas-0-ccd7da",
+   "ruas-1-1e3130",
+   "ruas-2-2927a9",
+   "ruas-3-0b487d",
+   "ruas-4-73a67a",
+   "ruas-5-195ce2",
+   "ruas-6-b08fc3",
+   "ruas-7-57da8f"
+  ],
+  "anomalias": [
+   "anomalias-0-852413",
+   "anomalias-1-c8e01b",
+   "anomalias-2-100ebb",
+   "anomalias-3-e78e88",
+   "anomalias-4-e225c1",
+   "anomalias-5-e59c58",
+   "anomalias-6-e50082",
+   "anomalias-7-633ae1",
+   "anomalias-8-d17b3c",
+   "anomalias-9-95e7d3",
+   "anomalias-10-a51059",
+   "anomalias-11-785952"
+  ],
+  "itens": [
+   "itens-0-f5dbda",
+   "itens-1-bcb736",
+   "itens-2-a2f1a7",
+   "itens-3-0cab56",
+   "itens-4-a483a0",
+   "itens-5-89b936",
+   "itens-6-dc022c",
+   "itens-7-fc684f",
+   "itens-8-96c530",
+   "itens-9-774737",
+   "itens-10-0465e4",
+   "itens-11-3334ff",
+   "itens-12-63667e",
+   "itens-13-90b34d",
+   "itens-14-6e366a",
+   "itens-15-b10ac4",
+   "itens-16-704d7f",
+   "itens-17-02373b",
+   "itens-18-8992bf",
+   "itens-19-3a0f8a",
+   "itens-20-7645a7",
+   "itens-21-23fe00",
+   "itens-22-abbd6b",
+   "itens-23-5ecfbe",
+   "itens-24-fca707",
+   "itens-25-43f20c",
+   "itens-26-8a412f",
+   "itens-27-d67681"
+  ],
+  "aliados": [
+   "aliados-0-b0615c",
+   "aliados-1-b9dd1e",
+   "aliados-2-6b73d4",
+   "aliados-3-c3732b",
+   "aliados-4-757fdc",
+   "aliados-5-5d2e5a",
+   "aliados-6-ebfdc0",
+   "aliados-7-f8af86",
+   "aliados-8-a95a18",
+   "aliados-9-9053b8",
+   "aliados-10-85bd6e",
+   "aliados-11-a85f0d"
+  ],
+  "feiticos": [
+   "feiticos-0-03f918",
+   "feiticos-1-8c8f25",
+   "feiticos-2-9709f2",
+   "feiticos-3-14b4a8",
+   "feiticos-4-2f1d76",
+   "feiticos-5-a1676b",
+   "feiticos-6-406946",
+   "feiticos-7-b2f43d",
+   "feiticos-8-a8dd7c",
+   "feiticos-9-0c13ce"
+  ],
+  "especiais": [
+   "especiais-0-2541ad",
+   "especiais-1-4b6ade",
+   "especiais-2-1c939b",
+   "especiais-3-cf9c1d",
+   "especiais-4-79fba8",
+   "especiais-5-9478de",
+   "especiais-6-669ca9",
+   "especiais-7-e8b2b2",
+   "especiais-8-fa97da",
+   "especiais-9-7a913f",
+   "especiais-10-2541ad",
+   "especiais-11-284d62",
+   "especiais-12-35e165",
+   "especiais-13-0b0825",
+   "especiais-14-dc6ab0",
+   "especiais-15-c75c84",
+   "especiais-16-bd4fd4",
+   "especiais-17-9c407a",
+   "especiais-18-6f400e",
+   "especiais-19-d051db",
+   "especiais-20-375d12",
+   "especiais-21-5e0dac",
+   "especiais-22-0fc689",
+   "especiais-23-0fa917",
+   "especiais-24-44926f",
+   "especiais-25-2541ad"
+  ],
+  "condicoes": [
+   "condicoes-0-3c78fa",
+   "condicoes-1-caabc8",
+   "condicoes-2-828af6",
+   "condicoes-3-fa8703",
+   "condicoes-4-597161",
+   "condicoes-5-d03de4"
+  ],
+  "pactos": [
+   "pactos-0-b0ca47",
+   "pactos-1-6f2f43",
+   "pactos-2-031074",
+   "pactos-3-caabc8",
+   "pactos-4-f86935",
+   "pactos-5-c8d0bb"
+  ],
+  "manchetes": [
+   "manchetes-0-abfc57",
+   "manchetes-1-7533b2",
+   "manchetes-2-6ba336",
+   "manchetes-3-ae742f",
+   "manchetes-4-590573",
+   "manchetes-5-9bd359",
+   "manchetes-6-d36ff8",
+   "manchetes-7-da120e",
+   "manchetes-8-78b3d6",
+   "manchetes-9-1dc875",
+   "manchetes-10-328fe9",
+   "manchetes-11-1c7fb8",
+   "manchetes-12-603f98",
+   "manchetes-13-424e20",
+   "manchetes-14-631919",
+   "manchetes-15-799399",
+   "manchetes-16-45a861",
+   "manchetes-17-af927b",
+   "manchetes-18-7c1593",
+   "manchetes-19-3c153a",
+   "manchetes-20-0462d3",
+   "manchetes-21-dc1c16",
+   "manchetes-22-a5c8db",
+   "manchetes-23-775796",
+   "manchetes-24-d873e9",
+   "manchetes-25-43693b",
+   "manchetes-26-1003b6",
+   "manchetes-27-285ebd",
+   "manchetes-28-eee6d7",
+   "manchetes-29-d297e6",
+   "manchetes-30-305b7d",
+   "manchetes-31-3325b7"
+  ],
+  "arquivo": [
+   "arquivo-0-ebfd00",
+   "arquivo-1-5025dc",
+   "arquivo-2-abbc0b",
+   "arquivo-3-048704",
+   "arquivo-4-f948c3",
+   "arquivo-5-9c4b81",
+   "arquivo-6-c6b6cb",
+   "arquivo-7-9615b7",
+   "arquivo-8-d5b59a",
+   "arquivo-9-4974be",
+   "arquivo-10-230948",
+   "arquivo-11-6a9de9",
+   "arquivo-12-424c94",
+   "arquivo-13-c19aee",
+   "arquivo-14-5a391b",
+   "arquivo-15-0c834b",
+   "arquivo-16-b903a9",
+   "arquivo-17-47fb90",
+   "arquivo-18-71f9d9",
+   "arquivo-19-d41f2e",
+   "arquivo-20-05397c",
+   "arquivo-21-91e01f",
+   "arquivo-22-9f6746",
+   "arquivo-23-665dd8",
+   "arquivo-24-e7e577",
+   "arquivo-25-9b0545",
+   "arquivo-26-fb9e48",
+   "arquivo-27-d56b60",
+   "arquivo-28-2fc376",
+   "arquivo-29-859040",
+   "arquivo-30-d7ce95",
+   "arquivo-31-787ac3",
+   "arquivo-32-97024a",
+   "arquivo-33-aec18e",
+   "arquivo-34-989260",
+   "arquivo-35-3ef292",
+   "arquivo-36-b3f859",
+   "arquivo-37-e8cd09",
+   "arquivo-38-66708e",
+   "arquivo-39-f8dfc7",
+   "arquivo-40-256365",
+   "arquivo-41-8a2341",
+   "arquivo-42-eb4d13",
+   "arquivo-43-6f9973",
+   "arquivo-44-7eb4ef",
+   "arquivo-45-e2acf5",
+   "arquivo-46-c48e46",
+   "arquivo-47-a2c9ad",
+   "arquivo-48-613144",
+   "arquivo-49-1c8fcb",
+   "arquivo-50-f7afdc",
+   "arquivo-51-080eb1",
+   "arquivo-52-339a02",
+   "arquivo-53-7aef89",
+   "arquivo-54-951d10",
+   "arquivo-55-cf4724",
+   "arquivo-56-4932fd",
+   "arquivo-57-5df194",
+   "arquivo-58-74a68d",
+   "arquivo-59-e7b270",
+   "arquivo-60-dde5b7",
+   "arquivo-61-df6fdb",
+   "arquivo-62-0cb722",
+   "arquivo-63-d7b536",
+   "arquivo-64-770928",
+   "arquivo-65-d6cc75",
+   "arquivo-66-3d3e22",
+   "arquivo-67-ac3475",
+   "arquivo-68-a2ced4",
+   "arquivo-69-fca837",
+   "arquivo-70-3eed1e",
+   "arquivo-71-225264",
+   "arquivo-72-0eb973",
+   "arquivo-73-a24615",
+   "arquivo-74-ee27cc",
+   "arquivo-75-59f778",
+   "arquivo-76-3384d2",
+   "arquivo-77-6a556c",
+   "arquivo-78-6b5644",
+   "arquivo-79-779ad7",
+   "arquivo-80-9486dc",
+   "arquivo-81-704fa1",
+   "arquivo-82-74c464",
+   "arquivo-83-39ef3b",
+   "arquivo-84-0ed016",
+   "arquivo-85-6f4fa4",
+   "arquivo-86-e904a5",
+   "arquivo-87-9c1c14",
+   "arquivo-88-463218",
+   "arquivo-89-5d25eb",
+   "arquivo-90-d01bdc",
+   "arquivo-91-ef7be5",
+   "arquivo-92-6fce58",
+   "arquivo-93-0b2be6",
+   "arquivo-94-d191bd",
+   "arquivo-95-c53080",
+   "arquivo-96-f2d4ff",
+   "arquivo-97-a3ba5e",
+   "arquivo-98-8d6305",
+   "arquivo-99-194b2c",
+   "arquivo-100-f14f3a",
+   "arquivo-101-c1308e",
+   "arquivo-102-b3da98",
+   "arquivo-103-13db0c",
+   "arquivo-104-04b7c4",
+   "arquivo-105-56285d",
+   "arquivo-106-0138b0",
+   "arquivo-107-11e26a",
+   "arquivo-108-55b19b",
+   "arquivo-109-15f1c0",
+   "arquivo-110-59f384",
+   "arquivo-111-1c8ce0",
+   "arquivo-112-e1749b",
+   "arquivo-113-6ac1ff",
+   "arquivo-114-1f84f2",
+   "arquivo-115-816b8e",
+   "arquivo-116-9e22ec",
+   "arquivo-117-67c7c3",
+   "arquivo-118-6811f9",
+   "arquivo-119-c701f5",
+   "arquivo-120-44bb33",
+   "arquivo-121-86afee",
+   "arquivo-122-7a3357",
+   "arquivo-123-851095",
+   "arquivo-124-f488bc",
+   "arquivo-125-e090c1",
+   "arquivo-126-77e955",
+   "arquivo-127-ff3fc3",
+   "arquivo-128-7fe61e",
+   "arquivo-129-dd98e5",
+   "arquivo-130-89039c",
+   "arquivo-131-68412e",
+   "arquivo-132-f45b98",
+   "arquivo-133-79d37e",
+   "arquivo-134-f676b1",
+   "arquivo-135-c4bb2c",
+   "arquivo-136-83e335",
+   "arquivo-137-10cd9c",
+   "arquivo-138-3216d0",
+   "arquivo-139-5e3a99",
+   "arquivo-140-8e0a1d",
+   "arquivo-141-7a3d4b",
+   "arquivo-142-8229ae",
+   "arquivo-143-b8fc9a",
+   "arquivo-144-054eb9",
+   "arquivo-145-195f53",
+   "arquivo-146-456d8a",
+   "arquivo-147-a667b1",
+   "arquivo-148-153336",
+   "arquivo-149-754da3",
+   "arquivo-150-2a9b35",
+   "arquivo-151-92ec66",
+   "arquivo-152-61b1b5",
+   "arquivo-153-c599e7",
+   "arquivo-154-a10a36",
+   "arquivo-155-8bd429",
+   "arquivo-156-6b2a6a",
+   "arquivo-157-f4dd92",
+   "arquivo-158-cb16de",
+   "arquivo-159-c19345",
+   "arquivo-160-53eb47",
+   "arquivo-161-4e0ba8",
+   "arquivo-162-46709a",
+   "arquivo-163-a89957",
+   "arquivo-164-7f56e8"
+  ]
+ }
+}

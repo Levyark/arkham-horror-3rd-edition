@@ -1,0 +1,3025 @@
+{
+  "tiles": [
+    {
+      "tag": "zona_norte",
+      "guid": "d98b57",
+      "label": "Zona Norte",
+      "model": "district.obj",
+      "x": -15.39,
+      "z": -10.28,
+      "angle": 0
+    },
+    {
+      "tag": "centro",
+      "guid": "fc4fde",
+      "label": "Centro",
+      "model": "district.obj",
+      "x": -0.11,
+      "z": -10.15,
+      "angle": 0
+    },
+    {
+      "tag": "zona_leste",
+      "guid": "652417",
+      "label": "Zona Leste",
+      "model": "district.obj",
+      "x": 15.19,
+      "z": -10.04,
+      "angle": 0
+    },
+    {
+      "tag": "distrito_comercial",
+      "guid": "1f5a84",
+      "label": "Distrito Comercial",
+      "model": "district.obj",
+      "x": -7.73,
+      "z": 3.06,
+      "angle": 0
+    },
+    {
+      "tag": "ribeira",
+      "guid": "821fe8",
+      "label": "Ribeira",
+      "model": "district.obj",
+      "x": 7.53,
+      "z": 3.23,
+      "angle": 0
+    },
+    {
+      "tag": "scenic_1",
+      "guid": "e442c7",
+      "label": "Rua Arborizada 1",
+      "model": "road.obj",
+      "x": -11.57,
+      "z": -3.58,
+      "angle": 120
+    },
+    {
+      "tag": "scenic_2",
+      "guid": "88a16d",
+      "label": "Rua Arborizada 2",
+      "model": "road.obj",
+      "x": -7.74,
+      "z": -10.21,
+      "angle": 180
+    },
+    {
+      "tag": "bridge_1",
+      "guid": "636a5b",
+      "label": "Rua com Ponte 1",
+      "model": "road.obj",
+      "x": 11.39,
+      "z": -3.42,
+      "angle": 240
+    },
+    {
+      "tag": "bridge_2",
+      "guid": "99cbce",
+      "label": "Rua com Ponte 2",
+      "model": "road.obj",
+      "x": 3.72,
+      "z": -3.47,
+      "angle": 120
+    },
+    {
+      "tag": "residential_1",
+      "guid": "343887",
+      "label": "Rua Residencial 1",
+      "model": "road.obj",
+      "x": -3.94,
+      "z": -3.54,
+      "angle": 240
+    },
+    {
+      "tag": "residential_2",
+      "guid": "a730c4",
+      "label": "Rua Residencial 2",
+      "model": "road.obj",
+      "x": 7.59,
+      "z": -10.09,
+      "angle": 180
+    },
+    {
+      "tag": "residential_3",
+      "guid": "28df57",
+      "label": "Rua Residencial 3",
+      "model": "road.obj",
+      "x": -0.08,
+      "z": 3.15,
+      "angle": 180
+    }
+  ],
+  "spots": {
+    "Gazeta de Arkham": [
+      -13.57,
+      -13.44,
+      "zona_norte"
+    ],
+    "Estação Ferroviária": [
+      -13.57,
+      -7.12,
+      "zona_norte"
+    ],
+    "Botica de Curiosidades": [
+      -19.04,
+      -10.28,
+      "zona_norte"
+    ],
+    "zona_norte": [
+      -15.39,
+      -10.28,
+      "zona_norte"
+    ],
+    "Praça da Independência": [
+      1.71,
+      -13.31,
+      "centro"
+    ],
+    "La Bella Luna": [
+      1.71,
+      -6.99,
+      "centro"
+    ],
+    "Manicômio de Arkham": [
+      -3.76,
+      -10.15,
+      "centro"
+    ],
+    "centro": [
+      -0.11,
+      -10.15,
+      "centro"
+    ],
+    "Lanchonete da Velma": [
+      13.37,
+      -13.2,
+      "zona_leste"
+    ],
+    "Bar do Hibb": [
+      18.84,
+      -10.04,
+      "zona_leste"
+    ],
+    "Delegacia de Polícia": [
+      13.36,
+      -6.88,
+      "zona_leste"
+    ],
+    "zona_leste": [
+      15.19,
+      -10.04,
+      "zona_leste"
+    ],
+    "Ilha Não Visitada": [
+      -5.91,
+      -0.1,
+      "distrito_comercial"
+    ],
+    "Clube do Tique-Taque": [
+      -5.91,
+      6.22,
+      "distrito_comercial"
+    ],
+    "Docas do Rio": [
+      -11.38,
+      3.06,
+      "distrito_comercial"
+    ],
+    "distrito_comercial": [
+      -7.73,
+      3.06,
+      "distrito_comercial"
+    ],
+    "Caverna Negra": [
+      5.71,
+      0.07,
+      "ribeira"
+    ],
+    "Cemitério": [
+      11.18,
+      3.23,
+      "ribeira"
+    ],
+    "Armazém": [
+      5.71,
+      6.39,
+      "ribeira"
+    ],
+    "ribeira": [
+      7.53,
+      3.23,
+      "ribeira"
+    ],
+    "Rua Arborizada 1": [
+      -11.57,
+      -3.58,
+      "ruas"
+    ],
+    "scenic_1": [
+      -11.57,
+      -3.58,
+      "scenic_1"
+    ],
+    "Rua Arborizada 2": [
+      -7.74,
+      -10.21,
+      "ruas"
+    ],
+    "scenic_2": [
+      -7.74,
+      -10.21,
+      "scenic_2"
+    ],
+    "Rua com Ponte 1": [
+      11.39,
+      -3.42,
+      "ruas"
+    ],
+    "bridge_1": [
+      11.39,
+      -3.42,
+      "bridge_1"
+    ],
+    "Rua com Ponte 2": [
+      3.72,
+      -3.47,
+      "ruas"
+    ],
+    "bridge_2": [
+      3.72,
+      -3.47,
+      "bridge_2"
+    ],
+    "Rua Residencial 1": [
+      -3.94,
+      -3.54,
+      "ruas"
+    ],
+    "residential_1": [
+      -3.94,
+      -3.54,
+      "residential_1"
+    ],
+    "Rua Residencial 2": [
+      7.59,
+      -10.09,
+      "ruas"
+    ],
+    "residential_2": [
+      7.59,
+      -10.09,
+      "residential_2"
+    ],
+    "Rua Residencial 3": [
+      -0.08,
+      3.15,
+      "ruas"
+    ],
+    "residential_3": [
+      -0.08,
+      3.15,
+      "residential_3"
+    ],
+    "O Futuro": [
+      18,
+      5,
+      "futuro"
+    ]
+  },
+  "locs": {
+    "zona_norte": [
+      "Gazeta de Arkham",
+      "Estação Ferroviária",
+      "Botica de Curiosidades"
+    ],
+    "centro": [
+      "Praça da Independência",
+      "La Bella Luna",
+      "Manicômio de Arkham"
+    ],
+    "zona_leste": [
+      "Lanchonete da Velma",
+      "Bar do Hibb",
+      "Delegacia de Polícia"
+    ],
+    "distrito_comercial": [
+      "Ilha Não Visitada",
+      "Clube do Tique-Taque",
+      "Docas do Rio"
+    ],
+    "ribeira": [
+      "Caverna Negra",
+      "Cemitério",
+      "Armazém"
+    ]
+  },
+  "adjacent": {
+    "Gazeta de Arkham": [
+      "Estação Ferroviária",
+      "Botica de Curiosidades",
+      "Rua Arborizada 2"
+    ],
+    "Estação Ferroviária": [
+      "Gazeta de Arkham",
+      "Botica de Curiosidades",
+      "Rua Arborizada 1",
+      "Rua Arborizada 2"
+    ],
+    "Botica de Curiosidades": [
+      "Gazeta de Arkham",
+      "Estação Ferroviária"
+    ],
+    "Praça da Independência": [
+      "La Bella Luna",
+      "Manicômio de Arkham",
+      "Rua Residencial 2"
+    ],
+    "La Bella Luna": [
+      "Praça da Independência",
+      "Manicômio de Arkham",
+      "Rua com Ponte 2",
+      "Rua Residencial 1",
+      "Rua Residencial 2"
+    ],
+    "Manicômio de Arkham": [
+      "Praça da Independência",
+      "La Bella Luna",
+      "Rua Arborizada 2",
+      "Rua Residencial 1"
+    ],
+    "Lanchonete da Velma": [
+      "Bar do Hibb",
+      "Delegacia de Polícia",
+      "Rua Residencial 2"
+    ],
+    "Bar do Hibb": [
+      "Lanchonete da Velma",
+      "Delegacia de Polícia"
+    ],
+    "Delegacia de Polícia": [
+      "Lanchonete da Velma",
+      "Bar do Hibb",
+      "Rua com Ponte 1",
+      "Rua Residencial 2"
+    ],
+    "Ilha Não Visitada": [
+      "Clube do Tique-Taque",
+      "Docas do Rio",
+      "Rua Arborizada 1",
+      "Rua Residencial 1",
+      "Rua Residencial 3"
+    ],
+    "Clube do Tique-Taque": [
+      "Ilha Não Visitada",
+      "Docas do Rio",
+      "Rua Residencial 3"
+    ],
+    "Docas do Rio": [
+      "Ilha Não Visitada",
+      "Clube do Tique-Taque",
+      "Rua Arborizada 1"
+    ],
+    "Caverna Negra": [
+      "Cemitério",
+      "Armazém",
+      "Rua com Ponte 1",
+      "Rua com Ponte 2",
+      "Rua Residencial 3"
+    ],
+    "Cemitério": [
+      "Caverna Negra",
+      "Armazém",
+      "Rua com Ponte 1"
+    ],
+    "Armazém": [
+      "Caverna Negra",
+      "Cemitério",
+      "Rua Residencial 3"
+    ],
+    "Rua Arborizada 1": [
+      "Ilha Não Visitada",
+      "Docas do Rio",
+      "Estação Ferroviária"
+    ],
+    "Rua Arborizada 2": [
+      "Manicômio de Arkham",
+      "Gazeta de Arkham",
+      "Estação Ferroviária"
+    ],
+    "Rua com Ponte 1": [
+      "Delegacia de Polícia",
+      "Caverna Negra",
+      "Cemitério"
+    ],
+    "Rua com Ponte 2": [
+      "La Bella Luna",
+      "Caverna Negra"
+    ],
+    "Rua Residencial 1": [
+      "Ilha Não Visitada",
+      "La Bella Luna",
+      "Manicômio de Arkham"
+    ],
+    "Rua Residencial 2": [
+      "Lanchonete da Velma",
+      "Delegacia de Polícia",
+      "Praça da Independência",
+      "La Bella Luna"
+    ],
+    "Rua Residencial 3": [
+      "Caverna Negra",
+      "Armazém",
+      "Ilha Não Visitada",
+      "Clube do Tique-Taque"
+    ]
+  },
+  "icons": {
+    "Perdição": "Perdição.webp",
+    "Pista": "Pista.webp",
+    "Anomalia": "Anomalia.webp",
+    "Terror": "Terror.webp",
+    "Oculto": "Oculto.webp",
+    "Vida": "Vida.webp",
+    "Sanidade": "Sanidade.webp",
+    "Dinheiro": "Dinheiro.webp",
+    "Espólios": "Espólios.webp",
+    "Conhecimento": "Conhecimento.webp",
+    "Influência": "Influência.webp",
+    "Observação": "Observação.webp",
+    "Força": "Força.webp",
+    "Determinação": "Determinação.webp",
+    "Vermelho": "Vermelho.webp",
+    "Verde": "Verde.webp",
+    "Azul": "Azul.webp",
+    "Branco": "Branco.webp",
+    "Pistas": "Pista.webp"
+  },
+  "people": {
+    "agnes-baker": {
+      "id": "agnes-baker",
+      "name": "Agnes Baker",
+      "occupation": "A Garçonete",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "agnes-baker.webp",
+      "roles": [
+        "Místico",
+        "Guardião"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 4,
+        "Influência": 2,
+        "Observação": 2,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "errata-700100-d600d79dec.webp",
+          "text": "Agnes Baker\nA Garçonete\nMagia de Sangue—Você pode sofrer dano em vez de horror ao lançar um feitiço.\nSangue é Poder—Ao lançar um feitiço, se você sofrer dano ou gastar espólios, ganhe +2 [Conhecimento].\n“As coisas nem sempre são o que parecem.”\nLimite de Concentração: 2\nVida: 6 · Sanidade: 6\nConhecimento: 4\nInfluência: 2\nObservação: 2\nForça: 2\nDeterminação: 3",
+          "source": "image-1.jpg",
+          "tts": 700100
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "agnes-baker-back.webp",
+          "text": "Agnes Baker\nBens Iniciais\n• Herança de Hiperbórea\n• $3\nEscolha um:\n• Tempestade de Espíritos\n• Proteção da Pele\nA História\nAgnes sempre sofreu com pesadelos e visões: indivíduos de túnica, encantamentos, garras de monstros inomináveis no canto dos olhos. Porém, há algum tempo, ela caiu e bateu com a cabeça. Desde então, as visões surgem enquanto ela está acordada. Ela se vê conduzindo a entoação dos indivíduos de túnica, escondendo uma chave prateada nos muros de um poço, conjurando feitiços como uma feiticeira nas terras míticas da Hiperbórea. Em busca de uma explicação, Agnes veio a Arkham, terra de famosas caças às bruxas e outros eventos estranhos. Ela conseguiu emprego na Lanchonete da Velma e, então, certo dia, ela encontrou um velho poço com a murada em ruínas. E lá ela encontrou uma velha chave prateada, exatamente onde ela sabia que estaria.\nPapel Principal\nComo místico, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.\nPapel Secundário\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.",
+          "source": "Agnes Baker (Verso) 2.jpg"
+        }
+      ],
+      "assets": [
+        "Herança de Hiperbórea",
+        "Tempestade de Espíritos",
+        "Proteção da Pele"
+      ],
+      "guid": "d62fbd",
+      "identity": "agnes-baker",
+      "ability": "Agnes Baker\nA Garçonete\nMagia de Sangue—Você pode sofrer dano em vez de horror ao lançar um feitiço.\nSangue é Poder—Ao lançar um feitiço, se você sofrer dano ou gastar espólios, ganhe +2 [Conhecimento].",
+      "money": 3,
+      "fixed": [
+        "Herança de Hiperbórea"
+      ],
+      "choices": [
+        [
+          "Tempestade de Espíritos"
+        ],
+        [
+          "Proteção da Pele"
+        ]
+      ]
+    },
+    "daniela-reyes": {
+      "id": "daniela-reyes",
+      "name": "Daniela Reyes",
+      "occupation": "A Mecânica",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "daniela-reyes.webp",
+      "roles": [
+        "Rebelde",
+        "Sobrevivente"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 1,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "daniela-reyes-front.webp",
+          "text": "Daniela Reyes\nA Mecânica\nAmor Pelo Trabalho—Após realizar uma ação de coletar recursos, você pode se concentrar em uma proficiência à sua escolha.\n“Se você precisa de alguém para fazer um trabalho bem feito, eu sou a pessoa certa.”\nLimite de Concentração: 3\nVida: 7 · Sanidade: 5\nConhecimento: 3\nInfluência: 3\nObservação: 1\nForça: 3\nDeterminação: 3",
+          "source": "Daniela Reyes (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "daniela-reyes-back.webp",
+          "text": "Daniela Reyes\nBens Iniciais\n• Gabriel\n• $3\nEscolha um:\n• Ás de Espadas\n• Chave Inglesa\nA História\nQuando parou para avaliar sua vida, Daniela teve que admitir que ela fora boa até então: uma família amorosa e feliz, bastante trabalho, e dinheiro suficiente para saciar seu amor por motos e belas garotas, mesmo após pôr a comida na mesa. Não que ela não tenha sua cota de atribulações. De um lado, sua mãe, praticante de Santeria, sempre advertindo Daniela, pois uma escuridão estava à espreita se ela não tomasse cuidado. Do outro, seu irmão Ramon, sempre se envolvendo em confusão. Agora Ramon está com problemas novamente, a proteção contra o mal que Daniela montou para agradar a mãe foi destruída, e cabe a Daniela consertar tudo. Como sempre.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Daniela é mestra em eficiência. Obtendo o máximo de cada ação, ela atinge seus objetivos com mais facilidade.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Daniela Reyes (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Gabriel",
+        "Ás de Espadas",
+        "Chave Inglesa"
+      ],
+      "guid": "39f8ab",
+      "identity": "daniela-reyes",
+      "ability": "Daniela Reyes\nA Mecânica\nAmor Pelo Trabalho—Após realizar uma ação de coletar recursos, você pode se concentrar em uma proficiência à sua escolha.",
+      "money": 3,
+      "fixed": [
+        "Gabriel"
+      ],
+      "choices": [
+        [
+          "Ás de Espadas"
+        ],
+        [
+          "Chave Inglesa"
+        ]
+      ]
+    },
+    "dexter-drake": {
+      "id": "dexter-drake",
+      "name": "Dexter Drake",
+      "occupation": "O Mágico",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "dexter-drake.webp",
+      "roles": [
+        "Místico"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 4,
+        "Influência": 3,
+        "Observação": 2,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "O seu limite de concentração é igual ao número de feitiços que você possuir.",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "dexter-drake-front.webp",
+          "text": "Dexter Drake\nO Mágico\nDom da Magia—Uma vez por rodada, ao resolver um teste de [Conhecimento], você pode rerrolar um ou todos os seus dados.\n“Você não quer ver o que é mágica de verdade. Ninguém quer.”\nO seu limite de concentração é igual ao número de feitiços que você possuir.\nVida: 5 · Sanidade: 7\nConhecimento: 4\nInfluência: 3\nObservação: 2\nForça: 2\nDeterminação: 2",
+          "source": "Dexter Drake (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "dexter-drake-back.webp",
+          "text": "Dexter Drake\nBens Iniciais\n• Névoas de R’lyeh\n• $2\nEscolha um:\n• Viagem Astral\n• Bengala de Mágico\nA História\nA mágica, ilusionismo, foi o passatempo de Dexter Drake desde a infância, e o acompanhou durante a Grande Guerra. Quando menino, ele sonhava com a verdadeira magia, mas fazer moedas desaparecerem e outras mágicas de palco foram o mais perto que ele chegou... até que um velho mágico de rua lançou sua maldição. Desde então, Dexter descobriu a verdade: a magia de verdade existe, mas ela é muito mais terrível do que se pode imaginar. Mas o que mais ele poderia fazer, além de aprender o máximo possível? Desvendar o truque: o homem por detrás da cortina, o segredo que faz tudo ter sentido. Só que a cortina é a realidade, e o Grande Drake tem cada vez menos certeza de que vale a pena saber o segredo.\nPapel Principal\nComo místico, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.",
+          "source": "Dexter Drake (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Névoas de R’lyeh",
+        "Viagem Astral",
+        "Bengala de Mágico"
+      ],
+      "guid": "484db2",
+      "identity": "dexter-drake",
+      "ability": "Dexter Drake\nO Mágico\nDom da Magia—Uma vez por rodada, ao resolver um teste de [Conhecimento], você pode rerrolar um ou todos os seus dados.",
+      "money": 2,
+      "fixed": [
+        "Névoas de R’lyeh"
+      ],
+      "choices": [
+        [
+          "Viagem Astral"
+        ],
+        [
+          "Bengala de Mágico"
+        ]
+      ]
+    },
+    "jenny-barnes": {
+      "id": "jenny-barnes",
+      "name": "Jenny Barnes",
+      "occupation": "A Diletante",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "jenny-barnes.webp",
+      "roles": [
+        "Rebelde"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 1,
+        "Influência": 4,
+        "Observação": 2,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "1",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "jenny-barnes-front.webp",
+          "text": "Jenny Barnes\nA Diletante\nFundo Fiduciário—Ação: Se você tiver menos de $3, receba $3.\n“Eu fico feliz em cobrir o problema com dinheiro; e, se isso não funcionar então eu cubro com outra coisa.”\nLimite de Concentração: 1\nVida: 7 · Sanidade: 5\nConhecimento: 1\nInfluência: 4\nObservação: 2\nForça: 3\nDeterminação: 3",
+          "source": "Jenny Barnes (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "jenny-barnes-back.webp",
+          "text": "Jenny Barnes\nBens Iniciais\n• Busca por Isabelle\n• $5\nEscolha um:\n• Senso de Moda Impecável\n• Gêmeas .45 da Jenny\nA História\nApesar de ser uma amante da riqueza e do conforto, Jenny sempre teve uma veia curiosa e aventureira. Ao mesmo tempo em que adorava a moda e a sociedade de Paris e Veneza, ela era igualmente atraída por caçadas nas zonas rurais da Escócia e pelos clubes de jazz de Nova Orleans. Ela até financiou sua própria expedição arqueológica, só pelo prazer de ser a primeira a pisar na velha tumba. Assim, quando descobriu que sua irmã Isabelle desapareceu, Jenny veio a Arkham para cuidar da situação. Talvez uma vida de riqueza e poder a tenha deixado confiante demais... ou talvez os bandidos que sequestraram a irmã dela tenham cometido seu último erro.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Jenny se sente bem em resolver todos os problemas com dinheiro. Não hesite em gastá-lo se houver um benefício.",
+          "source": "Jenny Barnes (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Busca por Isabelle",
+        "Senso de Moda Impecável",
+        "Gêmeas .45 da Jenny"
+      ],
+      "guid": "032906",
+      "identity": "jenny-barnes",
+      "ability": "Jenny Barnes\nA Diletante\nFundo Fiduciário—Ação: Se você tiver menos de $3, receba $3.",
+      "money": 5,
+      "fixed": [
+        "Busca por Isabelle"
+      ],
+      "choices": [
+        [
+          "Senso de Moda Impecável"
+        ],
+        [
+          "Gêmeas .45 da Jenny"
+        ]
+      ]
+    },
+    "marie-lambeau": {
+      "id": "marie-lambeau",
+      "name": "Marie Lambeau",
+      "occupation": "A Cantora",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "marie-lambeau.webp",
+      "roles": [
+        "Místico",
+        "Sobrevivente"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 4,
+        "Observação": 2,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "marie-lambeau-front.webp",
+          "text": "Marie Lambeau\nA Cantora\nVeludo Esfumaçado—Uma vez por rodada, após realizar uma ação, outro investigador em qualquer espaço pode realizar a mesma ação. (As restrições normais de ação ainda se aplicam).\n“Preste atenção agora, cantarei um pouco para você.”\nLimite de Concentração: 2\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 4\nObservação: 2\nForça: 2\nDeterminação: 2",
+          "source": "Marie Lambeau (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "marie-lambeau-back.webp",
+          "text": "Marie Lambeau\nBens Iniciais\n• Intervenção\n• $4\nEscolha um:\n• Sangue de Bruxa\n• Faca da Grand-mère\nA História\nMarie não entendeu por que sua grand-mère se mandou para Arkham, mas a velha deveria ter suas razões. Ela não entendeu por que o resto da família permaneceu longe, mesmo quando sua grand-mère morreu. “Você deve ir até ela”, disse o seu papa. “Ela iria gostar.” Como se a velha já não estivesse morta e enterrada. Marie reservou um espaço num clube de Arkham, um feito fácil para a cantora de jazz com voz de Veludo Esfumaçado. E ela tenta não pensar nas canções que surgem em seus sonhos, com seus terríveis sons inumanos, ou no cavalheiro que se parece com o Barão Samedi que continua aparecendo na audiência quando ela canta...\nPapel Principal\nComo mística, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Marie Lambeau (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Intervenção",
+        "Sangue de Bruxa",
+        "Faca da Grand-mère"
+      ],
+      "guid": "1290e1",
+      "identity": "marie-lambeau",
+      "ability": "Marie Lambeau\nA Cantora\nVeludo Esfumaçado—Uma vez por rodada, após realizar uma ação, outro investigador em qualquer espaço pode realizar a mesma ação. (As restrições normais de ação ainda se aplicam).",
+      "money": 4,
+      "fixed": [
+        "Intervenção"
+      ],
+      "choices": [
+        [
+          "Sangue de Bruxa"
+        ],
+        [
+          "Faca da Grand-mère"
+        ]
+      ]
+    },
+    "michael-mcglen": {
+      "id": "michael-mcglen",
+      "name": "Michael McGlen",
+      "occupation": "O Gângster",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "michael-mcglen.webp",
+      "roles": [
+        "Rebelde",
+        "Guardião"
+      ],
+      "health": 8,
+      "sanity": 4,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 3,
+        "Observação": 1,
+        "Força": 4,
+        "Determinação": 3
+      },
+      "focusLimit": "1",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "michael-mcglen-front.webp",
+          "text": "Michael McGlen\nO Gângster\nEm Busca de Vingança—Após derrotar um monstro como parte de uma ação de atacar, você recupera um de sanidade ou se concentra numa proficiência à sua escolha.\n“Essa é pelo Louis.”\nLimite de Concentração: 1\nVida: 8 · Sanidade: 4\nConhecimento: 2\nInfluência: 3\nObservação: 1\nForça: 4\nDeterminação: 3",
+          "source": "Michael McGlen (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "michael-mcglen-back.webp",
+          "text": "Michael McGlen\nBens Iniciais\n• Datilógrafa de Chicago\n• $3\nEscolha um:\n• Membro da Gangue O’Bannion\n• Caldeira Velha\nA História\nMichael McGlen era um homem de poucas palavras. Ele não precisava falar muito: tinha o Louis Veloz para isso. Os dois eram os melhores soldados dos O’Bannions, garantindo que a gangue fosse respeitada em toda Arkham... até a noite em que a coisa do rio arrastou Louis e o fez em pedaços sob as águas. Michael pensou que seus chefes o chamariam de louco ao ouvir a história, mas a verdade foi ainda pior: disseram que acreditavam e que esquecesse o ocorrido. Mas Michael não pode deixar a morte de seu parceiro, ou a coisa que ele viu, passar sem uma punição. Ele ainda é um homem de poucas palavras. Ele deixa que sua arma fale por ele.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Michael concentra todo o seu talento em destruir sem piedade as criaturas grotescas que assolam Arkham.\nPapel Secundário\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.",
+          "source": "Michael McGlen (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Datilógrafa de Chicago",
+        "Membro da Gangue O’Bannion",
+        "Caldeira Velha"
+      ],
+      "guid": "a7571c",
+      "identity": "michael-mcglen",
+      "ability": "Michael McGlen\nO Gângster\nEm Busca de Vingança—Após derrotar um monstro como parte de uma ação de atacar, você recupera um de sanidade ou se concentra numa proficiência à sua escolha.",
+      "money": 3,
+      "fixed": [
+        "Datilógrafa de Chicago"
+      ],
+      "choices": [
+        [
+          "Membro da Gangue O’Bannion"
+        ],
+        [
+          "Caldeira Velha"
+        ]
+      ]
+    },
+    "minh-thi-phan": {
+      "id": "minh-thi-phan",
+      "name": "Minh Thi Phan",
+      "occupation": "A Secretária",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "minh-thi-phan.webp",
+      "roles": [
+        "Buscador",
+        "Sobrevivente"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "minh-thi-phan-front.webp",
+          "text": "Minh Thi Phan\nA Secretária\nTudo ao Seu Redor—Uma vez por rodada, ao resolver um teste, você ou outro investigador em seu espaço pode rerrolar um número de dados menor ou igual ao número de pistas na sua vizinhança.\n“Eu tenho certeza de que se trabalharmos juntos, poderemos encontrar a solução.”\nLimite de Concentração: 2\nVida: 6 · Sanidade: 6\nConhecimento: 3\nInfluência: 3\nObservação: 3\nForça: 2\nDeterminação: 2",
+          "source": "Mihn Thi Phan (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "minh-thi-phan-back.webp",
+          "text": "Minh Thi Phan\nBens Iniciais\n• Rei de Amarelo\n• $3\nEscolha um:\n• Mente Analítica\n• Sinergia\nA História\nAntes de se mudar para os Estados Unidos, Minh fazia parte de uma família vietnamita na Coreia. A facilidade de Minh com idiomas e suas notas altas lhe garantiram um trabalho em uma empresa em Arkham, e Minh ficou feliz em descobrir que o seu novo chefe, o Sr. Thomas, era um bom homem, e um bom amigo. Mas aí seu chefe adquiriu a peça blasfema “O Rei de Amarelo”. Só de ler a peça, já ficou mal-humorado e perigoso. Ele a incitou a ler também, mas ela achou aquilo muito perturbador. Então, o Sr. Thomas se matou. Minh está convencida de que se conseguir descobrir o segredo da peça, ela poderá evitar que outros tenham o mesmo destino do Sr. Thomas.\nPapel Principal\nComo buscadora, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Mihn Thi Phan (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "O Rei de Amarelo",
+        "Mente Analítica",
+        "Sinergia"
+      ],
+      "guid": "09805b",
+      "identity": "minh-thi-phan",
+      "ability": "Minh Thi Phan\nA Secretária\nTudo ao Seu Redor—Uma vez por rodada, ao resolver um teste, você ou outro investigador em seu espaço pode rerrolar um número de dados menor ou igual ao número de pistas na sua vizinhança.",
+      "money": 3,
+      "fixed": [
+        "O Rei de Amarelo"
+      ],
+      "choices": [
+        [
+          "Mente Analítica"
+        ],
+        [
+          "Sinergia"
+        ]
+      ]
+    },
+    "norman-withers": {
+      "id": "norman-withers",
+      "name": "Norman Withers",
+      "occupation": "O Astrônomo",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "norman-withers.webp",
+      "roles": [
+        "Buscador",
+        "Místico"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 1,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 4
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "norman-withers-front.webp",
+          "text": "Norman Withers\nO Astrônomo\nNas Estrelas—Após remover duas ou mais perdições do seu espaço, você pode sofrer um horror para analisar uma pista (coloque-a na ficha de cenário).\n“Dizer ‘Isso é impossível’ não torna as coisas menos reais. A verdade não se importa com o que você acredita.”\nLimite de Concentração: 2\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 1\nObservação: 3\nForça: 2\nDeterminação: 4",
+          "source": "Norman Withers (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "norman-withers-back.webp",
+          "text": "Norman Withers\nBens Iniciais\n• Encontrar Portal\n• $1\nEscolha um:\n• Manual de Astronomia\n• Souvenir Precioso\nA História\nNorman Withers era um cientista, um homem devotado à exploração racional do universo. Assim, quando analisou seus dados que indicavam que o universo estava acabando, examinou a situação de modo calmo e racional, verificando seus resultados. Não havia dúvidas: seis estrelas simplesmente desapareceram, e algo impossível estava se movendo pelo vazio. Apesar da comunidade científica ter ignorado sua pesquisa, considerando-a devaneios de um velho gagá, Norman prosseguiu com seus estudos, abordando o problema com a mesma racionalidade de sempre. E daí que agora seus estudos eram sobre conhecimentos ancestrais perdidos e até mesmo magia? Ele continua sendo um homem racional.\nPapel Principal\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo místico, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.",
+          "source": "Norman Withers (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Encontrar Portal",
+        "Manual de Astronomia",
+        "Souvenir Precioso"
+      ],
+      "guid": "194c1c",
+      "identity": "norman-withers",
+      "ability": "Norman Withers\nO Astrônomo\nNas Estrelas—Após remover duas ou mais perdições do seu espaço, você pode sofrer um horror para analisar uma pista (coloque-a na ficha de cenário).",
+      "money": 1,
+      "fixed": [
+        "Encontrar Portal"
+      ],
+      "choices": [
+        [
+          "Manual de Astronomia"
+        ],
+        [
+          "Souvenir Precioso"
+        ]
+      ]
+    },
+    "rex-murphy": {
+      "id": "rex-murphy",
+      "name": "Rex Murphy",
+      "occupation": "O Repórter",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "rex-murphy.webp",
+      "roles": [
+        "Buscador",
+        "Rebelde"
+      ],
+      "health": 7,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "Ilimitado",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "rex-murphy-front.webp",
+          "text": "Rex Murphy\nO Repórter\nMaldição de Família—Ao resolver testes, apenas resultados de 6 valem como sucessos. Você não pode ficar ABENÇOADO nem AMALDIÇOADO.\nNão Desista Nunca—Após falhar em um teste, você se concentra em uma proficiência à sua escolha.\n“Como eu me meti nisso tudo? Deve ser sorte.”\nLimite de Concentração: Ilimitado\nVida: 7 · Sanidade: 7\nConhecimento: 3\nInfluência: 3\nObservação: 3\nForça: 2\nDeterminação: 2",
+          "source": "Rex Murphy (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "rex-murphy-back.webp",
+          "text": "Rex Murphy\nBens Iniciais\n• Busca pela Verdade\n• A Torre\n• $3\nEscolha um:\n• Tudo Faz Sentido\n• Superar Todas as Adversidades\nA História\nRex Murphy nunca acreditou em sorte, o que é ótimo, pois ele não tem nenhuma. Ele também não acreditou na velha da Romênia que disse que ele estava amaldiçoado. Mas tinha de admitir que as coisas davam mais errado do que certo para ele, e, às vezes, de maneira desastrosa. Ele já perdeu a conta das vezes que encontrou provas concretas do “mundo oculto”, apenas para vê-las serem levadas pelo vento, ou destruídas pela chuva, ou devoradas por um rinoceronte. Mas a sorte não pode ser provada, não pode ser impressa na Gazeta de Arkham, então Rex decidiu não acreditar nela. Mas, se ele for bem-sucedido, todos vão acreditar que o mundo oculto é real.\nPapel Principal\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Rex passou a vida com a maldição de sua família. Assim, aprendeu a mitigar sua má sorte.",
+          "source": "Rex Murphy (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Busca pela Verdade",
+        "A Torre",
+        "Tudo Faz Sentido",
+        "Superar Todas as Adversidades"
+      ],
+      "guid": "751bda",
+      "identity": "rex-murphy",
+      "ability": "Rex Murphy\nO Repórter\nMaldição de Família—Ao resolver testes, apenas resultados de 6 valem como sucessos. Você não pode ficar ABENÇOADO nem AMALDIÇOADO.\nNão Desista Nunca—Após falhar em um teste, você se concentra em uma proficiência à sua escolha.",
+      "money": 3,
+      "fixed": [
+        "Busca pela Verdade",
+        "A Torre"
+      ],
+      "choices": [
+        [
+          "Tudo Faz Sentido"
+        ],
+        [
+          "Superar Todas as Adversidades"
+        ]
+      ]
+    },
+    "tommy-muldoon": {
+      "id": "tommy-muldoon",
+      "name": "Tommy Muldoon",
+      "occupation": "O Policial Novato",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "tommy-muldoon.webp",
+      "roles": [
+        "Guardião",
+        "Sobrevivente"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "tommy-muldoon-front.webp",
+          "text": "Tommy Muldoon\nO Policial Novato\nEscudo do Mal—Se um monstro for se engajar com outro investigador em seu espaço, em vez disso, você pode se engajar com o monstro.\n“Vamos, Tommy. Chegou a hora de ser um herói.”\nLimite de Concentração: 2\nVida: 7 · Sanidade: 5\nConhecimento: 2\nInfluência: 2\nObservação: 3\nForça: 3\nDeterminação: 3",
+          "source": "Tommy Muldon (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "tommy-muldoon-back.webp",
+          "text": "Tommy Muldoon\nBens Iniciais\n• Becky\n• $2\nEscolha um:\n• Algemas\n• Motocicleta\nA História\nHá várias gerações, os Muldoons têm servido na força policial, e Tommy não foi exceção. Ele foi o orgulho da família ao se graduar na Academia em Boston. Por isso, não ficou feliz ao ser emprestado à Polícia de Arkham; afinal, o que poderia se comparar aos grandes crimes e casos que combateria em Boston? No entanto, o trabalho policial em Arkham era cheio de coisas interessantes, de certa forma. As coisas em Arkham eram totalmente estranhas, e parecia que a polícia local estava mais preocupada em fingir que tudo estava normal do que em arrumar as coisas. Então Tommy e a sua fiel Becky, a arma do seu avô, resolveram consertar as coisas do melhor jeito que conhecem...\nPapel Principal\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Tommy Muldoon (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Becky",
+        "Algemas",
+        "Motocicleta"
+      ],
+      "guid": "ff211a",
+      "identity": "tommy-muldoon",
+      "ability": "Tommy Muldoon\nO Policial Novato\nEscudo do Mal—Se um monstro for se engajar com outro investigador em seu espaço, em vez disso, você pode se engajar com o monstro.",
+      "money": 2,
+      "fixed": [
+        "Becky"
+      ],
+      "choices": [
+        [
+          "Algemas"
+        ],
+        [
+          "Motocicleta"
+        ]
+      ]
+    },
+    "wendy-adams": {
+      "id": "wendy-adams",
+      "name": "Wendy Adams",
+      "occupation": "A Órfã",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "wendy-adams.webp",
+      "roles": [
+        "Sobrevivente",
+        "Buscador"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 1,
+        "Observação": 4,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "wendy-adams-front.webp",
+          "text": "Wendy Adams\nA Órfã\nAtalho—Antes ou depois de realizar uma ação extra como parte de uma ação de evadir, você pode se mover até dois espaços (sem pagar).\n“Um dia eu vou encontrar meu papai, e a mamãe vai se juntar a nós, então seremos felizes novamente. Você vai ver.”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 1\nObservação: 4\nForça: 2\nDeterminação: 3",
+          "source": "Wendy Adams (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "wendy-adams-back.webp",
+          "text": "Wendy Adams\nBens Iniciais\n• Amuleto da Mamãe\n• $1\nEscolha um:\n• Patavinas\n• Foto Misteriosa\nA História\nDepois que seu pai se perdeu no mar e a mãe foi internada no manicômio, Wendy foi passada à custódia de um orfanato. Ela sabia que a mãe não estava louca: os cânticos que ela entoava e os símbolos que ela rabiscava eram para mantê-las a salvo. Foi por isso que ela deu a Wendy o amuleto com uma estrela torta. Sem a proteção da mãe, Wendy sabia que o orfanato não era seguro, então ela foi embora. Um dia, encontrou uma foto do pai dela, com uma inscrição em russo. No verso, havia uma mensagem: “Em breve, a Maré Vermelha vai subir. Mantenha-se a salvo, minha garotinha.” De repente, Wendy sentiu algo que não sentia há muito tempo: esperança.\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.\nPapel Secundário\nComo buscadora, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.",
+          "source": "Wendy Adams (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Amuleto da Mamãe",
+        "Patavinas",
+        "Foto Misteriosa"
+      ],
+      "guid": "7f71a1",
+      "identity": "wendy-adams",
+      "ability": "Wendy Adams\nA Órfã\nAtalho—Antes ou depois de realizar uma ação extra como parte de uma ação de evadir, você pode se mover até dois espaços (sem pagar).",
+      "money": 1,
+      "fixed": [
+        "Amuleto da Mamãe"
+      ],
+      "choices": [
+        [
+          "Patavinas"
+        ],
+        [
+          "Foto Misteriosa"
+        ]
+      ]
+    },
+    "agatha-crane": {
+      "id": "agatha-crane",
+      "name": "Agatha Crane",
+      "occupation": "A Parapsicóloga",
+      "variant": false,
+      "expansion": "Segredos da Ordem",
+      "portrait": "agatha-crane.webp",
+      "roles": [
+        "Buscador",
+        "Místico"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 4,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 1,
+        "Determinação": 2
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "agatha-crane-front.webp",
+          "text": "Agatha Crane\nA Parapsicóloga\nUm Novo Campo de Pesquisa—Após sofrer um ou mais horrores, você pode se concentrar em uma proficiência à sua escolha e receber um espólio.\n“As coisas não cabem em caixinhas tão facilmente quanto dizem por aí.”\nLimite de Concentração: 2\nVida: 5 · Sanidade: 7\nConhecimento: 4\nInfluência: 3\nObservação: 3\nForça: 1\nDeterminação: 2",
+          "source": "Agatha Crane (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "agatha-crane-back.webp",
+          "text": "Agatha Crane\nBens Iniciais\n• Princípio Esotérico (frente e verso, lado oposto de Método Científico)\n• $2\nEscolha um:\n• Invocar os Mortos\n• Câmera Espiritual\nA História\nGraduada em Matemática e Psicologia, Agatha Crane sempre deu valor ao pensamento lógico e à ciência baseada em evidências. Quando jovem, não ligava muito para superstições e histórias de fantasmas, mas evidências crescentes levaram Agatha a concluir que há um fundo de verdade nas narrativas sobre monstros, espíritos e magia que permeiam a história de Arkham. Se tais coisas são reais, necessariamente obedecem a regras consistentes, assim como as ciências físicas. Como ela diz para qualquer pessoa que parar para ouvi-la por tempo suficiente — e como seu marido Wilbur já ouviu milhares de vezes —, esse novo campo de pesquisa é chamado de \"parapsicologia\". Com métodos científicos testados e aprovados, Agatha tenta aproximar o místico do racional, o ocultismo da ciência.\nPapel Principal\nComo buscadora, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo mística, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.",
+          "source": "Agatha Crane (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Princípio Esotérico",
+        "Invocar os Mortos",
+        "Câmera Espiritual"
+      ],
+      "guid": "df0afc",
+      "identity": "agatha-crane",
+      "ability": "Agatha Crane\nA Parapsicóloga\nUm Novo Campo de Pesquisa—Após sofrer um ou mais horrores, você pode se concentrar em uma proficiência à sua escolha e receber um espólio.",
+      "money": 2,
+      "fixed": [
+        "Princípio Esotérico"
+      ],
+      "choices": [
+        [
+          "Invocar os Mortos"
+        ],
+        [
+          "Câmera Espiritual"
+        ]
+      ]
+    },
+    "calvin-wright": {
+      "id": "calvin-wright",
+      "name": "Calvin Wright",
+      "occupation": "O Assombrado",
+      "variant": false,
+      "expansion": "Jogo base",
+      "portrait": "calvin-wright.webp",
+      "roles": [
+        "Guardião",
+        "Rebelde"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 1
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "calvin-wright-front.webp",
+          "text": "Calvin Wright\nO Assombrado\nAmigo de Verdade—Ação: Você pode trocar qualquer quantidade de vida e/ou sanidade que quiser com outro investigador ou aliado em qualquer espaço.\n“Eu sacrificaria tudo para manter você em segurança.”\nLimite de Concentração: 2\nVida: 6 · Sanidade: 6\nConhecimento: 3\nInfluência: 3\nObservação: 3\nForça: 3\nDeterminação: 1",
+          "source": "Calvin Wright (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "calvin-wright-back.webp",
+          "text": "Calvin Wright\nBens Iniciais\n• Punhal Espiritual\n• Até o Fim dos Tempos\n• $3\nOpcional:\n• A Voz do Mensageiro e uma condição de PACTO OBSCURO.\nA História\nA coisa mais difícil que Calvin já fez foi se afastar de João, que sempre esteve ao seu lado, tornando os tempos mais fáceis. Mas não havia escolha. Uma visão veio: João queimando até virar pó, o mundo destruído pela luz, a escuridão que ele carregava. Calvin não podia deixar que tudo isso levasse embora o seu amado, então ele saiu da equação. Sua primeira atitude foi fechar um acordo. Ele deixou que o culto do Deus Mascarado pensasse que poderia controlá-lo e esperou pelo momento certo de contra-atacar o mal ancião que ameaçava o mundo. Foram tempos difíceis, mas saber que João estava a salvo facilitou as coisas. Não se trata de não ter medo —Calvin teve medo—mas ele sabia o que precisava ser feito, e ele era o homem que poderia fazê-lo.\nPapel Principal\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.\nPapel Secundário\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Calvin é bom em curar traumas sofridos pelos outros. Você também pode usar essa habilidade para se manter vivo em tempos desastrosos.",
+          "source": "Calvin Wright (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Punhal Espiritual",
+        "Até o Fim dos Tempos",
+        "A Voz do Mensageiro"
+      ],
+      "guid": "ef1c34",
+      "identity": "calvin-wright",
+      "ability": "Calvin Wright\nO Assombrado\nAmigo de Verdade—Ação: Você pode trocar qualquer quantidade de vida e/ou sanidade que quiser com outro investigador ou aliado em qualquer espaço.",
+      "money": 3,
+      "fixed": [
+        "Punhal Espiritual",
+        "Até o Fim dos Tempos"
+      ],
+      "choices": [
+        [],
+        [
+          "A Voz do Mensageiro"
+        ]
+      ]
+    },
+    "carson-sinclair": {
+      "id": "carson-sinclair",
+      "name": "Carson Sinclair",
+      "occupation": "O Mordomo",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "carson-sinclair.webp",
+      "roles": [
+        "Buscador",
+        "Sobrevivente"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "carson-sinclair-front.webp",
+          "text": "Carson Sinclair\nO Mordomo\nDiscretamente Indispensável—Uma vez por rodada, enquanto um investigador em qualquer espaço estiver realizando um teste, você pode gastar uma ficha de concentração para permitir que essa pessoa rerrole um dado. Se o fizer, você recupera um de sanidade.\n“Não vou permitir que lutem sozinhos. Não posso falhar com vocês como falhei com ele.”\nLimite de Concentração: 3\nVida: 6 · Sanidade: 6\nConhecimento: 2\nInfluência: 3\nObservação: 3\nForça: 2\nDeterminação: 3",
+          "source": "Carson Sinclair (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "carson-sinclair-back.webp",
+          "text": "Carson Sinclair\nBens Iniciais\n• Antecipação\n• $2\nEscolha um:\n• Como Desejar\n• Preparado para Qualquer Coisa\nA História\nPor três gerações, Carson Sinclair serviu fielmente à família Webb, gerenciando a residência e oferecendo conselhos muito apreciados. Foi quando o intruso apareceu. Apesar dos protestos de Carson, Dupuis apresentou Hercule Webb, senhor da casa, à prática de um ocultismo doentio e perigoso. Quando os dois homens se trancaram no escritório por dias a fio, inclinando-se sobre tomos obscuros e realizando rituais profanos, a única coisa que Carson pôde fazer foi temer o que viria. Depois que o Sr. Webb desapareceu durante um desses rituais, Carson jurou proteger os jovens Lydia e Eugene Webb da ameaça predatória de Dupuis, de seus aliados deturpados e da escuridão a que servem.\nPapel Principal\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Carson Sinclair (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Antecipação",
+        "Como Desejar",
+        "Preparado para Qualquer Coisa"
+      ],
+      "guid": "e6eb6c",
+      "identity": "carson-sinclair",
+      "ability": "Carson Sinclair\nO Mordomo\nDiscretamente Indispensável—Uma vez por rodada, enquanto um investigador em qualquer espaço estiver realizando um teste, você pode gastar uma ficha de concentração para permitir que essa pessoa rerrole um dado. Se o fizer, você recupera um de sanidade.",
+      "money": 2,
+      "fixed": [
+        "Antecipação"
+      ],
+      "choices": [
+        [
+          "Como Desejar"
+        ],
+        [
+          "Preparado para Qualquer Coisa"
+        ]
+      ]
+    },
+    "charlie-kane": {
+      "id": "charlie-kane",
+      "name": "Charlie Kane",
+      "occupation": "O Político",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "charlie-kane.webp",
+      "roles": [
+        "Rebelde",
+        "Buscador"
+      ],
+      "health": 4,
+      "sanity": 8,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 4,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "O seu limite de concentração é igual ao número de aliados que você possuir.",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "charlie-kane-front.webp",
+          "text": "Charlie Kane\nO Político\nForça-Tarefa—Ação: Gaste $2, e $1 adicional para cada aliado que tiver, para receber um aliado.\nLiderança—Cada vez que um de seus aliados for descartado, sofra um horror direto.\n“Confiem em mim, e confiem em Arkham.”\nO seu limite de concentração é igual ao número de aliados que você possuir.\nVida: 4 · Sanidade: 8\nConhecimento: 2\nInfluência: 4\nObservação: 3\nForça: 2\nDeterminação: 2",
+          "source": "Charlie Kane (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "charlie-kane-back.webp",
+          "text": "Charlie Kane\nBens Iniciais\n• Voz da Autoridade\n• $2\nEscolha um:\n• Bonnie Walsh\n• Cobrando Favores\nA História\nServir a uma cidade tão peculiar como Arkham sempre foi um belo exercício de equilíbrio, mas o Prefeito Charlie Kane trabalhou habilmente para construir conexões e coalizões entre as entidades mais importantes da cidade: a Universidade e a Sociedade Histórica, a Ordem do Crepúsculo Prateado e os ciganos na Praça da Independência, até mesmo as forças policiais locais e o crime organizado da cidade. O pequeno diário de couro que Charlie recebeu de seu antecessor o alertava sobre antigas ameaças e criaturas impossíveis, que só poderiam ser mantidas afastadas através de constante vigilância. As visões de algo gigantesco espreitando logo além das fronteiras de nosso mundo, plantadas em sua mente pelo diário, não deixaram dúvidas. Há algo errado com as estrelas. Algo está vindo.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Charlie tem um jeitinho especial com as pessoas. Com palavras cuidadosas, você pode superar a maior parte dos obstáculos, e sempre tem assistentes prestativos na manga.\nPapel Secundário\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.",
+          "source": "Charlie Kane (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Voz da Autoridade",
+        "Bonnie Walsh",
+        "Cobrando Favores"
+      ],
+      "guid": "1fed60",
+      "identity": "charlie-kane",
+      "ability": "Charlie Kane\nO Político\nForça-Tarefa—Ação: Gaste $2, e $1 adicional para cada aliado que tiver, para receber um aliado.\nLiderança—Cada vez que um de seus aliados for descartado, sofra um horror direto.",
+      "money": 2,
+      "fixed": [
+        "Voz da Autoridade"
+      ],
+      "choices": [
+        [
+          "Bonnie Walsh"
+        ],
+        [
+          "Cobrando Favores"
+        ]
+      ]
+    },
+    "dexter-drake-re": {
+      "id": "dexter-drake-re",
+      "name": "Dexter Drake · RE",
+      "occupation": "O Mágico",
+      "variant": true,
+      "expansion": "Recursive Echoes",
+      "portrait": "dexter-drake-re.webp",
+      "roles": [
+        "Místico",
+        "Guardião"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 4,
+        "Influência": 3,
+        "Observação": 2,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "dexter-drake-re-front.webp",
+          "text": "Dexter Drake\nO Mágico\nCortina de Fumaça—Uma vez por rodada, quando estiver resolvendo um teste, você pode sofrer um horror para testar [Conhecimento] no lugar da proficiência indicada. Se já estiver testando [Conhecimento], em vez disso, você pode rerrolar um dado.\n“Está na hora de te mostrar o que ‘Dexter, o Grande’ é capaz de fazer!”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 4\nInfluência: 3\nObservação: 2\nForça: 2\nDeterminação: 2",
+          "source": "Dexter Drake (Frente) (RE).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "dexter-drake-re-back.webp",
+          "text": "Dexter Drake\nBens Iniciais\n• Molly Maxwell\n• $3\nEscolha um:\n• Luz Ofuscante\n• Coragem de Veterano\nA História\nDexter sabia que algo estava errado no momento em que eles saíram do trem. Ele nunca esteve em Kingsport antes que ele e sua parceira, Molly, reservaram um espetáculo de duas noites em um endereço na Rua D’água, no entanto estas ruas tortuosas e prédios dormentes pareciam tão familiares. Então eles chegaram no “local” que os havia contratado. “Você está brincando comigo, Dex?”, Molly surtou. “Não há nada aqui!”. O terreno diante deles estava vazio, e um breve informar-se pela volta revelou que aquela casa havia sido incendiada há anos. Enquanto Molly achava um lugar para eles ficarem, Dexter encontrou-se encarando o estranho topo da colina ao norte do porto. Havia algo lá, o chamando. Foi o mesmo chamado que ele ouviu na França durante a Grande Guerra, antes do seu primeiro vislumbre da magia real.\nPapel Principal\nComo místico, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.\nPapel Secundário\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.",
+          "source": "Dexter Drake (Verso) (RE).jpg"
+        }
+      ],
+      "assets": [
+        "Molly Maxwell",
+        "Luz Ofuscante",
+        "Coragem de Veterano"
+      ],
+      "guid": "484db2",
+      "identity": "dexter-drake",
+      "ability": "Dexter Drake\nO Mágico\nCortina de Fumaça—Uma vez por rodada, quando estiver resolvendo um teste, você pode sofrer um horror para testar [Conhecimento] no lugar da proficiência indicada. Se já estiver testando [Conhecimento], em vez disso, você pode rerrolar um dado.",
+      "money": 3,
+      "fixed": [
+        "Molly Maxwell"
+      ],
+      "choices": [
+        [
+          "Luz Ofuscante"
+        ],
+        [
+          "Coragem de Veterano"
+        ]
+      ]
+    },
+    "diana-stanley": {
+      "id": "diana-stanley",
+      "name": "Diana Stanley",
+      "occupation": "A Cultista Arrependida",
+      "variant": false,
+      "expansion": "Calada da Noite",
+      "portrait": "diana-stanley.webp",
+      "roles": [
+        "Místico",
+        "Guardião"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 4,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 1
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "diana-stanley-front.webp",
+          "text": "Diana Stanley\nA Cultista Arrependida\nPráticas Proibidas—Quando você fosse sofrer horror (incluindo horror direto), você pode colocar até duas perdições em seu espaço para evitar a mesma quantidade desse horror.\n“Quer você confie em mim ou não, você precisará da minha ajuda. Eu sei do que eles são capazes.”\nLimite de Concentração: 2\nVida: 7 · Sanidade: 5\nConhecimento: 4\nInfluência: 2\nObservação: 3\nForça: 3\nDeterminação: 1",
+          "source": "Diana Stanley (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "diana-stanley-back.webp",
+          "text": "Diana Stanley\nBens Iniciais\n• Conhecimento Obscuro\n• $2\nEscolha um:\n• Chame a Tempestade\n• Amuleto Roubado\nA História\nCedo ou tarde, os pesadelos sempre voltam. Diana considera o impulso que a levou a se juntar à Ordem do Crepúsculo Prateado uma ganância mesquinha – uma necessidade desesperada de ser aceita dentro dos grupos elitistas dos cidadãos mais solenes de Arkham. Mas ela não podia mais chamar isso de ingenuidade. Não depois que ela viu os rituais realizados nas salas secretas da cabana. Não depois que ela os ajudou a interagir com o que quer que esteja espreitando além do limiar sombrio. Não depois que ela testemunhou os assassinatos praticados no santuário secreto da Ordem. O rosto apavorado do pobre Walter Evans se recusa a deixar que ela ignore, assim como tantos parecem fazer, o mal crescente se alimentando em Arkham. Diana não poderia mais ser cúmplice disso tudo.\nPapel Principal\nComo mística, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.\nPapel Secundário\nComo guardiã, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.",
+          "source": "Diana Stanley (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Conhecimento Obscuro",
+        "Chame a Tempestade",
+        "Amuleto Roubado"
+      ],
+      "guid": "4f30e9",
+      "identity": "diana-stanley",
+      "ability": "Diana Stanley\nA Cultista Arrependida\nPráticas Proibidas—Quando você fosse sofrer horror (incluindo horror direto), você pode colocar até duas perdições em seu espaço para evitar a mesma quantidade desse horror.",
+      "money": 2,
+      "fixed": [
+        "Conhecimento Obscuro"
+      ],
+      "choices": [
+        [
+          "Chame a Tempestade"
+        ],
+        [
+          "Amuleto Roubado"
+        ]
+      ]
+    },
+    "kate-winthrop": {
+      "id": "kate-winthrop",
+      "name": "Kate Winthrop",
+      "occupation": "A Cientista",
+      "variant": false,
+      "expansion": "Calada da Noite",
+      "portrait": "kate-winthrop.webp",
+      "roles": [
+        "Buscador"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 2,
+        "Observação": 4,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "kate-winthrop-front.webp",
+          "text": "Kate Winthrop\nA Cientista\nVeja o Panorama Completo—Após realizar uma ação de analisar, você pode se concentrar em um número de proficiências igual ao resultado do teste.\n“Nós não perguntamos porque gostamos das respostas. Nós perguntamos porque a ignorância é letal.”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 2\nObservação: 4\nForça: 2\nDeterminação: 2",
+          "source": "Kate Withrop (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "kate-winthrop-back.webp",
+          "text": "Kate Winthrop\nBens Iniciais\n• Anotações de Pesquisa\n• $2\nEscolha um:\n• Estabilizador de Fluxo\n• Descobertas Replicáveis\nA História\nKate e seu mentor, o Professor Young, foram os pioneiros na ciência dimensional até que um emissor de raios experimental deu problema, criando um buraco no espaço que levava a outro mundo. A criatura que passou por esse buraco desmembrou seu amigo e não havia nada que Kate pudesse fazer. Amaldiçoada pelas memórias sangrentas e armada com o que restou das pesquisas de Young, ela fez incríveis descobertas e viu a terrível verdade que espreita fora da nossa dimensão. Como seus colegas na Universidade do Miskatonic ainda não se lembravam de seu nome, Kate dedicou todo o seu intelecto formidável para evitar futuras tragédias.\nPapel Principal\nComo buscadora, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.",
+          "source": "Kate Withrop (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Anotações de Pesquisa",
+        "Estabilizador de Fluxo",
+        "Descobertas Replicáveis"
+      ],
+      "guid": "79e0ba",
+      "identity": "kate-winthrop",
+      "ability": "Kate Winthrop\nA Cientista\nVeja o Panorama Completo—Após realizar uma ação de analisar, você pode se concentrar em um número de proficiências igual ao resultado do teste.",
+      "money": 2,
+      "fixed": [
+        "Anotações de Pesquisa"
+      ],
+      "choices": [
+        [
+          "Estabilizador de Fluxo"
+        ],
+        [
+          "Descobertas Replicáveis"
+        ]
+      ]
+    },
+    "mark-harrigan": {
+      "id": "mark-harrigan",
+      "name": "Mark Harrigan",
+      "occupation": "O Soldado",
+      "variant": false,
+      "expansion": "Segredos da Ordem",
+      "portrait": "mark-harrigan.webp",
+      "roles": [
+        "Guardião"
+      ],
+      "health": 8,
+      "sanity": 4,
+      "skills": {
+        "Conhecimento": 1,
+        "Influência": 2,
+        "Observação": 2,
+        "Força": 4,
+        "Determinação": 4
+      },
+      "focusLimit": "1",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "mark-harrigan-front.webp",
+          "text": "Mark Harrigan\nO Soldado\nObstinado—Se estiver atrasado no começo do seu turno, você pode se concentrar em uma proficiência à sua escolha ou recuperar um de sanidade.\nInabalável—Você pode realizar a ação de atacar quantas vezes quiser por rodada.\n“Todo mundo tem cicatrizes. As minhas me lembram de que devo continuar lutando.”\nLimite de Concentração: 1\nVida: 8 · Sanidade: 4\nConhecimento: 1\nInfluência: 2\nObservação: 2\nForça: 4\nDeterminação: 4",
+          "source": "Mark Harrigan (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "mark-harrigan-back.webp",
+          "text": "Mark Harrigan\nBens Iniciais\n• Exército de Um Homem Só\n• $2\nEscolha um:\n• Retrato de Sophie\n• Guerra de Desgaste\nA História\nNinguém volta igual da Grande Guerra, mas os corpos mutilados e os gritos moribundos de seus camaradas não foram os únicos horrores que Mark Harrigan viu nas trincheiras. Outras coisas vagavam pela Terra de Ninguém — coisas que Mark não sabia explicar. Apenas Sophie, a estrela mais brilhante de seu céu, acreditava nas histórias de feras à espreita e sombras monstruosas, e foi a fé dela nele que manteve Mark são durante os bombardeios e ataques com gás. Ele a veria de novo. Ele ouviria seu riso e veria seus olhos brilharem ao sol. Mas quando ele, enfim, voltou para casa, ela estava mudada. Havia algo dentro dela, devorando-a de dentro para fora, e ele não podia fazer nada além de assistir enquanto a luz se esvaía de seu olhar. Agora, Mark não vai descansar até que cada um desses horrores pague pelo que tiraram dele.\nPapel Principal\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.",
+          "source": "Mark Harrigan (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Exército de Um Homem Só",
+        "Retrato de Sophie",
+        "Guerra de Desgaste"
+      ],
+      "guid": "f53c49",
+      "identity": "mark-harrigan",
+      "ability": "Mark Harrigan\nO Soldado\nObstinado—Se estiver atrasado no começo do seu turno, você pode se concentrar em uma proficiência à sua escolha ou recuperar um de sanidade.\nInabalável—Você pode realizar a ação de atacar quantas vezes quiser por rodada.",
+      "money": 2,
+      "fixed": [
+        "Exército de Um Homem Só"
+      ],
+      "choices": [
+        [
+          "Retrato de Sophie"
+        ],
+        [
+          "Guerra de Desgaste"
+        ]
+      ]
+    },
+    "minh-thi-phan-re": {
+      "id": "minh-thi-phan-re",
+      "name": "Minh Thi Phan · RE",
+      "occupation": "A Secretária",
+      "variant": true,
+      "expansion": "Recursive Echoes",
+      "portrait": "minh-thi-phan-re.webp",
+      "roles": [
+        "Sobrevivente",
+        "Rebelde"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 2
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "minh-thi-phan-re-front.webp",
+          "text": "Minh Thi Phan\nA Secretária\nAprende Rápido—Cada ficha de concentração que você possui aumenta a proficiência correspondente em dois ao invés de um.\n“Existem coisas terríveis em ação aqui, mas juntos, podemos manter o mundo a salvo.”\nLimite de Concentração: 3\nVida: 6 · Sanidade: 6\nConhecimento: 3\nInfluência: 3\nObservação: 3\nForça: 2\nDeterminação: 2",
+          "source": "Mihn Thi Phan (Frente) (RE).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "minh-thi-phan-re-back.webp",
+          "text": "Minh Thi Phan\nBens Iniciais\n• Mais Fortes Juntos\n• $1\n• Um aliado aleatório\nEscolha um:\n• Trabalho em Equipe\n• Bloco de Notas\nA História\n“Sinto muito, senhorita Phan. Eu não sei quem te mandou esta mensagem, ou por que está datilografada em meu papel timbrado”. Victoria Bryant olhava contemplativamente pela mesa para Minh Thi Phan. A secretária deslocou-se desconfortavelmente e olhou pelo escritório. O escritório da senhorita Bryant era tão elegante quanto Minh esperava da reitora da prestigiada Escola Hall. “Você chegou na hora certa, porém, e odiaria ver sua viagem a Kingsport desperdiçada. A escola adquiriu recentemente uma pequena coleção de livros obscuros, e eu poderia tirar proveito das suas capacidades linguísticas se você quiser nos ajudar a traduzi-los”. Uma memória sinistra do seu último empregador, Sr. Thomas, se arrastou pela espinha de Minh. O livro “obscuro” que ele havia lido destruiu sua mente. E se esses também forem tão perigosos quanto?\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.\nPapel Secundário\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Minh é uma mestra em coordenar-se com seus aliados. Tente conseguir o máximo de amigos possível.",
+          "source": "Mihn Thi Phan (Verso) (RE).jpg"
+        }
+      ],
+      "assets": [
+        "Mais Fortes Juntos",
+        "Trabalho em Equipe",
+        "Bloco de Notas"
+      ],
+      "guid": "09805b",
+      "identity": "minh-thi-phan",
+      "ability": "Minh Thi Phan\nA Secretária\nAprende Rápido—Cada ficha de concentração que você possui aumenta a proficiência correspondente em dois ao invés de um.",
+      "money": 1,
+      "fixed": [
+        "Mais Fortes Juntos"
+      ],
+      "choices": [
+        [
+          "Trabalho em Equipe"
+        ],
+        [
+          "Bloco de Notas"
+        ]
+      ]
+    },
+    "padre-mateo": {
+      "id": "padre-mateo",
+      "name": "Padre Mateo",
+      "occupation": "O Sacerdote",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "padre-mateo.webp",
+      "roles": [
+        "Místico"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 3,
+        "Observação": 1,
+        "Força": 2,
+        "Determinação": 4
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "padre-mateo-front.webp",
+          "text": "Padre Mateo\nO Sacerdote\nMemento Mori—Uma vez por rodada, enquanto estiver resolvendo um teste, você pode gastar um espólio para rerrolar um ou todos os seus dados.\nSangue dos Mártires—Depois de sofrer um ou mais danos, você recebe um espólio.\n“Et ne nos inducas in tentationem: sed libera nos a malo.”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 3\nObservação: 1\nForça: 2\nDeterminação: 4",
+          "source": "Padre Mateo (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "padre-mateo-back.webp",
+          "text": "Padre Mateo\nBens Iniciais\n• Signum Crucis\n• $2\n• Um espólio\nEscolha um:\n• Manter a Escuridão Afastada\n• Água Benta\nA História\nQuando jovem, o Padre Mateo Castile encontrava conforto na certeza de que vivia em um mundo justo, protegido por um Deus misericordioso e cheio de amor. As coisas que viu antes de abandonar a vida de missionário o abalaram, certamente, mas ele tentou assegurar a si mesmo que a loucura que o cercava ali, as criaturas horríveis que perseguiam os moradores locais e a estátua grotesca que encontrou naquela caverna eram apenas ameaças mundanas. Mas as dúvidas inafastáveis sempre voltavam à tona: se demônios como aquele podiam ser reais, por que as preces de Mateo encontravam apenas o silêncio ensurdecedor? Em algum ponto deste universo frio e indiferente, cheio de demônios, monstros e poderes terríveis, haveria de existir algo que manifestasse a verdadeira graça de Deus. Mateo decidiu sentir a Sua luz novamente, de alguma forma. Ele precisava.\nPapel Principal\nComo místico, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.",
+          "source": "Padre Mateo (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Signum Crucis",
+        "Manter a Escuridão Afastada",
+        "Água Benta"
+      ],
+      "guid": "df526b",
+      "identity": "padre-mateo",
+      "ability": "Padre Mateo\nO Sacerdote\nMemento Mori—Uma vez por rodada, enquanto estiver resolvendo um teste, você pode gastar um espólio para rerrolar um ou todos os seus dados.\nSangue dos Mártires—Depois de sofrer um ou mais danos, você recebe um espólio.",
+      "money": 2,
+      "fixed": [
+        "Signum Crucis"
+      ],
+      "choices": [
+        [
+          "Manter a Escuridão Afastada"
+        ],
+        [
+          "Água Benta"
+        ]
+      ]
+    },
+    "patrice-hathaway": {
+      "id": "patrice-hathaway",
+      "name": "Patrice Hathaway",
+      "occupation": "A Violinista",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "patrice-hathaway.webp",
+      "roles": [
+        "Místico",
+        "Buscador"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 1,
+        "Determinação": 4
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "patrice-hathaway-front.webp",
+          "text": "Patrice Hathaway\nA Violinista\nPelos Olhos do Observador—Cada vez que perdição for colocada na ou movida até a ficha do cenário, você pode se concentrar em uma proficiência à sua escolha, mesmo que isso exceda o seu limite de concentração.\n“Ouça a música do universo.”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 2\nObservação: 3\nForça: 1\nDeterminação: 4",
+          "source": "Patrice Hathaway (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "patrice-hathaway-back.webp",
+          "text": "Patrice Hathaway\nBens Iniciais\n• Violino de Patrice\n• Melodia Cativante\n• $3\nOpcional:\n• Receba Sonhos Agourentos e embaralhe O Observador no baralho de monstros.\nA História\nQuando Patrice Hathaway era criança, a música era um alento. Com o violino preso sob o queixo, ela jurava ver mundos fantásticos e paisagens mágicas. Foi diagnosticada como portadora de sinestesia, e os tutores disseram que ela via a música como ninguém mais era capaz; aquilo fazia dela um prodígio. Depois, quando já era adolescente, algo no mundo mágico que vislumbrava pela música a encarou de volta, e tudo mudou. Patrice sabia que o que via era real, e as visões que a acometiam começaram a ficar cada vez mais agourentas. O Observador nunca mais a deixou em paz por muito tempo. Vinha quando ela tocava; e com ele, ela via o mundo em ruínas. Era ela quem estava causando aquela calamidade, ou o Observador estava tentando alertá-la sobre algo? Patrice precisava saber.\nPapel Principal\nComo mística, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.\nPapel Secundário\nComo buscadora, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.",
+          "source": "Patrice Hathaway (Verso).jpg",
+          "note": "Imagem e cabeçalho atualizados do save do TTS (4AA1D50092A69226066A5BBB431B965821A5C0C1-1-1-0), corrigindo o antigo “Wendy Adams”."
+        }
+      ],
+      "assets": [
+        "Violino de Patrice",
+        "Melodia Cativante",
+        "Sonhos Agourentos",
+        "O Observador"
+      ],
+      "guid": "9dbafd",
+      "identity": "patrice-hathaway",
+      "ability": "Patrice Hathaway\nA Violinista\nPelos Olhos do Observador—Cada vez que perdição for colocada na ou movida até a ficha do cenário, você pode se concentrar em uma proficiência à sua escolha, mesmo que isso exceda o seu limite de concentração.",
+      "money": 3,
+      "fixed": [
+        "Violino de Patrice",
+        "Melodia Cativante"
+      ],
+      "choices": [
+        [],
+        [
+          "Sonhos Agourentos"
+        ]
+      ]
+    },
+    "peter-chamine": {
+      "id": "peter-chamine",
+      "name": "Peter “Chaminé”",
+      "occupation": "O Errante",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "peter-chamine.webp",
+      "roles": [
+        "Sobrevivente"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 1,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "peter-chamine-front.webp",
+          "text": "Peter “Chaminé”\nO Errante\nPechincha—Depois de realizar uma ação de coletar recursos, você pode receber um item da vitrine que tenha valor de dois ou menos.\n“Cê num esquenta não. Eu e o Duque tamo aqui pra ajudar.”\nLimite de Concentração: 3\nVida: 7 · Sanidade: 5\nConhecimento: 3\nInfluência: 1\nObservação: 3\nForça: 3\nDeterminação: 3",
+          "source": "Peter Chaminé (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "peter-chamine-back.webp",
+          "text": "Peter “Chaminé”\nBens Iniciais\n• Duque\n• $1\nEscolha um:\n• Violão do Peter\n• Andarilho\nA História\nFaz uns bons anos que Peter caiu na estrada com seu fiel companheiro, Duque. Sem família ou lar sobre os quais falar, Peter vai de cidade em cidade aceitando um bico aqui e outro ali, mas passa a maior parte do tempo conhecendo os lugares. Geralmente, é guiado por visões — visões de pessoas necessitadas. Visões de pessoas que pode ajudar. Pessoas que vivem em lugares que ele pode visitar, mas aos quais nunca irá pertencer. Ultimamente, porém, as visões assumiram um tom mais tenebroso. Visões da escuridão que se espalha e de males indescritíveis. Visões de morte e ruína. Da loucura perante a infinitude. Visões que o trouxeram até aqui, à vila de Arkham. E ele não sabe se dessa vez será capaz de ajudar alguém, muito menos a si mesmo.\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Peter Chaminé (Verso).jpg",
+          "assets": [
+            "Duque",
+            "Violão do Peter",
+            "Andarilho"
+          ]
+        },
+        {
+          "side": "back-promo",
+          "label": "Verso promocional",
+          "image": "peter-chamine-back-promo.webp",
+          "text": "Peter “Chaminé”\nBens Iniciais\n• Duque\n• $1\nEscolha um:\n• Violão do Peter\n• Sonhos Sombrios\nA História\nFaz uns bons anos que Peter caiu na estrada com seu fiel companheiro, Duque. Sem família ou lar sobre os quais falar, Peter vai de cidade em cidade aceitando um bico aqui e outro ali, mas passa a maior parte do tempo conhecendo os lugares. Geralmente, é guiado por visões — visões de pessoas necessitadas. Visões de pessoas que pode ajudar. Pessoas que vivem em lugares que ele pode visitar, mas aos quais nunca irá pertencer. Ultimamente, porém, as visões assumiram um tom mais tenebroso. Visões da escuridão que se espalha e de males indescritíveis. Visões de morte e ruína. Da loucura perante a infinitude. Visões que o trouxeram até aqui, à vila de Arkham. E ele não sabe se dessa vez será capaz de ajudar alguém, muito menos a si mesmo.\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Peter Chaminé [Versão Promocional] (Verso).jpg",
+          "assets": [
+            "Duque",
+            "Violão do Peter",
+            "Sonhos Sombrios"
+          ]
+        }
+      ],
+      "assets": [
+        "Duque",
+        "Violão do Peter",
+        "Andarilho",
+        "Sonhos Sombrios"
+      ],
+      "guid": null,
+      "identity": "peter-chamine",
+      "ability": "Peter “Chaminé”\nO Errante\nPechincha—Depois de realizar uma ação de coletar recursos, você pode receber um item da vitrine que tenha valor de dois ou menos.",
+      "money": 1,
+      "fixed": [
+        "Duque"
+      ],
+      "choices": [
+        [
+          "Violão do Peter"
+        ],
+        [
+          "Andarilho"
+        ]
+      ]
+    },
+    "preston-fairmont": {
+      "id": "preston-fairmont",
+      "name": "Preston Fairmont",
+      "occupation": "O Milionário",
+      "variant": false,
+      "expansion": "Segredos da Ordem",
+      "portrait": "preston-fairmont.webp",
+      "roles": [
+        "Rebelde",
+        "Sobrevivente"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 5,
+        "Observação": 2,
+        "Força": 3,
+        "Determinação": 1
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "preston-fairmont-front.webp",
+          "text": "Preston Fairmont\nO Milionário\nAcostumado com o Conforto—No começo do seu turno, você pode gastar $1 para recuperar um de vida ou um de sanidade.\n“De fato, é dever dos nobres salvar o mundo de pesadelos que viraram realidade, não é mesmo?”\nLimite de Concentração: 3\nVida: 7 · Sanidade: 5\nConhecimento: 2\nInfluência: 5\nObservação: 2\nForça: 3\nDeterminação: 1",
+          "source": "Preston Fairmont (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "preston-fairmont-back.webp",
+          "text": "Preston Fairmont\nBens Iniciais\n• Herança de Família\n• $4\nEscolha um:\n• O Dinheiro Fala Mais Alto\n• Vida de Privilégios\nA História\nNascido em berço de ouro, Preston Fairmont nunca precisou pensar muito sobre a origem da prosperidade e dos privilégios de sua família. Era simples: ele tinha dinheiro e usufruía dele. Seu pai cuidava dos problemas e do legado dos negócios da família enquanto Preston praticamente ignorava as visitas frequentes de homens de semblante sisudo e ternos escuros. Depois da morte recente do pai, toda essa responsabilidade recaiu sobre os ombros de Preston e, pela primeira vez, ele começou a questionar sua posição na vida. O que seu avô fez para ganhar todo aquele dinheiro? Por que Carl Sanford e a Ordem do Crepúsculo Prateado têm tanto interesse em sua família? Será que a morte de seu pai de fato foi um acidente? Talvez seja a hora de usar sua fortuna — de onde quer que ela tenha vindo — para fazer a diferença.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Preston tem uma quantidade quase ilimitada de dinheiro. Use suas habilidades para se preparar para uma série de turnos poderosos.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Preston Fairmont (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Herança de Família",
+        "O Dinheiro Fala Mais Alto",
+        "Vida de Privilégios"
+      ],
+      "guid": "4c9ce3",
+      "identity": "preston-fairmont",
+      "ability": "Preston Fairmont\nO Milionário\nAcostumado com o Conforto—No começo do seu turno, você pode gastar $1 para recuperar um de vida ou um de sanidade.",
+      "money": 4,
+      "fixed": [
+        "Herança de Família"
+      ],
+      "choices": [
+        [
+          "O Dinheiro Fala Mais Alto"
+        ],
+        [
+          "Vida de Privilégios"
+        ]
+      ]
+    },
+    "rex-murphy-re": {
+      "id": "rex-murphy-re",
+      "name": "Rex Murphy · RE",
+      "occupation": "O Repórter",
+      "variant": true,
+      "expansion": "Recursive Echoes",
+      "portrait": "rex-murphy-re.webp",
+      "roles": [
+        "Buscador",
+        "Rebelde"
+      ],
+      "health": 7,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "4",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "rex-murphy-re-front.webp",
+          "text": "Rex Murphy\nO Repórter\nCavar Fundo—Após receber uma pista da sua vizinhança, você pode ficar AMALDIÇOADO para receber uma pista adicional da reserva de fichas.\n“Há algo mais nisto. Nós apenas precisamos juntar as peças para descobrir o padrão.”\nLimite de Concentração: 4\nVida: 7 · Sanidade: 7\nConhecimento: 3\nInfluência: 2\nObservação: 3\nForça: 2\nDeterminação: 3",
+          "source": "Rex Murphy (Frente) (RE).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "rex-murphy-re-back.webp",
+          "text": "Rex Murphy\nBens Iniciais\n• Maldição Imortal\n• $2\nEscolha um:\n• Persiga o Furo\n• Madrugar\nA História\nO ônibus de Innsmouth estava vazio. Rex combinou de encontrar um informante aqui na estação, mas o homem não se encontrava em lugar algum. Pelo telefone, o estranho afirmou ter informações sobre a família que administra a refinaria lá — a família Marsh — mas insistiu em se encontrar pessoalmente. Rex sabia que ele devia deixar isto para lá: uma informação anônima de alguém que nem apareceu era improvável de levar uma história adequada para a imprensa. Mas em seu âmago, Rex sabia que a história tinha fundamento. A informação que quem ligou suscitou pelo telefone era muito específica. Seu medo nervoso era muito genuíno. Algo grande estava acontecendo em Innsmouth, e Rex era sortudo o bastante para ser o primeiro a ter a oportunidade. Com um suspiro e uma única olhada para trás, o repórter embarcou no ônibus noturno para Innsmouth.\nPapel Principal\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.\nPapel Secundário\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Rex passou a vida com a maldição de sua família. Como resultado, você tem muitas maneiras de mitigar sua má sorte.",
+          "source": "Rex Murphy (Verso) (RE).jpg",
+          "note": "A imagem fornecida lista $3. O PDF oficial em inglês de Recursive Echoes lista $2.",
+          "sourceUrl": "https://images-cdn.fantasyflightgames.com/filer_public/69/26/6926425d-5c25-4543-b849-5b8e06f66563/recursive_echoes_investigator_sheets.pdf#page=5"
+        }
+      ],
+      "assets": [
+        "Maldição Imortal",
+        "Persiga o Furo",
+        "Madrugar"
+      ],
+      "guid": "751bda",
+      "identity": "rex-murphy",
+      "ability": "Rex Murphy\nO Repórter\nCavar Fundo—Após receber uma pista da sua vizinhança, você pode ficar AMALDIÇOADO para receber uma pista adicional da reserva de fichas.",
+      "money": 2,
+      "fixed": [
+        "Maldição Imortal"
+      ],
+      "choices": [
+        [
+          "Persiga o Furo"
+        ],
+        [
+          "Madrugar"
+        ]
+      ]
+    },
+    "roland-banks": {
+      "id": "roland-banks",
+      "name": "Roland Banks",
+      "occupation": "O Federal",
+      "variant": false,
+      "expansion": "Calada da Noite",
+      "portrait": "roland-banks.webp",
+      "roles": [
+        "Guardião",
+        "Buscador"
+      ],
+      "health": 7,
+      "sanity": 5,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "roland-banks-front.webp",
+          "text": "Roland Banks\nO Federal\nLute pela Verdade—Como parte de uma ação de atacar, você pode somar um ao resultado de um número de dados igual ao número de pistas em sua vizinhança.\n“Eu também não queria acreditar.”\nLimite de Concentração: 2\nVida: 7 · Sanidade: 5\nConhecimento: 2\nInfluência: 2\nObservação: 3\nForça: 3\nDeterminação: 3",
+          "source": "Roland Banks (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "roland-banks-back.webp",
+          "text": "Roland Banks\nBens Iniciais\n• .38 Especial\n• $3\nEscolha um:\n• Siga as Pistas\n• Implacável\nA História\nRoland sempre encontrou conforto nas regras, diretrizes e regulamentos; não importa o quão complexo seja o caso, o manual da agência sempre coloca as coisas em um contexto previsível e confortável. A conta sempre bateu assim. Era para ser uma investigação fácil: uma garota estava desaparecida, e Roland deduziu que ela havia sido sequestrada por um ex-empregado doméstico desapontado. O treinamento do Roland fez com que fosse fácil identificar o motivo, o modo e a oportunidade. Tranquilo. Mas o treinamento do Roland não o preparou para o ritual que ele interrompeu ao achar a garota, e certamente não havia nada nas diretrizes sobre a criatura que espreitava além daquela passagem brilhante. Alguém precisava escrever um novo manual.\nPapel Principal\nComo guardião, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.\nPapel Secundário\nComo buscador, você é um detetive intrépido. Seu foco deve ser o de coletar pistas e analisar o seu significado mais profundo. O seu trabalho é fundamental para acabar com as maquinações malignas que estão em jogo.",
+          "source": "Roland Banks (Verso).jpg"
+        }
+      ],
+      "assets": [
+        ".38 Especial",
+        "Siga as Pistas",
+        "Implacável"
+      ],
+      "guid": "ac5d89",
+      "identity": "roland-banks",
+      "ability": "Roland Banks\nO Federal\nLute pela Verdade—Como parte de uma ação de atacar, você pode somar um ao resultado de um número de dados igual ao número de pistas em sua vizinhança.",
+      "money": 3,
+      "fixed": [
+        ".38 Especial"
+      ],
+      "choices": [
+        [
+          "Siga as Pistas"
+        ],
+        [
+          "Implacável"
+        ]
+      ]
+    },
+    "silas-marsh": {
+      "id": "silas-marsh",
+      "name": "Silas Marsh",
+      "occupation": "O Marinheiro",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "silas-marsh.webp",
+      "roles": [
+        "Sobrevivente",
+        "Rebelde"
+      ],
+      "health": 8,
+      "sanity": 4,
+      "skills": {
+        "Conhecimento": 1,
+        "Influência": 3,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 3
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "silas-marsh-front.webp",
+          "text": "Silas Marsh\nO Marinheiro\nSangue Maculado—Uma vez por rodada, quando um monstro preparado for ativado, você pode escolher qualquer investigador para ser presa dele. Se o monstro se engajar a você, você pode recuperar dois de sanidade.\n“Visitei portos ao redor de todo o mundo, mas algo continua me chamando de volta para cá.”\nLimite de Concentração: 2\nVida: 8 · Sanidade: 4\nConhecimento: 1\nInfluência: 3\nObservação: 3\nForça: 3\nDeterminação: 3",
+          "source": "Silas Marsh (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "silas-marsh-back.webp",
+          "text": "Silas Marsh\nBens Iniciais\n• Rede de Pesca\n• $3\nEscolha um:\n• Espírito Aventureiro\n• Camisa de Flanela\nA História\nO mar chamava Silas. Aos catorze anos, ele atendeu ao chamado e deixou seu solitário lar em Innsmouth para se juntar à tripulação de um cargueiro mercante. Adaptou-se à nova vida como um peixinho n’água — naturalmente adequado à vida náutica — e jurou que jamais voltaria. Na verdade, estava ansioso por deixar a vila decadente e corrupta, onde era parente distante da velha família Marsh, que tinha levado o vilarejo à sua derrocada. Quando seus pais morreram, Silas recebeu a notícia em um bar na região portuária de Singapura. Não voltou para o funeral, e disse a si mesmo que era melhor assim. Estava feliz de ter deixado aquele lugar desolado. Mas começou a sonhar com a mãe falecida; e, assim como o mar o chamava em sua juventude, algo em Innsmouth o estava atraindo de volta.\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.\nPapel Secundário\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. A linhagem de Silas compartilha uma conexão sombria com as criaturas do mito. Você tem a habilidade sem igual de controlar e predizer o comportamento dos monstros que o flagelam.",
+          "source": "Silas Marsh (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Rede de Pesca",
+        "Espírito Aventureiro",
+        "Camisa de Flanela"
+      ],
+      "guid": "feb6e8",
+      "identity": "silas-marsh",
+      "ability": "Silas Marsh\nO Marinheiro\nSangue Maculado—Uma vez por rodada, quando um monstro preparado for ativado, você pode escolher qualquer investigador para ser presa dele. Se o monstro se engajar a você, você pode recuperar dois de sanidade.",
+      "money": 3,
+      "fixed": [
+        "Rede de Pesca"
+      ],
+      "choices": [
+        [
+          "Espírito Aventureiro"
+        ],
+        [
+          "Camisa de Flanela"
+        ]
+      ]
+    },
+    "skids-otoole": {
+      "id": "skids-otoole",
+      "name": "“Skids” O’Toole",
+      "occupation": "O Ex-Presidiário",
+      "variant": false,
+      "expansion": "Calada da Noite",
+      "portrait": "skids-otoole.webp",
+      "roles": [
+        "Rebelde",
+        "Sobrevivente"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 2,
+        "Influência": 1,
+        "Observação": 3,
+        "Força": 3,
+        "Determinação": 4
+      },
+      "focusLimit": "0",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "skids-otoole-front.webp",
+          "text": "“Skids” O’Toole\nO Ex-Presidiário\nNão Voltarei—Uma vez por rodada, após um teste em que você rolou um 1, você pode se concentrar numa proficiência de sua escolha, mesmo que isso exceda o seu limite de concentração.\n“Um homem na minha posição vê todo o tipo de coisa, detetive. O que isso vale para você?”\nLimite de Concentração: 0\nVida: 6 · Sanidade: 6\nConhecimento: 2\nInfluência: 1\nObservação: 3\nForça: 3\nDeterminação: 4",
+          "source": "Skids O Toole (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "skids-otoole-back.webp",
+          "text": "“Skids” O’Toole\nBens Iniciais\n• Em Fuga\n• $2\nEscolha um:\n• Dedos Leves\n• Canivete\nA História\nSkids sempre tentou tomar decisões que deixariam a sua mãe orgulhosa, mas a sorte dele nunca durou muito tempo. Alguma coisa sempre dava errado e, a cada nova escolha, parecia que ele tinha menos opções do que tinha antes. Então, sua mãe ficou doente e as “poucas opções” rapidamente viraram “nenhuma opção”. Na prisão por roubar um banco para pagar as exorbitantes contas médicas, Skids aprendeu exatamente o quão ruim as coisas podiam ficar para uma pessoa: seu companheiro de cela, murmurando sobre “Os Antigos”, rabiscou dezenas de mensagens crípticas nas paredes logo antes de explodir em chamas. De volta às ruas, Skids achou um outro jeito de deixar a sua mãe orgulhosa. Ajoelhando para deixar flores no túmulo dela, ele jurou fazer o que for preciso para manter o mundo seguro do mal ancião.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. “Skids” tem o costume de tirar vantagem em situações difíceis. Use isto ao tentar testes difíceis que poderiam resultar em uma ação perdida.\nPapel Secundário\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Skids O Toole (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Em Fuga",
+        "Dedos Leves",
+        "Canivete"
+      ],
+      "guid": null,
+      "identity": "skids-otoole",
+      "ability": "“Skids” O’Toole\nO Ex-Presidiário\nNão Voltarei—Uma vez por rodada, após um teste em que você rolou um 1, você pode se concentrar numa proficiência de sua escolha, mesmo que isso exceda o seu limite de concentração.",
+      "money": 2,
+      "fixed": [
+        "Em Fuga"
+      ],
+      "choices": [
+        [
+          "Dedos Leves"
+        ],
+        [
+          "Canivete"
+        ]
+      ]
+    },
+    "stella-clark": {
+      "id": "stella-clark",
+      "name": "Stella Clark",
+      "occupation": "A Entregadora de Cartas",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "stella-clark.webp",
+      "roles": [
+        "Sobrevivente"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 2,
+        "Observação": 3,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "stella-clark-front.webp",
+          "text": "Stella Clark\nA Entregadora de Cartas\nA Trabalho—No começo da sua primeira fase de ação da partida, você pode se mover diretamente até qualquer espaço.\nRota de Entregas—Depois de se mover três ou mais espaços durante uma única rodada, concentre-se em uma proficiência à sua escolha.\n“Eu sei o que é real, e não tenho tempo para isso.”\nLimite de Concentração: 2\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 2\nObservação: 3\nForça: 2\nDeterminação: 3",
+          "source": "Stella Clark (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "stella-clark-back.webp",
+          "text": "Stella Clark\nBens Iniciais\n• Caminhão de Entrega\n• $3\nEscolha um:\n• Faça Chuva ou Faça Sol\n• Atraída pelas Brumas\nA História\nAntes de começar a trabalhar nos Correios de Arkham, Stella tinha certeza de duas coisas. Primeiro: os pais tinham cometido um erro ao chamá-la de \"filho\" e dar a ela um nome de menino. Segundo: tarde da noite, a casa no penhasco de Kingsport sussurrava seu nome verdadeiro — o nome que ela tinha escolhido para si: “Stella.” Entregar cartas seis dias por semana em todos os tipos de clima não era um trabalho fácil, mas Stella adorava saber que estava ajudando pessoas a se conectarem umas às outras. Foi quando começou a encontrar as cartas. No final de sua rota, sobrava sempre um envelope extra na bolsa de correspondência. Era sempre endereçado a ela. Trazia sempre o selo postal de Kingsport. E continha sempre um bilhete com uma única palavra cuidadosamente datilografada: “Stella.”\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Stella Clark (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Caminhão de Entrega",
+        "Faça Chuva ou Faça Sol",
+        "Atraída pelas Brumas"
+      ],
+      "guid": "af51a0",
+      "identity": "stella-clark",
+      "ability": "Stella Clark\nA Entregadora de Cartas\nA Trabalho—No começo da sua primeira fase de ação da partida, você pode se mover diretamente até qualquer espaço.\nRota de Entregas—Depois de se mover três ou mais espaços durante uma única rodada, concentre-se em uma proficiência à sua escolha.",
+      "money": 3,
+      "fixed": [
+        "Caminhão de Entrega"
+      ],
+      "choices": [
+        [
+          "Faça Chuva ou Faça Sol"
+        ],
+        [
+          "Atraída pelas Brumas"
+        ]
+      ]
+    },
+    "wendy-adams-re": {
+      "id": "wendy-adams-re",
+      "name": "Wendy Adams · RE",
+      "occupation": "A Órfã",
+      "variant": true,
+      "expansion": "Recursive Echoes",
+      "portrait": "wendy-adams-re.webp",
+      "roles": [
+        "Sobrevivente"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 1,
+        "Observação": 4,
+        "Força": 2,
+        "Determinação": 3
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "wendy-adams-re-front.webp",
+          "text": "Wendy Adams\nA Órfã\nEsperteza das Ruas—Após resolver um teste de [Observação], você pode se mover um espaço. (Se esse teste era parte de um encontro, resolva todo o encontro antes de se mover).\n“Como você disse, eu sou apenas uma criança. O que eu poderia saber sobre tudo isso?”\nLimite de Concentração: 3\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 1\nObservação: 4\nForça: 2\nDeterminação: 3",
+          "source": "Wendy Adams (Frente) (RE).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "wendy-adams-re-back.webp",
+          "text": "Wendy Adams\nBens Iniciais\n• Prevenida\n• $1\nEscolha um:\n• Amuleto de Proteção\n• Discreta\nA História\nAntes dele desaparecer, o pai de Wendy a alertou sobre algo chamado “A Maré Vermelha”. Quando ela ouviu um par de caminhoneiros usar a mesma frase, Wendy sabia o que ela precisava fazer. Ela se infiltrou em meio à carga deles e se mandou para a vila abandonada de Innsmouth. Com o anonimato de uma criança perdida e elusiva, Wendy viu em primeira mão os rituais bizarros conduzidos pelos fiéis da Ordem Esotérica de Dagon. Ela viu algo não exatamente humano espreitando por baixo da pele dos habitantes de Innsmouth. Ela viu as luzes estranhas no Recife do Diabo. Wendy não sabe se foi sobre isso que seu pai a alertou, mas algo emerge das águas negras de Innsmouth.\nPapel Principal\nComo sobrevivente, suas vantagens estão na sobrevivência aos ataques incansáveis do mito e em ajudar seus companheiros a fazerem o mesmo. Ajudar uns aos outros levará à vitória.",
+          "source": "Wendy Adams (Verso) (RE).jpg"
+        }
+      ],
+      "assets": [
+        "Prevenida",
+        "Amuleto de Proteção",
+        "Discreta"
+      ],
+      "guid": "7f71a1",
+      "identity": "wendy-adams",
+      "ability": "Wendy Adams\nA Órfã\nEsperteza das Ruas—Após resolver um teste de [Observação], você pode se mover um espaço. (Se esse teste era parte de um encontro, resolva todo o encontro antes de se mover).",
+      "money": 1,
+      "fixed": [
+        "Prevenida"
+      ],
+      "choices": [
+        [
+          "Amuleto de Proteção"
+        ],
+        [
+          "Discreta"
+        ]
+      ]
+    },
+    "winifred-habbamock": {
+      "id": "winifred-habbamock",
+      "name": "Winifred Habbamock",
+      "occupation": "A Aviadora",
+      "variant": false,
+      "expansion": "Segredos da Ordem",
+      "portrait": "winifred-habbamock.webp",
+      "roles": [
+        "Rebelde"
+      ],
+      "health": 6,
+      "sanity": 6,
+      "skills": {
+        "Conhecimento": 1,
+        "Influência": 2,
+        "Observação": 4,
+        "Força": 2,
+        "Determinação": 4
+      },
+      "focusLimit": "3",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "winifred-habbamock-front.webp",
+          "text": "Winifred Habbamock\nA Aviadora\nTalentosa Demais—Uma vez por rodada, quando falhar em um dos seus testes, você pode gastar um de concentração para rolar um dado extra. Se mesmo assim falhar no teste, escolha uma proficiência na qual você não se concentrou; concentre-se nela duas vezes.\n“A melhor aterrissagem é aquela da qual você sai viva, certo?”\nLimite de Concentração: 3\nVida: 6 · Sanidade: 6\nConhecimento: 1\nInfluência: 2\nObservação: 4\nForça: 2\nDeterminação: 4",
+          "source": "Winifred Habbamock (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "winifred-habbamock-back.webp",
+          "text": "Winifred Habbamock\nBens Iniciais\n• $3\nEscolha dois:\n• O Que Puder Ser Feito\n• Esquadrão Acrobático\n• Determinação Imprudente\nA História\nWinifred Habbamock — conhecida pelos pais como Weethao, seu nome da etnia Wampanoag — é espertinha demais para o próprio bem. Winifred desenvolveu um desprezo casual por autoridades quando o corpo docente da escola de sua reserva teve problemas em lidar com ela, e gerou uma imprudência despreocupada ao escapar incólume até de suas travessuras mais impetuosas. Ao roubar um biplano de um piloto veterano da Grande Guerra, o proprietário ficou impressionado com seu talento natural e a ensinou a pilotar. Quando passou a usar a aeronave para fazer firulas em esquadrões acrobáticos pela Costa Leste, ganhou a reputação de “a mulher sem medo”. Ao cair com o avião depois de um confronto com uma criatura bestial parecida com um morcego e com um olho gigante e cheio de pus, ela descobriu um novo desafio para encarar.\nPapel Principal\nComo rebelde, você tem habilidades exclusivas que permitem uma especialização em tarefas específicas. Winifred arrasa quando pode se exibir superando possibilidades baixíssimas de se safar e, não raramente, sente uma onda de empolgação ao colocar em risco seu sucesso futuro.",
+          "source": "Winifred Habbamock (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "O Que Puder Ser Feito",
+        "Esquadrão Acrobático",
+        "Determinação Imprudente"
+      ],
+      "guid": "3242a1",
+      "identity": "winifred-habbamock",
+      "ability": "Winifred Habbamock\nA Aviadora\nTalentosa Demais—Uma vez por rodada, quando falhar em um dos seus testes, você pode gastar um de concentração para rolar um dado extra. Se mesmo assim falhar no teste, escolha uma proficiência na qual você não se concentrou; concentre-se nela duas vezes.",
+      "money": 3,
+      "fixed": [],
+      "choices": [
+        [
+          "O Que Puder Ser Feito",
+          "Esquadrão Acrobático"
+        ],
+        [
+          "Esquadrão Acrobático",
+          "Determinação Imprudente"
+        ],
+        [
+          "O Que Puder Ser Feito",
+          "Determinação Imprudente"
+        ]
+      ]
+    },
+    "zoey-samaras": {
+      "id": "zoey-samaras",
+      "name": "Zoey Samaras",
+      "occupation": "A Chefe de Cozinha",
+      "variant": false,
+      "expansion": "Sob Ondas Tenebrosas",
+      "portrait": "zoey-samaras.webp",
+      "roles": [
+        "Guardião",
+        "Místico"
+      ],
+      "health": 5,
+      "sanity": 7,
+      "skills": {
+        "Conhecimento": 3,
+        "Influência": 2,
+        "Observação": 1,
+        "Força": 3,
+        "Determinação": 4
+      },
+      "focusLimit": "2",
+      "faces": [
+        {
+          "side": "front",
+          "label": "Frente",
+          "image": "zoey-samaras-front.webp",
+          "text": "Zoey Samaras\nA Chefe de Cozinha\nGraça de São Jorge—Depois de derrotar um monstro, você pode remover uma perdição do seu espaço ou recuperar um de vida.\nAtender ao Chamado—Depois de derrotar um monstro de elite, fique ABENÇOADO.\n“Finalmente descobri minha verdadeira vocação.”\nLimite de Concentração: 2\nVida: 5 · Sanidade: 7\nConhecimento: 3\nInfluência: 2\nObservação: 1\nForça: 3\nDeterminação: 4",
+          "source": "Zoey Samaras (Frente).jpg"
+        },
+        {
+          "side": "back",
+          "label": "Verso",
+          "image": "zoey-samaras-back.webp",
+          "text": "Zoey Samaras\nBens Iniciais\n• Faca de Chefe de Cozinha\n• $3\nEscolha um:\n• Crucifixo da Zoey\n• Arma Enfeitiçada\nA História\nZoey Samaras sempre mantém suas facas afiadas. A princípio, não passava de um hábito incutido nela por anos de treinamento sob a tutela dos melhores chefes de cozinha do mundo. Os utensílios de um ‘chef’, eles lhe disseram, eram suas facas, além do fogo que transformava algo comum em algo divino, transcendental. Certa noite, um impulso, uma voz em sua cabeça, disse a ela que pegasse um caminho diferente para casa, e cortinas caíram de seus olhos. Ela viu monstros — monstros repugnantes, cobertos de sangue e com dentes afiados — banqueteando-se de um homem em um beco. A voz em sua cabeça — a própria voz de Deus — compeliu-a a limpar o mundo da abominável fome das criaturas, e com isso eliminando também os horrores que espreitavam nas sombras. Seus utensílios têm sido de muita serventia.\nPapel Principal\nComo guardiã, é seu dever proteger seus companheiros investigadores. Isso significa ajudá-los a se recuperar de traumas ou acabar com monstros antes que eles possam se tornar uma ameaça.\nPapel Secundário\nComo mística, você tem boa capacidade de se defender contra o mal. Seu foco deve ser o de remover perdições do tabuleiro. Você é a melhor defesa contra os Anciões.",
+          "source": "Zoey Samaras (Verso).jpg"
+        }
+      ],
+      "assets": [
+        "Faca de Chefe de Cozinha",
+        "Crucifixo da Zoey",
+        "Arma Enfeitiçada"
+      ],
+      "guid": "5244f1",
+      "identity": "zoey-samaras",
+      "ability": "Zoey Samaras\nA Chefe de Cozinha\nGraça de São Jorge—Depois de derrotar um monstro, você pode remover uma perdição do seu espaço ou recuperar um de vida.\nAtender ao Chamado—Depois de derrotar um monstro de elite, fique ABENÇOADO.",
+      "money": 3,
+      "fixed": [
+        "Faca de Chefe de Cozinha"
+      ],
+      "choices": [
+        [
+          "Crucifixo da Zoey"
+        ],
+        [
+          "Arma Enfeitiçada"
+        ]
+      ]
+    }
+  },
+  "assets": {
+    "Herança de Hiperbórea": {
+      "name": "Herança de Hiperbórea",
+      "image": "bem-heranca-de-hiperborea.webp",
+      "text": "Após lançar um feitiço, você pode se concentrar em uma proficiência à sua escolha.",
+      "type": "Item"
+    },
+    "Tempestade de Espíritos": {
+      "name": "Tempestade de Espíritos",
+      "image": "bem-tempestade-de-espiritos.webp",
+      "text": "Você pode testar [Conhecimento] em vez de [Força] como parte de uma ação de atacar. (O modificador de ataque do monstro ainda se aplica.)\n\nCusto de horror: 1",
+      "type": "Feitiço"
+    },
+    "Proteção da Pele": {
+      "name": "Proteção da Pele",
+      "image": "bem-protecao-da-pele.webp",
+      "text": "Uma vez por rodada, se você, outro investigador ou um aliado em qualquer espaço for sofrer dano, você pode testar [Conhecimento]. Evite dano igual ao resultado do seu teste.\n\nMãos: 1\nCusto de horror: 1",
+      "type": "Feitiço"
+    },
+    "Gabriel": {
+      "name": "Gabriel",
+      "image": "bem-gabriel.webp",
+      "text": "Em vez de uma ação de mover normal, você pode se mover até três espaços e pode gastar $1 para se mover um espaço extra.",
+      "type": "Item"
+    },
+    "Ás de Espadas": {
+      "name": "Ás de Espadas",
+      "image": "bem-as-de-espadas.webp",
+      "text": "Quando gastar uma concentração para rerrolar um dado, você pode recuperar um de sanidade.",
+      "type": "Item"
+    },
+    "Chave Inglesa": {
+      "name": "Chave Inglesa",
+      "image": "bem-chave-inglesa.webp",
+      "text": "Ganhe +1 [Força] como parte de uma ação de atacar. Em vez disso, ganhe +3 [Força] se tiver uma mão livre.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Névoas de R’lyeh": {
+      "name": "Névoas de R’lyeh",
+      "image": "bem-nevoas-de-rlyeh.webp",
+      "text": "Você pode testar [Conhecimento] em vez de [Observação] como parte de uma ação de evadir. (O modificador de evasão do monstro ainda se aplica.)\n\nCusto de horror: 1",
+      "type": "Feitiço"
+    },
+    "Viagem Astral": {
+      "name": "Viagem Astral",
+      "image": "bem-viagem-astral.webp",
+      "text": "Em vez de uma ação de mover normal, você pode testar [Conhecimento]. Mova-se um número de espaços igual ao resultado do teste mais dois.\n\nMãos: 1 · Custo de horror: 1",
+      "type": "Feitiço"
+    },
+    "Bengala de Mágico": {
+      "name": "Bengala de Mágico",
+      "image": "bem-bengala-de-magico.webp",
+      "text": "Ganhe +2 [Conhecimento] ao lançar um feitiço.\n\nMãos: 1 · Vida: 2 · Sanidade: 2",
+      "type": "Item"
+    },
+    "Busca por Isabelle": {
+      "name": "Busca por Isabelle",
+      "image": "bem-busca-por-isabelle.webp",
+      "text": "Uma vez por rodada, ao resolver um teste, você pode sofrer um dano e um horror para rerrolar quantos dados quiser.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "Senso de Moda Impecável": {
+      "name": "Senso de Moda Impecável",
+      "image": "bem-senso-de-moda-impecavel.webp",
+      "text": "Quando gastar uma ficha de concentração para rerrolar um dado, você pode rerrolar quantos dados quiser.\n\nReceba $2 extras como parte de sua habilidade do fundo fiduciário.",
+      "type": "Talento"
+    },
+    "Gêmeas .45 da Jenny": {
+      "name": "Gêmeas .45 da Jenny",
+      "image": "bem-gemeas-45-da-jenny.webp",
+      "text": "Ganhe +3 [Força] como parte de uma ação de atacar.\n\nVocê pode somar um ao resultado de um dado como parte de uma ação de atacar.\n\nMãos: 2",
+      "type": "Item"
+    },
+    "Intervenção": {
+      "name": "Intervenção",
+      "image": "bem-intervencao.webp",
+      "text": "Uma vez por rodada, enquanto outro investigador em qualquer espaço estiver resolvendo um teste, você pode testar [Conhecimento]-1. Acrescente o resultado do seu teste ao resultado do teste do outro investigador.\n\nMãos: 2 · Custo de horror: 2",
+      "type": "Feitiço"
+    },
+    "Sangue de Bruxa": {
+      "name": "Sangue de Bruxa",
+      "image": "bem-sangue-de-bruxa.webp",
+      "text": "Ação: Você pode realizar uma ação que já tenha realizado nesta rodada. Você pode permitir que outro investigador realize essa ação com a sua habilidade Veludo Esfumaçado.\n\nUma vez por rodada, após gastar um espólio, receba um espólio.",
+      "type": "Talento"
+    },
+    "Faca da Grand-mère": {
+      "name": "Faca da Grand-mère",
+      "image": "bem-faca-da-grand-mere.webp",
+      "text": "Ganhe +2 [Força] como parte de uma ação de atacar.\n\nGanhe +2 [Conhecimento] ao lançar um feitiço.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Datilógrafa de Chicago": {
+      "name": "Datilógrafa de Chicago",
+      "image": "bem-datilografa-de-chicago.webp",
+      "text": "Ganhe +4 [Força] como parte de uma ação de atacar.\n\nMãos: 2",
+      "type": "Item"
+    },
+    "Membro da Gangue O’Bannion": {
+      "name": "Membro da Gangue O’Bannion",
+      "image": "bem-membro-da-gangue-obannion.webp",
+      "text": "Após realizar uma ação de coletar recursos, você pode testar [Força]. Se passar, receba $2.",
+      "type": "Talento"
+    },
+    "Caldeira Velha": {
+      "name": "Caldeira Velha",
+      "image": "bem-caldeira-velha.webp",
+      "text": "Após realizar uma ação de mover, você pode causar dois de dano a um monstro com o qual estiver engajado e dois de dano a esta carta.\n\nVida: 5 · Sanidade: 0",
+      "type": "Item"
+    },
+    "O Rei de Amarelo": {
+      "name": "O Rei de Amarelo",
+      "image": "bem-o-rei-de-amarelo.webp",
+      "text": "Uma vez por rodada, após sofrer um horror ou mais, você pode analisar uma pista (coloque-a na ficha de cenário).",
+      "type": "Item"
+    },
+    "Mente Analítica": {
+      "name": "Mente Analítica",
+      "image": "bem-mente-analitica.webp",
+      "text": "Role um dado extra ao resolver testes de [Conhecimento] ou [Observação] se estiver no seu limite de concentração ou acima dele.",
+      "type": "Talento"
+    },
+    "Sinergia": {
+      "name": "Sinergia",
+      "image": "bem-sinergia.webp",
+      "text": "Aumente em um o seu limite de concentração.\n\nOutros investigadores no seu espaço ganham +1 para cada proficiência na qual você se concentrou.",
+      "type": "Talento"
+    },
+    "Encontrar Portal": {
+      "name": "Encontrar Portal",
+      "image": "bem-encontrar-portal.webp",
+      "text": "Ação: Teste [Conhecimento]. Se passar, você se move para um espaço à sua escolha que tenha uma perdição ou mais.\n\nCusto de horror: 2",
+      "type": "Feitiço"
+    },
+    "Manual de Astronomia": {
+      "name": "Manual de Astronomia",
+      "image": "bem-manual-de-astronomia.webp",
+      "text": "Uma vez por rodada, ao resolver um teste, você pode rerrolar um número máximo de dados igual ao número de perdições no seu espaço.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Souvenir Precioso": {
+      "name": "Souvenir Precioso",
+      "image": "bem-souvenir-precioso.webp",
+      "text": "Após receber uma pista, remova dois horrores desta carta.\n\nVida: 0 · Sanidade: 3",
+      "type": "Item"
+    },
+    "Busca pela Verdade": {
+      "name": "Busca pela Verdade",
+      "image": "bem-busca-pela-verdade.webp",
+      "text": "Após receber uma pista, receba $1, e você pode se concentrar em uma proficiência à sua escolha.",
+      "type": "Talento"
+    },
+    "A Torre": {
+      "name": "A Torre",
+      "image": "bem-a-torre.webp",
+      "text": "Uma vez por rodada, ao resolver um teste, você pode rerrolar um ou todos os seus dados.",
+      "type": "Item"
+    },
+    "Tudo Faz Sentido": {
+      "name": "Tudo Faz Sentido",
+      "image": "bem-tudo-faz-sentido.webp",
+      "text": "Como parte de uma ação de analisar, some um ao resultado de cada dado rolado.",
+      "type": "Talento"
+    },
+    "Superar Todas as Adversidades": {
+      "name": "Superar Todas as Adversidades",
+      "image": "bem-superar-todas-as-adversidades.webp",
+      "text": "Você pode se concentrar até duas vezes em cada proficiência.",
+      "type": "Talento"
+    },
+    "Becky": {
+      "name": "Becky",
+      "image": "bem-becky.webp",
+      "text": "Ganhe +4 [Força] como parte de uma ação de atacar.\n\nMãos: 2\nVida: 2 · Sanidade: 3",
+      "type": "Item"
+    },
+    "Algemas": {
+      "name": "Algemas",
+      "image": "bem-algemas.webp",
+      "text": "Uma vez por rodada, após causar dano, se desengajar ou sofrer dano de um monstro humano não épico, você pode derrotá-lo.",
+      "type": "Item"
+    },
+    "Motocicleta": {
+      "name": "Motocicleta",
+      "image": "bem-motocicleta.webp",
+      "text": "Em vez de uma ação de mover normal, você pode se mover até três espaços e pode gastar $1 para se mover um espaço extra.",
+      "type": "Item"
+    },
+    "Amuleto da Mamãe": {
+      "name": "Amuleto da Mamãe",
+      "image": "bem-amuleto-da-mamae.webp",
+      "text": "Uma vez por rodada, você pode evitar um dano ou um horror que você for sofrer.\n\n“Nunca esqueça que a mamãe te ama.”",
+      "type": "Item"
+    },
+    "Patavinas": {
+      "name": "Patavinas",
+      "image": "bem-patavinas.webp",
+      "text": "Antes que um ou mais monstros ataquem você, você pode descartar esta carta para se desengajar deles e deixá-los exaustos.\n\nVida: 2 · Sanidade: 2",
+      "type": "Item"
+    },
+    "Foto Misteriosa": {
+      "name": "Foto Misteriosa",
+      "image": "bem-foto-misteriosa.webp",
+      "text": "Após receber uma pista, você pode se concentrar em uma proficiência à sua escolha.\n\n“Em breve, a Maré Vermelha vai subir. Mantenha-se a salvo, minha garotinha.”",
+      "type": "Item"
+    },
+    "Princípio Esotérico": {
+      "name": "Princípio Esotérico",
+      "image": "bem-principio-esoterico.webp",
+      "text": "Após ganhar uma pista da sua vizinhança, você pode colocar uma perdição no seu espaço para ganhar uma pista extra do banco de fichas. Se o fizer, vire este talento.",
+      "type": "Talento",
+      "reverse": {
+        "name": "Método Científico",
+        "image": "bem-principio-esoterico-verso.webp",
+        "text": "Após realizar uma ação de defender, e se o resultado do seu teste for dois ou mais, você pode realizar uma ação de analisar como uma ação extra. Se o fizer, vire este talento.",
+        "type": "Talento"
+      }
+    },
+    "Invocar os Mortos": {
+      "name": "Invocar os Mortos",
+      "image": "bem-invocar-os-mortos.webp",
+      "text": "Ação: Teste [Conhecimento]−1. Se passar, descarte a carta do topo do baralho de encontros do seu local. Se descartar um evento assim, receba uma pista da sua vizinhança.\n\nCusto de horror: 2",
+      "type": "Feitiço"
+    },
+    "Câmera Espiritual": {
+      "name": "Câmera Espiritual",
+      "image": "bem-camera-espiritual.webp",
+      "text": "Uma vez por rodada, você pode gastar dois espólios para fazer aparecer uma pista em vez de comprar e resolver uma ficha do mito. Coloque a carta de evento da pista em questão no topo do baralho de encontros equivalente (em vez de embaralhá-la com as duas primeiras cartas).",
+      "type": "Item"
+    },
+    "Punhal Espiritual": {
+      "name": "Punhal Espiritual",
+      "image": "bem-punhal-espiritual.webp",
+      "text": "Ganhe +2 [Força] como parte de uma ação de atacar.\n\nGanhe +2 [Conhecimento] como parte de uma ação de defender.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Até o Fim dos Tempos": {
+      "name": "Até o Fim dos Tempos",
+      "image": "bem-ate-o-fim-dos-tempos.webp",
+      "text": "Esta carta não pode ser descartada de modo algum. (Nem mesmo por dano ou horror.)\n\nAcerto de Contas—Remova um dano e um horror desta carta.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "A Voz do Mensageiro": {
+      "name": "A Voz do Mensageiro",
+      "image": "errata-700800-286f09a623.webp",
+      "text": "Você pode sofrer um horror para rerrolar quantos dados quiser. (Use no máximo uma vez por rolagem. Você pode rerrolar o dado de um pacto obscuro.)",
+      "type": "Condição",
+      "traits": "Inata",
+      "tts": 700800
+    },
+    "Antecipação": {
+      "name": "Antecipação",
+      "image": "bem-antecipacao.webp",
+      "text": "Após realizar uma ação de se concentrar, você pode se concentrar em uma proficiência adicional para cada pista na sua vizinhança.",
+      "type": "Talento"
+    },
+    "Como Desejar": {
+      "name": "Como Desejar",
+      "image": "bem-como-desejar.webp",
+      "text": "Uma vez por rodada, após qualquer investigador em qualquer espaço realizar uma ação, você pode gastar uma ficha de concentração para realizar a mesma ação. (As restrições de ação se aplicam normalmente.)",
+      "type": "Talento"
+    },
+    "Preparado para Qualquer Coisa": {
+      "name": "Preparado para Qualquer Coisa",
+      "image": "errata-705800-7b04db8690.webp",
+      "text": "Uma vez por rodada, quando um investigador em qualquer espaço sofrer qualquer quantidade de dano ou horror, você pode descartar uma ficha de concentração para evitar esse dano ou horror.",
+      "type": "Talento",
+      "traits": "Inato",
+      "tts": 705800
+    },
+    "Voz da Autoridade": {
+      "name": "Voz da Autoridade",
+      "image": "bem-voz-da-autoridade.webp",
+      "text": "Uma vez por rodada, quando for resolver um teste usando uma proficiência na qual você está concentrado, você pode testar [Influência] em vez da proficiência indicada. (Os modificadores originais ainda se aplicam.)",
+      "type": "Talento"
+    },
+    "Bonnie Walsh": {
+      "name": "Bonnie Walsh",
+      "image": "bem-bonnie-walsh.webp",
+      "text": "Uma vez por rodada, antes de resolver um teste, você pode se concentrar em uma proficiência à sua escolha.\n\nVida: 2 · Sanidade: 3",
+      "type": "Aliado"
+    },
+    "Cobrando Favores": {
+      "name": "Cobrando Favores",
+      "image": "errata-706200-ab17262522.webp",
+      "text": "No início do seu turno, descarte todo o dinheiro desta carta e teste [Influência]. Para cada sucesso que rolar, coloque $1 nesta carta.\n\nVocê pode gastar o dinheiro desta carta. (Você não pode trocá-la.)",
+      "type": "Talento",
+      "traits": "Ganha-Pão",
+      "tts": 706200
+    },
+    "Molly Maxwell": {
+      "name": "Molly Maxwell",
+      "image": "bem-molly-maxwell.webp",
+      "text": "No início do seu turno, você pode descartar um item ou feitiço para revelar as duas cartas do topo do baralho de feitiços. Receba um dos feitiços revelados e descarte o outro.\n\nVida: 2 · Sanidade: 3",
+      "type": "Aliado"
+    },
+    "Luz Ofuscante": {
+      "name": "Luz Ofuscante",
+      "image": "bem-luz-ofuscante.webp",
+      "text": "Como parte de uma ação de atacar ou evadir, você pode testar [Conhecimento]−1. Se passar, deixe exausto um monstro em seu espaço e cause um de dano a ele.\n\nCusto de horror: 1",
+      "type": "Feitiço"
+    },
+    "Coragem de Veterano": {
+      "name": "Coragem de Veterano",
+      "image": "bem-coragem-de-veterano.webp",
+      "text": "Aumente sua [Força] e sua [Determinação] em um.\n\nDiminua sua [Influência] e sua [Observação] em um.\n\nUma vez por teste, após rerrolar um ou mais dados, você pode rerrolar um dado adicional.",
+      "type": "Talento"
+    },
+    "Conhecimento Obscuro": {
+      "name": "Conhecimento Obscuro",
+      "image": "bem-conhecimento-obscuro.webp",
+      "text": "Uma vez por rodada, ao resolver um teste, você pode adicionar um ao resultado de um número de dados igual ao número de perdições no seu espaço.",
+      "type": "Talento"
+    },
+    "Chame a Tempestade": {
+      "name": "Chame a Tempestade",
+      "image": "bem-chame-a-tempestade.webp",
+      "text": "Ação: Escolha qualquer espaço e teste [Conhecimento]−1. Cada monstro nesse espaço sofre dano igual ao resultado do teste. Então, coloque uma perdição nesse espaço.\n\nCusto de horror: 1",
+      "type": "Feitiço"
+    },
+    "Amuleto Roubado": {
+      "name": "Amuleto Roubado",
+      "image": "bem-amuleto-roubado.webp",
+      "text": "Uma vez por rodada, durante o seu turno, você pode sofrer um horror direto para realizar uma ação extra.",
+      "type": "Item"
+    },
+    "Anotações de Pesquisa": {
+      "name": "Anotações de Pesquisa",
+      "image": "bem-anotacoes-de-pesquisa.webp",
+      "text": "Uma vez por rodada, quando você for rerrolar um dado, você pode adicionar um ao resultado daquele dado em vez disso.",
+      "type": "Item"
+    },
+    "Estabilizador de Fluxo": {
+      "name": "Estabilizador de Fluxo",
+      "image": "bem-estabilizador-de-fluxo.webp",
+      "text": "Uma vez por rodada, quando uma perdição ou um monstro não épico for ser colocado em sua vizinhança, você pode descartá-lo em vez disso.",
+      "type": "Item"
+    },
+    "Descobertas Replicáveis": {
+      "name": "Descobertas Replicáveis",
+      "image": "bem-descobertas-replicaveis.webp",
+      "text": "Quando você colocar duas ou mais pistas na ficha do cenário como parte de uma ação de analisar, você pode colocar uma pista extra do banco de pistas.",
+      "type": "Talento"
+    },
+    "Exército de Um Homem Só": {
+      "name": "Exército de Um Homem Só",
+      "image": "bem-exercito-de-um-homem-so.webp",
+      "text": "Após você terminar seu movimento no espaço de um monstro, ou se um monstro se mover ou aparecer no seu espaço, você pode ficar atrasado para realizar uma ação de ataque como uma ação extra.",
+      "type": "Talento"
+    },
+    "Retrato de Sophie": {
+      "name": "Retrato de Sophie",
+      "image": "errata-710600-8a198dd039.webp",
+      "text": "Uma vez por rodada, você pode sofrer um dano para rerrolar um ou todos os dados ao resolver um teste.\n\nQuando usar sua habilidade Obstinado, este item recupera um de sanidade.\n\nVida: 0 · Sanidade: 2",
+      "type": "Item",
+      "traits": "Curiosidade",
+      "tts": 710600
+    },
+    "Guerra de Desgaste": {
+      "name": "Guerra de Desgaste",
+      "image": "errata-710700-f9ce997958.webp",
+      "text": "No final do seu turno, você pode sofrer qualquer quantidade de dano direto para causar um dano igual à quantidade de dano sofrido −1 a cada monstro engajado com você. (Você não pode sofrer voluntariamente um dano maior do que sua vida.)",
+      "type": "Talento",
+      "traits": "Inato",
+      "tts": 710700
+    },
+    "Mais Fortes Juntos": {
+      "name": "Mais Fortes Juntos",
+      "image": "errata-712100-2f4072ad33.webp",
+      "text": "Uma vez por rodada, enquanto estiver resolvendo um teste, você pode rerrolar até um dado para cada investigador ou aliado em seu espaço. (Você é um investigador em seu espaço.)",
+      "type": "Talento",
+      "traits": "Inato",
+      "tts": 712100
+    },
+    "Trabalho em Equipe": {
+      "name": "Trabalho em Equipe",
+      "image": "bem-trabalho-em-equipe.webp",
+      "text": "Uma vez por rodada, após um investigador ou aliado em seu espaço recuperar qualquer quantidade de vida ou sanidade, um outro investigador ou aliado em seu espaço pode recuperar um de vida ou um de sanidade.",
+      "type": "Talento"
+    },
+    "Bloco de Notas": {
+      "name": "Bloco de Notas",
+      "image": "bem-bloco-de-notas.webp",
+      "text": "Após um investigador descartar uma ficha de concentração, você pode colocá-la neste item.\n\nAção: Um investigador em seu espaço recebe qualquer número de fichas de concentração desta carta.",
+      "type": "Item"
+    },
+    "Signum Crucis": {
+      "name": "Signum Crucis",
+      "image": "errata-706400-4ea09a4ce4.webp",
+      "text": "Encontro: Teste [Determinação]−1. Para cada sucesso que rolar, escolha um investigador em qualquer espaço para descartar uma condição, recuperar um de vida ou recuperar um de sanidade.",
+      "type": "Talento",
+      "traits": "Inato",
+      "tts": 706400
+    },
+    "Manter a Escuridão Afastada": {
+      "name": "Manter a Escuridão Afastada",
+      "image": "errata-706500-14d57cb8f1.webp",
+      "text": "Uma vez por rodada, antes de resolver um efeito de acerto de contas, você pode testar [Conhecimento]−1. Se tiver sucesso, não resolva o efeito do acerto de contas escolhido nessa fase do mito.\n\nMãos: 1 · Custo de horror: 1",
+      "type": "Feitiço",
+      "traits": "Encantamento",
+      "tts": 706500
+    },
+    "Água Benta": {
+      "name": "Água Benta",
+      "image": "bem-agua-benta.webp",
+      "text": "Você pode tratar os modificadores de ataque e de evasão de monstros não-humanos no seu espaço como +1.\n\nApós causar dano a um monstro não-humano durante uma ação de atacar, deixe exausto o monstro em questão.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Violino de Patrice": {
+      "name": "Violino de Patrice",
+      "image": "bem-violino-de-patrice.webp",
+      "text": "Após realizar uma ação de coletar recursos, escolha uma proficiência. Cada investigador na sua vizinhança pode se concentrar na proficiência em questão.\n\nMãos: 2",
+      "type": "Item"
+    },
+    "Melodia Cativante": {
+      "name": "Melodia Cativante",
+      "image": "bem-melodia-cativante.webp",
+      "text": "Você pode realizar uma ação de defender enquanto estiver engajado a um monstro.\n\nComo parte de uma ação de defender, para cada sucesso que rolar, você pode deixar exausto um monstro no seu espaço em vez de remover uma perdição.",
+      "type": "Talento"
+    },
+    "Sonhos Agourentos": {
+      "name": "Sonhos Agourentos",
+      "image": "bem-sonhos-agourentos.webp",
+      "text": "Uma vez por rodada, enquanto resolve um teste, você pode rerrolar um sucesso para fazer aparecer ou analisar uma pista.\n\nSe esse talento for descartado, devolva O Observador à caixa do jogo.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "O Observador": {
+      "name": "O Observador",
+      "image": "bem-o-observador.webp",
+      "text": "Aparece em Patrice Hathaway.\n\nIncansável. Caçador—Move-se diretamente para se engajar a Patrice Hathaway.",
+      "type": "Monstro",
+      "reverse": {
+        "name": "O Observador",
+        "image": "bem-o-observador-verso.webp",
+        "text": "Quando O Observador for se engajar com você, em vez disso você recebe esta condição.\n\nEnquanto estiver resolvendo um teste, você deve rerrolar um sucesso. Se passar nesse teste, você pode gastar uma pista para descartar esta carta.",
+        "type": "Condição (Monstro)"
+      },
+      "traits": "Presença Profana"
+    },
+    "Duque": {
+      "name": "Duque",
+      "image": "bem-duque.webp",
+      "text": "Ganhe +1 [Força] como parte de uma ação de atacar.\n\nComo parte de uma ação de trocar, você pode trocar com um ou mais investigadores na sua vizinhança.\n\nVida: 2 · Sanidade: 3",
+      "type": "Aliado"
+    },
+    "Violão do Peter": {
+      "name": "Violão do Peter",
+      "image": "bem-violao-do-peter.webp",
+      "text": "Após realizar uma ação de coletar recursos, um número de investigadores na sua vizinhança igual à sua [Influência] pode recuperar uma sanidade ou se concentrar em uma proficiência à escolha deles.",
+      "type": "Item"
+    },
+    "Andarilho": {
+      "name": "Andarilho",
+      "image": "bem-andarilho.webp",
+      "text": "Encontro: Uma vez por rodada, você pode escolher um espaço adjacente. Resolva um encontro como se você estivesse no espaço em questão, rolando um dado a menos em quaisquer testes durante esse encontro.",
+      "type": "Talento"
+    },
+    "Sonhos Sombrios": {
+      "name": "Sonhos Sombrios",
+      "image": "bem-sonhos-sombrios.webp",
+      "text": "Quando você comprar uma ficha do mito em branco, você pode sofrer um horror direto para se concentrar em uma proficiência de sua escolha e fazer aparecer uma pista.",
+      "type": "Talento"
+    },
+    "Herança de Família": {
+      "name": "Herança de Família",
+      "image": "errata-710900-2e2fd0bb7a.webp",
+      "text": "Acerto de Contas—Receba $1 mais todo o dinheiro nesta carta.\n\nApós realizar uma ação de coletar recursos, coloque $2 adicionais nesta carta. (Você não pode gastar, usar ou trocar o dinheiro nesta carta.)",
+      "type": "Talento",
+      "traits": "Ganha-Pão",
+      "tts": 710900
+    },
+    "O Dinheiro Fala Mais Alto": {
+      "name": "O Dinheiro Fala Mais Alto",
+      "image": "bem-o-dinheiro-fala-mais-alto.webp",
+      "text": "Enquanto estiver resolvendo um teste, você pode gastar $1 para rerrolar um dado. (Você pode usar esse talento quantas vezes quiser por teste.)\n\nVida: 0 · Sanidade: 3",
+      "type": "Talento"
+    },
+    "Vida de Privilégios": {
+      "name": "Vida de Privilégios",
+      "image": "bem-vida-de-privilegios.webp",
+      "text": "Após se concentrar em uma proficiência como parte de uma ação de se concentrar, você pode gastar $1 para se concentrar na mesma proficiência mais uma vez.",
+      "type": "Talento"
+    },
+    "Maldição Imortal": {
+      "name": "Maldição Imortal",
+      "image": "bem-maldicao-imortal.webp",
+      "text": "No começo do seu turno, se estiver AMALDIÇOADO, você pode realizar uma ação extra.\n\nAcerto de Contas—Descarte ABENÇOADO. Fique AMALDIÇOADO.",
+      "type": "Talento"
+    },
+    "Persiga o Furo": {
+      "name": "Persiga o Furo",
+      "image": "bem-persiga-o-furo.webp",
+      "text": "Ação: Descarte uma ficha de concentração para resolver um encontro no seu espaço.",
+      "type": "Talento"
+    },
+    "Madrugar": {
+      "name": "Madrugar",
+      "image": "bem-madrugar.webp",
+      "text": "Após realizar uma ação de analisar, você pode se concentrar em uma proficiência à sua escolha ou analisar uma pista (da sua área de jogador).",
+      "type": "Talento"
+    },
+    ".38 Especial": {
+      "name": ".38 Especial",
+      "image": "bem-38-especial.webp",
+      "text": "Você ganha +2 [Força] como parte de uma ação de atacar. Se o monstro que você estiver atacando possuir um ícone de espólio, você ganha +3 [Força] em vez disso.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Siga as Pistas": {
+      "name": "Siga as Pistas",
+      "image": "bem-siga-as-pistas.webp",
+      "text": "Quando você for ganhar um espólio, você pode fazer aparecer uma pista em vez disso.",
+      "type": "Talento"
+    },
+    "Implacável": {
+      "name": "Implacável",
+      "image": "bem-implacavel.webp",
+      "text": "Quando você for ganhar um espólio, você pode recuperar um de vida e um de sanidade em vez disso.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "Rede de Pesca": {
+      "name": "Rede de Pesca",
+      "image": "bem-rede-de-pesca.webp",
+      "text": "Durante o seu turno, você pode associar este item a um monstro não-épico no seu espaço para deixar esse monstro exausto.\n\nAssociação: O monstro não pode ficar preparado. Após derrotar esse monstro, receba o item associado.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Espírito Aventureiro": {
+      "name": "Espírito Aventureiro",
+      "image": "bem-espirito-aventureiro.webp",
+      "text": "Durante a fase de encontros, cada uma das suas proficiências aumenta em um.",
+      "type": "Talento"
+    },
+    "Camisa de Flanela": {
+      "name": "Camisa de Flanela",
+      "image": "bem-camisa-de-flanela.webp",
+      "text": "Uma vez por turno, quando um investigador no seu espaço resolver um teste, você pode causar um dano a este item para acrescentar dois sucessos ao resultado do teste dele.\n\nVida: 2 · Sanidade: 2",
+      "type": "Item"
+    },
+    "Em Fuga": {
+      "name": "Em Fuga",
+      "image": "bem-em-fuga.webp",
+      "text": "Durante o seu turno, você pode sofrer um de horror para se desengajar e deixar exausto todos os monstros não épicos engajados com você; monstros não épicos não engajam com você até o fim da rodada.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "Dedos Leves": {
+      "name": "Dedos Leves",
+      "image": "bem-dedos-leves.webp",
+      "text": "Após você realizar uma ação de coletar recursos, você pode se tornar PROCURADO para escolher um item na vitrine e testar [Observação]+1. Se o resultado do teste for igual ou maior que o valor do item, receba este item e descarte a condição PROCURADO.",
+      "type": "Talento"
+    },
+    "Canivete": {
+      "name": "Canivete",
+      "image": "bem-canivete.webp",
+      "text": "Quando você desengajar de um monstro, você pode causar um de dano a ele.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Caminhão de Entrega": {
+      "name": "Caminhão de Entrega",
+      "image": "bem-caminhao-de-entrega.webp",
+      "text": "Cada vez que você se mover para sair de um espaço, quaisquer investigadores não engajados nesse espaço podem se mover com você.\n\nAção: Mova-se até dois espaços. Você pode realizar uma ação de troca antes ou depois desse movimento como uma ação adicional.",
+      "type": "Item"
+    },
+    "Faça Chuva ou Faça Sol": {
+      "name": "Faça Chuva ou Faça Sol",
+      "image": "bem-faca-chuva-ou-faca-sol.webp",
+      "text": "Uma vez por turno, quando você fosse falhar em um teste, você pode descartar uma concentração em [Determinação] para acrescentar um sucesso ao resultado do seu teste.",
+      "type": "Talento"
+    },
+    "Atraída pelas Brumas": {
+      "name": "Atraída pelas Brumas",
+      "image": "errata-707900-3e9c5b356d.webp",
+      "text": "Quando você fosse comprar uma ficha do mito, você pode, em vez disso, sofrer um horror direto e colocar uma perdição em seu espaço.",
+      "type": "Talento",
+      "traits": "Inato",
+      "tts": 707900
+    },
+    "Prevenida": {
+      "name": "Prevenida",
+      "image": "bem-prevenida.webp",
+      "text": "Após você receber uma pista, este talento recupera um de vida e um de sanidade.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "Amuleto de Proteção": {
+      "name": "Amuleto de Proteção",
+      "image": "bem-amuleto-de-protecao.webp",
+      "text": "Uma vez por rodada, quando qualquer investigador comprar uma ficha de [Perdição], você pode ignorá-la. Se o fizer, cada monstro preparado não-épico se move um espaço em sua direção.",
+      "type": "Talento"
+    },
+    "Discreta": {
+      "name": "Discreta",
+      "image": "bem-discreta.webp",
+      "text": "Cada monstro não-épico e não-caçador em seu espaço recebe a palavra-chave Elusivo. (Esses monstros não se engajam com investigadores em seu espaço a menos que sejam atacados.)",
+      "type": "Talento"
+    },
+    "O Que Puder Ser Feito": {
+      "name": "O Que Puder Ser Feito",
+      "image": "bem-o-que-puder-ser-feito.webp",
+      "text": "Após um investigador em qualquer espaço realizar uma ação, você pode ficar atrasada para realizar a mesma ação.\n\nSe a ação em questão exigir um teste, role um dado a mais do que o outro investigador em vez de rolar seu acervo de dados normal. (Restrições de ações se aplicam normalmente.)",
+      "type": "Talento"
+    },
+    "Esquadrão Acrobático": {
+      "name": "Esquadrão Acrobático",
+      "image": "bem-esquadrao-acrobatico.webp",
+      "text": "Uma vez por rodada, se você fosse passar em um teste, você pode rerrolar todos os dados. Se o fizer, fique MOTIVADO. Se já estiver MOTIVADO, você pode recuperar um de vida ou um de sanidade em vez disso.",
+      "type": "Talento"
+    },
+    "Determinação Imprudente": {
+      "name": "Determinação Imprudente",
+      "image": "bem-determinacao-imprudente.webp",
+      "text": "Após rolar dados, você pode ficar atrasada para rolar um dado extra para cada dado que não tenha sido um sucesso.\n\nVida: 2 · Sanidade: 2",
+      "type": "Talento"
+    },
+    "Faca de Chefe de Cozinha": {
+      "name": "Faca de Chefe de Cozinha",
+      "image": "bem-faca-de-chefe-de-cozinha.webp",
+      "text": "Você ganha +2 [Força] como parte de uma ação de atacar.\n\nApós rerrolar um dado enquanto estiver resolvendo um teste, acrescente um ao resultado desse dado.\n\nMãos: 1",
+      "type": "Item"
+    },
+    "Crucifixo da Zoey": {
+      "name": "Crucifixo da Zoey",
+      "image": "bem-crucifixo-da-zoey.webp",
+      "text": "Após se engajar a um monstro, você pode causar um dano a este item para testar [Determinação]. Cause ao monstro em questão um dano igual ao resultado do seu teste.\n\nMãos: 1 · Vida: 3 · Sanidade: 0",
+      "type": "Item"
+    },
+    "Arma Enfeitiçada": {
+      "name": "Arma Enfeitiçada",
+      "image": "bem-arma-enfeiticada.webp",
+      "text": "No começo do seu turno, você pode testar [Conhecimento]. Se passar, associe esta carta a uma arma no seu espaço.\n\nAssociado: Uma vez por rodada, enquanto estiver realizando uma ação de ataque, você pode rerrolar um dado ou todos os dados.\n\nCusto de horror: 1",
+      "type": "Feitiço"
+    }
+  },
+  "labels": {
+    "eventos": "Eventos",
+    "monstros": "Monstros",
+    "zona_norte": "Zona Norte",
+    "centro": "Centro",
+    "zona_leste": "Zona Leste",
+    "ribeira": "Ribeira",
+    "distrito_comercial": "Distrito Comercial",
+    "ruas": "As Ruas",
+    "anomalias": "Fissura Temporal",
+    "itens": "Itens",
+    "aliados": "Aliados",
+    "feiticos": "Feitiços",
+    "especiais": "Especiais",
+    "condicoes": "Abençoado / Amaldiçoado",
+    "pactos": "Pactos Obscuros",
+    "manchetes": "Manchetes",
+    "arquivo": "Arquivo"
+  },
+  "myth": [
+    {
+      "name": "Espalhe a Perdição",
+      "text": "Descarte a carta do FUNDO do baralho de eventos com a face para cima.\nColoque uma ficha de perdição no espaço indicado nessa carta com o ícone de perdição.",
+      "count": 3,
+      "image": "mito-0.webp"
+    },
+    {
+      "name": "Faça Aparecer um Monstro",
+      "text": "Faça aparecer um monstro comprando a carta do FUNDO do baralho de monstros.\nColoque-o no tabuleiro conforme instruído no seu texto de aparição.",
+      "count": 2,
+      "image": "mito-1.webp"
+    },
+    {
+      "name": "Faça Aparecer uma Pista",
+      "text": "Pegue a carta do TOPO do baralho de eventos e coloque uma ficha de pista na área central da vizinhança correspondente.\nPegue essa carta e as duas cartas do TOPO do baralho dessa vizinhança, embaralhe-as juntas e coloque-as no TOPO do baralho da vizinhança.",
+      "count": 2,
+      "image": "mito-2.webp"
+    },
+    {
+      "name": "Leia uma Manchete",
+      "text": "Compre e leia a carta do TOPO do baralho de manchetes.\nEm seguida, descarte-a com a face para cima na pilha de descarte.",
+      "count": 2,
+      "image": "mito-3.webp"
+    },
+    {
+      "name": "Explosão de Portais",
+      "text": "Pegue a carta do TOPO do baralho de eventos e coloque uma ficha de perdição em cada espaço da vizinhança correspondente.\nEmbaralhe essa carta junto com toda a pilha de descarte de eventos e coloque-as no FUNDO do baralho de eventos.",
+      "count": 1,
+      "image": "mito-4.webp"
+    },
+    {
+      "name": "Acerto de Contas",
+      "text": "Resolva os efeitos de acerto de contas (todos os efeitos precedidos pelo ícone de acerto de contas) de todos os componentes em jogo.",
+      "count": 1,
+      "image": "mito-5.webp"
+    },
+    {
+      "name": "Em Branco",
+      "text": "Nada acontece.",
+      "count": 3,
+      "image": "mito-6.webp"
+    }
+  ]
+}

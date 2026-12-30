@@ -1,0 +1,68 @@
+{
+  "700100": {
+    "name": "Agnes Baker",
+    "image": "errata-700100-d600d79dec.webp",
+    "sha256": "d600d79dec7ae6f2e5b7e476a48cd3093eb613ab7540a1689397478432a7e9d7",
+    "attachment": 1
+  },
+  "700800": {
+    "name": "A Voz do Mensageiro",
+    "image": "errata-700800-286f09a623.webp",
+    "sha256": "286f09a623d2ea25d0cd6ea025e93a15a975e5d84c7c3b86d5d1ce85542683b8",
+    "attachment": 7
+  },
+  "705800": {
+    "name": "Preparado para Qualquer Coisa",
+    "image": "errata-705800-7b04db8690.webp",
+    "sha256": "7b04db8690e62985fe2e65248cfcbb533fbf8417de2be11a6542e4764a9a60e3",
+    "attachment": 5
+  },
+  "706200": {
+    "name": "Cobrando Favores",
+    "image": "errata-706200-ab17262522.webp",
+    "sha256": "5d7f05dd92094b5ad43d300af4c1909999c686abb4fc654e503ce35883d1ddd1",
+    "attachment": 8
+  },
+  "706400": {
+    "name": "Signum Crucis",
+    "image": "errata-706400-4ea09a4ce4.webp",
+    "sha256": "4ea09a4ce4b844fbe9c64d3dbdd5060939192bc859884b15b2d914c9d13d3aa1",
+    "attachment": 6
+  },
+  "706500": {
+    "name": "Manter a Escuridão Afastada",
+    "image": "errata-706500-14d57cb8f1.webp",
+    "sha256": "14d57cb8f138942520acd03c4f1ce5db5a145f0406d1f5fe972a63b3420e30b4",
+    "attachment": 3
+  },
+  "707900": {
+    "name": "Atraída pelas Brumas",
+    "image": "errata-707900-3e9c5b356d.webp",
+    "sha256": "3e9c5b356dc0491c1d01776c0b14f2def6544a1fc594e8833d0ad7668b9029b7",
+    "attachment": 2
+  },
+  "710600": {
+    "name": "Retrato de Sophie",
+    "image": "errata-710600-8a198dd039.webp",
+    "sha256": "8a198dd03946ad39d8f9e64b54b7494dcddc6fe4252376f45cdaf99965112c67",
+    "attachment": 10
+  },
+  "710700": {
+    "name": "Guerra de Desgaste",
+    "image": "errata-710700-f9ce997958.webp",
+    "sha256": "f9ce9979582f687eb11291c2dded9719fcd0671cb446f24d7764022c5b298f19",
+    "attachment": 4
+  },
+  "710900": {
+    "name": "Herança de Família",
+    "image": "errata-710900-2e2fd0bb7a.webp",
+    "sha256": "2e2fd0bb7a1886db3d6e6154f3fdc76c8b174acd19bd7e1328c60459808b397c",
+    "attachment": 9
+  },
+  "712100": {
+    "name": "Mais Fortes Juntos",
+    "image": "errata-712100-2f4072ad33.webp",
+    "sha256": "2f4072ad33fff4bf94ef7a3a33e839c6145586da1a0f6dc16680e0bb2d20864f",
+    "attachment": 11
+  }
+}
