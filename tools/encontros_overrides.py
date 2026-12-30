@@ -460,4 +460,60 @@ SECTION_OVERRIDES = {
             'falha': [],
         },
     },
+    # 28100 p1 — Yuggoth Emergente 0–1: "para comprá-la" é narrativo (não compra item da vitrine).
+    (28100, 1): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2}],
+                'prompt': 'Você pode gastar $2 para comprá-la.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2},
+                {'tipo': 'perdicao', 'acao': 'remover', 'quantidade': 1, 'alvo': 'vizinhanca'},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 34800 p3 — Igreja Sul: esticar o braço é opcional para receber Corvo Amigável.
+    (34800, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [],
+                'prompt': 'Você pode esticar o braço para o pássaro como uma saudação.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'carta', 'acao': 'receber', 'categoria': 'especial', 'nome': 'Corvo Amigável', 'card_tts': 44400},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 60900 p3 — Prédio de Ciências: ajudar na pesquisa é opcional ($3 e fica Maculado).
+    (60900, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [],
+                'prompt': 'Você pode ignorar a roupa esquisita e o cabelo bagunçado dela e ajudá-la na pesquisa para receber $3.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': 3},
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Maculado'},
+            ],
+            'se_recusar': [],
+        },
+    },
 }

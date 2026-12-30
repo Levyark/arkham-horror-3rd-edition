@@ -2910,7 +2910,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 2
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -5268,11 +5269,6 @@
         "quantidade": 2
        },
        {
-        "tipo": "carta",
-        "acao": "comprar",
-        "categoria": "item"
-       },
-       {
         "tipo": "perdicao",
         "acao": "remover",
         "quantidade": 1,
@@ -5947,7 +5943,12 @@
      "rotulo": "Lanchonete da Velma",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
+       }
+      ],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -7254,7 +7255,8 @@
         },
         {
          "tipo": "concentrar",
-         "quantidade": 2
+         "quantidade": 2,
+         "acima_limite": true
         }
        ],
        "prompt": "Você pode gastar $2 para se concentrar em duas proficiências de sua escolha, mesmo se isso exceder o seu limite de concentração."
@@ -7270,7 +7272,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 2
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -7701,6 +7704,13 @@
         "tipo": "receber_pista",
         "origem": "analisar",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "tomo"
        }
       ],
       "falha": []
@@ -8100,7 +8110,8 @@
       "passos_iniciais": [
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "interacao": {
@@ -8245,6 +8256,12 @@
        {
         "tipo": "horror",
         "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
       ],
       "interacao": {
@@ -8257,6 +8274,12 @@
        {
         "tipo": "horror",
         "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
       ]
      },
@@ -8902,6 +8925,10 @@
         "tipo": "dinheiro",
         "acao": "receber",
         "quantidade": 3
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
        }
       ],
       "se_recusar": []
@@ -8935,6 +8962,16 @@
        {
         "tipo": "horror",
         "quantidade": 1
+       }
+      ],
+      "sempre_depois": [
+       {
+        "tipo": "carta",
+        "acao": "comprar",
+        "categoria": "item",
+        "subtipo": "curiosidade",
+        "vitrine": true,
+        "multiplo": true
        }
       ]
      },
@@ -10279,7 +10316,7 @@
        "custos": [
         {
          "tipo": "dinheiro",
-         "acao": "receber",
+         "acao": "gastar",
          "quantidade": 1
         }
        ],
@@ -10291,7 +10328,7 @@
       "se_pagar": [
        {
         "tipo": "dinheiro",
-        "acao": "receber",
+        "acao": "gastar",
         "quantidade": 1
        },
        {
@@ -10561,6 +10598,12 @@
        {
         "tipo": "atrasado",
         "acao": "ficar"
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -10671,7 +10714,7 @@
        "custos": [
         {
          "tipo": "dinheiro",
-         "acao": "receber",
+         "acao": "gastar",
          "quantidade": 1
         }
        ],
@@ -10683,8 +10726,13 @@
       "se_pagar": [
        {
         "tipo": "dinheiro",
-        "acao": "receber",
+        "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -10727,6 +10775,13 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "item",
+        "subtipo": "curiosidade"
        }
       ],
       "se_recusar": []
@@ -10886,7 +10941,16 @@
      "rotulo": "Igreja Sul",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
+      "passos_iniciais": [],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [],
+       "prompt": "Você pode esticar o braço para o pássaro como uma saudação."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "carta",
         "acao": "receber",
@@ -10895,23 +10959,9 @@
         "card_tts": 44400
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "carta",
-        "acao": "receber",
-        "categoria": "especial",
-        "nome": "Corvo Amigável",
-        "card_tts": 44400
-       }
-      ]
-     },
-     "texto_seguro": "Um pássaro salta pela grade, seguindo-lhe conforme você caminha pelo adro. Quando você fala com ele, ele move a cabeça interrogativamente e chama você, grasnindo em resposta. Você pode esticar o braço para o pássaro como uma saudação. Se o fizer, ele pousa na sua mão; o CORVO AMIGÁVEL se junta a você.",
+     "texto_seguro": "Um pássaro salta pela grade, seguindo-lhe conforme você caminha pelo adro. Quando você fala com ele, ele move a cabeça interrogativamente e chama você, grasnindo em resposta. Você pode esticar o braço para o pássaro como uma saudação.",
      "texto_integral": "Um pássaro salta pela grade, seguindo-lhe conforme você caminha pelo adro. Quando você fala com ele, ele move a cabeça interrogativamente e chama você, grasnindo em resposta. Você pode esticar o braço para o pássaro como uma saudação. Se o fizer, ele pousa na sua mão; o CORVO AMIGÁVEL se junta a você."
     }
    ]
@@ -11835,6 +11885,12 @@
          "tipo": "dinheiro",
          "acao": "gastar",
          "quantidade": 1
+        },
+        {
+         "tipo": "recuperar",
+         "vida": 3,
+         "sanidade": 0,
+         "alvo": "voce_ou_aliado"
         }
        ],
        "prompt": "Você pode gastar $1 para você ou um aliado recuperar mais três de vida."
@@ -11847,6 +11903,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 3,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -12450,6 +12512,12 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
       ],
       "se_recusar": []
@@ -12774,7 +12842,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -12805,6 +12874,12 @@
        {
         "tipo": "atrasado",
         "acao": "ficar"
+       },
+       {
+        "tipo": "monstro",
+        "acao": "exaurir",
+        "quantidade": 1,
+        "alvo": "qualquer_espaco"
        }
       ],
       "se_recusar": []
@@ -20289,7 +20364,8 @@
       "sucesso": [
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "falha": []
@@ -20449,7 +20525,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -22966,6 +23043,12 @@
         "quantidade": 1
        },
        {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "feitico"
+       },
+       {
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
@@ -23432,13 +23515,7 @@
       ],
       "interacao": {
        "tipo": "custo_opcional",
-       "custos": [
-        {
-         "tipo": "espolio",
-         "acao": "gastar",
-         "quantidade": 1
-        }
-       ],
+       "custos": [],
        "prompt": "Quando você acorda o Joey, ele já está sedento para fazer negócios; você pode gastar um espólio para receber um item comum."
       },
       "desfecho_oculto": true
@@ -26509,13 +26586,7 @@
      "rotulo": "Igreja Sul",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "variavel": true
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -28636,6 +28707,13 @@
         "nome": "Maculado"
        },
        {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "tomo"
+       },
+       {
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
@@ -29564,6 +29642,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        },
        {
         "tipo": "receber_pista",
@@ -31505,6 +31589,12 @@
         "quantidade": 1
        },
        {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
+       },
+       {
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
@@ -32751,6 +32841,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 3,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -32763,13 +32859,7 @@
      "rotulo": "Igreja Sul",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "variavel": true
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -32789,6 +32879,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        },
        {
         "tipo": "receber_pista",
@@ -32961,7 +33057,8 @@
         },
         {
          "tipo": "concentrar",
-         "quantidade": 2
+         "quantidade": 2,
+         "acima_limite": true
         }
        ],
        "prompt": "Você pode gastar $1 para se concentrar em duas proficiências à sua escolha, mesmo que isso exceda o seu limite de concentração."
@@ -32977,7 +33074,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 2
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -33578,14 +33676,15 @@
         "acao": "remover",
         "quantidade": 1,
         "alvo": "qualquer_espaco"
-       },
+       }
+      ],
+      "falha": [
        {
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Maculado"
        }
-      ],
-      "falha": []
+      ]
      },
      "texto_seguro": "Outra pessoa deixou rabiscos loucos de diagramas esotéricos na lousa empoeirada ([Conhecimento]).",
      "texto_integral": "Outra pessoa deixou rabiscos loucos de diagramas esotéricos na lousa empoeirada ([Conhecimento]). Se passar, um rápido estudo da lousa ajuda você a determinar onde é melhor focar seus esforços; remova uma perdição de qualquer espaço, Se falhar, você encara a lousa até sua visão ficar embaçada; fique MACULADO."
@@ -33751,7 +33850,16 @@
      "rotulo": "Prédio de Ciências",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
+      "passos_iniciais": [],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [],
+       "prompt": "Você pode ignorar a roupa esquisita e o cabelo bagunçado dela e ajudá-la na pesquisa para receber $3."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "dinheiro",
         "acao": "receber",
@@ -33763,26 +33871,9 @@
         "nome": "Maculado"
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 3
-       },
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "Maculado"
-       }
-      ]
-     },
-     "texto_seguro": "Há um único laboratório ocupado nesta ala escura da construção, e a mulher trabalhando nele alega ser uma estudante do prédio. Você pode ignorar a roupa esquisita e o cabelo bagunçado dela e ajudá-la na pesquisa para receber $3. Se o fizer, ela agradece de maneira críptica por sua \"ajuda para abrir o caminho\"; fique MACULADO.",
+     "texto_seguro": "Há um único laboratório ocupado nesta ala escura da construção, e a mulher trabalhando nele alega ser uma estudante do prédio. Você pode ignorar a roupa esquisita e o cabelo bagunçado dela e ajudá-la na pesquisa para receber $3.",
      "texto_integral": "Há um único laboratório ocupado nesta ala escura da construção, e a mulher trabalhando nele alega ser uma estudante do prédio. Você pode ignorar a roupa esquisita e o cabelo bagunçado dela e ajudá-la na pesquisa para receber $3. Se o fizer, ela agradece de maneira críptica por sua \"ajuda para abrir o caminho\"; fique MACULADO."
     }
    ]
@@ -34054,7 +34145,7 @@
       "falha": [
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Maculado"
        }
       ]
@@ -34717,7 +34808,9 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "todas": true,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -34912,6 +35005,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 2,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -35161,7 +35260,13 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "concentrar",
+        "quantidade": 2,
+        "acima_limite": true
+       }
+      ],
       "falha": []
      },
      "texto_seguro": "Quando a Anna Kaslow puxa a última carta da sua leitura de tarot, ficou pasma. O significado é claro: você está correndo um grande perigo ([Determinação]).",
@@ -35347,6 +35452,11 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -35929,6 +36039,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_e_aliados"
        }
       ],
       "se_recusar": []
@@ -38165,10 +38281,6 @@
          "tipo": "receber_pista",
          "origem": "vizinhanca",
          "quantidade": 1
-        },
-        {
-         "tipo": "concentrar",
-         "quantidade": 1
         }
        ],
        "prompt": "Você pode gastar $1 para se juntar à multidão e aprender algo com as experiências que os outros têm a dividir; receba uma pista de sua vizinhança e se concentre em uma proficiência de sua escolha."
@@ -38823,15 +38935,6 @@
         "vida": 0,
         "sanidade": 2,
         "alvo": "voce_ou_aliado"
-       },
-       {
-        "tipo": "atrasado",
-        "acao": "ficar"
-       },
-       {
-        "tipo": "receber_pista",
-        "origem": "vizinhanca",
-        "quantidade": 1
        }
       ],
       "interacao": {
@@ -38851,6 +38954,11 @@
        {
         "tipo": "atrasado",
         "acao": "ficar"
+       },
+       {
+        "tipo": "receber_pista",
+        "origem": "vizinhanca",
+        "quantidade": 1
        }
       ],
       "se_recusar": []
@@ -39243,6 +39351,11 @@
         "acao": "receber",
         "nome": "Fatigado",
         "card_tts": 103200
+       },
+       {
+        "tipo": "receber_pista",
+        "origem": "vizinhanca",
+        "quantidade": 1
        },
        {
         "tipo": "carta",
@@ -41102,7 +41215,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "falha": []
@@ -41681,7 +41795,13 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "receber_pista",
+        "origem": "vizinhanca",
+        "quantidade": 1
+       }
+      ],
       "falha": []
      },
      "texto_seguro": "\"Estou dando um brinde só pros novos clientes. Pra você, porém, vou abrir uma exceção.\" Oliver Thomas sorri. Fique MOTIVADO. Você analisa a loja ([Observação]).",
@@ -42662,7 +42782,13 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "receber_pista",
+        "origem": "vizinhanca",
+        "quantidade": 1
+       }
+      ],
       "falha": []
      },
      "texto_seguro": "Algo foi enfiado no tronco da árvore do carrasco. Receba um item comum. Você olha ao redor, buscando uma explicação ([Observação]).",
@@ -42994,7 +43120,12 @@
      "rotulo": "A Inominável",
      "modo": "escolha",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
+       }
+      ],
       "interacao": {
        "tipo": "escolha_opcoes",
        "opcoes": [
@@ -43019,12 +43150,7 @@
      "rotulo": "Analisar o Texto",
      "modo": "escolha",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "horror",
-        "quantidade": 1
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -43044,9 +43170,20 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
       ],
-      "se_recusar": []
+      "se_recusar": [
+       {
+        "tipo": "horror",
+        "quantidade": 1
+       }
+      ]
      },
      "texto_seguro": "As palavras ganham vida enquanto você as analisa, e sussurram para você uma promessa de poder — por um preço. Você pode receber um PACTO OBSCURO para receber dois feitiços.",
      "texto_integral": "As palavras ganham vida enquanto você as analisa, e sussurram para você uma promessa de poder — por um preço. Você pode receber um PACTO OBSCURO para receber dois feitiços. Se negar a oferta, um coro cada vez mais alto de vozes dos caídos grita seu nome em um uníssono horrível e agonizante; sofra um horror."
@@ -43501,12 +43638,6 @@
         {
          "tipo": "atrasado",
          "acao": "ficar"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
-         "nome": "Abençoado",
-         "card_tts": 589700
         }
        ],
        "prompt": "Você pode ficar atrasado para ficar ABENÇOADO."
@@ -43648,7 +43779,15 @@
      "rotulo": "A Inominável",
      "modo": "escolha",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "curiosidade"
+       }
+      ],
       "interacao": {
        "tipo": "escolha_opcoes",
        "opcoes": [
@@ -43845,7 +43984,7 @@
       "sucesso": [
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Motivado",
         "card_tts": 103200
        }
@@ -45267,7 +45406,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -45288,12 +45428,6 @@
          "tipo": "espolio",
          "acao": "gastar",
          "quantidade": 1
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
-         "nome": "Fatigado",
-         "card_tts": 103200
         }
        ],
        "prompt": "Você pode gastar um espólio ou escolher outro investigador para ficar FATIGADO."
@@ -46170,28 +46304,37 @@
      "rotulo": "Loja do Crepúsculo Prateado",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "Pacto Obscuro"
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
-       "tipo": "nenhuma"
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "condicao",
+         "acao": "receber",
+         "nome": "Pacto Obscuro"
+        }
+       ],
+       "prompt": "O líder da Loja, Carl Sanford, começa seu discurso: \"Todos os membros da Loja devem se entregar por completo à nossa causa...\" Você pode ganhar um PACTO OBSCURO para demonstrar sua lealdade."
       },
-      "desfecho_oculto": false
+      "desfecho_oculto": true
      },
      "desfechos": {
-      "imediato": [
+      "se_pagar": [
        {
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
-      ]
+      ],
+      "se_recusar": []
      },
-     "texto_seguro": "O líder da Loja, Carl Sanford, começa seu discurso: \"Todos os membros da Loja devem se entregar por completo à nossa causa...\" Você pode ganhar um PACTO OBSCURO para demonstrar sua lealdade. Se o fizer, você aprende alguns dos segredos da Loja; receba dois feitiços. Se não o fizer, você sente vários olhares recaindo sobre você e tem uma sensação muito ruim.",
+     "texto_seguro": "O líder da Loja, Carl Sanford, começa seu discurso: \"Todos os membros da Loja devem se entregar por completo à nossa causa...\" Você pode ganhar um PACTO OBSCURO para demonstrar sua lealdade.",
      "texto_integral": "O líder da Loja, Carl Sanford, começa seu discurso: \"Todos os membros da Loja devem se entregar por completo à nossa causa...\" Você pode ganhar um PACTO OBSCURO para demonstrar sua lealdade. Se o fizer, você aprende alguns dos segredos da Loja; receba dois feitiços. Se não o fizer, você sente vários olhares recaindo sobre você e tem uma sensação muito ruim.",
      "menciona_sanford": true
     }
@@ -46888,6 +47031,13 @@
        {
         "tipo": "horror",
         "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "comum"
        }
       ],
       "se_recusar": []
@@ -47833,6 +47983,13 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "curiosidade"
        }
       ],
       "se_recusar": []
@@ -48205,6 +48362,13 @@
        {
         "tipo": "dano",
         "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "curiosidade"
        }
       ],
       "se_recusar": []
@@ -49073,7 +49237,7 @@
       "falha": [
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Amaldiçoado",
         "card_tts": 589700
        }
@@ -50210,7 +50374,7 @@
       "falha": [
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Fatigado",
         "card_tts": 103200
        }
@@ -51070,12 +51234,6 @@
          "tipo": "dinheiro",
          "acao": "gastar",
          "quantidade": 1
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
-         "nome": "Motivado",
-         "card_tts": 103200
         }
        ],
        "prompt": "Que tal experimentar?\" Você pode gastar $1 para ficar MOTIVADO e para que você ou um aliado recupere dois de vida."
@@ -51168,7 +51326,7 @@
       "sucesso": [
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Motivado",
         "card_tts": 103200
        },
@@ -52656,6 +52814,11 @@
         "card_tts": 589700
        },
        {
+        "tipo": "receber_pista",
+        "origem": "espaco",
+        "quantidade": 1
+       },
+       {
         "tipo": "carta",
         "acao": "receber",
         "quantidade": 1,
@@ -53613,7 +53776,22 @@
      "rotulo": "Igreja Sul",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
+      "passos_iniciais": [],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "dinheiro",
+         "acao": "gastar",
+         "quantidade": 1
+        }
+       ],
+       "prompt": "Você pode repor o material danificado pagando $1 para que você ou um aliado recupere dois de sanidade."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "dinheiro",
         "acao": "gastar",
@@ -53631,32 +53809,9 @@
         "quantidade": 1
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 0,
-        "sanidade": 2,
-        "alvo": "voce_ou_aliado"
-       },
-       {
-        "tipo": "receber_pista",
-        "origem": "vizinhanca",
-        "quantidade": 1
-       }
-      ]
-     },
-     "texto_seguro": "O Padre Michael está na abside da igreja recolhendo velas votivas espalhadas e livretos de cânticos rasgados. Você pode repor o material danificado pagando $1 para que você ou um aliado recupere dois de sanidade. Se o fizer, o padre descreve como as velas e os livros voaram sozinhos pelo ar; receba uma pista de sua vizinhança.",
+     "texto_seguro": "O Padre Michael está na abside da igreja recolhendo velas votivas espalhadas e livretos de cânticos rasgados. Você pode repor o material danificado pagando $1 para que você ou um aliado recupere dois de sanidade.",
      "texto_integral": "O Padre Michael está na abside da igreja recolhendo velas votivas espalhadas e livretos de cânticos rasgados. Você pode repor o material danificado pagando $1 para que você ou um aliado recupere dois de sanidade. Se o fizer, o padre descreve como as velas e os livros voaram sozinhos pelo ar; receba uma pista de sua vizinhança."
     }
    ],
@@ -54831,11 +54986,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -54845,11 +54995,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -56342,11 +56487,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -56356,11 +56496,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -56375,7 +56510,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 2
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -56628,7 +56764,12 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "concentrar",
+        "quantidade": 2
+       }
+      ],
       "falha": [
        {
         "tipo": "horror",
@@ -57241,11 +57382,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -57255,11 +57391,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -57406,11 +57537,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -57423,17 +57549,25 @@
        {
         "tipo": "condicao",
         "acao": "receber",
-        "nome": "aleatoria"
+        "nome": "Pacto Obscuro"
        },
        {
-        "tipo": "condicao",
+        "tipo": "carta",
         "acao": "receber",
-        "nome": "Pacto Obscuro"
+        "quantidade": 3,
+        "categoria": "feitico"
        },
        {
         "tipo": "espolio",
         "acao": "receber",
         "quantidade": 2
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "tomo"
        }
       ],
       "se_recusar": []
@@ -57663,7 +57797,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ],
       "interacao": {
@@ -57680,7 +57815,8 @@
        },
        {
         "tipo": "concentrar",
-        "quantidade": 1
+        "quantidade": 1,
+        "acima_limite": true
        }
       ]
      },
@@ -59865,6 +60001,11 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "concentrar",
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "se_recusar": []
@@ -62865,7 +63006,12 @@
       "desfecho_oculto": true
      },
      "desfechos": {
-      "sucesso": [],
+      "sucesso": [
+       {
+        "tipo": "concentrar",
+        "quantidade": 1
+       }
+      ],
       "falha": []
      },
      "texto_seguro": "A igreja está repleta de obras inspiradoras, e você se deixa arrebatar de tal forma que não percebe a noite chegar. Recupere quatro de sanidade e fique atrasado. O sino da igreja tira você do transe ([Determinação]).",
@@ -63778,11 +63924,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -63792,11 +63933,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -64752,7 +64888,7 @@
        },
        {
         "tipo": "condicao",
-        "acao": "descartar",
+        "acao": "receber",
         "nome": "Abençoado",
         "card_tts": 589700
        }
@@ -66712,43 +66848,39 @@
      "rotulo": "4+",
      "modo": "terror na vizinhança",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "dano",
-        "quantidade": 2,
-        "direto": true
-       },
-       {
-        "tipo": "carta",
-        "acao": "descartar",
-        "categoria": "aliado",
-        "quantidade": 1
-       },
-       {
-        "tipo": "terror",
-        "acao": "descartar",
-        "quantidade": 2,
-        "alvo": "vizinhanca"
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
-       "tipo": "nenhuma"
+       "tipo": "custo_opcional",
+       "modo_custo": "a_menos_que",
+       "custos": [
+        {
+         "tipo": "carta",
+         "acao": "descartar",
+         "categoria": "aliado",
+         "quantidade": 1
+        }
+       ],
+       "prompt": "descarte um aliado"
       },
-      "desfecho_oculto": false
+      "desfecho_oculto": true
      },
      "desfechos": {
-      "imediato": [
-       {
-        "tipo": "dano",
-        "quantidade": 2,
-        "direto": true
-       },
+      "se_pagar": [
        {
         "tipo": "carta",
         "acao": "descartar",
         "categoria": "aliado",
         "quantidade": 1
-       },
+       }
+      ],
+      "se_recusar": [
+       {
+        "tipo": "dano",
+        "quantidade": 2,
+        "direto": true
+       }
+      ],
+      "sempre_depois": [
        {
         "tipo": "terror",
         "acao": "descartar",
@@ -66757,7 +66889,7 @@
        }
       ]
      },
-     "texto_seguro": "Pegos em uma furiosa tempestade de gelo e neve, o único abrigo que encontram ainda deixa o grupo terrivelmente exposto. Independente de como se arrumem, uma pessoa ainda ficará exposta ao gelo. Sofra dois danos diretos, a menos que descarte um aliado. Em qualquer um dos casos, descarte dois terrores de sua vizinhança.",
+     "texto_seguro": "Pegos em uma furiosa tempestade de gelo e neve, o único abrigo que encontram ainda deixa o grupo terrivelmente exposto. Independente de como se arrumem, uma pessoa ainda ficará exposta ao gelo. Sofra dois danos diretos, a menos que descarte um aliado.",
      "texto_integral": "Pegos em uma furiosa tempestade de gelo e neve, o único abrigo que encontram ainda deixa o grupo terrivelmente exposto. Independente de como se arrumem, uma pessoa ainda ficará exposta ao gelo. Sofra dois danos diretos, a menos que descarte um aliado. Em qualquer um dos casos, descarte dois terrores de sua vizinhança.",
      "minimo": 4
     }
@@ -67087,12 +67219,6 @@
         "acao": "descartar",
         "quantidade": 2,
         "alvo": "vizinhanca"
-       },
-       {
-        "tipo": "terror",
-        "acao": "descartar",
-        "quantidade": 2,
-        "alvo": "vizinhanca"
        }
       ]
      },
@@ -67336,12 +67462,6 @@
         "acao": "descartar",
         "quantidade": 2,
         "alvo": "vizinhanca"
-       },
-       {
-        "tipo": "terror",
-        "acao": "descartar",
-        "quantidade": 2,
-        "alvo": "vizinhanca"
        }
       ]
      },
@@ -67450,12 +67570,6 @@
        }
       ],
       "sempre_depois": [
-       {
-        "tipo": "terror",
-        "acao": "descartar",
-        "quantidade": 2,
-        "alvo": "vizinhanca"
-       },
        {
         "tipo": "terror",
         "acao": "descartar",
@@ -69080,6 +69194,12 @@
        {
         "tipo": "atrasado",
         "acao": "ficar"
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 3,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -69230,6 +69350,12 @@
        {
         "tipo": "atrasado",
         "acao": "ficar"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
       ],
       "se_recusar": []
@@ -69316,6 +69442,12 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 99,
+        "sanidade": 99,
+        "alvo": "proprio"
        }
       ],
       "se_recusar": []
@@ -69946,12 +70078,7 @@
      "rotulo": "Sinalizar por Ajuda",
      "modo": "escolha",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "horror",
-        "quantidade": 1
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
@@ -69971,9 +70098,21 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "item",
+        "subtipo": "curiosidade"
        }
       ],
-      "se_recusar": []
+      "se_recusar": [
+       {
+        "tipo": "horror",
+        "quantidade": 1
+       }
+      ]
      },
      "texto_seguro": "Um barco com velas negras surge atrás de você. A sagaz mulher de óculos de lentes escuras oferece transporte para você e seus amigos em troca de um pequeno favor. Você pode receber um PACTO OBSCURO para receber dois itens de curiosidade.",
      "texto_integral": "Um barco com velas negras surge atrás de você. A sagaz mulher de óculos de lentes escuras oferece transporte para você e seus amigos em troca de um pequeno favor. Você pode receber um PACTO OBSCURO para receber dois itens de curiosidade. Caso negue o favor, passa a noite esperando por uma embarcação mais mundana que leve você até um lugar seguro; sofra um horror."
@@ -71897,6 +72036,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 2,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -72053,26 +72198,29 @@
      "rotulo": "Ordem Esotérica de Dagon",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "Pacto Obscuro"
-       }
-      ],
+      "passos_iniciais": [],
       "interacao": {
-       "tipo": "nenhuma"
+       "tipo": "custo_opcional",
+       "custos": [],
+       "prompt": "Você pode jurar lealdade e receber um PACTO OBSCURO para receber dois feitiços."
       },
-      "desfecho_oculto": false
+      "desfecho_oculto": true
      },
      "desfechos": {
-      "imediato": [
+      "se_pagar": [
        {
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "feitico"
        }
-      ]
+      ],
+      "se_recusar": []
      },
      "texto_seguro": "Você desce até o andar inferior, onde encontra um grande poço de pedra. Quando olha para a água escura lá embaixo, uma voz toma seus pensamentos, atraindo você com promessas de recompensas em troca de serviços leais usando poder arcano. Você pode jurar lealdade e receber um PACTO OBSCURO para receber dois feitiços.",
      "texto_integral": "Você desce até o andar inferior, onde encontra um grande poço de pedra. Quando olha para a água escura lá embaixo, uma voz toma seus pensamentos, atraindo você com promessas de recompensas em troca de serviços leais usando poder arcano. Você pode jurar lealdade e receber um PACTO OBSCURO para receber dois feitiços."
@@ -72224,6 +72372,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 2,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -72567,6 +72721,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -73039,6 +73199,13 @@
         "tipo": "condicao",
         "acao": "receber",
         "nome": "Pacto Obscuro"
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 2,
+        "categoria": "item",
+        "subtipo": "comum"
        }
       ],
       "se_recusar": [
@@ -73239,7 +73406,7 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 1,
-        "alvo": "proprio"
+        "alvo": "espaco"
        }
       ],
       "se_recusar": []
@@ -73398,7 +73565,8 @@
       "passos_iniciais": [
        {
         "tipo": "concentrar",
-        "quantidade": 2
+        "quantidade": 2,
+        "acima_limite": true
        }
       ],
       "interacao": {
@@ -75385,11 +75553,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -75399,11 +75562,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -76870,11 +77028,6 @@
         {
          "tipo": "condicao",
          "acao": "receber",
-         "nome": "aleatoria"
-        },
-        {
-         "tipo": "condicao",
-         "acao": "receber",
          "nome": "Pacto Obscuro"
         }
        ],
@@ -76884,11 +77037,6 @@
      },
      "desfechos": {
       "se_pagar": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "aleatoria"
-       },
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -80714,6 +80862,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -81625,7 +81779,21 @@
      "rotulo": "Ponta do Falcão",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [
+      "passos_iniciais": [],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "dano",
+         "quantidade": 1
+        }
+       ],
+       "prompt": "Você pode continuar a deixar a fome corromper você e sofrer um dano."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "dano",
         "quantidade": 1
@@ -81641,30 +81809,9 @@
         "quantidade": 3
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "dano",
-        "quantidade": 1
-       },
-       {
-        "tipo": "receber_pista",
-        "origem": "vizinhanca",
-        "quantidade": 1
-       },
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 3
-       }
-      ]
-     },
-     "texto_seguro": "Quando mais você adentra a neblina, mais fome sente. Você pode continuar a deixar a fome corromper você e sofrer um dano. Se o fizer, as vozes que chamam das brumas levam você até um cadáver congelado com o punho cerrado ao redor de algumas moedas; receba uma pista de sua vizinhança e $3.",
+     "texto_seguro": "Quando mais você adentra a neblina, mais fome sente. Você pode continuar a deixar a fome corromper você e sofrer um dano.",
      "texto_integral": "Quando mais você adentra a neblina, mais fome sente. Você pode continuar a deixar a fome corromper você e sofrer um dano. Se o fizer, as vozes que chamam das brumas levam você até um cadáver congelado com o punho cerrado ao redor de algumas moedas; receba uma pista de sua vizinhança e $3."
     },
     {
@@ -81984,6 +82131,13 @@
         "tipo": "receber_pista",
         "origem": "vizinhanca",
         "quantidade": 1
+       },
+       {
+        "tipo": "carta",
+        "acao": "receber",
+        "quantidade": 1,
+        "categoria": "item",
+        "subtipo": "curiosidade"
        }
       ],
       "se_recusar": []
@@ -82027,6 +82181,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 2
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 2,
+        "sanidade": 0,
+        "alvo": "voce_ou_aliado"
        },
        {
         "tipo": "receber_pista",
@@ -82455,6 +82615,12 @@
         "tipo": "dinheiro",
         "acao": "gastar",
         "quantidade": 1
+       },
+       {
+        "tipo": "recuperar",
+        "vida": 0,
+        "sanidade": 2,
+        "alvo": "voce_ou_aliado"
        }
       ],
       "se_recusar": []
@@ -84178,7 +84344,16 @@
      "rotulo": "3",
      "modo": "perdição no espaço",
      "abertura": {
-      "passos_iniciais": [
+      "passos_iniciais": [],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [],
+       "prompt": "Você pode encarar o vento tormentoso e ficar FATIGADO para romper o círculo e permitir que eles finalmente descansem."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "condicao",
         "acao": "receber",
@@ -84197,33 +84372,9 @@
         "quantidade": 1
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "condicao",
-        "acao": "receber",
-        "nome": "Fatigado",
-        "card_tts": 103200
-       },
-       {
-        "tipo": "perdicao",
-        "acao": "remover",
-        "quantidade": 3,
-        "alvo": "espaco"
-       },
-       {
-        "tipo": "espolio",
-        "acao": "receber",
-        "quantidade": 1
-       }
-      ]
-     },
-     "texto_seguro": "Fervilhando, os espíritos atrás de você berram e golpeiam o ar, tentando escapar do anel brilhante de um círculo de vinculação. Você pode encarar o vento tormentoso e ficar FATIGADO para romper o círculo e permitir que eles finalmente descansem. Se o fizer, remova três perdições do seu espaço e receba um espólio.",
+     "texto_seguro": "Fervilhando, os espíritos atrás de você berram e golpeiam o ar, tentando escapar do anel brilhante de um círculo de vinculação. Você pode encarar o vento tormentoso e ficar FATIGADO para romper o círculo e permitir que eles finalmente descansem.",
      "texto_integral": "Fervilhando, os espíritos atrás de você berram e golpeiam o ar, tentando escapar do anel brilhante de um círculo de vinculação. Você pode encarar o vento tormentoso e ficar FATIGADO para romper o círculo e permitir que eles finalmente descansem. Se o fizer, remova três perdições do seu espaço e receba um espólio.",
      "minimo": 3,
      "maximo": 3

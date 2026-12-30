@@ -1,0 +1,263 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import {apply, join, lobby, view, catalog} from '../server/engine.js'
+import {abrirEncontro, resolverEncontro} from '../server/encounters_engine.js'
+import {canonicalJSON} from '../server/canonical.js'
+import {mesa, play, EST} from '../revisao/faq/mesa.mjs'
+
+const {cards} = JSON.parse(readFileSync('private/game.json', 'utf8'))
+
+function luaCall(expr) {
+  const script = `
+local regras = dofile("private/biblioteca/tabletop.lua")
+local function esc(s) return '"'..s:gsub('\\\\','\\\\\\\\'):gsub('"','\\\\"'):gsub('\\n','\\\\n'):gsub('\\r','\\\\r'):gsub('\\t','\\\\t')..'"' end
+local function is_array(t)
+  local n=0
+  for k in pairs(t) do if type(k)~='number' or k<1 or k%1~=0 then return false end n=n+1 end
+  for i=1,n do if t[i]==nil then return false end end
+  return true
+end
+local function enc(v)
+  local ty=type(v)
+  if ty=='nil' then return 'null' end
+  if ty=='boolean' then return v and 'true' or 'false' end
+  if ty=='number' then return tostring(v) end
+  if ty=='string' then return esc(v) end
+  if is_array(v) then local p={} for i=1,#v do p[i]=enc(v[i]) end return '['..table.concat(p,',')..']' end
+  local keys={} for k in pairs(v) do keys[#keys+1]=k end table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)
+  local p={} for _,k in ipairs(keys) do p[#p+1]=esc(tostring(k))..':'..enc(v[k]) end
+  return '{'..table.concat(p,',')..'}'
+end
+local res, err = ${expr}
+io.write(enc({ok = err == nil, res = res, err = err}))
+`
+  const proc = spawnSync('lua', ['-'], {input: script, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024})
+  assert.equal(proc.status, 0, proc.stderr)
+  return JSON.parse(proc.stdout)
+}
+
+test('565604 Acesso aos Livros Raros · dispara após encontro na Universidade do Miskatonic (sem tomo e trocando tomo)', () => {
+  // Cenário com Universidade do Miskatonic no mapa (Véu do Crepúsculo)
+  let g = lobby('UNI1', 'veil_of_twilight')
+  join(g, 'Ana'); join(g, 'Beto')
+  g = play(g, 'hero', {hero: 'kate-winthrop', choice: 0}, 0)
+  g = play(g, 'hero', {hero: 'jenny-barnes', choice: 0}, 1)
+  g = play(g, 'start', {expanded: true})
+  g.table = g.table.filter(c => c.zone !== 'Mapa')
+  g.players[0].spot = 'Biblioteca Orne'
+  g.players[0].assets = []
+  g.phase = 2
+  g.turn = 0
+  g.done = []
+  // Dar a carta especial 565604 (Acesso aos Livros Raros) na mão do assento 0
+  const rareKey = Object.keys(cards).find(k => cards[k].tts === 565604)
+  assert.ok(rareKey, 'Carta 565604 deve existir no baralho de especiais')
+  g.piles.especiais = g.piles.especiais.filter(k => k !== rareKey)
+  g.table.push({id: 'rare-1', key: rareKey, zone: 'Mão', owner: 0, spot: null, side: 'front', angle: 0, damage: 0})
+
+  // Simular conclusão de encontro na Universidade do Miskatonic (gera novo receipt com spot = Biblioteca Orne)
+  // 32500 (Biblioteca Orne: 2 horrores e 2 feitiços — imediato!)
+  const encKey = 'tts-32500'
+  g.table.push({id: 'enc-uni', key: encKey, zone: 'Mão', owner: 0, spot: null, side: 'back', angle: 0, encounter: 'Biblioteca Orne'})
+  g.players[0].stats.Sanidade = 8
+  g = play(g, 'story', {id: 'enc-uni'}, 0)
+  while (g.question?.type === 'harm') {
+    g = play(g, 'answer', {nonce: g.question.nonce, rows: []}, 0)
+  }
+  assert.equal(g.question?.title, 'Acesso aos Livros Raros')
+  assert.ok(g.question.options.some(([k]) => k === 'yes'), 'Sem tomo na mão, deve oferecer receber 1 tomo diretamente')
+  const handCountBefore = g.table.filter(c => c.owner === 0 && c.zone === 'Mão').length
+  g = play(g, 'answer', {nonce: g.question.nonce, value: 'yes'}, 0)
+  assert.equal(g.question, null)
+  const tomesOwned = view(g, 0).resources.filter(r => r.tome)
+  assert.equal(tomesOwned.length, 1, 'Deve ter recebido 1 tomo do baralho de itens')
+  assert.ok(g.table.filter(c => c.owner === 0 && c.zone === 'Mão').length >= handCountBefore)
+
+  // Segundo encontro na Universidade: agora JÁ possui 1 tomo -> deve oferecer descartar esse tomo para receber outro
+  // Remover feitiços aleatórios ganhos no encontro anterior para evitar interrupção aleatória (ex.: Induzir Coragem)
+  g.table = g.table.filter(c => !(c.owner === 0 && c.zone === 'Mão' && cards[c.key]?.deck === 'feiticos'))
+  g.players[0].encounter = false
+  g.table.push({id: 'enc-uni-2', key: encKey, zone: 'Mão', owner: 0, spot: null, side: 'back', angle: 0, encounter: 'Biblioteca Orne'})
+  g.players[0].stats.Sanidade = 8
+  g = play(g, 'story', {id: 'enc-uni-2'}, 0)
+  while (g.question?.type === 'harm') {
+    g = play(g, 'answer', {nonce: g.question.nonce, rows: []}, 0)
+  }
+  assert.equal(g.question?.title, 'Acesso aos Livros Raros')
+  const oldTomeId = tomesOwned[0].id
+  assert.ok(g.question.options.some(([k]) => k === oldTomeId), 'Com tomo na mão, deve oferecer descartá-lo para receber outro')
+  g = play(g, 'answer', {nonce: g.question.nonce, value: oldTomeId}, 0)
+  assert.ok(!g.table.some(c => c.id === oldTomeId), 'Tomo antigo deve ter sido descartado')
+  assert.equal(view(g, 0).resources.filter(r => r.tome).length, 1, 'Deve ter recebido um novo tomo')
+})
+
+test('Pacto Obscuro 589804 (alliance) usa mapa do cenário atual em vizinhanças de expansão', () => {
+  let g = lobby('PACT1', 'veil_of_twilight')
+  join(g, 'Ana'); join(g, 'Beto')
+  g = play(g, 'hero', {hero: 'jenny-barnes', choice: 0}, 0)
+  g = play(g, 'hero', {hero: 'michael-mcglen', choice: 0}, 1)
+  g = play(g, 'start', {expanded: true})
+  g.table = g.table.filter(c => c.zone !== 'Mapa')
+  // Colocar jogador na Universidade do Miskatonic (não existe no catálogo fixo de Azathoth!)
+  g.players[0].spot = 'Biblioteca Orne'
+  const pactKey = Object.keys(cards).find(k => cards[k].tts === 589804)
+  assert.ok(pactKey)
+  g.piles.pactos = g.piles.pactos.filter(k => k !== pactKey)
+  g.table.push({id: 'pact-all', key: pactKey, zone: 'Mão', owner: 0, spot: null, side: 'front', angle: 0, damage: 0})
+  g.steps = [{type: 'debt', i: 0, id: 'pact-all', kind: 'alliance'}]
+  g = play(g, 'notes', {text: 'ativar aliança'}, 0)
+  assert.equal(g.question?.type, 'pick', 'Deve oferecer os 3 espaços da Universidade do Miskatonic para aparecimento')
+  const offeredSpaces = g.question.options.map(([k]) => k).sort()
+  assert.deepEqual(offeredSpaces, ['Biblioteca Orne', 'Observatório', 'Prédio de Ciências'])
+})
+
+test('FAQ trade.use em gatilhos de effects.js (Violino de Patrice) e paridade de grafia Sachico/Sachiko Higa', () => {
+  let g = mesa('patrice-hathaway')
+  g.players[0].assets = ['Violino de Patrice']
+  g.players[1].spot = EST
+  g.players[0].spot = EST
+  // Patrice coleta recursos -> Violino de Patrice dispara
+  g = play(g, 'action', {name: 'Coletar recursos'}, 0)
+  assert.equal(g.question?.title, 'Violino de Patrice')
+  g = play(g, 'answer', {nonce: g.question.nonce, value: 'Observação'}, 0)
+  // Passar nas duas ofertas individuais de foco do Violino
+  while (g.question) {
+    const pass = g.question.options.find(([k]) => k === '')?.[0] ?? g.question.options[0][0]
+    g = play(g, 'answer', {nonce: g.question.nonce, value: pass}, g.question.seat)
+  }
+  assert.equal(g.players[0].gear['Violino de Patrice']?.usedPhase, `${g.round}/0`, 'Violino deve marcar usedPhase ao disparar')
+
+  // Trocar Violino de Patrice com o assento 1 na mesma fase de ação -> bloqueio tradeLockedRound
+  g = play(g, 'trade', {player: 1, key: 'base:Violino de Patrice'}, 0)
+  assert.ok(g.players[1].assets.includes('Violino de Patrice'))
+  assert.equal(g.players[1].gear['Violino de Patrice']?.tradeLockedRound, g.round)
+
+  // Passar a vez para o assento 1 e coletar recursos na mesma rodada -> Violino NÃO pode disparar
+  g = play(g, 'next', {}, 0)
+  g = play(g, 'action', {name: 'Coletar recursos'}, 1)
+  assert.equal(g.question, null, 'Violino bloqueado após troca na mesma fase não pode disparar')
+
+  // Sachico Higa (aliado 565700) resolvido com bônus +2 no ataque e capacidade 4/1
+  let gs = mesa('jenny-barnes')
+  const sachicoKey = Object.keys(cards).find(k => cards[k].tts === 565700)
+  assert.ok(sachicoKey, 'Aliado 565700 (Sachico Higa) deve existir no baralho')
+  gs.table.push({id: 'ally-sachico', key: sachicoKey, zone: 'Mão', owner: 0, spot: null, side: 'front', angle: 0, damage: 0, horror: 0})
+  const r1 = view(gs, 0).resources.find(r => r.id === 'ally-sachico')
+  assert.equal(r1?.bonus, 2)
+  assert.equal(r1?.during, 'Atacar')
+  assert.equal(r1?.hp, 4)
+  assert.equal(r1?.san, 1)
+})
+
+test('Base compilada (encontros.json) e paridade JS↔Lua nas correções sistêmicas do parser', () => {
+  const checkBoth = (tts, ctx, inspectFn) => {
+    const [jsRes, jsErr] = resolverEncontro(tts, ctx)
+    assert.equal(jsErr, null, `JS falhou em ${tts}: ${jsErr}`)
+    const luaCtx = Object.entries(ctx).map(([k, v]) => `${k}=${typeof v === 'string' ? JSON.stringify(v) : v}`).join(',')
+    const luaOut = luaCall(`regras.resolver_encontro(${tts}, {${luaCtx}})`)
+    assert.equal(luaOut.ok, true, `Lua falhou em ${tts}: ${luaOut.err}`)
+    assert.equal(canonicalJSON(jsRes), canonicalJSON(luaOut.res), `Divergência JS↔Lua em ${tts}`)
+    inspectFn(jsRes)
+  }
+
+  // 975800 p2 · O Corda e Âncora: cura cada aliado e investigador no espaço (alvo='espaco')
+  checkBoth(975800, {espaco: 'O Corda e Âncora', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'recuperar' && s.sanidade === 1 && s.alvo === 'espaco'))
+  })
+
+  // 94100 p3 · Analisar a Bagunça: Motivado é receber (não descartar!)
+  checkBoth(94100, {espaco: 'A Casa da Bruxa', escolha: 3, passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.acao === 'receber' && s.nome === 'Motivado'))
+  })
+
+  // 968300 p3 · A Vedra Botica de Magia: Abençoado é receber (não descartar por causa de "livro"!)
+  checkBoth(968300, {espaco: 'A Vedra Botica de Magia', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.acao === 'receber' && s.nome === 'Abençoado'))
+  })
+
+  // 93400 p1 e p2 · A Inominável / Analisar o Texto
+  const [ab934, err934] = abrirEncontro(93400, {espaco: 'A Inominável'})
+  assert.equal(err934, null)
+  assert.ok(ab934.passos_iniciais.some(s => s.tipo === 'concentrar' && s.quantidade === 1))
+  checkBoth(93400, {espaco: 'A Inominável', escolha: 2, pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.categoria === 'feitico' && s.quantidade === 2))
+  })
+  checkBoth(93400, {espaco: 'A Inominável', escolha: 2, pagou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'horror' && s.quantidade === 1))
+  })
+
+  // 34300 p3 & 34600 p3 · "lhe dar $1" / "doar $1" = gastar (enquanto 33000 p1 "paga $2" continua receber!)
+  checkBoth(34300, {espaco: 'Igreja Sul', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'dinheiro' && s.acao === 'gastar' && s.quantidade === 1))
+  })
+  checkBoth(34600, {espaco: 'Igreja Sul', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'dinheiro' && s.acao === 'gastar' && s.quantidade === 1))
+    assert.ok(r.passos.some(s => s.tipo === 'concentrar' && s.quantidade === 2 && s.acima_limite === true))
+  })
+  checkBoth(33000, {espaco: 'Gazeta de Arkham', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'dinheiro' && s.acao === 'receber' && s.quantidade === 2))
+  })
+
+  // 962500 p2 · Pacto Obscuro sem duplicar 'aleatoria' + 3 feitiços + 2 espólios + 1 tomo
+  checkBoth(962500, {espaco: 'Biblioteca Orne', pagou: true}, r => {
+    assert.equal(r.passos.filter(s => s.tipo === 'condicao' && s.nome === 'aleatoria').length, 0)
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.nome === 'Pacto Obscuro'))
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.categoria === 'feitico' && s.quantidade === 3))
+    assert.ok(r.passos.some(s => s.tipo === 'espolio' && s.quantidade === 2))
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.subtipo === 'tomo' && s.quantidade === 1))
+  })
+
+  // 60800 p1 · Maculado só na falha (não no sucesso!)
+  checkBoth(60800, {espaco: 'Observatório', passou: true}, r => {
+    assert.equal(r.passos.filter(s => s.nome === 'Maculado').length, 0)
+    assert.ok(r.passos.some(s => s.tipo === 'perdicao' && s.acao === 'remover'))
+  })
+  checkBoth(60800, {espaco: 'Observatório', passou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'condicao' && s.nome === 'Maculado'))
+  })
+
+  // 970100 p3 (4+): a_menos_que opcional; 970400 p3 (5+): descarte de 2 terrores UMA única vez
+  checkBoth(970100, {quantidade: 4, pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.acao === 'descartar' && s.categoria === 'aliado'))
+    assert.equal(r.passos.filter(s => s.tipo === 'dano').length, 0)
+    assert.equal(r.sempre_depois.filter(s => s.tipo === 'terror' && s.acao === 'descartar').length, 1)
+  })
+  checkBoth(970400, {quantidade: 5, pagou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'atrasado'))
+    assert.equal(r.sempre_depois.filter(s => s.tipo === 'terror' && s.acao === 'descartar').length, 1)
+  })
+
+  // 972300 p1 (recuperar toda vida/sanidade), 975600 p3 (2 itens comuns), 28100 p1 (sem compra falsa), 36600 p3 (exaurir monstro)
+  checkBoth(972300, {espaco: 'Hospital Congregacional', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'recuperar' && s.vida === 99 && s.sanidade === 99))
+  })
+  checkBoth(975600, {espaco: 'Lar de São Erasmo', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.subtipo === 'comum' && s.quantidade === 2))
+  })
+  checkBoth(28100, {quantidade: 0, pagou: true}, r => {
+    assert.equal(r.passos.filter(s => s.tipo === 'carta' && s.acao === 'comprar').length, 0)
+    assert.ok(r.passos.some(s => s.tipo === 'perdicao' && s.acao === 'remover'))
+  })
+  checkBoth(36600, {espaco: 'Arborizada', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'monstro' && s.acao === 'exaurir' && s.alvo === 'qualquer_espaco'))
+  })
+
+  // 990701 p3 ("e uma curiosidade"), 97600 p1 ("além de encontrar um item de curiosidade") e 33100 p2 (continuar comprando sempre_depois)
+  checkBoth(990701, {espaco: 'Botica de Curiosidades do Neil', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.categoria === 'item' && s.subtipo === 'curiosidade' && s.quantidade === 1))
+  })
+  checkBoth(97600, {espaco: 'Cidade dos Gugs', pagou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.categoria === 'item' && s.subtipo === 'curiosidade' && s.quantidade === 1))
+  })
+  checkBoth(33100, {espaco: 'Botica de Curiosidades', passou: true}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'carta' && s.categoria === 'feitico' && s.quantidade === 1))
+    assert.ok(r.sempre_depois.some(s => s.tipo === 'carta' && s.acao === 'comprar' && s.subtipo === 'curiosidade' && s.multiplo === true))
+  })
+  checkBoth(33100, {espaco: 'Botica de Curiosidades', passou: false}, r => {
+    assert.ok(r.passos.some(s => s.tipo === 'horror' && s.quantidade === 1))
+    assert.equal(r.passos.filter(s => s.tipo === 'carta' && s.acao === 'comprar').length, 0)
+    assert.ok(r.sempre_depois.some(s => s.tipo === 'carta' && s.acao === 'comprar' && s.subtipo === 'curiosidade' && s.multiplo === true))
+  })
+})

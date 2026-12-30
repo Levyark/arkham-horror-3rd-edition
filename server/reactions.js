@@ -5,7 +5,7 @@ import {funds,pay} from './funds.js'
 import {skills} from './library.js'
 import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
 import {dispatch,oncePerRound} from './brain-web.js'
-export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard}){
+export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,put,shuffle,doom,event,powers,check,useCard}){
  const group=(g,a,b)=>a===b||sameNeighborhood(a,b,creatures.map(g))
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
  const resource=(g,i,id)=>kit.list(g,i,false).find(r=>r.tts===id)
@@ -87,6 +87,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(changed.length)add(62300)
    const receipt=g.receipts?.[i]
    if(receipt&&!receipt.manual&&!receipt.headline&&receipt.id!==before.receipts?.[i]?.id&&creatures.map(g).spots[receipt.spot]?.[2]==='ruas')add(62304)
+   if(receipt&&!receipt.manual&&!receipt.headline&&receipt.id!==before.receipts?.[i]?.id&&districtOf(receipt.spot,creatures.map(g))==='universidade_do_miskatonic')add(565604)
    if(g.bag.length>before.bag.length)add(42700)
    if(!old.stats.Atraso&&p.stats.Atraso)add(90900)
    if(removed.some(t=>t.spot===p.spot)&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))add(90300)
@@ -166,6 +167,27 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
     for(const c of creatures.monsters(g))if(c.spot&&!c.exhausted&&c.engaged==null&&!creatures.info(g,c).keywords?.includes('épico'))
      creatures.queue(g,{type:'walk',id:c.id,dest:p.spot,left:1})
    })
+  }
+  if(id===565604){
+   const hasDeckTome=g.piles.itens.some(k=>kit.definition(k)?.tome)
+   if(hasDeckTome){
+    const receiveTome=()=>{
+     const pile=g.piles.itens,j=pile.findIndex(k=>kit.definition(k)?.tome)
+     if(j<0)return
+     const skipped=pile.splice(0,j),c=put(g,pile.shift(),'Mão',i)
+     pile.push(...shuffle(skipped))
+     powers.received(g,c)
+    }
+    const ownedTomes=kit.list(g,i,false).filter(x=>x.tome&&x.tts!==993200)
+    if(ownedTomes.length){
+     for(const tome of ownedTomes)option(tome.id,'Descartar '+tome.name+' e receber 1 tomo',()=>{
+      kit.discard(g,i,tome)
+      receiveTome()
+     })
+    }else{
+     yes('Receber 1 tomo',receiveTome)
+    }
+   }
   }
   if(id===62304)for(const item of kit.list(g,i,false).filter(x=>x.type==='Item'&&x.price&&x.tts!==993200)){
    for(const c of g.table.filter(c=>c.zone==='Vitrine')){

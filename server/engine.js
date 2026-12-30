@@ -76,7 +76,7 @@ const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,doom,remove,spots,retire:(g,i)=>defeat(g,i,true)})
 const partner=partners({kit,people,creatures,check,spend,restrictions})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
-const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard})
+const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,put,shuffle,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs,put,shuffle,remove})
 const flow=decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,put,shuffle,event,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity

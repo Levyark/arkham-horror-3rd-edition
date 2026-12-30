@@ -5937,3 +5937,79 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Modelo/esforço recomendado.** Esforço médio para consolidação/documentação e regressão Playwright ampliada; esforço alto para nova frente arquitetural (TTS real, bot leitor ou Tauri).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Conferência GitHub, consolidação local `fb02211` e correções lógicas na base compilada e no motor Web
+
+**Estado.** Concluída (aguardando revisão e commit local desta etapa; `git push` não executado sem autorização explícita). Em conformidade com a prioridade informada pelo usuário (concluir a base de dados, o cérebro compilado JS/Lua e as automações lógicas), a etapa anterior (`M05–M08` + `R05`/`R07`/`R08`) foi consolidada no commit local `fb02211` (*Implementar M05-M08 e R05/R07/R08 fechando a matriz do contrato 0.1.0*, mantendo intacto e fora do commit o trabalho paralelo do lote 7 de efeitos), o repositório remoto privado `Levyark/arkham-horror-3rd-edition` foi inspecionado somente para leitura (`origin/estado-atual-2026-12-26` em `12f29c6`, `0` issues e `0` PRs abertos; branch local 8 commits locais à frente, sem push), e foi conduzida uma auditoria profunda seguida de correções na raiz do compilador de encontros e em quatro lacunas reais do motor Web.
+
+### Escopo e alterações (sem commit)
+
+- **Correções lógicas no motor Web:**
+  - [server/reactions.js](server/reactions.js), [server/engine.js](server/engine.js) e [server/resources.js](server/resources.js): implementada a automação de **Acesso aos Livros Raros (`565604`)** após concluir encontro na `universidade_do_miskatonic` (com `put` e `shuffle` passados para `reactions(...)`): sem tomo em posse, oferece receber 1 tomo do baralho de itens devolvendo as cartas puladas embaralhadas conforme FAQ `trait.search`; já possuindo tomo(s), oferece descartar um tomo próprio para receber outro do baralho. Removido o texto morto de dica em [server/resources.js](server/resources.js) e incluído alias de grafia `Sachiko Higa` junto a `Sachico Higa` (`[4, 1]`, `+2` ao atacar).
+  - [server/reckoning.js](server/reckoning.js): corrigida a dívida `alliance` do **Pacto Obscuro (`589804`)** para usar `creatures.map(g)` em vez do mapa fixo de Azathoth (`locs`/`spots`), permitindo o aparecimento de monstros nos espaços da vizinhança em todos os 13 cenários (inclusive `universidade_do_miskatonic` e mapas de expansão).
+  - [server/effects.js](server/effects.js): corrigido `emit()` para bloquear gatilhos de bens iniciais trocados na mesma rodada (`tradeLockedRound === g.round`, conformidade `FAQ trade.use`) e registrar `usedPhase` quando `Violino de Patrice` / `Violão do Peter` disparam.
+- **Correções sistêmicas na fonte da base compilada (JS, Lua e SQLite):**
+  - [tools/encontros_parser.py](tools/encontros_parser.py):
+    1. Restrição de `ALWAYS_AFTER_RE` para `Independente(mente) do resultado|disso|da escolha` e inclusão de `Você pode continuar comprando` em `sempre_depois` (corrigindo `970100 p3` e `33100 p2`).
+    2. `FAIL_RE` aceitando vírgula tipográfica impressa `", Se falhar"` (`60800 p1` deixando de dar `Maculado` no sucesso).
+    3. Extensão de `OPT_THEN_RE` (`ficar atrasado`, `68400`), `ELSE_RE` (`negar a oferta` / `caso negue`, `93400`, `972800`) e `OPT_COST_SENT_RE` (`ganhar PACTO OBSCURO`, `pagando $N`, `e ficar FATIGADO`, `e sofrer N dano`, `e receber PACTO OBSCURO`).
+    4. Suporte de concentração a `concentre-se numa/duas/cada uma das suas proficiências`, com `todas: true` e `acima_limite: true` quando excede o limite.
+    5. Extração de cartas/pistas corrigida para `ite(?:m|ns)` (singular `item` + plural `itens`), `tomos?`, `curiosidades?`, `três`, `ganh(a|ar|e)`, `além de encontrar` e `continuar comprando` (`962500 p2`, `990701 p3`, `97600 p1`, `975600 p3`, `33100 p2`).
+    6. Direção de dinheiro corrigida: `"lhe dar $N"`, `"doar $N"` e `"pagar/pague/pagando $N"` → `gastar`, preservando a 3ª pessoa `"paga $N"` / `"dá $N"` → `receber` (`34300`, `34600` vs `33000`, `46200`, `47500`, `49300`), e remoção de `variavel: true` espúrio quando já existe valor concreto `$N`.
+    7. Cura/recuperação corrigida para `recupe`, `recuperem`, `receba N de vida/sanidade`, `mais N`, `toda a sua vida e sanidade` (`vida: 99, sanidade: 99`), `alvo: 'espaco'` (`975800 p2`) e `alvo: 'voce_e_aliados'` (`65300`).
+    8. Suporte a `deixar exausto um monstro` (`tipo: 'monstro', acao: 'exaurir'`, `36600 p3`).
+    9. Lookahead negativo em `receber uma condição` para não duplicar `nome: 'aleatoria'` diante de condição nomeada em caixa alta (`962500 p2`).
+    10. Falso `'descartar'` em condições ALL-CAPS eliminado (verificação na mesma cláusula sem disparar por `"perdidas"` ou `"livro"`, corrigindo `94100`, `968300`, `61200`, `98900`, `100300`, `101100`).
+    11. `_parse_unless_section` passando a operar sobre `main_body`, eliminando duplicação de `descartar 2 terrores` em `970400`, `970600` e `970700`.
+    12. Extensão de `split_para` em `custo_opcional` (`cada`, `recupe`, `deixar`, `continuar`, `ficar`, `fazer`, `aceitar`, `se concentr`).
+  - [tools/encontros_overrides.py](tools/encontros_overrides.py): adicionados 3 overrides idiomáticos (`(28100, 1)` removendo compra falsa de `"para comprá-la"`, `(34800, 3)` `Corvo Amigável` opcional e `(60900, 3)` `$3 + Maculado` opcional).
+  - Regeneração determinística oficial via `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte`): atualizados [private/biblioteca/encontros.json](private/biblioteca/encontros.json), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua), [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite), `private/biblioteca/biblioteca.json` e [private/biblioteca/manifesto.json](private/biblioteca/manifesto.json) (`CONTENT_VERSION`: `ahb3-lib-369d60790617`; total líquido frente a `HEAD`: **88 cartas / 93 seções** corrigidas em paridade JS/Lua/SQLite).
+- **Nova suíte de testes:** criado [tests/logica-base-e-motor.test.js](tests/logica-base-e-motor.test.js) cobrindo `565604` (sem tomo e trocando tomo em `veil_of_twilight`), `589804` (`alliance` em `universidade_do_miskatonic`), `FAQ trade.use` em `effects.js` (`Violino de Patrice`) + `Sachico Higa` (`565700`), e **paridade byte a byte JS (`server/encounters_engine.js`) ↔ Lua (`private/biblioteca/tabletop.lua`)** em 18 cartas de encontro corrigidas (`975800`, `94100`, `968300`, `93400`, `34300`, `34600`, `33000`, `962500`, `60800`, `970100`, `970400`, `972300`, `975600`, `28100`, `36600`, `990701`, `97600`, `33100`).
+- **Partes preservadas intactas e fora de escopo:** todo o trabalho paralelo do lote 7 de efeitos (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e sua entrada em [PROGRESS.md](PROGRESS.md)), além de manter `Nathaniel Cho` e `Bob Jenkins` fora dos novos casos.
+
+### Evidências
+
+- **`565604` (Acesso aos Livros Raros):** no cenário `veil_of_twilight` (`Biblioteca Orne`), após encontro sem tomo em posse oferece `'yes'` e entrega 1 tomo do baralho de itens; no encontro seguinte oferece descartar o tomo em posse (`oldTomeId`) para receber um novo tomo.
+- **`589804` (Pacto Obscuro — `alliance`):** com o investigador em `Biblioteca Orne` (`veil_of_twilight`), a fila `debt` passou a abrir `pick` com `['Biblioteca Orne', 'Observatório', 'Prédio de Ciências']` em vez de ignorar a vizinhança por ausência no mapa fixo de Azathoth.
+- **`FAQ trade.use` em `effects.js`:** `Violino de Patrice` marca `usedPhase` ao disparar em `Coletar recursos`, recebe `tradeLockedRound` ao ser trocado na mesma fase e não dispara novamente para o novo dono na mesma rodada.
+- **Base compilada (88 cartas / 93 seções):** `962500 p2` emite `Pacto Obscuro` (sem duplicar `aleatoria`), `3 feitiços`, `2 espólios` e `1 tomo`; `33100 p2` coloca `comprar curiosidades` em `sempre_depois` (sucesso e falha); `34300`/`34600` distinguem `gastar $1` enquanto `33000` preserva `receber $2`; `970100`/`970400` não duplicam descarte de terrores; `975800 p2` emite `alvo: 'espaco'`; `990701 p3` e `97600 p1` emitem `curiosidade` — tudo verificado em paridade exata entre [server/encounters_engine.js](server/encounters_engine.js) e [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua).
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `python tools/gerar_base.py --trocar` | Determinística (`Duas gerações iguais, byte a byte`), `CONTENT_VERSION=ahb3-lib-369d60790617` | 0 |
+| `node --test tests/logica-base-e-motor.test.js` | **4/4** aprovados (motor Web + paridade JS↔Lua em 18 cartas) | 0 |
+| `npm.cmd test` | **373/373** aprovados (inclui `logica-base-e-motor.test.js` 4/4, `contrato-m05-m08.test.js` 5/5, `contrato-integridade.test.js` 6/6, `automacao-encontros-pendentes.test.js` 10/10, `base-gerada.test.js` 5/5, `efeitos-gatilhos.test.js` 28/28 e execução dinâmica de todas as 696 cartas / 2.088 seções) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados (**0 falhas**) | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | **0 divergências** (`web 46+15/0`, `js 46/0 + 15 parcial`, `lua 46/0 + 15 parcial`), **61/61** paridade JS/Lua, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (apenas `parcial` honesto nos cérebros stateless) |
+| `python -B revisao/contrato/test_geracao_acervo.py` | **6/6** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"` | **43/43** aprovados | 0 |
+| `lua tools/test_tabletop.lua` | **OK** (`1352 cartas`, `13 cenários`, `306 habilidades`, `696 cartas / 2088 seções`, `Orquestrador v10`) | 0 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico e testes de navegador Playwright (escopo puramente lógico/base/motor).
+
+### Retomada
+
+- **Último passo concluído.** Commit local `fb02211` (`M05–M08` + `R05`/`R07`/`R08`), inspeção somente leitura do remoto `Levyark/arkham-horror-3rd-edition` e entrega validada das correções lógicas no motor Web + compilador de encontros (`88 cartas / 93 seções` promovidas para `private/biblioteca/` com **373/373** `npm.cmd test`, **38/38** FAQ, **235/235** `reserva-sol`, **21/21** isolados, **75/75** piloto, **43/43** Python e Lua OK).
+- **Operações pendentes.** Revisão e commit local desta etapa ([server/resources.js](server/resources.js), [server/engine.js](server/engine.js), [server/reactions.js](server/reactions.js), [server/reckoning.js](server/reckoning.js), [server/effects.js](server/effects.js), [tools/encontros_parser.py](tools/encontros_parser.py), [tools/encontros_overrides.py](tools/encontros_overrides.py), `private/biblioteca/*`, [tests/logica-base-e-motor.test.js](tests/logica-base-e-motor.test.js) e esta entrada de [PROGRESS.md](PROGRESS.md), mantendo o lote 7 paralelo separado) e eventual autorização explícita do usuário para `git push` dos commits locais acumulados.
+- **Próximo passo seguro (foco 100% lógico — base/cérebro/automações).** Consolidar esta etapa num commit local e então atacar a última grande lacuna de paridade da base lógica: migrar os remendos declarativos restantes que hoje vivem apenas no motor Web em [server/programs.js](server/programs.js) (`OVERRIDES` + remoção do obsoleto `FALSE_DROP_CONDITIONS`, já resolvido na fonte) para [tools/encontros_overrides.py](tools/encontros_overrides.py) / [tools/encontros_parser.py](tools/encontros_parser.py) com nova geração da base (`gerar_base.py --trocar`), garantindo que Lua (`tabletop.lua`), SQLite e `encounters_engine.js` tenham 100% das mesmas correções de encontros do Web; em paralelo ou logo após, fechar as 4 decisões de regra pendentes em [ACEITACAO.md](revisao/contrato/ACEITACAO.md) e atualizar sua coluna de evidência.
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; não editar arquivos gerados em `private/biblioteca/` à mão (sempre usar `python tools/gerar_base.py --trocar`); preservar o trabalho paralelo do lote 7 de efeitos intacto e separado; nunca executar `git push` nem escrita no GitHub sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço alto para a unificação `server/programs.js` → `tools/encontros_overrides.py` com regeneração e validação cruzada JS/Lua/Web.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 2026-12-30 — Efeitos: Zoey Samaras em 3D e a pose de atrasado da Agnes e do Calvin
+
+- **Pedido de Yuri.** Animar a Zoey a partir do modelo que Yuri gerou, com a faca de cozinha na mão: Crucifixo da Zoey, Arma Enfeitiçada, Atender ao Chamado, ataque e defesa com a faca, o conjunto padrão dos outros investigadores, Viagem Astral e Projeção Astral. Atrasada, ela corta legumes. Agnes seca copos e Calvin olha a roupa e os machucados.
+- **Arquivos novos.** `client/efeitos/zoey.js`, `client/efeitos/objetos10.js`, `client/efeitos/jogo/zoey-jogo.js`, `client/efeitos/jogo/a-sos.js`, 22 sons em `client/efeitos/sons/` e, fora do Git, `zoey.glb`, `zoey-eco.glb` e `zoey.blend` em `private/art/investigadores/`. Os modelos da Agnes e do Calvin foram trocados pelos mesmos corpos com a animação `atrasada` a mais.
+- **Arquivos alterados.** `client/efeitos/investigador3d.js`, `som.js`, `cartas-lote6.js`, `jogo/gatilhos.js`, `jogo/cartas-jogo.js`, `jogo/palco-jogo.js`, `jogo/mapa-jogo.js`, `tests/efeitos-gatilhos.test.js` e, na cena de teste, `cena.js`, `servidor.mjs` e `LEIA-ME.md` de `experimental/efeitos-tcg/`. Nenhuma regra nem arquivo do servidor mudou.
+- **Mudança geral.** Durante qualquer cena de carta, os outros investigadores do mesmo espaço somem por um instante, para não tapar a câmera.
+- **Limite.** O servidor só conta a associação da Arma Enfeitiçada a quem empunha a arma. Em outra tela, a lâmina acesa não aparece.
+- **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 29/29, também contra os arquivos atuais de `server/`. Em partidas reais, em Chrome sem tela: atacar, defender, Crucifixo com sucesso e no último uso, associar a Arma Enfeitiçada, rerrolar por ela e derrotar um monstro de elite para atender ao chamado. As cenas também foram vistas em celular em pé, qualidade econômica, movimento reduzido e em `ABRIR_CENA`.
+- **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.

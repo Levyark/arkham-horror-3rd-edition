@@ -15,7 +15,7 @@ const capacity={
  'Colete à Prova de Balas':[4,0],'Analgésicos':[2,0],'Casaco de Couro':[3,0],
  'Amuleto do Símbolo Ancestral':[2,4],'Coragem Líquida':[0,2],'Amuleto de Fé':[0,3],
  'Grace Bechman':[2,3],'Lewis Hayes':[1,4],'Gabriel Carillo':[2,1],'Delphinia Bell':[1,4],
- 'Sachico Higa':[4,1],'Jenica Capra':[2,3],'Henry Wan':[2,3],'Zora Larson':[2,2],
+ 'Sachico Higa':[4,1],'Sachiko Higa':[4,1],'Jenica Capra':[2,3],'Henry Wan':[2,3],'Zora Larson':[2,2],
  'Leland Williams':[3,2],'Alice Luxley':[3,2],'Arthur Johnson':[3,3],'Tetsuo Mori':[4,1],
  'Daniel Chesterfield':[3,1],'Lita Chantler':[3,3],'Uísque Contrabandeado':[0,3],
  'Cão de Rua':[3,1],'Ezra Graves':[3,2],'Gato de Rua':[1,2],'Cão de Caça':[2,2],
@@ -138,7 +138,7 @@ rule('Senso de Moda Impecável','Uma concentração permite rerrolar vários dad
 rule('Olhar de Innsmouth','Rerrolagem por horror sofrido. No acerto, gaste concentração ou sofra horror.')
 rule('Policial de Arkham','Mais uma concentração e +1 Observação nos encontros.',{focus:1})
 rule('A Lua|Sinergia','Aumente o limite de concentração em um.',{focus:1})
-rule('Acesso aos Livros Raros','Após um encontro na Universidade do Miskatonic. Fora deste mapa.')
+rule('Acesso aos Livros Raros','Após um encontro na Universidade do Miskatonic, descarte um tomo (ou se não possuir nenhum) para receber um tomo.')
 rule('Tudo Faz Sentido','Some um a cada dado ao analisar.')
 rule('Superar Todas as Adversidades','Permite duas concentrações por proficiência.')
 rule('Mente Analítica','No limite de concentração, +1 dado de Conhecimento ou Observação.')
@@ -163,7 +163,7 @@ for(const [names,during,bonus,hands] of [
  ['Bengala de Mágico','Feitiço',2,1],['Faca da Grand-mère','Atacar|Feitiço',2,1],
  ['Thompson .45|Espingarda','Atacar',5,2],['Datilógrafa de Chicago|Becky','Atacar',4,2],
  ['Gêmeas .45 da Jenny','Atacar',3,2],['Revólver .38|Revólver de Trabalho','Atacar',2,1],
- ['Pistola Automática .45','Atacar',3,1],['Faca|Chave Inglesa','Atacar',1,1],['Sachico Higa','Atacar',2,0],
+ ['Pistola Automática .45','Atacar',3,1],['Faca|Chave Inglesa','Atacar',1,1],['Sachico Higa|Sachiko Higa','Atacar',2,0],
  ['Derringer .41','Atacar',0,1]
 ]){
  for(const n of names.split('|'))rule(n,rules.get(n)?.hint||during+' · '+(bonus==='clues'?'um dado por pista':'+'+bonus+' dados'),{bonus,during,hands:n==='Bico como Repórter'?0:hands})

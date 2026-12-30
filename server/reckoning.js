@@ -124,7 +124,8 @@ export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,
    break
   }
   case 'alliance':{
-   const spaces=t.spaces??[...(locs[spots[p.spot]?.[2]]||[])]
+   const m=creatures.map(g)
+   const spaces=t.spaces??[...(m.locs[m.spots[p.spot]?.[2]]||[])]
    if(spaces.length&&g.piles.monstros.length){
     if(spaces.length>1&&key==null)return prompt('Aparecimento · escolha o próximo espaço',spaces.map(s=>[s,s]))
     const place=key??spaces[0]

@@ -112,7 +112,7 @@ on('wendy-adams','evaded','Atalho · antes da ação extra','shortcut')
 export function emit(g,i,event,value=1,result=value){
  if(!g.auto||g.players[i].defeated)return
  const p=g.players[i]
- const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source))&&
+ const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source)&&p.gear?.[e.source]?.tradeLockedRound!==g.round)&&
    (e.frequency==='always'||ready(g,i,e.title,e.frequency))&&
    (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.wasDelayed)&&
    (e.condition!=='curse'||p.condition==='Amaldiçoado'))
@@ -214,6 +214,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
      if(choices(g,t,e).length){g.steps.unshift(t);return}
     }
     // Todas as pessoas são escolhidas antes de aplicar a primeira recuperação.
+    if((t.targets||[]).length&&p.assets.includes(e.source)){(p.gear??={})[e.source]={...(p.gear[e.source]||{}),usedPhase:stamp(g,'phase')}}
     const responses=(t.targets||[]).map(j=>response(j,e.title,'guitarChoice'))
     delete t.targets;delete t.answer;delete t.chosen
     if(batch.length)g.steps.unshift(t)
@@ -222,6 +223,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
    if(key){
     check(options.some(([v])=>v===key))
     if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
+    if(p.assets.includes(e.source)){(p.gear??={})[e.source]={...(p.gear[e.source]||{}),usedPhase:stamp(g,'phase')}}
     if(e.cost==='$1')spendCash(p,1)
     if(op==='violin'){
      if(batch.length){delete t.chosen;delete t.answer;g.steps.unshift(t)}

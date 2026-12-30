@@ -255447,7 +255447,7 @@
     "title": "Zona Sul (34800)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:34800",
-    "digest": "751e288f40261ab57a20ea9937212d0400141bc90e72a30db27a2b5536cfd379",
+    "digest": "8180def4cff57eaa9a5878b8deef9cc7802ef63167ccef28bdca4d92c132c40f",
     "mentions": [
      44400
     ],
@@ -255461,7 +255461,7 @@
      "veu-do-crepusculo"
     ],
     "tts": 34800,
-    "text": "Tipo: encontro · Baralho: Vizinhança - Zona Sul (CdN) · Modo: espaço · Retorno: fundo_baralho\n[1] Sociedade Histórica (teste) · Desfecho oculto (Regra 443.10)\n[2] Pensão da Ma (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Igreja Sul (nenhuma) · Imediato"
+    "text": "Tipo: encontro · Baralho: Vizinhança - Zona Sul (CdN) · Modo: espaço · Retorno: fundo_baralho\n[1] Sociedade Histórica (teste) · Desfecho oculto (Regra 443.10)\n[2] Pensão da Ma (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Igreja Sul (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:34900",
@@ -258360,7 +258360,7 @@
     "title": "Universidade do Miskatonic (60900)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:60900",
-    "digest": "269b7c635c8a4cbaa57706b9f8c36bf620ecf0ba8492c5d0feb6fc930be6dd42",
+    "digest": "0bb0d51512d89408be02f3d66525f61d1107f3b67d5cfc0d0423c4048964b29d",
     "mentions": [],
     "scenarios": [
      "ecos-das-profundezas",
@@ -258371,7 +258371,7 @@
      "veu-do-crepusculo"
     ],
     "tts": 60900,
-    "text": "Tipo: encontro · Baralho: Vizinhança - Universidade do Miskatonic (SOT) · Modo: espaço · Retorno: fundo_baralho\n[1] Observatório (teste) · Desfecho oculto (Regra 443.10)\n[2] Biblioteca Orne (teste) · Desfecho oculto (Regra 443.10)\n[3] Prédio de Ciências (nenhuma) · Imediato"
+    "text": "Tipo: encontro · Baralho: Vizinhança - Universidade do Miskatonic (SOT) · Modo: espaço · Retorno: fundo_baralho\n[1] Observatório (teste) · Desfecho oculto (Regra 443.10)\n[2] Biblioteca Orne (teste) · Desfecho oculto (Regra 443.10)\n[3] Prédio de Ciências (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:61000",
@@ -260170,7 +260170,7 @@
     "title": "Monte French (96200)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:96200",
-    "digest": "cb5fef0fcbd89986a5a38e0f9fa990af2881a223be4295c3f75ca873266ae6ae",
+    "digest": "16dbb80bcecea32449a9ce0378c85e7f6113d7815a510c61a6ed1236f2952aab",
     "mentions": [],
     "scenarios": [
      "a-chave-e-o-portal",
@@ -260178,7 +260178,7 @@
      "obrigados-a-servir"
     ],
     "tts": 96200,
-    "text": "Tipo: encontro · Baralho: Vizinhança - Monte French · Modo: espaço · Retorno: fundo_baralho\n[1] Jardins de Bayfriar (teste) · Desfecho oculto (Regra 443.10)\n[2] Funerária Duterte (teste) · Desfecho oculto (Regra 443.10)\n[3] Loja do Crepúsculo Prateado (nenhuma) · Sanford · Imediato"
+    "text": "Tipo: encontro · Baralho: Vizinhança - Monte French · Modo: espaço · Retorno: fundo_baralho\n[1] Jardins de Bayfriar (teste) · Desfecho oculto (Regra 443.10)\n[2] Funerária Duterte (teste) · Desfecho oculto (Regra 443.10)\n[3] Loja do Crepúsculo Prateado (custo_opcional) · Sanford · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:96300",
@@ -261287,13 +261287,13 @@
     "title": "Zona Sul (104000)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:104000",
-    "digest": "13cb5d3eb9cb31e9746f22575fa19a38e74d6bd5a897aa72705ddacff2bd386d",
+    "digest": "2173d1cfa4d1e46d77aad5b3528cfe905bf73405ce59b0f60dd96f42f85e55ff",
     "mentions": [],
     "scenarios": [
      "obrigados-a-servir"
     ],
     "tts": 104000,
-    "text": "Tipo: evento · Baralho: Baralho de Eventos de Obrigados a Servir · Modo: espaço · Retorno: descarte_eventos\n[1] Sociedade Histórica (teste) · Desfecho oculto (Regra 443.10)\n[2] Pensão da Ma (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Igreja Sul (nenhuma) · Imediato"
+    "text": "Tipo: evento · Baralho: Baralho de Eventos de Obrigados a Servir · Modo: espaço · Retorno: descarte_eventos\n[1] Sociedade Histórica (teste) · Desfecho oculto (Regra 443.10)\n[2] Pensão da Ma (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Igreja Sul (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:104100",
@@ -263407,13 +263407,13 @@
     "title": "Cidade Congelada (970100)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:970100",
-    "digest": "5a49cfe0b9f9c9122ac65b6c8826048fea2b084be632256026ec54342d9f8c25",
+    "digest": "606f9e66e7d4bc7fb8799839e86376cc222f2da41b3e5b6b68f811b78e1a18df",
     "mentions": [],
     "scenarios": [
      "filhos-de-ithaqua"
     ],
     "tts": 970100,
-    "text": "Tipo: terror · Baralho: Terror - Cidade Congelada · Modo: terror na vizinhança · Retorno: fundo_baralho\n[1] 0–1 (teste) · Desfecho oculto (Regra 443.10)\n[2] 2–3 (teste) · Desfecho oculto (Regra 443.10)\n[3] 4+ (nenhuma) · Imediato"
+    "text": "Tipo: terror · Baralho: Terror - Cidade Congelada · Modo: terror na vizinhança · Retorno: fundo_baralho\n[1] 0–1 (teste) · Desfecho oculto (Regra 443.10)\n[2] 2–3 (teste) · Desfecho oculto (Regra 443.10)\n[3] 4+ (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:970200",
@@ -264173,7 +264173,7 @@
     "title": "Vila de Innsmouth (974800)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:974800",
-    "digest": "2f095554e99fd9367cd1982246d91aa40e525b35242a485acbe887c8265a990d",
+    "digest": "9bc9edfd55337472badf117b4f59eba0d101c4e045014b3a9923dd7e25a675bb",
     "mentions": [
      589700
     ],
@@ -264181,7 +264181,7 @@
      "tiranos-da-ruina"
     ],
     "tts": 974800,
-    "text": "Tipo: encontro · Baralho: Vizinhança - Vila de Innsmouth · Modo: espaço · Retorno: fundo_baralho\n[1] Ordem Esotérica de Dagon (nenhuma) · Imediato\n[2] Primeira Mercearia Nacional (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Cadeia de Innsmouth (teste) · Desfecho oculto (Regra 443.10)"
+    "text": "Tipo: encontro · Baralho: Vizinhança - Vila de Innsmouth · Modo: espaço · Retorno: fundo_baralho\n[1] Ordem Esotérica de Dagon (custo_opcional) · Desfecho oculto (Regra 443.10)\n[2] Primeira Mercearia Nacional (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Cadeia de Innsmouth (teste) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:974900",
@@ -265394,13 +265394,13 @@
     "title": "Costa de Innsmouth (990607)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:990607",
-    "digest": "f5c855d5f978dfa6667aee710c24f3d80840ad6f8e9e24a5d4c0afeb5ccc6b1a",
+    "digest": "be45fb7d012a537ca6d70781426c005397a9ae963b514708efd1e04a4bc99208",
     "mentions": [],
     "scenarios": [
      "filhos-de-ithaqua"
     ],
     "tts": 990607,
-    "text": "Tipo: evento · Baralho: Baralho de Eventos de Filhos de Ithaqua · Modo: espaço · Retorno: descarte_eventos\n[1] Ponta do Falcão (nenhuma) · Imediato\n[2] Hospedaria Gilman (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Refinaria Marsh (custo_opcional) · Desfecho oculto (Regra 443.10)"
+    "text": "Tipo: evento · Baralho: Baralho de Eventos de Filhos de Ithaqua · Modo: espaço · Retorno: descarte_eventos\n[1] Ponta do Falcão (custo_opcional) · Desfecho oculto (Regra 443.10)\n[2] Hospedaria Gilman (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] Refinaria Marsh (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:990700",
@@ -265698,7 +265698,7 @@
     "title": "Almas Perdidas (991800)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:991800",
-    "digest": "3fa8d887886a219807e2a497b87294baac921c822159b672e69c89f632a1d0d8",
+    "digest": "93086367bd33da086c224eb3001fe2dea8d98a49d78309019efbfed8f9560cba",
     "mentions": [
      103200
     ],
@@ -265706,7 +265706,7 @@
      "obrigados-a-servir"
     ],
     "tts": 991800,
-    "text": "Tipo: anomalia · Baralho: Anomalias - Almas Perdidas · Modo: perdição no espaço · Retorno: fundo_baralho\n[1] 0 (teste) · Desfecho oculto (Regra 443.10)\n[2] 1–2 (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] 3 (nenhuma) · Imediato"
+    "text": "Tipo: anomalia · Baralho: Anomalias - Almas Perdidas · Modo: perdição no espaço · Retorno: fundo_baralho\n[1] 0 (teste) · Desfecho oculto (Regra 443.10)\n[2] 1–2 (custo_opcional) · Desfecho oculto (Regra 443.10)\n[3] 3 (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:991900",
