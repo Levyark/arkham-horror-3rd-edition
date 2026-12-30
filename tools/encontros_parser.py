@@ -10,6 +10,7 @@ import re
 from encontros_overrides import (
     CONDITION_NAMES,
     IGNORE_ALL_CAPS,
+    OPTIONAL_ALLY_HEALS,
     SECTION_OVERRIDES,
     SPECIAL_CARD_ALIASES,
 )
@@ -311,18 +312,30 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             if re.search(r'\b(gast|descart|entregu|pag|doa|dar|dê)', sent[:m.start()], re.I):
                 add(m.start(), {'tipo': 'espolio', 'acao': 'gastar', 'quantidade': _parse_int(m.group(1))})
 
-    # 5. Dano e horror (incluindo direto e "até N")
+    # 5. Dano e horror (incluindo direto, "até N", alvo aliado e alocação obrigatória em aliado)
     damage_spans = []
     for m in re.finditer(
         rf'\bsofr(?:a|er|e)\s+(?:at[ée]\s+)?({NUM_TOKEN})\s+(?:de\s+)?(danos?|horror(?:es)?)(\s+diretos?)?(?:\s+e\s+({NUM_TOKEN})\s+(?:de\s+)?(danos?|horror(?:es)?)(\s+diretos?)?)?',
         sent,
         re.I,
     ):
+        clause_before = re.split(r'[.;]', sent[:m.start()].lower())[-1]
+        ally_target = None
+        if re.search(r'\bum\s+aliado\s+no\s+seu\s+espa[çc]o\s*$', clause_before):
+            ally_target = 'aliado_espaco'
+        elif re.search(r'\bum\s+aliado\s*$', clause_before):
+            ally_target = 'aliado'
+        rest_after = sent[m.end():].lower()
+        must_ally = bool(re.search(r'\bdeve\s+alocar\s+ess[ea]\s+dano(?:\s+(?:e|ou)\s+horror)?\s+a\s+um\s+aliado\b', rest_after))
         q1 = _parse_int(m.group(1))
         k1 = 'horror' if m.group(2).lower().startswith('horror') else 'dano'
         s1 = {'tipo': k1, 'quantidade': q1}
         if m.group(3):
             s1['direto'] = True
+        if ally_target:
+            s1['alvo'] = ally_target
+        if must_ally:
+            s1['alocar_aliado'] = True
         add(m.start(), s1)
         damage_spans.append((m.start(), m.end()))
         if m.group(4) and m.group(5):
@@ -331,6 +344,10 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             s2 = {'tipo': k2, 'quantidade': q2}
             if m.group(6):
                 s2['direto'] = True
+            if ally_target:
+                s2['alvo'] = ally_target
+            if must_ally:
+                s2['alocar_aliado'] = True
             add(m.start(4), s2)
     # Dano/horror fora de "sofra" (ex.: "cause dois de dano a um monstro" ou "sofre um horror")
     for m in re.finditer(rf'\b({NUM_TOKEN})\s+(?:de\s+)?(danos?|horror(?:es)?)(\s+diretos?)?\b', sent, re.I):
@@ -439,11 +456,13 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
     # 10. Monstros
     for m in re.finditer(r'\bfaça\s+aparecer\s+(um|uma|dois|duas|\d+)\s+monstros?\b', sent, re.I):
         step = {'tipo': 'monstro', 'acao': 'aparecer', 'quantidade': _parse_int(m.group(1))}
-        after = sent[m.end():m.end() + 45].lower()
+        after = sent[m.end():m.end() + 55].lower()
         if any(w in after for w in ('não-humano', 'nao-humano', 'não humano', 'nao humano')):
             step['filtro'] = 'nao_humano'
         if 'seu espaço' in after or 'no seu espaço' in after:
             step['espaco'] = 'atual'
+        if 'deixe-o exausto' in after or 'exausto' in after:
+            step['exausto'] = True
         add(m.start(), step)
     for m in re.finditer(r'\bderrote\s+(um|uma|\d+)\s+monstros?\b', sent, re.I):
         add(m.start(), {'tipo': 'monstro', 'acao': 'derrotar', 'quantidade': _parse_int(m.group(1))})
@@ -458,8 +477,14 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
     for m in re.finditer(r'\b(?:mov(?:a|er|e)(?:-se)?|pode\s+(?:se|ser)\s+mover)\s+(?:até\s+)?(um|uma|dois|duas|\d+)\s+espaços?\b', sent, re.I):
         step = {'tipo': 'mover', 'destino': 'espaco', 'quantidade': _parse_int(m.group(1))}
         before_mv = sent[max(0, m.start() - 15):m.start()].lower()
-        if 'pode' in m.group(0).lower() or re.search(r'\bpode\b', before_mv):
+        before_dis = sent[max(0, m.start() - 55):m.start()].lower()
+        after_mv = sent[m.end():m.end() + 55].lower()
+        if re.search(r'desengajar(?:-se)?\s+de\s+todos\s+os\s+monstros', before_dis):
+            step['desengajar'] = True
+        if 'pode' in m.group(0).lower() or re.search(r'\bpode\b', before_mv) or (step.get('desengajar') and re.search(r'\bpode\b', before_dis)):
             step['opcional'] = True
+        if re.search(r'ignore\s+monstros\s+durante\s+esse\s+movimento', after_mv):
+            step['ignorar_monstros'] = True
         if 'qualquer investigador' in sent[max(0, m.start() - 40):m.start()].lower():
             step['alvo'] = 'qualquer_investigador'
         if 'estrada rural' in low or 'terminal de balsa' in low or 'plataforma de trem' in low or 'passagem selvagem' in low or 'portal decrépito' in low or 'caminho oculto' in low:
@@ -518,14 +543,6 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
         low_m = m.group(0).lower()
         if 'quantos' in low_m or 'qualquer número' in low_m or 'qualquer numero' in low_m or 'qualquer quantidade' in low_m or 'quanto ' in low_m:
             step['multiplo'] = True
-        add(m.start(), step)
-    for m in re.finditer(r'\b(?:adquiri|compr[áa])-l([oa]s?)\b', sent, re.I):
-        if any(e[1]['tipo'] == 'carta' and e[1].get('acao') == 'comprar' for e in events):
-            continue
-        cat = 'feitico' if re.search(r'feitiç', low) else ('aliado' if re.search(r'aliad', low) else 'item')
-        step = {'tipo': 'carta', 'acao': 'comprar', 'categoria': cat}
-        if 'vitrine' in low:
-            step['vitrine'] = True
         add(m.start(), step)
     for m in re.finditer(r'\bpegar\s+(um|uma|dois|duas|\d+)?\s*(item\s+comum|item\s+de\s+curiosidade|feitiço|aliado)\b', sent, re.I):
         frag = m.group(2).lower()
@@ -732,6 +749,49 @@ def _parse_unless_section(body, always_after, card_lookup):
     }
 
 
+def _is_inline_cost_step(st):
+    if not st:
+        return False
+    t = st.get('tipo')
+    if t in ('dinheiro', 'espolio') and st.get('acao') in ('gastar', 'descartar'):
+        return True
+    if t == 'atrasado' and st.get('acao') == 'ficar':
+        return True
+    if t == 'descartar_pista':
+        return True
+    if t == 'concentrar' and st.get('acao') == 'gastar':
+        return True
+    if t == 'carta' and st.get('acao') == 'descartar':
+        return True
+    if t == 'condicao' and st.get('acao') == 'receber' and st.get('nome') in (
+        'Amaldiçoado', 'Pacto Obscuro', 'Maculado', 'Procurado', 'Fatigado', 'aleatoria',
+    ):
+        return True
+    return False
+
+
+def _extract_effects_with_inline_optional(text, card_lookup):
+    """Extrai efeitos preservando custos opcionais embutidos antes/depois de um teste."""
+    if not text or not text.strip():
+        return []
+    for m in OPT_COST_SENT_RE.finditer(text):
+        before = text[:m.start()]
+        if re.search(r'\bse\s+$', before.lower()):
+            continue
+        opt_block = text[m.start():].strip()
+        if ELSE_RE.search(opt_block):
+            continue
+        opt_steps = _extract_effects(opt_block, card_lookup)
+        if len(opt_steps) >= 2 and _is_inline_cost_step(opt_steps[0]):
+            pre_steps = _extract_effects(before, card_lookup) if before.strip() else []
+            return pre_steps + [{
+                'tipo': 'custo_opcional',
+                'custos': [opt_steps[0]],
+                'passos': opt_steps[1:],
+            }]
+    return _extract_effects(text, card_lookup)
+
+
 def _extract_test_branches(after_test, card_lookup):
     """Divide o texto após a declaração do teste em (sucesso_txt, falha_txt)."""
     pass_m = PASS_RE.search(after_test)
@@ -751,8 +811,8 @@ def _extract_test_branches(after_test, card_lookup):
     else:
         sucesso_txt = after_test.strip(' ,;:.')
     return (
-        _extract_effects(sucesso_txt, card_lookup),
-        _extract_effects(falha_txt, card_lookup),
+        _extract_effects_with_inline_optional(sucesso_txt, card_lookup),
+        _extract_effects_with_inline_optional(falha_txt, card_lookup),
     )
 
 
@@ -765,6 +825,19 @@ def _find_sentence_end_for_pos(text, pos):
 
 def parse_section(card, sec, all_sections, card_lookup):
     """Converte uma seção do Bloco 2 no formato estruturado anti-spoiler."""
+    result = _parse_section(card, sec, all_sections, card_lookup)
+    key = int(card['tts']), int(sec['index'])
+    branch = OPTIONAL_ALLY_HEALS.get(key)
+    if branch:
+        group = 'abertura' if branch == 'passos_iniciais' else 'desfechos'
+        heals = [step for step in result[group][branch] if step['tipo'] == 'recuperar']
+        if len(heals) != 1 or not re.search(r'voc[eê] ou (?:um|seu) aliado pode recuperar', sec['text'], re.I):
+            raise ValueError(f'Rever cura facultativa em {key}, ramo {branch}')
+        heals[0].update(opcional=True, alvo='voce_ou_aliado')
+    return result
+
+
+def _parse_section(card, sec, all_sections, card_lookup):
     tts = int(card['tts'])
     pos = int(sec['index'])
     body = sec['text'].strip()
@@ -811,7 +884,7 @@ def parse_section(card, sec, all_sections, card_lookup):
     main_body = body
     am = ALWAYS_AFTER_RE.search(body)
     if am:
-        always_after = _extract_effects(am.group(2), card_lookup)
+        always_after = _extract_effects_with_inline_optional(am.group(2), card_lookup)
         main_body = body[:am.start()].strip()
 
     # 4. Verificar se há teste de proficiência real (excluindo concentrar [Skill])
@@ -899,7 +972,7 @@ def parse_section(card, sec, all_sections, card_lookup):
         test_sent = main_body[sent_start:cut_after_test].strip()
         after = main_body[cut_after_test:].strip()
 
-        passos_iniciais = _extract_effects(prefix, card_lookup) if prefix else []
+        passos_iniciais = _extract_effects_with_inline_optional(prefix, card_lookup) if prefix else []
         # Caso a própria frase de teste também contenha efeito imediato antes do glifo
         before_glyph = test_sent[:max(0, t_start - sent_start)]
         if re.search(r'\b(?:receb|sofr|faça aparecer|recuper|fique|fica|torne-se|remova|coloque|ganh)', before_glyph, re.I):
@@ -920,6 +993,13 @@ def parse_section(card, sec, all_sections, card_lookup):
         }
         if por_sucesso:
             inter['por_sucesso'] = True
+        if (
+            passos_iniciais
+            and passos_iniciais[-1].get('tipo') == 'mover'
+            and passos_iniciais[-1].get('opcional')
+            and re.match(r'^Se\s+(?:voc[êe]\s+)?(?:o\s+fizer|fizer\s+isso)\b', test_sent, re.I)
+        ):
+            inter['requer_movimento'] = True
         return _strip_none({
             'abertura': {
                 'passos_iniciais': passos_iniciais,
@@ -978,7 +1058,7 @@ def parse_section(card, sec, all_sections, card_lookup):
             opt_sent = opt_sent[:cut_rel].strip(' ;')
             safe_end = sent_start + cut_rel
 
-        passos_iniciais = _extract_effects(prefix, card_lookup) if prefix else []
+        passos_iniciais = _extract_effects_with_inline_optional(prefix, card_lookup) if prefix else []
         # Caso "Revele os N feitiços do topo do baralho; você pode comprar..." na mesma frase
         semi_opt = re.search(r';\s*(?=você\s+pode\b)', opt_sent, re.I)
         if semi_opt and re.search(r'\brevele\b', opt_sent[:semi_opt.start()], re.I):

@@ -276,7 +276,7 @@ export function creatures(catalog,cards,doom,initial,kit){
  }
  function moves(g,i,range,options){
   const p=g.players[i],m=ctxOf(g)
-  if(p.defeated||blocks(g,i)||!m.adjacent[p.spot])return []
+  if(p.defeated||(!options?.disengage&&blocks(g,i))||!m.adjacent[p.spot])return []
   const map=travelMap(g,i,range,options)
   return [...map.safe.keys()].slice(1).map(spot=>journey(g,i,spot,range,options,map)).filter(x=>!x.issues.length)
  }

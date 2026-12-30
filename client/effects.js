@@ -31,7 +31,8 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   let fields=r.cost?pay(p,r,g):''
   if(r.combat)fields+=select('action',r.combat.map(k=>[k,k]),'Ação')
   if(r.when==='dice'&&g.roll){
-   if(p.mood==='Fatigado'&&!['plus','districtPlus','doomPlus','blast','cat','rain','extraDie','reckless','shirt'].includes(op))fields+=removeDie(g,'Fatigado')
+   const tester=g.players[g.roll.i]||p
+   if(tester.mood==='Fatigado'&&!['plus','districtPlus','doomPlus','blast','cat','rain','extraDie','reckless','shirt'].includes(op))fields+=removeDie(g,'Fatigado')
    if(r.tts===88600)fields+=removeDie(g,r.name)
   }
   if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
@@ -123,6 +124,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const avoid=rs.some(r=>!r.spent&&r.name==='Amuleto da Mamãe')
   const limit=(k,cap,max)=>`<label>${k==='damage'?'Dano':'Horror'}<input data-field="${k}" value="0" type="number" min="0" max="${Math.min(cap,max)}" ${cap&&max?'':'disabled'}></label>`
   return ['Distribuir perdas',`<p>${esc(q.title)} · ${q.damage} dano / ${q.horror} horror</p>
+  ${q.mustAlly?'<p><strong>Alocação obrigatória:</strong> atribua dano e horror a um aliado enquanto houver capacidade.</p>':''}
   ${q.attack&&rs.some(r=>r.name==='Patavinas')?btn('allocate','Descartar Patavinas e evitar o ataque','cancel'):''}
   ${avoid?select('avoid',[['','Guardar para depois'],...(q.damage?[['damage','Evitar 1 dano']]:[]),...(q.horror?[['horror','Evitar 1 horror']]:[])],'Amuleto da Mamãe'):''}
   ${rows.map(r=>`<div class="allocation" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${stat(r)}</small>${r.when==='harm'&&!r.spent?'<small>'+esc(r.hint)+'</small>':''}</div>${limit('damage',r.hp-r.damage,q.damage)}${limit('horror',r.san-r.horror,q.horror)}</div>`).join('')}
@@ -149,8 +151,19 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    d-=damage;h-=horror
    return {id:el.dataset.id,damage,horror}
   })
-  const p=g.players[q.seat],invalid=d<0||h<0||rows.some(r=>r.damage<0||r.horror<0)||!!document.querySelector('.allocation input:invalid')
-  $('remaining').textContent=invalid?'Revise os limites e a quantidade distribuída.':C.people[p.hero].name+' · '+d+' dano / '+h+' horror'+(p.stats.Vida<=d||p.stats.Sanidade<=h?' · Risco de derrota':'')
+  const p=g.players[q.seat]
+  let mustAllyErr=false
+  if(q.mustAlly){
+   const byId=new Map(rows.map(r=>[r.id,r]))
+   const allies=g.resources.filter(r=>r.type==='Aliado')
+   const freeD=allies.some(r=>r.hp>(r.damage+(byId.get(r.id)?.damage||0)))
+   const freeH=allies.some(r=>r.san>(r.horror+(byId.get(r.id)?.horror||0)))
+   const nonAllyD=rows.some(r=>r.damage>0&&g.resources.find(x=>x.id===r.id)?.type!=='Aliado')
+   const nonAllyH=rows.some(r=>r.horror>0&&g.resources.find(x=>x.id===r.id)?.type!=='Aliado')
+   mustAllyErr=(freeD&&(d>0||nonAllyD))||(freeH&&(h>0||nonAllyH))
+  }
+  const invalid=d<0||h<0||mustAllyErr||rows.some(r=>r.damage<0||r.horror<0)||!!document.querySelector('.allocation input:invalid')
+  $('remaining').textContent=mustAllyErr?'Aloque dano e horror a um aliado enquanto houver capacidade.':invalid?'Revise os limites e a quantidade distribuída.':C.people[p.hero].name+' · '+d+' dano / '+h+' horror'+(p.stats.Vida<=d||p.stats.Sanidade<=h?' · Risco de derrota':'')
   document.querySelector('[data-cmd="allocate"][data-v=""]').disabled=invalid
   return {rows,avoid}
  }

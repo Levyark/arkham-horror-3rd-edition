@@ -74,7 +74,7 @@ const handleEffects=eventQueue({event,doom,kit,people,creatures,remove,draw,chec
 const rumor=rumors({cards,check,event,doom,roll:powers.roll,finishRoll:powers.finishRoll,draw})
 const paper=newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers})
 const story=encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,doom,remove,spots,retire:(g,i)=>defeat(g,i,true)})
-const partner=partners({kit,people,creatures,check,spend,restrictions})
+const partner=partners({kit,people,creatures,check,spend,restrictions,powers})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
 const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,put,shuffle,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs,put,shuffle,remove})
@@ -185,6 +185,7 @@ function take(g,d,match){const list=g.piles[d],i=list.findIndex(k=>match(cards[k
 function equip(g,i){
  const p=g.players[i]
  const h=people[p.hero];p.gear={};p.stats=Object.fromEntries(stats.map((n,i)=>[n,[h.health,h.sanity,h.money,0,0,0][i]]));p.focus=[];p.used=[];p.limit=2;p.defeated=false;p.retired=false;p.encounter=false;p.spot=mapOf(g,catalog).initial;p.angle=0;p.assets=[...h.fixed,...h.choices[p.choice]]
+ delete p.witchRepeat
  p.usage={};p.effects=[];p.condition=null;p.distance=0;p.wasDelayed=false;p.started=false;p.counters={}
  if(p.hero==='padre-mateo')p.stats.Espólios++
  p.mood=p.assets.includes('Campeão')?'Motivado':null
@@ -370,6 +371,7 @@ function advance(g){
   check(!g.auto||!g.players.some(p=>p.defeated),'Escolha o próximo investigador na ficha do jogador derrotado.')
   g.round++
   for(const p of g.players){
+   delete p.witchRepeat
    p.distance=0;p.activeThisRound=false;p.wasDelayed=!!p.stats.Atraso;p.study=0;p.studyActive=0
    if(!p.started){emit(g,g.players.indexOf(p),'first');p.started=true}
    p.used=[];p.limit=p.stats.Atraso?1:2;p.stats.Atraso=0;p.encounter=false;p.terrorDone=false
@@ -696,7 +698,8 @@ function act(g,i,m,opts={}){
  if(g.bonusAction&&!g.test&&a!=='notes'){
   const b=g.bonusAction
   if(a==='passBonus'){check(host||b.seat===i);g.bonusAction=null;return 'Dispensou a ação adicional'}
-  check(b.seat===i&&(a==='guided'&&m.name===b.name||a==='action'&&m.name==='Coletar recursos'&&b.name===m.name||b.name==='Trocar'&&(a==='trade'||a==='action'&&m.name==='Trocar')),'Aguardando a ação adicional.')
+  const component=b.repeat&&a==='activate'&&kit.list(g,i).some(r=>r.id===m.id&&r.when==='action'&&powers.actionName(r)===b.name)
+  check(b.seat===i&&(component||a==='guided'&&m.name===b.name||a==='action'&&m.name==='Coletar recursos'&&b.name===m.name||b.name==='Trocar'&&(a==='trade'||a==='action'&&m.name==='Trocar')),'Aguardando a ação adicional.')
  }
  if(a==='scenario'){admin();check(g.status==='lobby'&&Object.hasOwn(SCENARIO_SPECS,m.scenario),'Cenário indisponível.');g.scenario=m.scenario;return 'Cenário · '+SCENARIO_SPECS[m.scenario].name}
  if(a==='mode'){admin();g.auto=!g.auto;return g.auto?'Automação parcial':'Resolução manual'}
@@ -747,8 +750,9 @@ function act(g,i,m,opts={}){
  case 'trade':{
   const remoteDuke=q&&q.spot!==p.spot&&kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,target)
   check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(g.house||q.spot===p.spot||remoteDuke),'Escolha outro investigador no seu espaço.')
-  if(g.auto&&p.used.at(-1)!=='Trocar')spend(g,i,'Trocar')
-  if(g.auto)check(g.house||g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
+  const extra=g.bonusAction?.seat===i&&g.bonusAction.name==='Trocar'
+  if(g.auto&&(extra||p.used.at(-1)!=='Trocar'))spend(g,i,'Trocar')
+  if(g.auto)check(g.house||(extra||g.turn===i)&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
   if(remoteDuke){
    const duke=kit.list(g,i,false).find(r=>r.name==='Duque'&&!r.tradeLocked)
    if(duke){const st=kit.state(g,i,duke);if(st)st.usedPhase=stamp(g,'phase')}
@@ -891,7 +895,7 @@ function act(g,i,m,opts={}){
   if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect');if(p.counters?.Herança!=null)p.counters.Herança+=2;emit(g,i,'collect')}}
   else p.used=[...p.used,m.name].slice(-10)
   return m.name
- case 'clear':control();q.used=[];return `Reiniciou ações de ${q.name}`
+ case 'clear':control();q.used=[];delete q.witchRepeat;return `Reiniciou ações de ${q.name}`
  case 'focus':{
   control();check(Object.hasOwn(people[q.hero].skills,m.key))
   if(m.delta===1){
@@ -1081,9 +1085,15 @@ export function apply(g,i,m,opts={}){
    delete next.house
   }
  }else if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
- if(!next.test&&g.table&&next.auto){
-  if(!g.bonusAction&&['action','guided'].includes(m.a))partner.offer(next,i,m.name)
-  if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.name)
+ if(g.table&&next.auto&&!g.bonusAction){
+  const previous=g.players[i].witchRepeat
+  const action=next.players[i].used.length>g.players[i].used.length?next.players[i].used.at(-1):null
+  const repeated=!!previous&&previous===action
+  if(repeated&&next.test)next.test.witchRepeat=action
+  if(!next.test){
+   if(repeated||['action','guided','trade'].includes(m.a)&&action)partner.offer(next,i,action,repeated)
+   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.witchRepeat||g.test.name,!!g.test.witchRepeat)
+  }
  }
  if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
  let notified=g.track?.Perdição
@@ -1268,6 +1278,8 @@ export function view(g,i,opts={}){
   whisperOwner:(findCodex(g,cards,158)||findCodex(g,cards,159))?.whisperOwner??null,
   whisperDoom:(findCodex(g,cards,158)||findCodex(g,cards,159))?.whisperDoom||0,
   relicsRevealed:st.relicsRevealed||0,
+  relicsOwned:table.filter(c=>c.owner!=null&&!g.players[c.owner]?.defeated&&['68','69','70'].includes(cards[c.key]?.name)).length,
+  tyrants65Chosen:st.tyrants65Chosen??null,
   investigationCount:st.investigationDeck?.length||0,
   codex87Doom:st.codex87Doom||0,
   codex87Clues:st.codex87Clues||0,

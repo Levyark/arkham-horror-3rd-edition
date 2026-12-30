@@ -257365,13 +257365,13 @@
     "title": "Cidade Alta (50300)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:50300",
-    "digest": "e22f1ca0983751e2b0da99121ff9def990315ac34c6c8db916aefaf2f3c7bec7",
+    "digest": "ffe8346e2bb5b4074a1b71cdfcc68e35628b722bd26f369a08ffec4d0c3f5a9a",
     "mentions": [],
     "scenarios": [
      "o-silencio-de-tsathoggua"
     ],
     "tts": 50300,
-    "text": "Tipo: evento · Baralho: Cartas de Evento de O Silêncio de Tsathoggua · Modo: espaço · Retorno: descarte_eventos\n[1] Morro do Carrasco (teste) · Desfecho oculto (Regra 443.10)\n[2] Hospital de Sta. Maria (teste) · Desfecho oculto (Regra 443.10)\n[3] A Vedra Botica de Magia (nenhuma) · Imediato"
+    "text": "Tipo: evento · Baralho: Cartas de Evento de O Silêncio de Tsathoggua · Modo: espaço · Retorno: descarte_eventos\n[1] Morro do Carrasco (teste) · Desfecho oculto (Regra 443.10)\n[2] Hospital de Sta. Maria (teste) · Desfecho oculto (Regra 443.10)\n[3] A Vedra Botica de Magia (custo_opcional) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:50400",

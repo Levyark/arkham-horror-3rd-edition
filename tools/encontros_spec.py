@@ -197,7 +197,9 @@ def validate_bundle(bundle, cards):
                     if 'custo_max' in st:
                         money_vals.append(int(st['custo_max']))
                 elif st.get('tipo') == 'apostar':
-                    money_vals.extend([int(st['ganho']), int(st['perda'])])
+                    for mk in ('ganho', 'perda', 'ganho_par', 'ganho_trinca', 'ganho_por_impar', 'custo'):
+                        if mk in st:
+                            money_vals.append(int(st[mk]))
             if dollars and not money_vals:
                 issues.append(f'{tag}: valores $N sem passo dinheiro/apostar: {dollars}')
 

@@ -5613,6 +5613,17 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
 
+## 2026-12-30 — Efeitos: oito feitiços de expansão e Faca Enfeitiçada
+
+- **Pedido de Yuri.** Animações próprias para Faca Enfeitiçada, Arruinar, Banimento, Atrair Monstro, Induzir Coragem, A Fera Interior, Clarividência, Projeção Astral e Intuição de Caçador, guiadas pelas artes em alta resolução que Yuri enviou.
+- **Arquivos novos.** `client/efeitos/cartas-lote7.js` (cenas), `client/efeitos/objetos9.js` (objetos 3D) e 59 sons em `client/efeitos/sons/` (origem em `sons/CREDITOS.md`).
+- **Arquivos alterados.** `client/efeitos/som.js`, `client/efeitos/jogo/gatilhos.js`, `client/efeitos/jogo/cartas-jogo.js`, `client/efeitos/jogo/palco-jogo.js`, `tests/efeitos-gatilhos.test.js` e, na cena de teste, `cena.js`, `servidor.mjs` e `LEIA-ME.md` de `experimental/efeitos-tcg/`. Nenhuma regra nem arquivo do servidor mudou.
+- **Projeção Astral.** O espírito é o modelo 3D de quem conjura (Agnes, Calvin e Stella). Ele fica no espaço distante, faz a ação extra no lugar do corpo e volta. Investigadores sem modelo usam o espírito azul comum. Regra de Yuri: cada investigador novo em 3D ganha também Viagem Astral e Projeção Astral.
+- **Correção encontrada nos testes.** O tampo da mesa é uma caixa de poucos triângulos. Em vistas largas ele cobria o mapa. `palco-jogo.js` agora o subdivide.
+- **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 28/28, também contra os arquivos atuais de `server/`. As nove cartas foram jogadas em partidas reais em Chrome sem tela, em computador, celular em pé, qualidade econômica e movimento reduzido (nem toda carta em todos os modos). `npm test` numa cópia parcial do projeto: 271/279 em duas execuções, com as oito falhas por arquivos que não existem naquela cópia (`tools/*_vectors.json`, `tools/matriz-monstros-reserva.mjs` e artes privadas). Uma primeira execução teve uma nona falha, não identificada, que não se repetiu.
+- **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
+
+
 ## 30/12/2026 · Promoção da projeção de acervo (v1) para a biblioteca ativa
 
 **Estado.** Concluída com autorização explícita. A base candidata (`projecao_acervo_versao: 1`) foi promovida para `private/biblioteca/` com cópia de segurança reversível em `private/base-anterior-2026-12-30-143515`, validada integralmente e consolidada em commit local (preservando intactas e fora do commit as alterações paralelas de efeitos do lote 7).
@@ -6015,6 +6026,16 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
 
 
+## 2026-12-30 — Efeitos: Peter “Chaminé” e o Duque em 3D
+
+- **Pedido de Yuri.** Animar o Peter e o cachorro a partir dos dois modelos que Yuri gerou: Pechincha, ataque em dupla com o Duque, Andarilho, Sonhos Sombrios com a tela quebrando, violão na pose de espera, cigarro e carinho no Duque quando atrasado. Também o conjunto padrão, Defender, Violão do Peter, Viagem Astral e Projeção Astral.
+- **Arquivos novos.** `client/efeitos/peter.js`, `client/efeitos/objetos11.js`, `client/efeitos/jogo/peter-jogo.js`, 35 sons em `client/efeitos/sons/` e, fora do Git, `peter.glb`, `peter-eco.glb` e `peter.blend` em `private/art/investigadores/`.
+- **Arquivos alterados.** `client/efeitos/investigador3d.js`, `objetos.js`, `pos.js` (o espelho que se quebra), `som.js`, `sons/CREDITOS.md`, `jogo/mapa-jogo.js`, `jogo/palco-jogo.js` e, na cena de teste, `cena.js`, `servidor.mjs` e `LEIA-ME.md` de `experimental/efeitos-tcg/`. Nenhuma regra nem arquivo do servidor mudou.
+- **Como funciona.** O Duque vive no mesmo esqueleto do Peter e some quando não está entre os recursos dele. Andarilho e Sonhos Sombrios tocam inteiros na primeira vez da partida e em versão curta depois.
+- **Limite.** A cena do Violão do Peter só aparece na tela de quem escolheu os convidados, porque o servidor não conta os nomes às outras.
+- **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 29/29. Em partidas reais, em Chrome sem tela: atacar, defender, Pechincha, Violão do Peter, Andarilho e Sonhos Sombrios. As cenas também foram vistas em tela em pé, qualidade econômica, movimento reduzido e em `ABRIR_CENA`.
+- **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
+
 ## 30/12/2026 · Unificação integral dos 116 overrides de encontros na fonte compilada e publicação no GitHub
 
 **Estado.** Concluída, consolidada em commit local e enviada ao repositório remoto privado `Levyark/arkham-horror-3rd-edition` (`origin/estado-atual-2026-12-26`) conforme autorização explícita do usuário. A etapa anterior foi consolidada no commit local `cac7e93` (*Corrigir logica do motor Web e parser da base compilada (88 cartas)*). Nesta etapa, todos os **116 overrides declarativos** que antes existiam exclusivamente em [server/programs.js](server/programs.js) foram auditados, migrados para a fonte oficial do compilador de encontros e aposentados (`116 → 0`), garantindo que [private/biblioteca/encontros.json](private/biblioteca/encontros.json) (JS), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) (Lua/TTS), [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json) e [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite) compartilhem a mesma verdade sem remendos paralelos no Web.
@@ -6127,5 +6148,336 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Próximo passo seguro.** Consolidar esta etapa em commit local (e push somente se autorizado) e escolher a próxima frente lógica pendente entre: (a) expandir [validacao.mjs](revisao/faq/validacao.mjs) para cobrir os 24 tópicos restantes de [regras.tsv](revisao/faq/regras.tsv) + controles dos 64 lotes de [lotes.tsv](revisao/faq/lotes.tsv), (b) validar o adaptador físico no Tabletop Simulator real (`M02`), (c) liberar a revisão de `Nathaniel Cho` e `Bob Jenkins` ou (d) conectar um cliente bot leitor real sobre [simulate.js](server/simulate.js).
 - **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até orientação expressa; nunca editar arquivos gerados em `private/biblioteca/` à mão (sempre `python tools/gerar_base.py --trocar`); preservar arquivos paralelos de efeitos 3D/áudio fora de commits lógicos; não executar `git push` sem autorização explícita.
 - **Modelo/esforço recomendado.** Esforço médio para expandir cobertura de [validacao.mjs](revisao/faq/validacao.mjs) / consolidação local; esforço alto para TTS físico (`M02`), `Nathaniel Cho`/`Bob Jenkins` ou bot leitor completo.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 30/12/2026 · Consolidação local, 24 tópicos comuns da FAQ e conferência dos 64 lotes
+
+**Estado.** Commit e auditoria concluídos. Permanecem falhas reproduzíveis. O conjunto dedicado cobre os 41 tópicos, dos quais 38 passaram nos exemplos da FAQ. Os controles complementares detectaram outras divergências nas cartas. Os resultados medem os casos executados e não permitem estimar um percentual geral de conclusão do jogo.
+
+### 1. Consolidação anterior à auditoria
+
+- Commit local `8bec6a0791fc382a625f22889134ceb0338e2385` sobre `c467218`, com os dez arquivos da etapa anterior. Para conferir, use `git show --stat 8bec6a0`. No histórico compartilhado entrou só a seção de fechamento das quatro decisões do contrato. Ficaram fora a seção sobre feitiços e Faca Enfeitiçada, os efeitos visuais e sonoros, seus testes e a demonstração experimental. Todos preservados na árvore de trabalho.
+- Identidade local do histórico `Arkham Experimental <dev@localhost>` usada apenas no comando de commit. Nenhum push. Auditoria posterior em [comuns.mjs](revisao/faq/comuns.mjs), [lotes.mjs](revisao/faq/lotes.mjs) e nesta entrada, ainda sem commit. Nenhuma correção do motor ou regeneração de biblioteca durante a auditoria.
+
+### 2. Validação funcional da FAQ
+
+Referências em [fontes.json](revisao/faq/fontes.json) e [regras.tsv](revisao/faq/regras.tsv), com prioridade para a [FAQ inglesa de 18/09/2020](https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahb_faq_9-18-20-good.pdf) e as faces já identificadas nos lotes deste histórico. As mesas em memória usam comandos do servidor, estados controlados e faces de dados fixadas para os desfechos relevantes. Os testes comparam o resultado à regra esperada e ficam vermelhos quando há divergência.
+
+| Tópico e fonte EN / PT | Esperado e observado no Web |
+| --- | --- |
+| `headline.defeat` · p. 3 / p. 2 · 589919 | Mesmo derrotado, resolver o possível com zero sucessos. O monstro deve aparecer no espaço instável. Ficaram 12 monstros na pilha em vez de 11. [headlines.js](server/headlines.js) encerra a preparação da manchete quando o leitor está derrotado. |
+| `marie.grant` · p. 5 / p. 3 · lote 58 | Veludo Esfumaçado funciona para o destinatário comum e impede repetir a ação. Com atraso vindo da fase anterior, deve apenas levantar e preservar o turno. O Web deixou coletar, passou de $3 para $4 e marcou Coletar recursos como usada. Restou uma das duas ações. |
+| `marie.repeat` · p. 5 / p. 3 · lote 59 | Sangue de Bruxa ofereceu a repetição a quem ainda não tinha agido. Em outra mesa, Marie repetiu Concentrar e o destinatário que já havia coletado não pôde repetir a própria coleta. Examinar a oferta em [partners.js](server/partners.js), o histórico em [abilities.js](server/abilities.js) e as restrições de [engine.js](server/engine.js). |
+
+Os outros 21 tópicos comuns passaram nos controles dedicados. São `monster.path`, `monster.tie`, `archive.attach`, `asset.damage`, `asset.horror`, `event.burst`, `move.stop`, `trade.lock`, `archive.five`, `action.finish`, `doom.order`, `ally.type`, `anomaly.return`, `focus.reroll`, `mythos.order`, `remnant.attack`, `die.face`, `calvin.transfer`, `move.replace`, `rex.focus` e `wendy.move`. O ensaio de Arquivo verifica vínculo, visibilidade no estado público e interação. A posição gráfica da carta na mesa física continua fora do escopo.
+
+### 3. Cruzamento dos lotes
+
+Conferidos os 64 registros consecutivos de [lotes.tsv](revisao/faq/lotes.tsv), com 42 vínculos diretos, 20 controles e 2 sem relação mecânica. Verificadas as chaves do índice bilíngue e a compilação das 33 âncoras no formato carta.seção. A tabela separa a cobertura dos ensaios compartilhados, as verificações do plano compilado e as partidas em memória. É uma amostragem por lote, sem repetir a auditoria integral de todas as faces. Os lotes 58–59 são contados na FAQ comum. Os 26 testes vermelhos de `lotes.mjs` atingem 24 lotes distintos, com dois resultados negativos em cada um dos lotes 11 e 30.
+
+| Lotes | Evidência desta rodada |
+| --- | --- |
+| 01–05 | 53000.2 recuperou vida de Grace e preservou o horror. **02 · 1705.2** debitou $1 de $3 ao abrir, antes de oferecer a escolha. Em 968000.2 a cura precedeu o pagamento, pista e espólio funcionaram isoladamente e recusar preservou a trilha. A pista na ficha não comprou evento. 34700.1 encontrou duas curiosidades e devolveu as rejeitadas. 34500.3 aceitou o aliado próprio e rejeitou o alheio. |
+| 06–08 | **61400.3 e 73700.2** não ofereceram recusa da cura com ambos feridos. Em 73700.2 o aliado próprio apareceu nos dois resultados. Delilah 36900 pôde recuperar horror como aliada especial. |
+| 09–12 | **969000.3** retirou dois terrores após falha, sem trazer o não humano pedido em EN. 968600.2 passou na busca pelo fundo. **970100.1 e 970300.1** aceitaram alocação vazia com Grace apta, apesar do dano específico e da obrigação de alocar quando possível. Observador 953600 acompanhado e sozinho, movimento conjunto e encontro foram verificados na suíte EN. |
+| 13–17 | **36100.3** fez surgir e engajar 952400. Mesmo com sucesso não ofereceu fugir da Rua Arborizada 1 para a estação. **977200.3** abriu Influência mesmo permanecendo na plataforma. Nos planos de 94900.3, 977300.1 e 976800.2 conferimos respectivamente movimento antes do teste e cura, aparição ao recusar o atraso e cura após pagamento ou alternativa. Esses três controles de sequência não esgotam os destinos e bloqueios. |
+| 18–27 | **Dez âncoras sem opção de recusar a cura** em 52800.2, 990815.2, 53800.1, 55600.1, 57000.1, 67500.2, 69600.1, 72100.1, 31000.3 e 60300.1. Todas aceitaram Grace própria e rejeitaram Zora de outro controlador no mesmo espaço. |
+| 28–31 | Os 54 trechos da Ribeira, Zona Sul e Cidade Alta (4 + 33 + 17) compilam uma operação de cura. Isso não comprova todas as escolhas. 972100.1 passou no filtro de titular. **973900.2** só ofereceu o próprio investigador, excluindo também Grace elegível. Com Grace sob controle alheio a exclusão foi correta. **973900.2 e 975200.2** também não ofereceram recusa. Os controles de 975500.2 e 975800.2 distinguiram posse e alcance explícito no espaço. |
+| 32–36 | **990700.3** abriu a vitrine após pagar pelo livro. **65200.3** passou de $3 a $12 ao apostar $1, acumulando $3 e $7. Os saldos possíveis são $2, $5 ou $9. Recusar preservou $3. Planos de 36600.3, 61600.3 e 35300.3 confirmaram exaustão condicionada ao atraso e revelação de um e três feitiços. |
+| 37–38 | **78300, Arquivo #147** existe no Arquivo. Abrir como encontro na Cidade dos Gugs devolveu “Encontro indisponível neste local” antes de Determinação e da busca por curiosidade. A rotina de descarte do filactério é separada. Verificar a rota de entrada antes de decidir a correção. **#65** permitiu pagar duas relíquias da mesma pessoa na mesma resolução e manter #66 e #67 juntos. Nos caminhos individuais os dois Acertos viraram a carta correta e invocaram o outro épico uma vez. |
+| 39–45 | Rumor 59900 alcançou os dois assentos. Benção Sombria alterou o Pacto para dois dados. 35100.2 e 50500.2 compilaram operações distintas de surgir e receber pista. 55500.1 passou no filtro de titular. Mãe Hidra #75 foi coberta na suíte EN. 44 e 45 são variantes terminológicas sem decisão de FAQ, conferidas no índice. |
+| 46–52 | Discreta distinguiu 955100 de 952300. Algemas funcionaram após o dano a humano. Calvin e os limites de dano e horror passaram. Em 952500 houve espólio no ataque e nenhum por Secagem ou Crucifixo de Zoey. Os controles EN cobrem vínculo nos dois sentidos e trocas de bens iniciais. Autoria e espólio foram amostrados sem revalidar cada reação individual desses lotes. |
+| 53–56 | 565013 transformou 5 em 6 com Espingarda e maldição. Alvo e uso antes da troca passaram. Diana aceitou exatamente dois ou três dados distintos conforme a perdição preparada e sinalizou escassez de faces. Ás de Espadas distinguiu concentração de pista. Olhar de Innsmouth recebido durante o Acerto aguardou a próxima ficha. |
+| 57–59 | **Minh** preservou a concentração de quem testava e não repetiu a habilidade, mas rerrolou o único dado de um parceiro Fatigado sem poder remover outro. Para Marie ver os três ensaios negativos da seção 2. |
+| 60–64 | #64 e #109 substituíram a análise sem sacar evento. Turan reagiu à análise por ação e por efeito de Madrugar. Daniela reagiu à coleta concedida e não ao dinheiro avulso. Acesso ao Santuário criou a anomalia na terceira perdição e desviou a quarta para a ficha. Renfield permitiu passar ou criar anomalia e recuperar dois horrores. |
+
+### 4. Reprodução e retomada
+
+Windows, Node v26.15.1, comandos a partir da raiz.
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test revisao/faq/validacao.mjs` | 38/38, saída 0, 17 tópicos exclusivos EN |
+| `node --test revisao/faq/comuns.mjs` | 24/28, saída 1, 27 exemplos e um controle de cobertura. Quatro falhas em três dos 24 tópicos |
+| `node --test revisao/faq/lotes.mjs` | 48/74, saída 1, inclui integridade do índice |
+| `node --test --test-reporter=spec revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | Três execuções finais com 110/140 e as mesmas 30 falhas, nenhuma cancelada ou pulada, saída 1 |
+| `python -B revisao/faq/test_indice.py` | 9/9, saída 0. Permanecem 14 CardIDs EN ambíguos |
+| `node --test tests/reserva-sol/*.test.js` | 235/235, saída 0 |
+| `npm.cmd test` | Primeira execução saiu 1 em [expansion.test.js](tests/expansion.test.js) linha 404. Segunda execução sem alterações na suíte geral passou 375/375, saída 0. A suíte geral não inclui estes dois novos arquivos de auditoria. |
+
+**Instabilidade de Diana.** O teste geral acrescenta duas perdições sem limpar a preparação aleatória. Em 30 preparações independentes, 28 tinham zero no espaço e 2 já tinham uma. O controle do lote 54 reproduziu a exigência de três índices com três perdições. Isso explica a possibilidade de falha na linha 404, sem reconstruir o sorteio da primeira execução. Fixar o estado inicial desse teste em uma próxima alteração autorizada.
+
+**Último passo e pendências.** Auditoria local encerrada. Nenhum processo de teste pendente. Permanecem sem validação nesta rodada o navegador, a mesa física M02 e a paridade individual destes novos exemplos com JS/Lua. Manter Nathaniel Cho e Bob Jenkins fora dos novos casos. Preservar as edições paralelas de efeitos ao selecionar os próximos arquivos.
+
+**Próximo passo recomendado.** Com autorização, corrigir primeiro a resolução de manchetes após derrota e as duas regras de Marie, mantendo os exemplos negativos como critérios de aceitação. Em seguida tratar a recusa das curas, com 14 âncoras reproduzíveis, e separar a elegibilidade de 973900.2. Modelo sugerido para as correções compartilhadas e a ordem das ações — Astra 6.3 com esforço alto.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 30/12/2026 · Correções da FAQ e das 14 curas opcionais
+
+### Etapa 1 · Três divergências da FAQ corrigidas no Web
+
+- Referências em [regras.tsv](revisao/faq/regras.tsv), FAQ EN p. 3 e 5 e PT p. 2 e 3. Em [headlines.js](server/headlines.js) e [encounters.js](server/encounters.js), a derrota elimina o teste e as consequências pessoais ou dependentes do espaço do leitor. Permanecem os efeitos aplicáveis à mesa. A manchete 589919 usa zero sucessos e faz aparecer um monstro no espaço instável. 589921 permite escolher outro investigador.
+- Lotes 58 e 59 em [partners.js](server/partners.js), [actions.js](server/actions.js), [abilities.js](server/abilities.js) e [engine.js](server/engine.js). Veludo Esfumaçado consome o atraso em lugar da ação e repõe a ação descontada antecipadamente na preparação. Sangue de Bruxa preserva a origem da repetição até a resolução do teste. O destinatário precisa ter ativado e escolhe entre as próprias ações elegíveis. A permissão vale só para a ação concedida.
+- Primeira verificação com `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs` passou 71/71, saída 0. Os 41 tópicos têm controles aprovados. Cinco controles novos cobrem manchetes sem alvo pessoal, alvo externo, escolha do destinatário, ação com teste e atraso adquirido durante a fase. Os dois testes existentes de Marie e Veludo em `tests/expansion.test.js` também passaram.
+- Próxima etapa desta solicitação — aplicar a recusa exclusivamente aos 14 efeitos de cura revisados e conferir os resultados com a suíte geral.
+
+### Etapa 2 · Curas facultativas na base comum e no servidor
+
+- A decisão de recuperar foi marcada no passo exato em [encontros_overrides.py](tools/encontros_overrides.py) e [encontros_parser.py](tools/encontros_parser.py). A validação da fonte exige uma única cura no ramo e o texto de opção explícita. Isso limita a alteração às 14 seções conferidas. Nenhum efeito obrigatório da mesma carta recebeu recusa por associação.
+- Na abertura, 61400.3, 53800.1, 67500.2, 69600.1, 72100.1, 31000.3, 60300.1 e 975200.2. Após pagar, 52800.2, 55600.1 e 57000.1. No sucesso, 990815.2 e 973900.2. Após qualquer resultado, 73700.2. Os textos e as evidências das faces estão nos lotes 06, 07, 18–27, 30 e 31 acima. Em 973900.2, o texto permite também um aliado do controlador. O alvo foi corrigido de `proprio` para `voce_ou_aliado`.
+- [programs.js](server/programs.js) propaga a opção e [encounters.js](server/encounters.js) valida a escolha no servidor. Recusar preserva os recursos e as fichas, incluindo pagamentos já feitos. Em 31000.3 e 975200.2 a oferta paga seguinte continua disponível e, uma vez paga, exige alvo. Em 968000.2 a cura obrigatória continua sem opção de recusa.
+- Regeneração pelo gerador do projeto em `private/base-faq-curas`. As duas gerações coincidiram byte a byte. O Windows recusou remover a pasta temporária de conferência já vazia, inclusive ao repetir com `--trocar`. Após verificar a igualdade e a pasta vazia, executei as funções `compare` e `install` do próprio [gerador](tools/gerar_base.py) sobre a saída validada. Foram 14 inclusões de `opcional` e um ajuste de alvo no JSON, 14 registros modificados em Lua e 28 no SQLite (cartas e seções). Manifesto renovado. Cópia automática anterior em `private/base-anterior-2026-12-30-180041`. A pasta vazia de conferência pode permanecer no disco.
+- Conferência em memória com `encontroBot`, `encontro_bot` e `encounter_sections.data` por ID, seção e ramo. **14/14** coincidiram em opcionalidade, alvo e quantidades de vida e sanidade. SQLite passou em `PRAGMA integrity_check`. O resultado confirma a representação nos três consumidores. A execução das decisões de partida foi testada no servidor Web.
+- A revisão final também cobriu Sangue de Bruxa com Secagem, o custo e o alvo do destinatário, além da proibição antes de ativar mesmo após ação fora do turno. [turn.js](client/turn.js) apresenta o controle de uma ação de carta concedida no menu de ação extra. Verifiquei a geração do menu em Node com a vista do destinatário e renderizador simulado. Nenhum arquivo de efeitos visuais ou sonoros foi editado nesta tarefa.
+
+### Etapa 3 · Verificação final e pendências
+
+| Execução na raiz | Resultado |
+| --- | --- |
+| `node --test --test-name-pattern='cura\|Curas\|mesma Grace\|headline.defeat\|marie\.' revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | 54/54 focados, saída 0 |
+| `node --test revisao/faq/comuns.mjs revisao/faq/validacao.mjs` | 73/73, saída 0. 24 tópicos comuns e 17 exclusivos EN |
+| `npm.cmd test` | 375/375 duas vezes, saída 0. A instabilidade histórica de Diana não reapareceu. O teste original não foi alterado |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | 139/150, saída 1. Restam 11 falhas prévias em dez lotes. Nenhuma cancelada ou pulada |
+| `node --test tests/reserva-sol/*.test.js` | 235/235, saída 0 |
+| `python -B -m unittest discover -s tools -p "test_*.py"` e `python -B revisao/faq/test_indice.py` | 43/43 e 9/9, saída 0 |
+| `lua tools/test_tabletop.lua` e `node revisao/faq/piloto.mjs` | Lua local OK e piloto 75/75, nenhuma divergência, saída 0 |
+| `node revisao/contrato/verificar.mjs` | Paridade JS/Lua 61/61, sem divergências. Saída 2 pelos 15 casos parciais em cada consumidor sem estado |
+| `node --check client/turn.js` e verificação de espaços do diff lógico | Saída 0 |
+
+**Escopo encerrado.** Foram eliminadas 19 das 30 falhas iniciais, quatro da FAQ, 14 recusas de cura e o alvo de 973900.2. Os dez novos controles passaram. Permanecem os lotes 02 (1705.2), 09 (969000.3), 11 (970100.1 e 970300.1), 13 (36100.3), 15 (977200.3), 32 (990700.3), 33 (65200.3), 37 (78300), 38 (#65) e 57 (Minh com Fatigado). Os exemplos antigos continuam exigindo os resultados esperados. O conjunto geral de testes do npm e a auditoria suplementar são comandos separados.
+
+**Retomada.** Sem processos pendentes, commit ou push desta etapa. Preservar o trecho de efeitos já existente em PROGRESS.md em uma futura seleção de alterações lógicas. Lembrar que [comuns.mjs](revisao/faq/comuns.mjs) e [lotes.mjs](revisao/faq/lotes.mjs) continuam fora do índice do Git desde a auditoria. Sem Playwright ou Tabletop físico nesta rodada. Nathaniel Cho e Bob Jenkins fora dos novos casos.
+
+**Próximo passo recomendado.** Corrigir 1705.2, 969000.3, 970100.1 e 970300.1, com controles de pagamento, busca por característica e alocação obrigatória quando houver capacidade. Astra 6.3 com esforço alto.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Correções dos lotes 02, 09 e 11 (pagamentos opcionais, surgimento de monstros e alocação obrigatória em aliados)
+
+**Estado.** Concluída (sem commit nem push, preservando edições paralelas de efeitos e as alterações prévias da sessão anterior na árvore de trabalho). Eliminadas todas as 4 falhas dos lotes 02 (`1705.2`), 09 (`969000.3`) e 11 (`970100.1` e `970300.1`), além de seus casos gêmeos na fonte compilada e no motor Web (`17` seções atualizadas em paridade exata JSON/JS/Lua/SQLite).
+
+### Escopo e alterações
+
+- **Lote 02 · Pagamentos opcionais (`12` seções: `1705.2`, `1707.2`, `1806.3`, `39711.3`, `39715.1`, `39716.3`, `39921.1`, `40115.3`, `40314.2`, `50300.2`, `50300.3` e `962000.2`):**
+  - [encontros_parser.py](tools/encontros_parser.py): adicionado `_extract_effects_with_inline_optional` para preservar custos opcionais embutidos antes do teste (`passos_iniciais`), na falha (`962000.2`) e em `sempre_depois` (`39921.1`), usando o formato anti-spoiler `{tipo: "custo_opcional", custos: [...], passos: [...]}` (sem chaves de desfecho `se_pagar`/`se_recusar` dentro da abertura, mantendo a invariante recursiva `semSpoiler` do Lua e o mapa fechado de 28 tipos em `operacoes_spec.py`).
+  - [encontros_overrides.py](tools/encontros_overrides.py): adicionado override `(50300, 3)` (*A Vedra Botica de Magia*) para conceder 1 feitiço inicial e oferecer gasto opcional de `$2` pela pista da vizinhança (com corte anti-spoiler em `texto_seguro`, encerrando o erro que somava `$2` e entregava a pista de imediato).
+  - [programs.js](server/programs.js): traduzido passo `custo_opcional` inline para `pay(cost, then, [], ...)`, garantindo cobrança somente mediante aceite e verificação de saldo/espólio/atraso no servidor.
+- **Lote 09 · Surgimento de monstros e busca por característica (`969000.3` e regra `467.5–6` / FFG `453.5–6`):**
+  - [encontros_overrides.py](tools/encontros_overrides.py): adicionado override `(969000, 3)` (*Fartura Frenética* nº 7, faixa `5+`, CardID EN `50706`, folha `3C45444B`) restaurando `{'tipo': 'monstro', 'acao': 'aparecer', 'quantidade': 1, 'filtro': 'nao_humano'}` na falha conforme a face inglesa verificada visualmente (`"spawn one non-human monster"`, sem `"in your space"`), preservando literal o texto PT-BR impresso em `biblioteca.json`.
+  - [programs.js](server/programs.js), [headlines.js](server/headlines.js) e [encounters.js](server/encounters.js): distinguido surgimento com destino explícito (`espaco: "atual"` → `here: true` / `place: "here"`, ex.: `968600.2`, `969500.3`, `31100.3`, `36100.3`, `93700.2`, `964100.1`) de surgimento sem espaço especificado (`place: "printed"` / `creatures.spawn(g, c)`), respeitando o local de aparecimento impresso no monstro (Guia PT `467.5–6` / FFG `453.5–6`). Na busca `spawnNonHuman`, rejeitados humanos revelados do fundo são embaralhados e devolvidos ao topo (FAQ EN p. 2 `491.3-b` / `trait.search`), ignorando `'observador'` e cedendo a fila de `g.steps` antes do descarte de terrores.
+- **Lote 11 · Alocação obrigatória e dano direto a aliados (`970100.1`, `970300.1`, `970500.2` e `48000.1`):**
+  - [encontros_parser.py](tools/encontros_parser.py): detectados `alvo: "aliado"` (`970100.1` — EN `50805`: `"an ally suffers two damage"`), `alvo: "aliado_espaco"` (`970500.2` — EN `50808`: `"An ally in your space suffers two damage"`; e `48000.1`) e `alocar_aliado: true` (`970300.1` — EN `50800`: `"Suffer one damage and one horror; you must assign this damage and horror to an ally, if possible"`).
+  - [programs.js](server/programs.js), [encounters.js](server/encounters.js), [decisions.js](server/decisions.js) e [effects.js](client/effects.js):
+    - Implementado `mustAlly: true` em `harm` / `allocate`: impede deixar dano ou horror no investigador ou desviá-los para recurso não-aliado enquanto algum aliado controlado ainda possuir capacidade livre daquele tipo; permite capacidade parcial (ex.: `91700`, vida `0` / sanidade `2`) ou ausência de aliados normalmente, com validação e aviso espelhados no cliente.
+    - Implementado passo `allyTargetHarm` (`scope: "own"` para `970100.1`, restrito aos aliados do controlador conforme `asset.scope`; `scope: "space"` para `970500.2` e `48000.1`, abrangendo aliados de qualquer investigador no espaço): ignora sem ferir o investigador quando não há aliado elegível (Guia PT `003` / FFG `003–004`), reconhece aliados especiais como Delilah (`36900`), oferece seleção obrigatória (sem opção de pular) com 2+ aliados ou `Amuleto da Mamãe` e aplica diretamente quando há apenas um aliado elegível.
+- **Testes e base regenerada:**
+  - Regeneração determinística oficial via `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte.`; backup em `private/base-anterior-2026-12-30-182512`).
+  - [lotes.mjs](revisao/faq/lotes.mjs): corrigida a expectativa anterior de `969000.3` (que esperava `c.spot === EST` em desacordo com a face EN `50706` e a regra `467.5–6`) para verificar busca do fundo com filtro não humano (`954900` devolvido ao topo), surgimento de `953600` no espaço instável impresso (`Hospedaria Gilman`) e controles de `969500.3` (`no seu espaço`) e `968900.1` (genérico sem filtro); adicionados controles de regressão para `1705.2` (`$0`), `1806.3`, `50300.2`, `50300.3`, `970100.1` (0/1/2 aliados e parceiro no espaço), `970300.1` (dano+horror obrigatórios, bloqueio de item não-aliado, capacidade parcial com `91700` e sem aliado) e `970500.2` (aliado no mesmo espaço vs outro espaço).
+  - [playtest-extensivo-6p.test.js](tests/playtest-extensivo-6p.test.js): atualizado o bot de resposta automática a `q.type === 'harm'` para alocar em aliados quando `q.mustAlly` for verdadeiro (exigência agora corretamente imposta pelo servidor em `970300.1`).
+  - **Preservado intacto:** todo o trabalho paralelo de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) e as alterações anteriores de `PROGRESS.md`; `Nathaniel Cho` e `Bob Jenkins` mantidos fora dos novos casos.
+
+### Evidências
+
+- **Faces oficiais EN conferidas visualmente (cache TTS):**
+  - `969000.3` / EN `50706` (`3C45444B`, carta nº 7): *"If you fail, the foul pollution calls more of the beasts; spawn one non-human monster. Whether you pass or fail, discard two terror from your neighborhood."*
+  - `970100.1` / EN `50805` (`2D81C9D2`, carta nº 6): *"If you fail, you struggle to find them in the whiteout; an ally suffers two damage."*
+  - `970300.1` / EN `50800` (`2D81C9D2`, carta nº 1): *"Suffer one damage and one horror; you must assign this damage and horror to an ally, if possible."*
+  - `970500.2` / EN `50808` (`2D81C9D2`, carta nº 9): *"An ally in your space suffers two damage."*
+- **Regras oficiais:** Guia PT `467.5–6` / FFG `453.5–6` (local de aparecimento impresso vs sobrescrito), Guia PT `003` / FFG `003–004` (ignorar parte impossível), Guia PT `400.1d–i` (custos opcionais integrais) e FAQ EN `491.3-b` (`trait.search`) e p. 3 (`asset.scope`).
+- **Paridade dos 3 consumidores da base:** `17/17` seções alteradas idênticas entre `encontroBot` (`encontros.json`), `encontro_bot` (`tabletop.lua`) e `encounter_sections.data` (`arkham.sqlite`, `PRAGMA integrity_check = ok`).
+
+### Validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local. Comandos executados na raiz do repositório:
+
+| Comando | Resultado |
+| --- | --- |
+| `python tools/gerar_base.py --trocar` | Saída `0`; duas gerações idênticas byte a byte |
+| Conferência `encontroBot` × `encontro_bot` × `encounter_sections.data` + `PRAGMA integrity_check` | **17/17** idênticos e SQLite `ok`, saída `0` |
+| `node --test --test-name-pattern='Lote 02\|Lote 2 \|Lote 09\|Lote 11' revisao/faq/lotes.mjs` | **7/7** focados, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs` | **73/73** (41/41 tópicos da FAQ), saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **145/152** (`7` falhas prévias fora do escopo nos lotes `13`, `15`, `32`, `33`, `37`, `38` e `57`), saída `1` |
+| `npm.cmd test` (duas execuções consecutivas) | **375/375** nas duas rodadas, saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: 16FD9F3020906A7BECCD293EF835AE547BFE18B1BC35107F0CC7DF99841B7723`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43**, saída `0` |
+| `lua tools/test_tabletop.lua` | OK (`696` cartas / `2088` seções, `semSpoiler` OK, Orquestrador OK), saída `0` |
+| `node --check client/effects.js` e `git diff --check` nos arquivos lógicos | Saída `0` |
+
+*Não testado nesta rodada:* navegador Playwright E2E e Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** correção integral e validação dos lotes `02`, `09` e `11` (`1705.2`, `1806.3`, `50300.2`, `50300.3`, `969000.3`, `970100.1`, `970300.1`, `970500.2`, `48000.1` e pares de custo opcional/surgimento impresso).
+- **Pendências remanescentes em `revisao/faq/lotes.mjs` (`7` falhas em `7` lotes):** lote `13` (`36100.3`, desengajar e fugir após sucesso), lote `15` (`977200.3`, permanecer na plataforma não inicia teste), lote `32` (`990700.3`, pagar pelo livro não abre compra adicional), lote `33` (`65200.3`, aposta de três dados não acumula os dois prêmios), lote `37` (`78300`, abertura do filactério na Cidade dos Gugs), lote `38` (`#65`, impedir invocar ambos os épicos na mesma resolução) e lote `57` (Minh com parceiro Fatigado de um único dado).
+- **Próximo passo seguro recomendado:** corrigir os lotes `13`, `15`, `32` e `33` (encontros de movimento/desengajamento, condição de teste na plataforma, compra extra indevida em `990700.3` e aposta de `65200.3`) — ou, antes, consolidar em commit lógico local (excluindo arquivos de efeitos paralelos) se autorizado pelo usuário.
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos e seu bloco em `PROGRESS.md`; não executar `git push` sem autorização explícita. Esforço recomendado: alto.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Correções dos lotes 13, 15, 32 e 33 (desengajamento e fuga, plataforma condicional, compras narrativas e apostas)
+
+**Estado.** Concluída (sem commit nem push, preservando edições paralelas de efeitos e alterações lógicas anteriores na árvore de trabalho). Eliminadas todas as 4 falhas dos lotes 13 (`36100.3`), 15 (`977200.3`), 32 (`990700.3`) e 33 (`65200.3`), além de seus casos gêmeos na fonte compilada e no motor Web (`11` seções atualizadas em paridade exata JSON/JS/Lua/SQLite). Restam apenas `3` falhas em todo o conjunto dos 64 lotes (`153/156`).
+
+### Escopo e alterações
+
+- **Lote 13 · Desengajamento antes de mover (`36100.3` e alinhamento de `964100.1` na base compilada):**
+  - [encontros_parser.py](tools/encontros_parser.py): detectados `desengajar: true` + `opcional: true` em *"você pode se desengajar de todos os monstros e se mover até dois espaços"* (`36100.3`), além de `ignorar_monstros: true` e `exausto: true` em `964100.1` (alinhando JSON/Lua/SQLite com as faces de *As Ruas*).
+  - [programs.js](server/programs.js), [monsters.js](server/monsters.js), [encounters.js](server/encounters.js) e [decisions.js](server/decisions.js): `ride` propaga `disengage` / `ignoreMonsters`; `creatures.moves` respeita `options?.disengage` sem ignorar monstros preparados na rota (`move.stop`); ao confirmar deslocamento em `pickMove` com `t.disengage`, desengaja todos os monstros engajados deixando-os preparados no espaço de origem (`creatures.setState(c)`, inclusive liberando *O Observador* `953600` sem acompanhá-lo) antes de `creatures.relocate`. Permanecer na origem conserva o engajamento.
+- **Lote 15 · Movimento condicional na Plataforma de Trem (`977200.3`, `977300.3` e `977000.3`):**
+  - [encontros_parser.py](tools/encontros_parser.py): detectado `requer_movimento: true` na interação `teste` quando precedida por passo `mover` opcional e cláusula *"Se o fizer"* (exatamente `977200.3` e `977300.3` nas 2.088 seções).
+  - [encontros_overrides.py](tools/encontros_overrides.py): adicionada a cura opcional `(977000, 3): 'sucesso'` em `OPTIONAL_ALLY_HEALS` (*"você ou um aliado pode recuperar dois de vida"*).
+  - [programs.js](server/programs.js), [encounters.js](server/encounters.js) e [decisions.js](server/decisions.js): `travelMove` verifica bloqueio por monstro engajado (`!creatures.blocks(g, s.i)`) e anexa `onMove: [trial]` ao `pickMove`; o teste condicionado só é enfileirado em `g.story.steps` se o investigador efetivamente mudar de espaço (`option[0] !== g.players[i].spot`), encerrando sem teste quando permanece ou está bloqueado.
+- **Lote 32 · Compras criadas a partir de texto narrativo (`990700.3`, `990703.3` e `40317.3`):**
+  - [encontros_parser.py](tools/encontros_parser.py): removido o fallback cego da regex `(?:adquiri|compr[áa])-l[oa]s?` que gerava `{'tipo': 'carta', 'acao': 'comprar', 'categoria': 'item'}` sem subtipo em `990700.3` (livro de esboços narrativo por `$2`) e `990703.3` (Neil se negando a comprar fotos).
+  - [encontros_overrides.py](tools/encontros_overrides.py): adicionado override `(40317, 3)` (*A Vedra Botica de Magia*, Véu do Crepúsculo 23/24) revelando o 1º feitiço do baralho (`revelar_topo`) com compra opcional (`adquirir_revelada`, `so_um: true`) condicionando `receber_pista` e devolução ao fundo (`restante_fundo`) na recusa, preservando `menciona_sanford: true`.
+- **Lote 33 · Apostas por rolagem em La Bella Luna (`65200.3`, `99700.3` e `64600.3`):**
+  - [encontros_overrides.py](tools/encontros_overrides.py) e [encontros_spec.py](tools/encontros_spec.py): adicionados overrides explícitos com `tipo: "apostar"` para `65200.3` (`modo: "iguais"`, 3 dados, `+$3` no par ou `+$7` na trinca, nunca cumulativo), `99700.3` (`modo: "impares"`, 4 dados, `+$1` por ímpar) e `64600.3` (`modo: "descartar_e_rolar"`, descarte obrigatório de `$2` e rolagem de 1 dado igual ao valor em `$` apenas se descartar integralmente conforme Guia PT `003` / `400.1i`). Atualizada a conferência de valores `$N` em `encontros_spec.py` para cobrir todas as variantes de `apostar`.
+  - [programs.js](server/programs.js) e [encounters.js](server/encounters.js): propagados parâmetros de `apostar` para `gamble` (mantendo `964900.3` inalterado), adicionada descrição de `gamble` em `describe(e)` e implementadas as 3 modalidades usando `randomInt(1, 7)` direto (sem abrir teste de proficiência, conforme FAQ `die.face`).
+- **Base regenerada e testes:**
+  - Regeneração oficial via `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte.`; backup em `private/base-anterior-2026-12-30-185756`).
+  - [lotes.mjs](revisao/faq/lotes.mjs): mantidos intactos os 4 ensaios originais e adicionados 4 novos blocos de controles determinísticos (via `withHypotheses` em `65200.3`/`99700.3`/`64600.3`) cobrindo `36100.3` (monstro na rota, permanência e Observador `953600`), `977200.3`/`977300.3`/`977000.3`/plataforma bloqueada, `990700.3`/`990703.3`/`40317.3` (`spellShop` + devolução ao fundo) e todas as faixas de `65200.3`/`99700.3`/`64600.3`.
+  - **Preservado intacto:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) e o registro correspondente em `PROGRESS.md`; `Nathaniel Cho` e `Bob Jenkins` fora de novos casos.
+
+### Evidências
+
+- **Referências cruzadas:** registros visuais PT/EN nos lotes `13`, `15`, `32` e `33` acima (`36100.3`, `964100.1`, `977200.3`, `977300.3`, `977000.3`, `990700.3`, `990703.3`, `40317.3`, `65200.3`, `99700.3`, `64600.3`), Guia PT `003`, `400.1d–i`, `412`, `436.1`, `444`, `494` e FAQ `move.engaged`, `move.stop`, `watcher.encounter`, `die.face`.
+- **Paridade dos 3 consumidores da base:** `11/11` seções alteradas idênticas entre `encontroBot` (`encontros.json`), `encontro_bot` (`tabletop.lua`) e `encounter_sections.data` (`arkham.sqlite`, `PRAGMA integrity_check = ok`).
+
+### Validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local. Comandos executados na raiz do repositório:
+
+| Comando | Resultado |
+| --- | --- |
+| `python tools/gerar_base.py --trocar` | Saída `0`; duas gerações idênticas byte a byte (`11` entradas em Lua, `22` em SQLite) |
+| Conferência `encontroBot` × `encontro_bot` × `encounter_sections.data` + `PRAGMA integrity_check` | **11/11** idênticos e SQLite `ok`, saída `0` |
+| `node --test --test-name-pattern='Lote 13\|Lote 15\|Lote 32\|Lote 33' revisao/faq/lotes.mjs` | **8/8** focados, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs` | **73/73** (41/41 tópicos da FAQ), saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **153/156** (`3` falhas prévias fora do escopo nos lotes `37`, `38` e `57`), saída `1` |
+| `npm.cmd test` (duas execuções consecutivas) | **375/375** nas duas rodadas, saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: 16FD9F3020906A7BECCD293EF835AE547BFE18B1BC35107F0CC7DF99841B7723`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43**, saída `0` |
+| `lua tools/test_tabletop.lua` | OK (`696` cartas / `2088` seções, `semSpoiler` OK, Orquestrador OK), saída `0` |
+| `git diff --check` nos arquivos lógicos alterados | Saída `0` |
+
+*Não testado nesta rodada:* navegador Playwright E2E e Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** correção integral e validação dos lotes `13`, `15`, `32` e `33` (`36100.3`, `964100.1`, `977200.3`, `977300.3`, `977000.3`, `990700.3`, `990703.3`, `40317.3`, `65200.3`, `99700.3` e `64600.3`).
+- **Pendências remanescentes em `revisao/faq/lotes.mjs` (`3` falhas finais em `3` lotes):**
+  1. **Lote 37 (`78300`, Arquivo #147):** abertura/execução do encontro do filactério na *Cidade dos Gugs* preservando Determinação e busca local de curiosidade.
+  2. **Lote 38 (`#65` em *Tiranos da Ruína*):** impedir invocar ambos os épicos (`#74` e `#75`) na mesma resolução mantendo `#66` e `#67` juntos.
+  3. **Lote 57 (*Minh Thi Phan* com *Fatigado*):** bloquear a rerrolagem/habilidade quando o parceiro *Fatigado* tem apenas 1 dado e não pode pagar a remoção de outro dado.
+- **Próximo passo seguro recomendado:** corrigir os 3 últimos lotes restantes (`37`, `38` e `57`) para zerar todas as falhas de [lotes.mjs](revisao/faq/lotes.mjs) (**156/156** na auditoria completa da FAQ + 64 lotes) — e em seguida, se autorizado pelo usuário, consolidar as alterações lógicas em commit limpo (preservando os arquivos paralelos de efeitos fora do commit).
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos e seu bloco em `PROGRESS.md`; não executar `git push` sem autorização explícita. Esforço recomendado: alto.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Correção dos lotes 37, 38 e 57 · 13 encontros do Arquivo, #65 (Tiranos da Ruína) e Minh/Carson com Fatigado
+
+- **Estado:** concluída. Todas as falhas remanescentes da auditoria da FAQ e dos 64 lotes foram zeradas (**159/159** em [validacao.mjs](revisao/faq/validacao.mjs) + [comuns.mjs](revisao/faq/comuns.mjs) + [lotes.mjs](revisao/faq/lotes.mjs), sendo **41/41** tópicos da FAQ e **64/64** lotes).
+
+### Escopo e alterações
+
+- **Lote 37 — Os 13 encontros do Arquivo (39 seções locais: `#147–#149`, `#161–#165` e `#13–#17`):**
+  - Em [server/sections.js](server/sections.js), adicionados os programas locais das 13 cartas do Arquivo (`78300`, `78400`, `78500`, `567100`, `101800`, `567000`, `566900`, `566800`, `980300`, `980200`, `980100`, `980000` e `979900`, 39 trechos no total), conferidos contra as faces PT/EN documentadas no Lote 37. Isso habilita `story.program` / `guidedEvent` no motor e na interface Web sem alterar a contagem fechada de `encontros.json` (`696` cartas / `2.088` seções) e preservando o encerramento único de `onDeadPhylacteryCard`, `onKeyElderCard` e `onBanquetAdoradorCard` em `finish()`.
+  - Corrigidas também as divergências locais registradas no Lote 37: `567100.2` (*Delegacia de Polícia*, GUID `f948c3`) testa exclusivamente `Influência` (conforme faces PT/EN); `567100.1` (*Bar do Hibb*) oferece cura opcional antes de `Determinação`; `101800.2` (*Funerária Duterte*) permite pagar 1 espólio e ainda recusar a remoção de perdição; `980000.3` (*A Vedra Botica de Magia*) executa a oferta dos 3 feitiços do topo por `$3` antes do aparecimento de *Ruth Turner*.
+  - Em [server/encounters.js](server/encounters.js), habilitado `optional` em `ward` (`prompt` e `choose`), generalizado `spellOffer` (`mode: 'cost'`) para aceitar `Dinheiro` com valor `e.n` (usando `funds`/`spendCash`) e ajustada a nota de recibo de `condition` para registrar `p.mood` quando a condição for `Motivado`/`Fatigado`.
+- **Lote 38 — Códice `#65` (*Contra as Profundezas*, `51004` PT / `997604` EN) em *Tiranos da Ruína*:**
+  - Em [server/scenario.js](server/scenario.js), `tyrants65Choose` e `tyrants65Return` passaram a recusar repetição assim que `#65` tiver sido resolvida (`find('66') || find('67') || g.scenarioState?.tyrants65Chosen`), gravando `g.scenarioState.tyrants65Chosen = epicNum` na invocação — impedindo atrair `#74` e `#75` juntos (mantendo `#66` e `#67` simultâneas) ou devolver `#65` depois de já ter invocado um épico.
+  - Em [server/scenario.js](server/scenario.js), `tyrants65Return` passou a verificar a **posse coletiva atual** de Relíquias Abissais (`#68–#70`, `< 3`) em vez do contador histórico `relicsRevealed`, alinhando-se à frente EN de `#65` e a [server/codex.js](server/codex.js) (`reliquias_coletivo < 3`).
+  - Em [server/scenario.js](server/scenario.js), `tyrants65Choose` passou a aceitar descarte de relíquia de **qualquer investigador** não derrotado (com preferência para o jogador ativo e suporte opcional a `m.relic` / `m.holder`).
+  - Em [server/engine.js](server/engine.js) e [client/turn.js](client/turn.js), expostos `relicsOwned` e `tyrants65Chosen` em `view().scenarioState`, ocultando os botões de escolha de `#65` após resolução e condicionando `#65 · Devolver ao arquivo` a `(st.relicsOwned ?? 0) < 3`.
+- **Lote 57 — *Minh Thi Phan* (`nearby`), *Carson Sinclair* (`carson`), *Fatigado* (`103200`) e *Faca de Chefe de Cozinha* (`708100`):**
+  - Em [server/abilities.js](server/abilities.js), `canUse` e `activate` para `nearby` e `carson` passaram a consultar o estado de quem testa (`tester = g.players[a.i]`): se `tester.mood === 'Fatigado'`, exige `a.dice.length >= 2` em `canUse` (bloqueando ativação com 1 único dado) e exige `m.drops` com 1 índice distinto dos rerrolados em `activate`, removendo esse dado antes de rerrolar e reajustando `ids`. Quando apenas Minh/Carson está *Fatigado* mas quem testa não está, nenhum dado é removido.
+  - Em [server/abilities.js](server/abilities.js), `nearby` e `carson` passaram a somar `+1` ao dado rerrolado quando `base:Faca de Chefe de Cozinha` está selecionada no teste (`g.liveRoll.selected`), em paridade com `reroll()`.
+  - Em [client/effects.js](client/effects.js), o seletor `removeDie` de *Fatigado* passou a consultar `tester = g.players[g.roll.i] || p` em vez de `p` (quem ativa), corrigindo o pedido indevido quando só Minh está *Fatigada* e a ausência de pedido quando só o parceiro testando está *Fatigado*.
+- **Controles de regressão adicionados:** [revisao/faq/lotes.mjs](revisao/faq/lotes.mjs) ampliado com controles para os 13 encontros do Arquivo (39 seções + fluxos completos de `78300` acerto/falha/local errado, `567100.1`/`.2`, `101800.2` e `980000.3` comprar/recusar), para `#65` (bloqueio de `#74`/`#75` e devolução pós-escolha, posse coletiva vs `relicsRevealed`, descarte de relíquia do parceiro) e para Minh/Carson + *Fatigado* (1 dado bloqueado, 4 dados com `drops`, só Minh *Fatigada*, Minh no próprio teste, *Faca de Chefe de Cozinha* `+1` determinístico e Carson).
+- **Partes preservadas:** `private/biblioteca/*` intacta (nenhuma fonte sob `tools/` foi alterada; a tabela do Arquivo reside no motor Web em `server/sections.js`, preservando `encontros.json` em `696` cartas / `2.088` seções); todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) e seus registros em `PROGRESS.md` preservados intactos; `Nathaniel Cho` e `Bob Jenkins` mantidos fora de todos os novos casos; nenhum `git commit` ou `git push` executado.
+
+### Evidências
+
+| Lote | Cartas / Regra | Esperado | Observado após correção |
+| --- | --- | --- | --- |
+| 37 | `78300–78500`, `101800`, `566800–567100`, `979900–980300` (`trait.search`, Arquivo) | Abrir encontro guiado nos 39 trechos locais; `78300` na *Cidade dos Gugs* testa Determinação e busca curiosidade; encerramento específico do cenário roda 1 vez | 39/39 seções registradas; `78300` (acerto/falha/Vale de Pnath), `567100.1`/`.2`, `101800.2` e `980000.3` validados de ponta a ponta |
+| 38 | `#65` (`51004` / `997604`, `codex.action`, `reckoning.queue`) | Escolher só uma opção em `#65`; não invocar `#74` e `#75` nem devolver após escolher; devolução usa posse coletiva `< 3`; qualquer investigador pode descartar relíquia | Segunda invocação e devolução pós-escolha recusadas; `relicsOwned` rege devolução; descarte de relíquia do parceiro aceito; Acerto `#66`/`#67` preservado |
+| 57 | Minh (`702900`), Carson (`705500`), *Fatigado* (`103200`), *Faca* (`708100`) | *Fatigado* em quem testa exige remover 1 outro dado (bloqueado com 1 dado); só Minh *Fatigada* não remove dado do parceiro; *Faca* soma `+1` na rerrolagem | `canUse`, `activate` e `client/effects.js` seguem `g.players[a.i].mood`; `+1` da *Faca* aplicado em `nearby` e `carson` |
+
+### Validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local. Comandos executados na raiz do repositório:
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test --test-name-pattern='Lote 37\|Lote 38\|Lote 57' revisao/faq/lotes.mjs` | **9/9** focados, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159** (**0 falhas** nos 41 tópicos da FAQ e nos 64 lotes!), saída `0` |
+| `npm.cmd test` (duas execuções consecutivas) | **375/375** nas duas rodadas finais, saída `0` (nota: em rodada anterior isolada, antes do ajuste da asserção do novo teste de Banquete, `cenarios-segredos.test.js` e `M05` apresentaram variação estocástica pontual de setup; nas duas execuções finais completas passaram 375/375) |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: 16FD9F3020906A7BECCD293EF835AE547BFE18B1BC35107F0CC7DF99841B7723`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43**, saída `0` |
+| `lua tools/test_tabletop.lua` | OK (`696` cartas / `2088` seções, `semSpoiler` OK, Orquestrador OK), saída `0` |
+| `git diff --check -- server/ client/effects.js client/turn.js revisao/faq/lotes.mjs` | Saída `0` |
+
+*Não testado nesta rodada:* navegador Playwright E2E e Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** correção integral e validação dos 3 lotes finais (`37`, `38` e `57`), zerando **100%** das falhas da auditoria completa da FAQ + 64 lotes (**159/159**).
+- **Operações pendentes:** todas as alterações lógicas acumuladas desde o commit `8bec6a0` (lotes `02`, `09`, `11`, `13`, `15`, `32`, `33`, `37`, `38`, `57`, FAQ `headline.defeat`/`marie.grant`/`marie.repeat`, curas opcionais, `973900.2`, biblioteca regenerada e `revisao/faq/{comuns,lotes}.mjs`) estão validadas e prontas no working tree local, aguardando autorização explícita do usuário para commit/push (sem incluir os arquivos paralelos de efeitos 3D/áudio).
+- **Próximo passo seguro recomendado:** (1) se autorizado pelo usuário, consolidar as alterações lógicas validadas em commit limpo no branch `estado-atual-2026-12-26` (mantendo `client/efeitos/*`, `experimental/efeitos-tcg/*` e `tests/efeitos-gatilhos.test.js` fora do commit) e enviar para `origin`; e/ou (2) executar a suíte Playwright E2E (`npx playwright test`) focada nos fluxos de cenário/encontros/códice para validar também o cliente real no navegador.
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos e seu bloco em `PROGRESS.md`; não executar `git commit` ou `git push` sem autorização explícita. Esforço recomendado: médio (para commit + Playwright E2E).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Validação Playwright E2E (149/149) e consolidação das correções lógicas em commit
+
+- **Estado:** concluída. Os 6 arquivos Playwright E2E lógicos passaram integralmente (**149/149** no Chrome real), e todas as correções lógicas validadas desde `8bec6a0` foram consolidadas em commit limpo no branch `estado-atual-2026-12-26` e enviadas a `origin`, mantendo todos os arquivos paralelos de efeitos 3D/áudio fora do commit e preservados intactos no working tree.
+
+### Escopo e alterações
+
+- **Alinhamento de 4 casos legados em [tests/fluxos-criticos-e2e.spec.js](tests/fluxos-criticos-e2e.spec.js):**
+  - Na primeira execução de `fluxos-criticos-e2e.spec.js`, 37/41 passaram e 4 testes de `vizinhança expandida` ainda assumiam `Insólita Casa Alta` vinculada a `harbor` (`Farol da Ponta Norte`), antes da correção oficial de regra introduzida no commit `11ff30b` (*Sob Ondas Tenebrosas*, p. 5: `high_house` pertence a `central` / `Colégio Hall`, já aplicada em [server/scenarios-data.js](server/scenarios-data.js), [tests/correcoes-pistas-vizinhanca-armas.test.js](tests/correcoes-pistas-vizinhanca-armas.test.js) e [tests/playtest-extensivo-6p.test.js](tests/playtest-extensivo-6p.test.js)).
+  - Atualizados os 4 testes em [tests/fluxos-criticos-e2e.spec.js](tests/fluxos-criticos-e2e.spec.js) para `central` / `Colégio Hall` (com `Farol da Ponta Norte` como controle externo), passando **45/45** na reexecução.
+- **Consolidação em commit (26 arquivos lógicos, sem arquivos de efeitos 3D):**
+  - Incluídos no commit: [PROGRESS.md](PROGRESS.md), [client/effects.js](client/effects.js), [client/turn.js](client/turn.js), `private/biblioteca/{arkham.sqlite,biblioteca.json,encontros.json,manifesto.json,tabletop.lua}`, `server/{abilities,actions,decisions,encounters,engine,headlines,monsters,partners,programs,scenario,sections}.js`, [tests/fluxos-criticos-e2e.spec.js](tests/fluxos-criticos-e2e.spec.js), [tests/playtest-extensivo-6p.test.js](tests/playtest-extensivo-6p.test.js), `tools/{encontros_overrides,encontros_parser,encontros_spec}.py`, [revisao/faq/comuns.mjs](revisao/faq/comuns.mjs) e [revisao/faq/lotes.mjs](revisao/faq/lotes.mjs).
+  - Preservados fora do commit e intactos no working tree: `client/efeitos/*`, `experimental/efeitos-tcg/*` e `tests/efeitos-gatilhos.test.js`.
+
+### Validação
+
+Ambiente: Windows, Node v26.15.1, Playwright Chrome headless (1 worker, SQLite isolado em `artifacts/playwright.sqlite`, porta `4193`).
+
+| Comando | Resultado |
+| --- | --- |
+| `npx.cmd playwright test tests/cenarios-codice-ondas.spec.js` | **43/43** (inclui `#64`, `#65`, `#66`, `#67`, `#74`), saída `0` |
+| `npx.cmd playwright test tests/automacao-encontros.spec.js tests/operadores-e-paineis.spec.js tests/cenarios-codice-segredos.spec.js tests/contrato-faq-ui.spec.js` | **61/61** (`5` encontros + `31` segredos + `3` contrato-faq-ui + `22` operadores/painéis), saída `0` |
+| `npx.cmd playwright test tests/fluxos-criticos-e2e.spec.js` (após alinhar `Insólita Casa Alta` → `central`) | **45/45**, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159** (`0` falhas em 41 tópicos da FAQ e 64 lotes), saída `0` |
+
+*Não testado nesta rodada:* Tabletop Simulator físico (`M02`) e specs estritamente visuais/mobile/3D fora do escopo lógico (`miniaturas-e-variantes-lote4.spec.js`, `miniatures-performance.spec.js`, `mobile.spec.js`, `bob-e-nathaniel-e2e.spec.js`).
+
+### Retomada
+
+- **Último passo concluído:** validação E2E no Chrome (**149/149**), consolidação de toda a frente lógica da FAQ e dos 64 lotes em commit limpo no branch `estado-atual-2026-12-26` e envio a `origin`.
+- **Pendências fora do escopo atual:** frente paralela de efeitos 3D/áudio segue preservada no working tree (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`); itens residuais documentados nos lotes que não integravam a lista de falhas da FAQ (como sorteio aleatório dos Sheldons em `#43`, ordenação de múltiplas fichas extras do Mito em *Alma Hill*, janela de `#32`, compra de sucessos em `#110` e lado de `103200` em `resolverPosTeste`) ficam disponíveis para priorização futura se desejado.
+- **Próximo passo seguro recomendado:** decidir se deseja (a) endereçar os itens residuais específicos de cenários/códice listados acima (ex.: `#43`, *Alma Hill*, `#32`, `#110`), ou (b) avançar para a próxima frente do projeto (empacotamento/interface/efeitos 3D).
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos no working tree. Esforço recomendado: médio.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

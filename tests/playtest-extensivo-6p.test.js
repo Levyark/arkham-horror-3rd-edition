@@ -36,13 +36,25 @@ function start6(scenario = 'approach_of_azathoth', expanded = true, keepMonsters
   return drainQuestions(g)
 }
 
+function harmRows(g, q) {
+  if (!q.mustAlly) return []
+  let remD = q.damage || 0, remH = q.horror || 0
+  const rows = []
+  for (const r of view(g, q.seat).resources.filter(x => x.type === 'Aliado')) {
+    const d = Math.min(remD, Math.max(0, (r.hp || 0) - (r.damage || 0)))
+    const h = Math.min(remH, Math.max(0, (r.san || 0) - (r.horror || 0)))
+    if (d || h) { rows.push({ id: r.id, damage: d, horror: h }); remD -= d; remH -= h }
+  }
+  return rows
+}
+
 function drainQuestions(g, pickFn = null, max = 80) {
   let guard = 0
   while ((g.question || g.test) && guard++ < max) {
     if (g.question) {
       const q = g.question
       if (q.type === 'harm') {
-        g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, rows: [] })
+        g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, rows: harmRows(g, q) })
       } else if (['lure', 'courage', 'shield', 'holdDarkness'].includes(q.type)) {
         const accept = pickFn ? !!pickFn(q) : false
         g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, accept })
@@ -74,7 +86,7 @@ function resolveStory(g, { passTests = true, branchIdx = 0, maxSteps = 90 } = {}
     if (g.question) {
       const q = g.question
       if (q.type === 'harm') {
-        g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, rows: [] })
+        g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, rows: harmRows(g, q) })
       } else if (['lure', 'courage', 'shield', 'holdDarkness'].includes(q.type)) {
         g = apply(g, q.seat, { a: 'answer', nonce: q.nonce, accept: false })
       } else {

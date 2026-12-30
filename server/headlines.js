@@ -53,16 +53,27 @@ export function headlineResult(e,hits){
  return n?[e.avoid==='damage'?harm(n):harm(0,n)]:[]
 }
 
+// FAQ EN p. 3. Sem investigador não há espaço, inventário, perdas ou teste.
+// Preservar escolhas e consequências que atuam sobre o restante da mesa.
+export function appliesAfterDefeat(e){
+ if(e.op==='extraMyths'||e.op==='newsPick')return true
+ if(e.op!=='news')return false
+ if(e.action==='spawn')return e.place==='unstable'||e.place==='printed'||!!e.dest
+ if(e.action==='doom')return !!e.dest
+ return ['other','hunt','defeat'].includes(e.action)
+}
+
 export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,powers}){
  function start(g,i,c){
   const {tts,name}=cards[c.key],effect=headlines[tts]?[headlines[tts]]:cards[c.key].extra?expansionNews(tts):null
-  if(!effect||g.players[i].defeated)return
+  if(!effect)return
   g.liveRoll=null
-  g.story={id:c.id,i,spot:g.players[i].spot,headline:name,common:true,notes:[],
-   steps:[{op:'read'},...structuredClone(effect)]}
+  const defeated=g.players[i].defeated
+  g.story={id:c.id,i,spot:defeated?null:g.players[i].spot,headline:name,common:true,notes:[],
+   steps:defeated?structuredClone(effect):[{op:'read'},...structuredClone(effect)]}
  }
  function step(g,e){
-  const {i,notes,spot,steps}=g.story,p=g.players[i],mctx=creatures.map(g),nb=mctx.spots[spot][2]
+  const {i,notes,spot,steps}=g.story,p=g.players[i],mctx=creatures.map(g),nb=mctx.spots[spot]?.[2]
   const list=()=>kit.list(g,i)
   const choose=(title,routes)=>{
    if(routes.length)steps.unshift({op:'newsPick',title,routes})
@@ -160,6 +171,7 @@ export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,po
    break
   case 'spawn':
    if(e.place==='unstable')unstable(dest=>news('spawn',{dest}))
+   else if(e.place==='printed')notes.push(g.piles.monstros.length?draw(g,'monstros',i,'Mapa',true):'Baralho de monstros vazio')
    else notes.push(g.piles.monstros.length?draw(g,'monstros',i,'Mapa',true,{spot:e.dest||spot}):'Baralho de monstros vazio')
    break
   case 'disengage':unstable(dest=>news('move',{dest}));break

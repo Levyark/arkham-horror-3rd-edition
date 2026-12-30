@@ -177,3 +177,35 @@ district(['Residencial','Ponte','Arborizada'],{
  964300:[[delay(curiosity)],[either('Devolver a mercadoria · $1 e recuperar 1 de vida e 1 de sanidade',[money(1),self(1,1)],'Receber um item comum',[common])],[heal(1,1)]],
  964400:[[test(lore,[spell])],[money(2)],[fruit]]
 })
+// Encontros do Arquivo (#13–#17 Banquete, #147–#149 O Lamento dos Mortos, #161–#165 A Chave e o Portal).
+// O encerramento específico (adorador, filactério, Antigo e devolução ao Arquivo/topo) segue em finish().
+const fatigued={op:'condition',name:'Fatigado'}
+district(['Cidade dos Gugs','Vale de Pnath','Criptas de Zin'],{
+ 78300:[[test(will,[curiosity])],[{...pay('Horror',[money(2)]),n:2}],[test(eye,[loot],[harm(1)])]],
+ 78400:[[pay('Dano',[loot])],[{...pay('Horror',[money(2)]),n:2}],[test(will,[spell])]],
+ 78500:[[pay('Dano',[loot])],[test(eye,[common])],[test(eye,[loot],[harm(1)])]]
+})
+district(['Bar do Hibb','Delegacia de Polícia','Lanchonete da Velma'],{
+ 567100:[[{...heal(0,2),optional:true},test(will,[],[harm(2)])],[test(talk,[common],[horror])],[cash(heal(2,0))]],
+ 980200:[[cash(self(0,3))],[test(talk,[common])],[cash(self(3,0))]]
+})
+district(['Jardins de Bayfriar','Funerária Duterte','Loja do Crepúsculo Prateado'],{
+ 101800:[[test(eye,[loot])],[spoils({op:'ward',any:true,optional:true})],[test(lore,[spell],[fatigued])]]
+})
+district(['Docas do Rio','Clube do Tique-Taque','Ilha Não Visitada'],{
+ 567000:[[spoils(money(3))],[cash(heal(1,1))],[test(will,[loot],[curse])]]
+})
+district(['Caverna Negra','Armazém','Cemitério'],{
+ 566900:[[test(lore,[curiosity])],[shop(common,true,true)],[test(will,[loot],[harm(2)])]],
+ 980100:[[test(lore,[spell])],[shop(common)],[test(strength,[money(3)])]]
+})
+district(['Morro do Carrasco','Hospital de Sta. Maria','A Vedra Botica de Magia'],{
+ 566800:[[test(will,[curiosity])],[cash(heal(2,0))],[test(eye,[spell],[horror])]],
+ 980000:[[test(will,[common])],[cash(self(3,0))],[{op:'spellOffer',count:3,mode:'cost',cost:'Dinheiro',n:3}]]
+})
+district(['Manicômio de Arkham','Praça da Independência','La Bella Luna'],{
+ 980300:[[cash(self(0,3))],[shop(curiosity,true)],[test(eye,[money(3)])]]
+})
+district(['Sociedade Histórica','Pensão da Ma','Igreja Sul'],{
+ 979900:[[test(talk,[curiosity])],[cash(self(3,0))],[cash(self(0,3))]]
+})

@@ -287,12 +287,13 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   const modifier='<label>Modificador <input id="bonus" type="number" value="0" min="-30" max="30"></label>'
   if(b){
    const melody=b.name==='Defender'&&g.wardEngaged
+   const component=b.repeat?g.resources.find(r=>r.when==='action'&&r.name===b.name&&r.available):null
    const skill={Atacar:'Força',Analisar:'Observação',Defender:'Conhecimento',Evadir:'Observação'}[b.name]
    return ['Ação extra · '+esc(b.source),`
     <div class="actionInfo"><span>${esc(p.spot)}${skill?' · '+badge(skill)+skill+' '+g.skills[skill]:''}</span>${skill?modifier:''}</div>
     <p>Você pode ${esc(b.name.toLowerCase())} sem gastar uma das ações do seu turno.</p>
     ${melody?'<p class="rumor"><b>Melodia Cativante</b> permite defender em combate. Cada sucesso pode esgotar um monstro no seu espaço em vez de remover uma perdição.</p>':''}
-    <div class="bonusChoice">${actions}${btn('passBonus','Passar')}</div>`]
+    <div class="bonusChoice">${component?fx.entry(g,i,component):actions}${btn('passBonus','Passar')}</div>`]
   }
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
@@ -483,9 +484,9 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    if(has(62)?.side==='back'&&(g.track.Perdição>=8||!g.auto))s.push(action('tyrants62Spawn73','#62 · Invocar #73 (Dagon e Hidra)'))
    if(has(63)?.side==='front'&&(g.track.Pistas>=2||!g.auto))s.push(action('tyrants63Flip','#63 · Criar baralho (#68–#71)'))
    if(has(64)?.side==='front'&&(g.tokens||[]).some(t=>t.tyrantsRoute&&t.faceUp&&districtOf(t.spot)===districtOf(p.spot)))s.push(action('tyrants64Investigate','#64 · Investigar rota'))
-   if(has(65)?.side==='front'){
+   if(has(65)?.side==='front'&&!has(66)&&!has(67)&&!st.tyrants65Chosen){
     s.push(btn('chapter','#65 · Atrair Pai Dagon','tyrants65Choose:74'),btn('chapter','#65 · Atrair Mãe Hidra','tyrants65Choose:75'))
-    if((st.relicsRevealed||0)<3)s.push(action('tyrants65Return','#65 · Devolver ao arquivo'))
+    if((st.relicsOwned??0)<3)s.push(action('tyrants65Return','#65 · Devolver ao arquivo'))
    }
    if(g.track.Pistas>=1&&enemies(g).some(c=>[51013,51014].includes(c.monster?.tts)||(c.monster?.epic&&['74','75'].includes(c.name))||/Dagon|Hidra/.test(c.name)))s.push(action('tyrantsDamageEpic','#66/#67 · Gastar 1 pista (+1 dano)'))
    return `<div class="objective"><h3>${objective(g)}</h3>${terrorSummary()}<p>Relíquias reveladas · ${st.relicsRevealed||0}/3 · Baralho de investigações · ${st.investigationCount||0}</p>${g.status==='game'&&s.length?'<div class="row">'+s.join('')+'</div>':''}</div>`

@@ -54,12 +54,20 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    state.damage=r.damage+actualD;state.horror=r.horror+actualH
    if(actualH&&r.name==='Gato Preto'&&t.spell)blackCat++
    if(actualD&&r.name==='Cão de Rua')dogHit=true
-   applied.push({r,state,actualH,actualD})
+   applied.push({r,state,actualH,actualD,d,h})
   }
   const attacker=t.attack&&creatures.monsters(g).find(x=>x.id===t.id)
   if(attacker&&creatures.info(g,attacker).rewards?.includes('alocar_dano_itens')){
    const left=items.filter(r=>r.type==='Item'&&r.hp>0).some(r=>r.hp>(kit.state(g,i,r)?.damage||0))
    check(!left||!damage&&!applied.some(x=>x.actualD&&x.r.type!=='Item'),'Fungo Ávido · atribua o dano a itens enquanto houver capacidade.')
+  }
+  if(t.mustAlly){
+   const usedMap=new Map(applied.map(x=>[x.r.id,x]))
+   const allies=items.filter(r=>r.type==='Aliado')
+   const freeD=allies.some(r=>r.hp>(usedMap.get(r.id)?.state.damage??r.damage))
+   const freeH=allies.some(r=>r.san>(usedMap.get(r.id)?.state.horror??r.horror))
+   check(!freeD||!damage&&!applied.some(x=>x.d&&x.r.type!=='Aliado'),'Aloque o dano a um aliado enquanto houver capacidade.')
+   check(!freeH||!horror&&!applied.some(x=>x.h&&x.r.type!=='Aliado'),'Aloque o horror a um aliado enquanto houver capacidade.')
   }
   p.stats.Vida=Math.max(0,p.stats.Vida-damage)
   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-horror)
@@ -362,7 +370,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     const possible=items.some(r=>r.hp>r.damage&&t.damage||r.san>r.horror&&t.horror||
       prevent(r)&&(r.name==='Amuleto da Mamãe'||t.attack&&r.name==='Patavinas'))
     if(!t.direct&&possible){
-     ask(g,t,{type:'harm',seat:t.i,title:t.source,damage:t.damage,horror:t.horror,attack:!!t.attack})
+     ask(g,t,{type:'harm',seat:t.i,title:t.source,damage:t.damage,horror:t.horror,attack:!!t.attack,...(t.mustAlly?{mustAlly:true}:{})})
      break
     }
     allocate(g,t,{})
@@ -892,6 +900,64 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     roll(g,t.i,'Determinação',t.clues||0,g.test.name)
     break
    }
+   if(t.type==='allyTargetHarm'){
+    if(g.players[t.i]?.defeated||!(t.damage||t.horror))continue
+    const seats=t.scope==='space'
+     ?Array.from({length:g.players.length},(_,k)=>(t.i+k)%g.players.length).filter(j=>!g.players[j].defeated&&g.players[j].spot===t.spot)
+     :[t.i]
+    const candidates=[]
+    for(const seat of seats){
+     for(const r of kit.list(g,seat)){
+      if(r.type==='Aliado'&&((t.damage>0&&r.hp>0)||(t.horror>0&&r.san>0))){
+       candidates.push({seat,r,key:seat+':'+r.id})
+      }
+     }
+    }
+    if(!candidates.length)continue
+    const amuletOf=seat=>kit.list(g,seat).find(x=>!x.spent&&x.name==='Amuleto da Mamãe')
+    const opts=[]
+    for(const {seat,r,key} of candidates){
+     const nd=(r.damage||0)+(r.hp>0?t.damage:0),nh=(r.horror||0)+(r.san>0?t.horror:0)
+     const dead=r.name!=='Até o Fim dos Tempos'&&(r.hp&&nd>=r.hp||r.san&&nh>=r.san)
+     const ownerTag=t.scope==='space'&&seat!==t.i?g.players[seat].name+' · ':''
+     opts.push([key,ownerTag+r.name+(dead?' (derrotado)':'')])
+     if(seat===t.i&&amuletOf(seat)){
+      if(t.damage>0&&r.hp>0)opts.push(['amuletD:'+key,'Amuleto da Mamãe · evitar 1 dano em '+r.name])
+      if(t.horror>0&&r.san>0)opts.push(['amuletH:'+key,'Amuleto da Mamãe · evitar 1 horror em '+r.name])
+     }
+    }
+    let choice=t.answer
+    if(choice==null){
+     if(opts.length>1){
+      ask(g,t,{type:'pick',seat:t.i,personal:true,title:t.source+' · escolha o aliado ('+t.damage+' dano / '+t.horror+' horror)',options:opts})
+      break
+     }
+     choice=opts[0][0]
+    }
+    let saveKind=null,targetKey=choice
+    if(choice.startsWith('amuletD:')){saveKind='d';targetKey=choice.slice(8)}
+    else if(choice.startsWith('amuletH:')){saveKind='h';targetKey=choice.slice(8)}
+    const chosen=candidates.find(x=>x.key===targetKey)
+    check(chosen,'Aliado indisponível.')
+    if(saveKind){
+     const am=amuletOf(chosen.seat)
+     if(am){const ast=kit.state(g,chosen.seat,am);ast.roundUsed=g.round;ast.usedPhase=stamp(g,'phase')}
+    }
+    const d=chosen.r.hp>0?Math.max(0,t.damage-(saveKind==='d'?1:0)):0
+    const h=chosen.r.san>0?Math.max(0,t.horror-(saveKind==='h'?1:0)):0
+    const st=kit.state(g,chosen.seat,chosen.r)
+    st.damage=(chosen.r.damage||0)+d;st.horror=(chosen.r.horror||0)+h
+    if(h&&chosen.r.tts===91700){
+     const token=g.tokens.find(x=>x.type==='Perdição'&&x.spot===g.players[chosen.seat].spot)
+     if(token)remove(g,token)
+    }
+    if(chosen.r.name!=='Até o Fim dos Tempos'&&(chosen.r.hp&&st.damage>=chosen.r.hp||chosen.r.san&&st.horror>=chosen.r.san)){
+     kit.discard(g,chosen.seat,chosen.r)
+     onVictimDefeated(g,cards)
+    }
+    if(h&&chosen.r.tts===42200)creatures.queue(g,{type:'effects',i:chosen.seat,batch:[{title:chosen.r.name,result:'over',optional:true,frequency:'always'}]})
+    continue
+   }
    if(t.type==='allyHarm'){
     if(g.players[t.i]?.defeated||!(t.damage||t.horror))continue
     const allies=kit.list(g,t.i).filter(r=>r.type==='Aliado')
@@ -1091,7 +1157,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     }
     return q.title+' · '+option[1]
    }
-   if(['response','monsterEvent','dropFocus','veilScar','shots41Harm','shotsGangOffer','shots45Reckon','shots49Harm','shotsFocus','shots46Discard','allyHarm','silenceDevice','tsathogguaAfterAttack','bound122Reckon','bound129Reckon','bound130Reckon','bound130Steward','bound123Post','bound123Discard','bound124Spirit','bound126Move','dead136Reckon','dead142Toll','dead143Seal','keySheetReckon','keyWhisperCost','key160Lose','key150Penalty','key156Penalty','terrorClearDoom','terror61Discard','tyrants66Reckon','tyrants67Reckon','tyrants73Reckon','tyrants69Reckon','paleSheetReckon','pale87Test','pale88Reckon','rlyehSheetReckon','rlyeh114Ward','rlyehFinalStand'].includes(t.type)){t.answer=m.value;return t.type==='veilScar'?'Cicatriz · '+m.value:'Reação · decisão privada'}
+   if(['response','monsterEvent','dropFocus','veilScar','shots41Harm','shotsGangOffer','shots45Reckon','shots49Harm','shotsFocus','shots46Discard','allyHarm','allyTargetHarm','silenceDevice','tsathogguaAfterAttack','bound122Reckon','bound129Reckon','bound130Reckon','bound130Steward','bound123Post','bound123Discard','bound124Spirit','bound126Move','dead136Reckon','dead142Toll','dead143Seal','keySheetReckon','keyWhisperCost','key160Lose','key150Penalty','key156Penalty','terrorClearDoom','terror61Discard','tyrants66Reckon','tyrants67Reckon','tyrants73Reckon','tyrants69Reckon','paleSheetReckon','pale87Test','pale88Reckon','rlyehSheetReckon','rlyeh114Ward','rlyehFinalStand'].includes(t.type)){t.answer=m.value;return t.type==='veilScar'?'Cicatriz · '+m.value:'Reação · decisão privada'}
    if(t.type==='scry'){t.answer=m.value;return 'Clarividência · escolha privada'}
    if([...social,'prudence','aquinnah','counterpunch','statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){
@@ -1114,7 +1180,11 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     else g.steps.unshift({type:'harm',i,damage:0,horror:1,source:'Olhar de Innsmouth'})
    }else if(q.personal){
     g.steps.shift()
-    if(option[0]!==g.players[i].spot)creatures.relocate(g,i,option[0])
+    if(option[0]!==g.players[i].spot){
+     if(t.disengage)for(const c of creatures.engaged(g,i))creatures.setState(c)
+     creatures.relocate(g,i,option[0])
+     if(t.onMove?.length&&g.story?.i===i)g.story.steps.unshift(...t.onMove)
+    }
    }
    else t.answer=m.value
    if(t.type==='molly')return 'Molly Maxwell · '+(t.revealed?'recebeu um feitiço':m.value?'revelou dois feitiços':'passou')

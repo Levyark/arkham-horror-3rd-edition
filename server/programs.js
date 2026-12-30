@@ -55,9 +55,25 @@ function stepCostName(st){
  return costKinds[st.tipo]||'Aceitar'
 }
 
+function harmExtra(x){
+ const extra={direct:!!x.direto}
+ if(x.alocar_aliado)extra.mustAlly=true
+ if(x.alvo==='aliado')extra.allyOnly='own'
+ if(x.alvo==='aliado_espaco')extra.allyOnly='space'
+ return extra
+}
+
 function convert(x,secText='',tts=0){
  const n=x.quantidade||1
  switch(x.tipo){
+ case 'custo_opcional':{
+  const first=x.custos?.[0]
+  const hasRealCost=isCostStep(first)
+  const cost=hasRealCost?stepCostName(first):'Aceitar'
+  const then=steps(x.passos,secText,tts)
+  const payN=hasRealCost?(first.quantidade||1):1
+  return pay(cost,then,[],payN>1?{n:payN}:{})
+ }
  case 'dinheiro':return x.acao==='receber'?money(x.por_sucesso?'hits':n):op('lose',{n})
  case 'espolio':return x.acao==='gastar'||x.acao==='descartar'?repeat(n,op('spendLoot')):repeat(n,loot)
  case 'condicao':case 'receber_condicao':{
@@ -73,9 +89,12 @@ function convert(x,secText='',tts=0){
     ...(x.alvo==='espaco'?{space:true}:{})
    })
   }
-  return heal(x.vida,x.sanidade,x.alvo==='voce'||x.alvo==='proprio'?{self:true}:{})
+  const flags={}
+  if(x.alvo==='voce'||x.alvo==='proprio')flags.self=true
+  if(x.opcional)flags.optional=true
+  return heal(x.vida,x.sanidade,flags)
  }
- case 'dano':case 'horror':case 'sofrer_horror':return harm(x.tipo==='dano'?n:0,x.tipo==='dano'?0:n,{direct:!!x.direto})
+ case 'dano':case 'horror':case 'sofrer_horror':return harm(x.tipo==='dano'?n:0,x.tipo==='dano'?0:n,harmExtra(x))
  case 'atrasado':case 'ficar_atrasado':return late
  case 'terror':return op('discardTerror',{n,nb:x.alvo!=='qualquer'})
  case 'perdicao':{
@@ -101,16 +120,25 @@ function convert(x,secText='',tts=0){
  }
  case 'monstro':
   if(x.acao==='exaurir')return op('exhaustAny')
-  return (x.filtro||x.subtipo)==='nao_humano'?repeat(n,op('spawnNonHuman')):news('spawn')
+  if(x.exausto&&x.espaco==='atual')return op('exhaustedSpawn')
+  if((x.filtro||x.subtipo)==='nao_humano')return repeat(n,op('spawnNonHuman',x.espaco==='atual'?{here:true}:{}))
+  return repeat(n,op('news',{action:'spawn',place:x.espaco==='atual'?'here':'printed'}))
  case 'mover':
   if(x.destino==='espaco_instavel')return news('disengage')
   if(x.destino==='qualquer_espaco')return op('moveAny')
   if(x.alvo==='qualquer_investigador')return op('moveAnyPlayer')
   if(x.destino==='espaco_ou_mesmo_tipo'||x.destino==='espaco_ou_rota')return op('travelMove',{title:'Mover 1 espaço ou para outra rota do mesmo tipo'})
-  return ride(n)
+  return ride(n,{...(x.desengajar?{disengage:true}:{}),...(x.ignorar_monstros?{ignoreMonsters:true}:{})})
  case 'desengajar_todos':return [] // Incluído no movimento para o espaço instável.
  case 'trocar':return op('remoteTrade')
- case 'apostar':return op('gamble')
+ case 'apostar':return op('gamble',{
+  ...(x.modo?{mode:x.modo}:{}),
+  ...(x.dados?{dice:x.dados}:{}),
+  ...(x.custo?{cost:x.custo}:{}),
+  ...(x.ganho_par?{pair:x.ganho_par}:{}),
+  ...(x.ganho_trinca?{triple:x.ganho_trinca}:{}),
+  ...(x.ganho_por_impar?{perOdd:x.ganho_por_impar}:{}),
+ })
  case 'aposentar':return op('retire')
  case 'carta':case 'receber_carta':{
   const kind=x.categoria||x.tipo_carta
@@ -157,12 +185,18 @@ function steps(xs,secText='',tts=0){
    idx++
    continue
   }
-  // Dano + horror simultâneos na mesma cláusula (ex.: 973100 p2).
+  // Dano + horror simultâneos na mesma cláusula (ex.: 973100 p2, 970300 p1, 48000 p1).
   if((x.tipo==='dano'&&(next?.tipo==='horror'||next?.tipo==='sofrer_horror')||
-   (x.tipo==='horror'||x.tipo==='sofrer_horror')&&next?.tipo==='dano')&&!!x.direto===!!next.direto){
+   (x.tipo==='horror'||x.tipo==='sofrer_horror')&&next?.tipo==='dano')&&
+   !!x.direto===!!next.direto&&!!x.alocar_aliado===!!next.alocar_aliado&&x.alvo===next.alvo){
    const d=x.tipo==='dano'?(x.quantidade||1):(next.quantidade||1)
    const h=x.tipo==='dano'?(next.quantidade||1):(x.quantidade||1)
-   out.push(harm(d,h,x.direto?{direct:true}:{}))
+   const extra={}
+   if(x.direto)extra.direct=true
+   if(x.alocar_aliado)extra.mustAlly=true
+   if(x.alvo==='aliado')extra.allyOnly='own'
+   if(x.alvo==='aliado_espaco')extra.allyOnly='space'
+   out.push(harm(d,h,extra))
    idx++
    continue
   }
@@ -214,10 +248,15 @@ export function compileSection(tts,s,allSections=[]){
   return [...list,{op:'newsPick',title:'Escolha uma opção',routes},...after]
  }
  if(t.tipo==='teste'){
-  return [...list,test(t.habilidade,
+  const trial=test(t.habilidade,
    steps(d.sucesso,secText,tts),
    steps(d.falha,secText,tts),
-   t.modificador||0),...after]
+   t.modificador||0)
+  if(t.requer_movimento&&list.length&&list.at(-1).op==='travelMove'){
+   const mv=list.pop()
+   return [...list,{...mv,onMove:[trial]},...after]
+  }
+  return [...list,trial,...after]
  }
  const payItems=d.se_pagar||[]
  const [first,...rest]=payItems

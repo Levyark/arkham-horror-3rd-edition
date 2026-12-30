@@ -1,7 +1,7 @@
 import {mark,ready} from './effects.js'
 
 // A transferência move fichas existentes. Não cria um novo evento de dano.
-export function partners({kit,people,creatures,check,spend,restrictions}){
+export function partners({kit,people,creatures,check,spend,restrictions,powers}){
  const allies=(g,i)=>kit.list(g,i,false).filter(r=>r.type==='Aliado')
  function exchange(g,i,m){
   check(g.players[i].hero==='calvin-wright'&&Number.isInteger(m.player)&&g.players[m.player]&&!g.players[m.player].defeated)
@@ -30,20 +30,33 @@ export function partners({kit,people,creatures,check,spend,restrictions}){
   }
   if(r&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san))kit.discard(g,t.target,r)
  }
- function offer(g,i,action){
-  if(!g.auto||g.phase!==0||!['Mover','Concentrar','Coletar recursos','Analisar','Defender','Atacar','Evadir'].includes(action))return
+ const basic=['Mover','Concentrar','Coletar recursos','Analisar','Defender','Atacar','Evadir','Trocar']
+ function offer(g,i,action,repeat=false){
+  if(!g.auto||g.phase!==0||!repeat&&!basic.includes(action))return
   const p=g.players[i]
-  if(p.hero==='marie-lambeau'&&ready(g,i,'Veludo Esfumaçado'))creatures.queue(g,{type:'copy',i,action})
+  if(p.hero==='marie-lambeau'&&ready(g,i,'Veludo Esfumaçado'))creatures.queue(g,{type:'copy',i,action,repeat})
+  if(!basic.includes(action)||action==='Trocar')return
   g.players.forEach((q,j)=>{
    if(!q.defeated&&j!==i&&canCopy(g,j,action)&&
     (q.assets.includes('Como Desejar')&&q.focus.length&&ready(g,j,'Como Desejar')||q.assets.includes('O Que Puder Ser Feito')&&!q.stats.Atraso))
     creatures.queue(g,{type:'follow',i:j,action})
   })
  }
- function canCopy(g,i,name){
+ function canCopy(g,i,name,repeat=false){
   // A ação é adicional. Todas as demais restrições e exceções são do destinatário.
-  if(g.players[i].defeated||restrictions(g,i,name,{additional:true}).length)return false
+  if(g.players[i].defeated||restrictions(g,i,name,{additional:true,repeat}).length)return false
   return name!=='Mover'||creatures.moves(g,i).length>0
+ }
+ // FAQ p. 5 · o destinatário de Sangue de Bruxa escolhe entre as próprias ações.
+ function repeats(g,i){
+  const p=g.players[i]
+  if(!p.activeThisRound||p.defeated)return []
+  return [...new Set(p.used)].filter(name=>{
+   if(!canCopy(g,i,name,true))return false
+   if(basic.includes(name))return true
+   const preview={...g,bonusAction:{seat:i,name,repeat:true}}
+   return kit.list(g,i).some(r=>r.when==='action'&&r.op!=='repeat'&&powers.actionName(r)===name&&powers.canUse(preview,i,r))
+  })
  }
  function step(g,t,ask){
   const {i,action,answer}=t,p=g.players[i]
@@ -58,8 +71,31 @@ export function partners({kit,people,creatures,check,spend,restrictions}){
    const ally=options.find(r=>r.id===answer);check(ally);transfer(g,t,ally);return
   }
   if(t.type==='copy'){
-   if(answer===undefined)return prompt(i,'Veludo Esfumaçado · '+action,g.players.flatMap((q,j)=>j!==i&&canCopy(g,j,action)?[[String(j),q.name]]:[]))
-   mark(g,i,'Veludo Esfumaçado');g.bonusAction={seat:+answer,name:action,source:'Veludo Esfumaçado'};return
+   const source='Veludo Esfumaçado'
+   if(t.recipient!=null){
+    const names=repeats(g,t.recipient)
+    if(answer===undefined)return prompt(t.recipient,'Sangue de Bruxa · repetir uma ação',names.map(n=>[n,n]))
+    check(names.includes(answer),'Escolha uma ação sua desta rodada.')
+    g.bonusAction={seat:t.recipient,name:answer,source,repeat:true}
+    return
+   }
+   const eligible=j=>j!==i&&(t.repeat?repeats(g,j).length>0:canCopy(g,j,action))
+   if(answer===undefined)return prompt(i,source+' · '+(t.repeat?'Sangue de Bruxa':action),g.players.flatMap((q,j)=>eligible(j)?[[String(j),q.name]]:[]))
+   const seat=Number(answer),q=g.players[seat]
+   check(q&&eligible(seat),'Destinatário indisponível.')
+   mark(g,i,source)
+   // A preparação já descontou do limite o atraso trazido da rodada anterior.
+   const reserved=q.wasDelayed&&!q.activeThisRound
+   if(reserved||q.stats.Atraso){
+    if(reserved){q.limit++;q.wasDelayed=false}
+    q.stats.Atraso=0
+    g.log.push({i:seat,text:source+' · levantou e pulou a ação adicional'})
+    return
+   }
+   const names=t.repeat?repeats(g,seat):[action]
+   if(names.length>1)return step(g,{type:'copy',i,recipient:seat},ask)
+   g.bonusAction={seat,name:names[0],source,repeat:!!t.repeat}
+   return
   }
   if(t.type==='follow'){
    if(!canCopy(g,i,action))return

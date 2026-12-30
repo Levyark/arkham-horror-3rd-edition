@@ -530,7 +530,7 @@ test.describe('Continuação crítica',()=>{
   }
  }
 
- test('vizinhança expandida · Casa Alta cria anomalia no Porto e a limpa ao zerar',async({page:p})=>{
+ test('vizinhança expandida · Casa Alta cria anomalia em Kingsport Central e a limpa ao zerar',async({page:p})=>{
   const spot='Insólita Casa Alta'
   const [s]=seed('the_pale_lantern',actorPair,g=>{g.tokens=[];g.players[0].spot=spot})
   await open(p,s)
@@ -538,7 +538,7 @@ test.describe('Continuação crítica',()=>{
    await addDoom(p,spot)
    await expect.poll(()=>saved(s).tokens.filter(t=>t.type==='Perdição'&&t.spot===spot).length).toBe(i)
   }
-  expect(saved(s).tokens.filter(t=>t.type==='Anomalia').map(t=>t.spot)).toEqual(['harbor'])
+  expect(saved(s).tokens.filter(t=>t.type==='Anomalia').map(t=>t.spot)).toEqual(['central'])
   for(const token of saved(s).tokens.filter(t=>t.type==='Perdição')){
    if(!await button(p,'piece',token.id).isVisible())await click(p,'open','tokens')
    await click(p,'piece',token.id);await click(p,'remove',token.id)
@@ -580,14 +580,14 @@ test.describe('Continuação crítica',()=>{
   expect(places).toContain('Ponta do Falcão')
  })
 
- test('vizinhança expandida · encontro extra da Casa Alta usa anomalia e limpa perdição no Porto',async({page:p})=>{
-  const spot='Insólita Casa Alta',harbor='Farol da Ponta Norte'
+ test('vizinhança expandida · encontro extra da Casa Alta usa anomalia e limpa perdição em Kingsport Central',async({page:p})=>{
+  const spot='Insólita Casa Alta',central='Colégio Hall',outside='Farol da Ponta Norte'
   const [s]=seed('the_pale_lantern',actorPair,g=>{
    g.players[0].spot=spot
    g.players[0].assets.push('Persiga o Furo')
    g.players[0].focus=['Determinação']
-   g.tokens=[{id:'parent-anomaly',type:'Anomalia',spot:'harbor',angle:0}]
-   doomAt(g,harbor,'parent-doom');doomAt(g,'Colégio Hall','outside-doom')
+   g.tokens=[{id:'parent-anomaly',type:'Anomalia',spot:'central',angle:0}]
+   doomAt(g,central,'parent-doom');doomAt(g,outside,'outside-doom')
    const key=g.piles.anomalias.find(k=>k.endsWith('971200'))
    expect(key).toBeTruthy()
    g.piles.anomalias=[key,...g.piles.anomalias.filter(k=>k!==key)]
@@ -599,18 +599,18 @@ test.describe('Continuação crítica',()=>{
   const encounter=saved(s).table.find(c=>c.id===saved(s).story.id)
   expect(encounter).toMatchObject({extraEncounter:true,encounterDoom:0})
   expect(encounter.key).toContain('971200')
-  const chooseWard=modal(p).locator('[data-cmd="storyChoice"][data-v="'+harbor+'"]')
+  const chooseWard=modal(p).locator('[data-cmd="storyChoice"][data-v="'+central+'"]')
   const allocation=modal(p).locator('[data-cmd="allocate"][data-v=""]')
   await expect(chooseWard.or(allocation)).toBeVisible()
   if(await allocation.isVisible())await allocation.click()
   await expect(chooseWard).toBeVisible()
-  await expect(modal(p).locator('[data-cmd="storyChoice"][data-v="Colégio Hall"]')).toHaveCount(0)
+  await expect(modal(p).locator('[data-cmd="storyChoice"][data-v="'+outside+'"]')).toHaveCount(0)
   await chooseWard.click()
   await expect.poll(()=>saved(s).story??null).toBeNull()
   expect(saved(s).tokens.map(t=>t.id)).toEqual(['outside-doom'])
  })
 
- for(const inDistrict of [true,false])test('vizinhança expandida · condicional de monstro '+(inDistrict?'no Porto':'fora do Porto'),async({page:p})=>{
+ for(const inDistrict of [true,false])test('vizinhança expandida · condicional de monstro '+(inDistrict?'em Kingsport Central':'fora de Kingsport Central'),async({page:p})=>{
   const spot='Insólita Casa Alta'
   const [s]=seed('the_pale_lantern',actorPair,g=>{
    g.phase=2;g.players[0].spot=spot;g.players[0].encounter=true;g.track.Pistas=0
@@ -618,7 +618,7 @@ test.describe('Continuação crítica',()=>{
    const card=place(g,g.piles.high_house[0],'operator-card',{zone:'Mão',owner:0})
    card.encounter=spot
    g.table=g.table.filter(c=>c.zone!=='Mapa')
-   place(g,g.piles.monstros[0],'operator-monster',{zone:'Mapa',spot:inDistrict?'Farol da Ponta Norte':'Colégio Hall'})
+   place(g,g.piles.monstros[0],'operator-monster',{zone:'Mapa',spot:inDistrict?'Colégio Hall':'Farol da Ponta Norte'})
    g.story={id:card.id,i:0,spot,common:true,notes:[],got:false,passedTest:false,steps:[
     {op:'newsPick',title:'Conferir vizinhança',routes:[['check','Conferir monstro',[{op:'if',when:'se_monstros_vizinhanca',then:[{op:'boardClue'}]}]]]},
    ]}

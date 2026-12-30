@@ -2701,17 +2701,30 @@ export function chapter(g, m, ctx) {
     }
     case 'tyrants65Choose': {
       check(sid === 'tyrants_of_ruin' && find('65')?.side === 'front', 'Carta 65 indisponível.')
+      check(!find('66') && !find('67') && !g.scenarioState?.tyrants65Chosen, 'Carta 65 já foi resolvida.')
       const epicNum = m.epic === 75 ? 75 : 74
-      const rel = g.table.find(c => c.owner === m.player && ['68', '69', '70'].includes(cards[c.key].name))
-      check(rel, 'Você precisa descartar uma Relíquia Abissal (#68–#70).')
+      const isRelic = c => c.owner != null && !g.players[c.owner]?.defeated && ['68', '69', '70'].includes(cards[c.key]?.name)
+      let rel = null
+      if (m.relic != null) {
+        const want = String(m.relic)
+        rel = g.table.find(c => isRelic(c) && (c.id === want || cards[c.key]?.name === want) && (m.holder == null || c.owner === m.holder))
+        check(rel, 'Relíquia Abissal escolhida indisponível.')
+      } else {
+        rel = g.table.find(c => isRelic(c) && c.owner === m.player) || g.table.find(isRelic)
+      }
+      check(rel, 'É necessário que algum investigador descarte uma Relíquia Abissal (#68–#70).')
       g.table.splice(g.table.indexOf(rel), 1); g.piles.arquivo.push(rel.key)
       spawnEpic(g, epicNum, 'Recife do Diabo', { put, take, cards, creatures })
       add(epicNum === 74 ? '66' : '67')
+      g.scenarioState ??= {}
+      g.scenarioState.tyrants65Chosen = epicNum
       return 'Carta 65 · descartou #' + cards[rel.key].name + ' · invocou #' + epicNum + ' no Recife do Diabo'
     }
     case 'tyrants65Return': {
       check(sid === 'tyrants_of_ruin' && find('65')?.side === 'front', 'Carta 65 indisponível.')
-      check((g.scenarioState.relicsRevealed || 0) < 3, 'Já há 3 relíquias reveladas.')
+      check(!find('66') && !find('67') && !g.scenarioState?.tyrants65Chosen, 'Carta 65 já foi resolvida.')
+      const ownedRelics = g.table.filter(c => c.owner != null && !g.players[c.owner]?.defeated && ['68', '69', '70'].includes(cards[c.key]?.name)).length
+      check(ownedRelics < 3, 'Os investigadores possuem 3 relíquias abissais.')
       back('65'); return 'Carta 65 devolvida ao arquivo.'
     }
     case 'tyrantsDamageEpic': {

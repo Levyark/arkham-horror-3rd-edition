@@ -6,6 +6,26 @@ não é teste, `por_sucesso`, `escolha_interna`, `apostar` e alternativas
 teste-vs-custo com recompensa compartilhada).
 """
 
+# Lotes 06–07, 18–27 e 30–31. Só a cura do ramo indicado é facultativa.
+# Em 31000.3 e 975200.2 o segundo benefício depende de outro pagamento.
+OPTIONAL_ALLY_HEALS = {
+    (61400, 3): 'passos_iniciais',
+    (73700, 2): 'sempre_depois',
+    (52800, 2): 'se_pagar',
+    (990815, 2): 'sucesso',
+    (53800, 1): 'passos_iniciais',
+    (55600, 1): 'se_pagar',
+    (57000, 1): 'se_pagar',
+    (67500, 2): 'passos_iniciais',
+    (69600, 1): 'passos_iniciais',
+    (72100, 1): 'passos_iniciais',
+    (31000, 3): 'passos_iniciais',
+    (60300, 1): 'passos_iniciais',
+    (973900, 2): 'sucesso',
+    (975200, 2): 'passos_iniciais',
+    (977000, 3): 'sucesso',
+}
+
 # Mapeia títulos ALL-CAPS / variantes impressas (maiúsculas) para o título
 # exato em `cards` (quando diferente ou com artigo omitido/adicionado).
 SPECIAL_CARD_ALIASES = {
@@ -512,6 +532,131 @@ SECTION_OVERRIDES = {
             'se_pagar': [
                 {'tipo': 'dinheiro', 'acao': 'receber', 'quantidade': 3},
                 {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Maculado'},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 50300 p3 — A Vedra Botica de Magia (Lote 02): recebe 1 feitiço; depois
+    # pagar $2 pelo livro é opcional e só a compra concede 1 pista da vizinhança.
+    (50300, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'carta', 'acao': 'receber', 'quantidade': 1, 'categoria': 'feitico'},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2}],
+                'prompt': 'Você pode gastar $2 pela venda do livro.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 2},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 969000 p3 — Fartura Frenética nº 7 (5+, CardID EN 50706, Lote 09): a face EN
+    # ordena "spawn one non-human monster" na falha (omitido na tradução PT-BR).
+    # A transcrição PT literal permanece preservada em biblioteca.json.
+    (969000, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'teste',
+                'habilidade': 'Determinação',
+                'modificador': -2,
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'sucesso': [],
+            'falha': [
+                {'tipo': 'monstro', 'acao': 'aparecer', 'quantidade': 1, 'filtro': 'nao_humano'},
+            ],
+            'sempre_depois': [
+                {'tipo': 'terror', 'acao': 'descartar', 'quantidade': 2, 'alvo': 'vizinhanca'},
+            ],
+        },
+    },
+    # 40317 p3 — A Vedra Botica de Magia (Véu do Crepúsculo 23/24, Lote 32):
+    # revela o 1º feitiço do baralho; adquiri-lo concede 1 pista da vizinhança.
+    (40317, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'carta', 'acao': 'revelar_topo', 'categoria': 'feitico', 'quantidade': 1},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'descricao': 'adquirir o feitiço revelado'}],
+                'prompt': 'Você pode adquiri-lo.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'carta', 'acao': 'adquirir_revelada', 'categoria': 'feitico', 'so_um': True},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'se_recusar': [
+                {'tipo': 'carta', 'acao': 'restante_fundo', 'categoria': 'feitico'},
+            ],
+        },
+    },
+    # 64600 p3 — La Bella Luna (Centro 7/8, Lote 33): descarta $2; se descartar
+    # integralmente (Guia 003 / 400.1i), rola 1 dado e recebe $ igual ao resultado.
+    (64600, 3): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'apostar', 'modo': 'descartar_e_rolar', 'custo': 2, 'dados': 1, 'ganho_por_valor': True},
+            ],
+            'interacao': {'tipo': 'nenhuma'},
+            'desfecho_oculto': False,
+        },
+        'desfechos': {
+            'imediato': [
+                {'tipo': 'apostar', 'modo': 'descartar_e_rolar', 'custo': 2, 'dados': 1, 'ganho_por_valor': True},
+            ],
+        },
+    },
+    # 65200 p3 — La Bella Luna (Centro 1/2, Lote 33): pode gastar $1 para rolar
+    # 3 dados; exatamente 2 iguais -> +$3; 3 iguais -> +$7 (EN: "gain $7 instead").
+    (65200, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1}],
+                'prompt': 'Você pode gastar $1 para apostar.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                {'tipo': 'apostar', 'modo': 'iguais', 'dados': 3, 'ganho_par': 3, 'ganho_trinca': 7},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 99700 p3 — La Bella Luna (Centro 2/2, Lote 33): pode gastar $1 para rolar
+    # 4 dados; recebe $1 por dado com resultado ímpar.
+    (99700, 3): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1}],
+                'prompt': 'Você pode gastar $1 para apostar.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                {'tipo': 'apostar', 'modo': 'impares', 'dados': 4, 'ganho_por_impar': 1},
             ],
             'se_recusar': [],
         },

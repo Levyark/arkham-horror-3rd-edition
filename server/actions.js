@@ -4,12 +4,14 @@ import {emit,stamp} from './effects.js'
 import {onEchoesLinkSuccess,findCodex,virtualAttackTargets,applyVirtualDamage,onSilenceDeviceSuccess,addCodex,backCodex,findOrDrawGangMonster,keyWhisperCheck,spawnBystander,districtOf,spawnEpic,RLYEH_BRANCHES} from './scenario.js'
 import {EPIC_TTS} from './scenarios-data.js'
 export function actions({people,check,creatures,remove,kit,powers,cards,put,take,onAttackEngage}){
- function reasons(g,i,name,{allowEngaged=false,additional=false}={}){
-  const p=g.players[i],bonus=additional||g.bonusAction?.seat===i&&g.bonusAction.name===name,issues=[]
+ function reasons(g,i,name,{allowEngaged=false,additional=false,repeat=false}={}){
+  const p=g.players[i],granted=g.bonusAction?.seat===i&&g.bonusAction.name===name
+  const bonus=additional||granted,issues=[]
   if(g.phase!==0)issues.push('A fase atual não é a de ação.')
   if(!bonus&&g.turn!==i)issues.push('Vez de '+g.players[g.turn].name+'.')
   if(!bonus&&p.used.length>=kit.limit(g,i))issues.push('Você já usou todas as ações do turno.')
-  if(p.used.includes(name)&&!(name==='Atacar'&&kit.mod(g,i,'repeatAttack')))issues.push('Ação repetida nesta rodada.')
+  const repeating=repeat||granted&&g.bonusAction.repeat
+  if(p.used.includes(name)&&!repeating&&!(name==='Atacar'&&kit.mod(g,i,'repeatAttack')))issues.push('Ação repetida nesta rodada.')
   if(!allowEngaged&&creatures.blocks(g,i)&&!['Concentrar','Evadir','Atacar'].includes(name)&&!(name==='Defender'&&kit.mod(g,i,'wardEngaged')))issues.push('Engajado com um monstro que restringe esta ação.')
   return issues
  }
@@ -32,6 +34,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
   if(g.triggers)delete g.triggers[i]
   g.liveRoll=null
   if(bonus){p.limit=(p.limit??2)+1;g.bonusAction=null}
+  if(p.witchRepeat&&!bonus)delete p.witchRepeat
   p.used.push(name)
   keyWhisperCheck(g,i,name,cards,creatures)
  }

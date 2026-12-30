@@ -1063,15 +1063,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -1305,15 +1312,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -2759,14 +2773,21 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "espolio",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 3
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "espolio",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "receber",
+          "quantidade": 3
+         }
+        ]
        }
       ],
       "interacao": {
@@ -6544,7 +6565,8 @@
         "tipo": "recuperar",
         "vida": 1,
         "sanidade": 1,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -12378,7 +12400,9 @@
        {
         "tipo": "mover",
         "destino": "espaco",
-        "quantidade": 2
+        "quantidade": 2,
+        "desengajar": true,
+        "opcional": true
        }
       ],
       "falha": []
@@ -14695,15 +14719,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -15183,15 +15214,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 0,
-        "sanidade": 3,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 0,
+          "sanidade": 3,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -15421,15 +15459,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -16966,14 +17011,21 @@
       "falha": [],
       "sempre_depois": [
        {
-        "tipo": "atrasado",
-        "acao": "ficar"
-       },
-       {
-        "tipo": "carta",
-        "acao": "receber",
-        "quantidade": 1,
-        "categoria": "feitico"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "atrasado",
+          "acao": "ficar"
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "carta",
+          "acao": "receber",
+          "quantidade": 1,
+          "categoria": "feitico"
+         }
+        ]
        }
       ]
      },
@@ -18870,15 +18922,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 0,
-        "sanidade": 3,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 0,
+          "sanidade": 3,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -19759,15 +19818,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -20192,14 +20258,21 @@
      "rotulo": "A Vedra Botica de Magia",
      "modo": "espaço",
      "abertura": {
-      "passos_iniciais": [],
+      "passos_iniciais": [
+       {
+        "tipo": "carta",
+        "acao": "revelar_topo",
+        "categoria": "feitico",
+        "quantidade": 1
+       }
+      ],
       "interacao": {
        "tipo": "custo_opcional",
        "custos": [
         {
-         "tipo": "carta",
-         "acao": "comprar",
-         "categoria": "item"
+         "tipo": "dinheiro",
+         "acao": "gastar",
+         "descricao": "adquirir o feitiço revelado"
         }
        ],
        "prompt": "Você pode adquiri-lo."
@@ -20210,8 +20283,9 @@
       "se_pagar": [
        {
         "tipo": "carta",
-        "acao": "comprar",
-        "categoria": "item"
+        "acao": "adquirir_revelada",
+        "categoria": "feitico",
+        "so_um": true
        },
        {
         "tipo": "receber_pista",
@@ -20219,7 +20293,13 @@
         "quantidade": 1
        }
       ],
-      "se_recusar": []
+      "se_recusar": [
+       {
+        "tipo": "carta",
+        "acao": "restante_fundo",
+        "categoria": "feitico"
+       }
+      ]
      },
      "texto_seguro": "Um homem traz jornais roubados da Loja do Crepúsculo Prateado. A botica não pode comprar produtos ilícitos, mas você pode. Revele o primeiro feitiço do baralho. Você pode adquiri-lo.",
      "texto_integral": "Um homem traz jornais roubados da Loja do Crepúsculo Prateado. A botica não pode comprar produtos ilícitos, mas você pode. Revele o primeiro feitiço do baralho. Você pode adquiri-lo. Se o fizer, várias passagens nos jornais deixam implícitas as reais motivações de Carl Sanford; receba uma pista de sua vizinhança.",
@@ -23215,11 +23295,13 @@
       "falha": [
        {
         "tipo": "dano",
-        "quantidade": 1
+        "quantidade": 1,
+        "alvo": "aliado_espaco"
        },
        {
         "tipo": "horror",
-        "quantidade": 1
+        "quantidade": 1,
+        "alvo": "aliado_espaco"
        }
       ]
      },
@@ -25957,15 +26039,22 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 2
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 2,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 2
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 2,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ],
       "interacao": {
@@ -25999,10 +26088,26 @@
         "acao": "receber",
         "quantidade": 1,
         "categoria": "feitico"
-       },
+       }
+      ],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "dinheiro",
+         "acao": "gastar",
+         "quantidade": 2
+        }
+       ],
+       "prompt": "Você pode gastar $2 pela venda do livro."
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "dinheiro",
-        "acao": "receber",
+        "acao": "gastar",
         "quantidade": 2
        },
        {
@@ -26011,32 +26116,9 @@
         "quantidade": 1
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "carta",
-        "acao": "receber",
-        "quantidade": 1,
-        "categoria": "feitico"
-       },
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 2
-       },
-       {
-        "tipo": "receber_pista",
-        "origem": "vizinhanca",
-        "quantidade": 1
-       }
-      ]
-     },
-     "texto_seguro": "Quando você toca a capa do livro, sua mente é inundada com visões de um templo de pedra escuro; receba um feitiço. A Miriam Beecher cobra $2 pela venda do livro para que você possa completar a sua leitura. Se você comprar o livro, você descobre que ele diz que o culto do Hibernante de N'Kai veio para a Terra de um mundo distante; receba uma pista de sua vizinhança.",
+     "texto_seguro": "Quando você toca a capa do livro, sua mente é inundada com visões de um templo de pedra escuro; receba um feitiço. A Miriam Beecher cobra $2 pela venda do livro para que você possa completar a sua leitura.",
      "texto_integral": "Quando você toca a capa do livro, sua mente é inundada com visões de um templo de pedra escuro; receba um feitiço. A Miriam Beecher cobra $2 pela venda do livro para que você possa completar a sua leitura. Se você comprar o livro, você descobre que ele diz que o culto do Hibernante de N'Kai veio para a Terra de um mundo distante; receba uma pista de sua vizinhança."
     }
    ],
@@ -26618,7 +26700,8 @@
         "tipo": "recuperar",
         "vida": 2,
         "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "se_recusar": []
@@ -27739,7 +27822,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -29841,7 +29925,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 3,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "se_recusar": []
@@ -31435,7 +31520,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "se_recusar": []
@@ -33114,7 +33200,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -34527,7 +34614,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -35380,9 +35468,11 @@
      "abertura": {
       "passos_iniciais": [
        {
-        "tipo": "dinheiro",
-        "acao": "descartar",
-        "quantidade": 2
+        "tipo": "apostar",
+        "modo": "descartar_e_rolar",
+        "custo": 2,
+        "dados": 1,
+        "ganho_por_valor": true
        }
       ],
       "interacao": {
@@ -35393,9 +35483,11 @@
      "desfechos": {
       "imediato": [
        {
-        "tipo": "dinheiro",
-        "acao": "descartar",
-        "quantidade": 2
+        "tipo": "apostar",
+        "modo": "descartar_e_rolar",
+        "custo": 2,
+        "dados": 1,
+        "ganho_por_valor": true
        }
       ]
      },
@@ -36072,7 +36164,7 @@
          "quantidade": 1
         }
        ],
-       "prompt": "Quem sabe ele não deixou um pouco de sorte para trás?\" Você pode gastar $1 para apostar."
+       "prompt": "Você pode gastar $1 para apostar."
       },
       "desfecho_oculto": true
      },
@@ -36084,14 +36176,11 @@
         "quantidade": 1
        },
        {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 3
-       },
-       {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 7
+        "tipo": "apostar",
+        "modo": "iguais",
+        "dados": 3,
+        "ganho_par": 3,
+        "ganho_trinca": 7
        }
       ],
       "se_recusar": []
@@ -38251,7 +38340,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -39743,7 +39833,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -40737,7 +40828,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -42264,7 +42356,8 @@
         "tipo": "recuperar",
         "vida": 2,
         "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ]
      },
@@ -49803,9 +49896,10 @@
         "quantidade": 1
        },
        {
-        "tipo": "dinheiro",
-        "acao": "receber",
-        "quantidade": 1
+        "tipo": "apostar",
+        "modo": "impares",
+        "dados": 4,
+        "ganho_por_impar": 1
        }
       ],
       "se_recusar": []
@@ -57105,15 +57199,22 @@
       ],
       "falha": [
        {
-        "tipo": "dinheiro",
-        "acao": "gastar",
-        "quantidade": 1
-       },
-       {
-        "tipo": "recuperar",
-        "vida": 3,
-        "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "tipo": "custo_opcional",
+        "custos": [
+         {
+          "tipo": "dinheiro",
+          "acao": "gastar",
+          "quantidade": 1
+         }
+        ],
+        "passos": [
+         {
+          "tipo": "recuperar",
+          "vida": 3,
+          "sanidade": 0,
+          "alvo": "voce_ou_aliado"
+         }
+        ]
        }
       ]
      },
@@ -59539,7 +59640,8 @@
        {
         "tipo": "mover",
         "destino": "espaco",
-        "quantidade": 2
+        "quantidade": 2,
+        "ignorar_monstros": true
        }
       ],
       "falha": [
@@ -59547,7 +59649,8 @@
         "tipo": "monstro",
         "acao": "aparecer",
         "quantidade": 1,
-        "espaco": "atual"
+        "espaco": "atual",
+        "exausto": true
        }
       ]
      },
@@ -65810,7 +65913,14 @@
      },
      "desfechos": {
       "sucesso": [],
-      "falha": [],
+      "falha": [
+       {
+        "tipo": "monstro",
+        "acao": "aparecer",
+        "quantidade": 1,
+        "filtro": "nao_humano"
+       }
+      ],
       "sempre_depois": [
        {
         "tipo": "terror",
@@ -66968,7 +67078,8 @@
       "falha": [
        {
         "tipo": "dano",
-        "quantidade": 2
+        "quantidade": 2,
+        "alvo": "aliado"
        }
       ]
      },
@@ -67172,11 +67283,13 @@
       "passos_iniciais": [
        {
         "tipo": "dano",
-        "quantidade": 1
+        "quantidade": 1,
+        "alocar_aliado": true
        },
        {
         "tipo": "horror",
-        "quantidade": 1
+        "quantidade": 1,
+        "alocar_aliado": true
        }
       ],
       "interacao": {
@@ -67188,11 +67301,13 @@
       "imediato": [
        {
         "tipo": "dano",
-        "quantidade": 1
+        "quantidade": 1,
+        "alocar_aliado": true
        },
        {
         "tipo": "horror",
-        "quantidade": 1
+        "quantidade": 1,
+        "alocar_aliado": true
        }
       ]
      },
@@ -67438,7 +67553,8 @@
       "passos_iniciais": [
        {
         "tipo": "dano",
-        "quantidade": 2
+        "quantidade": 2,
+        "alvo": "aliado_espaco"
        }
       ],
       "interacao": {
@@ -67450,7 +67566,8 @@
       "imediato": [
        {
         "tipo": "dano",
-        "quantidade": 2
+        "quantidade": 2,
+        "alvo": "aliado_espaco"
        }
       ]
      },
@@ -71421,7 +71538,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 3,
-        "alvo": "proprio"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "falha": []
@@ -72867,7 +72985,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "interacao": {
@@ -74989,7 +75108,8 @@
         "tipo": "recuperar",
         "vida": 2,
         "sanidade": 0,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "falha": []
@@ -75225,7 +75345,8 @@
       "interacao": {
        "tipo": "teste",
        "habilidade": "Influência",
-       "modificador": 0
+       "modificador": 0,
+       "requer_movimento": true
       },
       "desfecho_oculto": true
      },
@@ -75365,7 +75486,8 @@
       "interacao": {
        "tipo": "teste",
        "habilidade": "Força",
-       "modificador": 0
+       "modificador": 0,
+       "requer_movimento": true
       },
       "desfecho_oculto": true
      },
@@ -82185,11 +82307,6 @@
         "quantidade": 2
        },
        {
-        "tipo": "carta",
-        "acao": "comprar",
-        "categoria": "item"
-       },
-       {
         "tipo": "espolio",
         "acao": "receber",
         "quantidade": 1
@@ -82560,11 +82677,6 @@
      "modo": "espaço",
      "abertura": {
       "passos_iniciais": [
-       {
-        "tipo": "carta",
-        "acao": "comprar",
-        "categoria": "item"
-       },
        {
         "tipo": "espolio",
         "acao": "receber",
@@ -83021,7 +83133,8 @@
         "tipo": "recuperar",
         "vida": 0,
         "sanidade": 2,
-        "alvo": "voce_ou_aliado"
+        "alvo": "voce_ou_aliado",
+        "opcional": true
        }
       ],
       "falha": []

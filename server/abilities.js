@@ -234,8 +234,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(r.when==='dice'){
    if(!g.liveRoll||a.skill==='Livre')return false
    if(['nearby','shirt','carson'].includes(r.op)){
-    if(r.op==='carson')return p.focus.length>0
-    return g.players[a.i].spot===p.spot&&(r.op==='shirt'||kit.clues(g,i)>0)
+    const canReroll=g.players[a.i].mood!=='Fatigado'||a.dice.length>=2
+    if(r.op==='carson')return p.focus.length>0&&canReroll
+    return g.players[a.i].spot===p.spot&&(r.op==='shirt'||kit.clues(g,i)>0&&canReroll)
    }
    if(['watcher','dream'].includes(r.op)&&!a.dice.some(n=>n+a.adjust>=a.threshold))return false
    if(r.id.startsWith('hero:')&&['all','smoke'].includes(r.op)&&a.skill!=='Conhecimento')return false
@@ -264,7 +265,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!r.when||r.when==='harm'||r.when==='shop')return false
   if(r.when==='attack'||r.when==='evade'||r.when==='action'){
    const action=actionName(r)
-   if(!g.house&&(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i)))return false
+   const repeat=g.bonusAction?.repeat&&g.bonusAction.seat===i&&g.bonusAction.name===action
+   if(!g.house&&(g.phase!==0||!repeat&&(g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i))))return false
    if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&!['wither','ruin'].includes(r.op))return false
    if(r.op==='ruin')return targets(g,i,r).length>0
    if(r.op==='fund')return p.stats.Dinheiro<3
@@ -698,9 +700,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
      check(p.focus.includes(cost),'Escolha uma concentração.');p.focus.splice(p.focus.indexOf(cost),1)
     }
     if(op==='carson'||op==='nearby'){
-     const ids=m.indices
-     check(Array.isArray(ids)&&ids.length&&ids.length<=(op==='carson'?1:kit.clues(g,i))&&new Set(ids).size===ids.length)
-     for(const j of ids){check(Number.isInteger(j)&&a.dice[j]);a.dice[j]=randomInt(1,7)}
+     const tester=g.players[a.i]
+     let ids=m.indices
+     check(Array.isArray(ids)&&ids.length&&ids.length<=(op==='carson'?1:kit.clues(g,i))&&new Set(ids).size===ids.length&&ids.every(j=>Number.isInteger(j)&&j>=0&&j<a.dice.length),'Escolha os dados.')
+     if(tester.mood==='Fatigado'){
+      const drops=m.drops
+      check(Array.isArray(drops)&&drops.length===1&&Number.isInteger(drops[0])&&drops[0]>=0&&drops[0]<a.dice.length&&!ids.includes(drops[0]),'Escolha 1 dado para remover, diferente dos que serão rerrolados.')
+      a.dice=a.dice.filter((_,j)=>j!==drops[0])
+      ids=ids.map(j=>j-Number(drops[0]<j))
+     }
+     for(const j of ids)a.dice[j]=randomInt(1,7)+Number(g.liveRoll.selected.includes('base:Faca de Chefe de Cozinha'))
      if(op==='carson')restore(g,i,'Sanidade')
      a.changed=ids;g.liveRoll.rerolled=true
     }else if(op==='shirt'){
@@ -728,6 +737,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(op==='repeat'){
    const index=p.used.indexOf(m.action)
    check(index>=0)
+   p.witchRepeat=m.action
    p.used[index]=r.name
    return 'Repetição liberada · '+m.action
   }
