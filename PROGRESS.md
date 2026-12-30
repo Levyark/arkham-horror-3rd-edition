@@ -5723,3 +5723,42 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 | `node --test tests/reserva-sol/*.test.js` e `node revisao/faq/piloto.mjs` | **235/235** e **75/75** (`0/0/0`) | 0 |
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Alinhamento de F08 e F13 no motor Web (0 divergências no contrato 0.1.0)
+
+**Estado.** Concluída (sem commit, aguardando revisão). O commit da promoção anterior dos cérebros JS e Lua foi consolidado em `41a2256` (*Corrigir manipulacao de faces e pos-teste F01-F13 em JS e Lua*). Nesta etapa, as duas divergências remanescentes do motor Web no contrato 0.1.0 (`F08` e `F13`) foram corrigidas, zerando divergências nos três ambientes (Web, JS e Lua), sem alterar `private/biblioteca/` nem o trabalho paralelo do lote 7 de efeitos.
+
+### Escopo e alterações (sem commit)
+
+- **F08 — Kate Winthrop (`708900` Anotações de Pesquisa) em rerrolagens de carta:**
+  - [server/abilities.js](server/abilities.js) (`reroll`): permitida a substituição `m.research` quando a origem `r` é uma carta de rerrolagem real (recusando efeitos que já são `+1`, como `plus`, `doomPlus` e `districtPlus`), mantendo o consumo de uso da carta de origem (ex.: Pé de Coelho `565006`) e das Anotações, com 0 pistas gastas e 0 sorteios adicionais.
+  - [client/effects.js](client/effects.js): exibida a caixa *Anotações de Pesquisa · +1 em vez de rerrolar* nos cartões de rerrolagem quando Kate possui o recurso disponível e incluído `research` em `collect()`.
+- **F13 — Diana Stanley (`708500` Conhecimento Obscuro) com contagem exata quando há dados elegíveis suficientes:**
+  - [server/abilities.js](server/abilities.js) (`reroll`): para `r.op === 'doomPlus'`, quando `a.dice.filter(n => n < 6).length >= max`, passou a exigir `ids.length === max` (recusando seleção parcial como `[0]` com 2 perdições e 4 elegíveis, sem mutação nem sorteio). Casos com menos elegíveis que perdições permanecem na regra aberta documentada em [revisao/contrato/ACEITACAO.md](revisao/contrato/ACEITACAO.md).
+- **Testes e observador:**
+  - [tests/expansion.test.js](tests/expansion.test.js): adicionado teste cobrindo `F08` (Kate + Pé de Coelho `565006`, recusa de Cigarreira `565013` com `research: true`, 0 pistas gastas, ambos consumidos e recusa de reuso) e `F13` (Diana recusando `[0]` e `[0,0]` e aceitando `[0,1]` em `[4,4,2,2]` com 2 perdições).
+  - [revisao/faq/piloto.mjs](revisao/faq/piloto.mjs): envolvida a sonda `Diana parcial` em `try/catch` (simétrico à sonda de Kate na linha 136) para registrar a recusa observada sem alterar os totais do piloto.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `node revisao/contrato/verificar.mjs` (2x) | `web P` **46/0**, `web F` **15/0**, `js P` **46/0**, `js F` **0 diverge / 15 parcial / 0 nao_observado**, `lua P` **46/0**, `lua F` **0 diverge / 15 parcial / 0 nao_observado**, **61/61** paridade, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (0 erros; apenas status `parcial` honesto nos cérebros stateless) |
+| `npm.cmd test` | **351/351** aprovados (inclui `tests/base-gerada.test.js` 5/5, novo teste `F08`/`F13` em `tests/expansion.test.js` e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` e `python -B revisao/contrato/test_geracao_acervo.py` | **21/21** e **6/6** aprovados | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | **43/43** e aprovado | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **26/38** (`diana.dice` passou a 3/3; demais 12 divergências da FAQ preservadas) | 1 |
+
+- **Não testado nesta etapa.** Playwright de navegador (para o novo checkbox de Kate em `client/effects.js`), Tabletop Simulator físico e partidas salvas.
+
+### Retomada
+
+- **Último passo concluído.** Promoção e commit de `F01–F13` em JS/Lua (`41a2256`) e correção de `F08` e `F13` no motor Web, alcançando **0 divergências** nos 61 vetores do [contrato 0.1.0](CONTRATO_TESTES.md) em Web, JS e Lua (`61/61` paridade).
+- **Próximo passo seguro.** Revisar e commitar este ajuste enxuto do motor Web (`server/abilities.js`, `client/effects.js`, `tests/expansion.test.js`, `revisao/faq/piloto.mjs`), e então avançar para as próximas prioridades de conformidade: (a) as 12 divergências remanescentes da FAQ em [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs) (ex.: `engage.symmetric` / `R04`, `trade.starting`, `trade.use` / `R02`, `event.empty`, `asset.scope`, `monster.visibility`, `move.engaged`), ou (b) os próximos critérios de contrato (`R02–R04`, `R06`, `M01–M08` — concorrência, idempotência de `commandId`, reconexão e validação Playwright).
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; preservar o trabalho paralelo do lote 7 de efeitos fora dos commits do contrato.
+- **Modelo/esforço recomendado.** Esforço alto para a próxima família de regras (`R02`/`R04` e FAQ) ou protocolos de integridade (`M01–M04`).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

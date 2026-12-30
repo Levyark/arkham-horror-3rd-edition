@@ -148,8 +148,10 @@ pos('Rex 4,3,2',rex,rex.rolar(4,3,2))
 const d=diana.rolar(4,4,2,2)
 pos('Diana duas perdições',diana,d,[708500,0,1])
 assert.throws(()=>ativar(d,708500,[0,0]))
-const parcial=ativar(d,708500,[0])
-faces.push({caso:'Diana parcial',dados:parcial.roll.dice,esperado:'selecionar dois dados distintos se ativada'})
+let parcial
+try{parcial={dados:ativar(d,708500,[0]).roll.dice}}
+catch(e){parcial={recusado:e.message}}
+faces.push({caso:'Diana parcial',...parcial,esperado:'selecionar dois dados distintos se ativada'})
 faces.push({caso:'Espingarda + Cigarreira',dados:tiro.roll.dice,sucessos:tiro.roll.hits})
 const script=['local run=dofile("revisao/faq/piloto.lua")',...casos.map(t=>'run('+[t.tipo,t.estado,t.req].map(literal).join(',')+')')].join('\n')
 const proc=spawnSync('lua',['-'],{input:script,encoding:'utf8'})

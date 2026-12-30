@@ -446,7 +446,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     trigger(g,i,'focusSpent')
    }
   }
-  check(ids.length<=max,'Escolha a quantidade de dados indicada na carta.')
+  const eligiblePlus=r?.op==='doomPlus'?a.dice.filter(n=>n<6).length:0
+  check(r?.op==='doomPlus'&&eligiblePlus>=max?ids.length===max:ids.length<=max,'Escolha a quantidade de dados indicada na carta.')
   const changed=m.research||['plus','doomPlus','districtPlus'].includes(r?.op)
   const cost=Number(!changed&&p.mood==='Fatigado')+Number(r?.tts===88600)
   if(cost){
@@ -457,7 +458,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   const research=list(g,i).find(r=>r.op==='research'&&!r.spent)
   if(m.research){
-   check(!r&&m.cost&&m.cost!=='manual'&&ids.length===1&&research,'Anotações indisponíveis.')
+   const validSource=r?!['plus','doomPlus','districtPlus'].includes(r.op):Boolean(m.cost&&m.cost!=='manual')
+   check(validSource&&ids.length===1&&research,'Anotações indisponíveis.')
    use(g,i,research)
   }
   for(const j of ids){

@@ -47,6 +47,9 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(r.when==='dice'&&!['blast','cat','extraDie','reckless','rain','shirt'].includes(op)){
    const single=['plus','one','watcher','dream','carson','grit'].includes(op)
    fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
+   if(!['plus','districtPlus','doomPlus','carson','nearby'].includes(op)&&g.resources.some(x=>x.op==='research'&&!x.spent)){
+    fields+=opt('research','Anotações de Pesquisa · +1 em vez de rerrolar')
+   }
   }
   return `<div class="activation" data-id="${esc(r.id)}">${r.review?'<p class="ruleHelp">⚠ '+esc(r.review)+'</p>':''}${fields}${btn('activate',r.review?'Revisar ação':op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
  }
@@ -130,7 +133,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   const value=key=>el.querySelector('[data-field="'+key+'"]')?.value
   const checked=k=>!!el.querySelector('[data-field="'+k+'"]:checked')
   const patient=value('patient')
-  return {place:value('place'),target:value('monster'),loot:+value('loot')||0,book:checked('book'),blood:checked('blood'),direct:checked('direct'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
+  return {place:value('place'),target:value('monster'),loot:+value('loot')||0,book:checked('book'),blood:checked('blood'),direct:checked('direct'),research:checked('research'),key:value('key'),drop:value('drop'),action:value('action'),cost:value('focus'),
    player:patient&&!patient.startsWith('a')?+patient:undefined,ally:patient?.startsWith('a')?patient.slice(1):undefined,
    alice:!!document.querySelector('[data-field="alice"]:checked'),skip:[...document.querySelectorAll('[data-field="skip"]:checked')].map(x=>x.value),
    drops:[...el.querySelectorAll('[data-field="removeDie"]'),...(el.matches?.('.multiple')?document.querySelectorAll('#fatigue select'):[])].map(x=>+x.value),

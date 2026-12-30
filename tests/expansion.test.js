@@ -372,6 +372,40 @@ test('Anotações substituem uma rerrolagem paga e Siga as Pistas troca o espól
  assert.equal(g.piles.eventos.length,n-1);assert.equal(g.players[0].stats.Espólios,0)
 })
 
+test('F08 e F13 no Web: Anotações substituem Pé de Coelho e Conhecimento Obscuro exige contagem exata',()=>{
+ // F08: Kate substitui rerrolagem vinda de carta (Pé de Coelho 565006) sem gastar pista nem sortear novo dado
+ let g=game('kate-winthrop')
+ g.players[0].stats.Pistas=2
+ const rabbitKey=Object.keys(cards).find(k=>cards[k].tts===565006)
+ const caseKey=Object.keys(cards).find(k=>cards[k].tts===565013)
+ g.table.push({id:'mao-565006',key:rabbitKey,zone:'Mão',owner:0,side:'front'})
+ g.table.push({id:'mao-565013',key:caseKey,zone:'Mão',owner:0,side:'front'})
+ g=play(g,'guided',{name:'Analisar'})
+ g.roll.dice=[4,2,2,2];g.roll.hits=0
+ // Carta de +1 (Cigarreira) não é rerrolagem e não aceita research:true
+ assert.throws(()=>play(g,'reroll',{resource:'mao-565013',index:0,research:true}),/Anotações indisponíveis/)
+ g=play(g,'reroll',{resource:'mao-565006',index:0,research:true})
+ assert.deepEqual(g.roll.dice,[5,2,2,2])
+ assert.equal(g.roll.hits,1)
+ assert.equal(g.players[0].stats.Pistas,2)
+ assert.equal(view(g,0).resources.find(r=>r.id==='mao-565006').spent,true)
+ assert.equal(view(g,0).resources.find(r=>r.name==='Anotações de Pesquisa').spent,true)
+ assert.throws(()=>play(g,'reroll',{index:1,cost:'Pistas',research:true}),/Anotações indisponíveis/)
+
+ // F13: Diana com 2 perdições no espaço e 4 dados elegíveis (< 6) exige exatamente 2 índices distintos
+ let d=game('diana-stanley',0)
+ d.players[0].assets=['Conhecimento Obscuro']
+ d.tokens.push({id:'dm1',type:'Perdição',spot:d.players[0].spot},{id:'dm2',type:'Perdição',spot:d.players[0].spot})
+ d=play(d,'guided',{name:'Defender'})
+ d.roll.dice=[4,4,2,2];d.roll.hits=0
+ const darkId=view(d,0).resources.find(r=>r.name==='Conhecimento Obscuro').id
+ assert.throws(()=>play(d,'activate',{id:darkId,indices:[0]}),/quantidade de dados/)
+ assert.throws(()=>play(d,'activate',{id:darkId,indices:[0,0]}),/Escolha os dados/)
+ d=play(d,'activate',{id:darkId,indices:[0,1]})
+ assert.deepEqual(d.roll.dice,[5,5,2,2])
+ assert.equal(d.roll.hits,2)
+})
+
 test('Faces de condição, descarte por resultado, imunidade e contador de carta',()=>{
  let g=play(game(),'condition',{name:'Amaldiçoado'})
  g=play(g,'roll',{skill:'Força',mod:0});assert.equal(g.roll.threshold,6)
