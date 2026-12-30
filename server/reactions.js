@@ -1,6 +1,6 @@
 // Os gatilhos são calculados no servidor a partir das mudanças desta jogada.
 // As tarefas serializáveis aguardam a conclusão de um teste ou encontro em curso.
-import {mark,ready,condition,focusChoices} from './effects.js'
+import {mark,ready,condition,focusChoices,stamp} from './effects.js'
 import {funds,pay} from './funds.js'
 import {skills} from './library.js'
 import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
@@ -10,7 +10,16 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
  const resource=(g,i,id)=>kit.list(g,i,false).find(r=>r.tts===id)
  const limited=id=>oncePerRound(id)
- const can=(g,i,id)=>resource(g,i,id)&&(!limited(id)||ready(g,i,'response'+id))
+ const can=(g,i,id)=>{const r=resource(g,i,id);return r&&!r.tradeLocked&&(!limited(id)||ready(g,i,'response'+id))}
+ function engage(g,i,c){
+  if(!g.auto||!c||g.players[i]?.defeated)return null
+  if(!creatures.engaged(g,i).some(x=>x.id===c.id))return null
+  if(c.engageReacted===i||Array.isArray(c.engageReacted)&&c.engageReacted.includes(i))return null
+  if(!can(g,i,708200))return null
+  if(c.engaged===i)c.engageReacted=i
+  else c.engageReacted=Array.isArray(c.engageReacted)?[...c.engageReacted,i]:[i]
+  return step(i,708200,{monster:c.id})
+ }
  const title=id=>skills.cartas[id].nome
  const harm=(i,source,damage,horror)=>({type:'harm',i,source,damage,horror,direct:true})
  function doomDraw(g,actor){
@@ -89,7 +98,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    for(const c of spawned)if(!creatures.info(g,c).human)add(89800)
    for(const c of here){
     const prior=before.table.find(x=>x.id===c.id)
-    if(c.engaged===i&&prior?.engaged!==i)add(708200,{monster:c.id})
+    const reacted=c.engageReacted===i||Array.isArray(c.engageReacted)&&c.engageReacted.includes(i)
+    if(c.engaged===i&&prior?.engaged!==i&&!reacted){c.engageReacted=i;add(708200,{monster:c.id})}
     if(prior?.engaged===i&&c.engaged!==i&&c.interceptedFrom!==i)add(709900,{monster:c.id})
    }
    if(here.length&&!g.astral&&!before.astral&&(old.spot!==p.spot||here.some(c=>before.table.find(x=>x.id===c.id)?.spot!==p.spot)))add(710500)
@@ -280,7 +290,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
   const selected=options.find(([k])=>k===t.answer)
   check(selected,'Opção de reação encerrada.')
   if(limited(id))mark(g,i,'response'+id)
+  if(r){const st=kit.state(g,owner,r);if(st)st.usedPhase=stamp(g,'phase')}
   selected[2]()
  }
- return {collect,run,doomDraw}
+ return {collect,run,doomDraw,engage}
 }

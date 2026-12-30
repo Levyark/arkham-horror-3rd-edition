@@ -1,6 +1,6 @@
 import {skills} from './library.js'
 import {funds,pay} from './funds.js'
-import {grant,mark,ready,condition} from './effects.js'
+import {grant,mark,ready,condition,stamp} from './effects.js'
 import {surcharge} from './rumors.js'
 import {randomInt} from './random.js'
 import {compile} from './brain-web.js'
@@ -59,6 +59,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    }
   }
   for(const r of [...inv,{tts:h.tts,name:h.name,id:'investigator'}]){
+   if(r.tradeLocked)continue
    const def=skills.cartas[r.tts]
    if(!def)continue
    const id=r.tts
@@ -83,6 +84,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
      if(encounter)p.encounter=true
      if(period)mark(g,i,key,period)
      if(t)(t.used??=[]).push(key)
+     if(r.id!=='investigator'&&r.lender==null){const st=kit.state(g,i,r);if(st)st.usedPhase=stamp(g,'phase')}
      apply(chosen[0],m)
      if(r.lender!=null)g.loans.find(l=>l.to===i&&l.round===g.round).used=true
      return info.nome_habilidade+' · efeito resolvido'

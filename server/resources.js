@@ -220,7 +220,8 @@ export function inventory(catalog,cards,decks){
   const result=[]
   const add=(id,name,def,state)=>{
    if(!def)return
-   result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,spent:def.period?state?.periodUsed===stamp(g,def.period):state?.roundUsed===g.round})
+   const locked=state?.tradeLockedRound===g.round
+   result.push({...def,id,name,damage:state?.damage||0,horror:state?.horror||0,tradeLocked:locked,spent:locked||(def.period?state?.periodUsed===stamp(g,def.period):state?.roundUsed===g.round)})
   }
   for(const name of p.assets||[])add('base:'+name,name,entries.get(name),p.gear?.[name])
   for(const c of g.table)if(c.owner===i&&c.zone==='Mão')add(c.id,cards[c.key].name,entries.get(c.key),c)
@@ -237,7 +238,8 @@ export function inventory(catalog,cards,decks){
    const weapon=result.find(r=>r.weapon&&r.id===link.weapon&&(link.seat===i||!r.id.startsWith('base:')))
    if(weapon)result.push({id:'enchantment:'+owner,owner,name:'Arma Enfeitiçada · '+weapon.name,when:'dice',op:'all',during:'Atacar',once:true,
     weaponID:weapon.id,weaponHands:weapon.hands||0,selectable:weapon.bonus!==undefined,
-    spent:link.roundUsed===g.round,hands:0,type:'Habilidade',hint:'Rerrole um dado ou todos os dados deste ataque.'})
+    tradeLocked:link.tradeLockedRound===g.round,
+    spent:link.tradeLockedRound===g.round||link.roundUsed===g.round,hands:0,type:'Habilidade',hint:'Rerrole um dado ou todos os dados deste ataque.'})
   }
   return result
  }
@@ -286,7 +288,7 @@ export function inventory(catalog,cards,decks){
   if(!cards[c.key].reserve)g.piles[cards[c.key].deck].push(c.key)
   if(c.stored)g.piles.itens.push(...c.stored)
  }
- const has=(g,i,name)=>list(g,i).some(r=>r.name===name)
+ const has=(g,i,name)=>list(g,i).some(r=>r.name===name&&!r.tradeLocked)
  const shopSize=g=>5-Number(g.rumor?.kind==='market')+Number(g.table.some(c=>c.owner!=null&&cards[c.key].tts===43900))
  const health=(g,i)=>people[g.players[i].hero].health-Number(g.rumor?.kind==='plague')
  function focusLimit(g,i){

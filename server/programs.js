@@ -177,6 +177,7 @@ const OVERRIDES={
  '974900|Primeira Mercearia Nacional':[heal(2,0),pay('Dinheiro',[heal(2,0)],[],{n:2})],
  '975200|O Corda e Âncora':[heal(0,2),pay('Dinheiro',[heal(0,2)],[],{n:1})],
  '975600|Lar de São Erasmo':[pay('Pacto Obscuro',[item('common'),item('common')],[cond('Maculado')])],
+ '975800|O Corda e Âncora':[pay('Dinheiro',[op('healAll',{mind:1,space:true})],[],{n:1})],
  '990407|Farol da Ponta Norte':[clue,test('Conhecimento',[op('moveAnyPlayer')],[harm(0,1)])],
  '990409|O Corda e Âncora':[clue,pay('Dinheiro',[heal(0,2)],[],{n:1})],
  '990813|O Corda e Âncora':[clue,pay('Dinheiro',[heal(0,2)],[],{n:1})],

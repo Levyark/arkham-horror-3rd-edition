@@ -41,6 +41,7 @@ add('mark-harrigan','repeatAttack',1,{})
 add('Melodia Cativante','wardEngaged',1)
 add('rex-murphy','immuneCondition',1)
 export function modifier(g,i,key,base,items){
+ items=items.filter(r=>!r.tradeLocked)
  const p=g.players[i],names=new Set([p.hero,...items.map(r=>r.name)])
  const effects=definitions.filter(e=>names.has(e.source))
  for(const r of items){

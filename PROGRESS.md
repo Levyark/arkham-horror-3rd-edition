@@ -5762,3 +5762,63 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Modelo/esforço recomendado.** Esforço alto para a próxima família de regras (`R02`/`R04` e FAQ) ou protocolos de integridade (`M01–M04`).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Conformidade das 12 divergências remanescentes da FAQ no motor Web (`38/38` em `validacao.mjs`, `R02` e `R04`)
+
+**Estado.** Concluída (sem commit, aguardando revisão). O ajuste anterior de `F08` e `F13` no motor Web foi consolidado no commit local `de3c550` (*Alinhar F08 e F13 no motor Web com o contrato 0.1.0*), preservando intacto e fora do commit o trabalho paralelo do lote 7 de efeitos. Nesta etapa, todas as **12 divergências remanescentes** da FAQ EN de 18/09/2020 em [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs) foram corrigidas no motor Web — elevando o diagnóstico de `26/38` para **`38/38` (0 falhas)** — sem alterar `private/biblioteca/`, [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs) ou o trabalho paralelo do lote 7.
+
+### Escopo e alterações (sem commit)
+
+- **`engage.symmetric` e contrato `R04` (4/4 falhas corrigidas · FAQ 427.1a):**
+  - [server/reactions.js](server/reactions.js): exposto `engage(g, i, c)` para disparar reações de engajamento do investigador (`708200` Crucifixo da Zoey) no instante exato do engajamento, com deduplicação por vínculo (`c.engageReacted`, limpa ao desengajar ou deixar o espaço de monstro Enorme) para evitar oferta duplicada em `collect()`.
+  - [server/actions.js](server/actions.js) e [server/engine.js](server/engine.js): ao atacar um monstro ainda não engajado ao atacante (ex.: Elusivo `954500`), o engajamento abre imediatamente as reações de engajamento antes da rolagem do ataque, suspendendo a ação pai em `afterEngageAttack` (que revalida o alvo antes de rolar — cancelando a rolagem se o Crucifixo derrotar o monstro). Adicionada a resolução do teste de Determinação de `Mãe Hidra (#75)` em `resolve()`.
+  - [server/monsters.js](server/monsters.js) e [server/decisions.js](server/decisions.js): `autoEngage` agora sempre enfileira `onEngage` (após eventual `intercept` de Tommy Muldoon), garantindo que reações de engajamento abram antes dos ataques da fase dos monstros (ex.: Byakhee alcançando Zoey); adicionado `hugeEngage` e passo `hydra75Engage` para monstros Enormes (`EPIC_TTS[75]` Mãe Hidra #75) ao entrar no espaço do monstro, ao monstro mover/aparecer no espaço do investigador e ao reengajar após evasão.
+- **`trade.starting` (3/3 falhas corrigidas · FAQ Starting Card p. 4):**
+  - [server/engine.js](server/engine.js): adicionados `tradeableAsset` e `transferStartingAsset` permitindo trocar bens iniciais dos tipos `Item`, `Feitiço` e `Aliado` (ex.: `Faca de Chefe de Cozinha`, `Tempestade de Espíritos`, `Duque`) tanto via comando `trade` quanto via `card` (`op: 'give'`, `id: 'base:...'`), preservando dano, horror, contadores de uso, bloqueio de troca e associação de `Arma Enfeitiçada`, e recusando `Talento` e `Condição`.
+  - [client/turn.js](client/turn.js): listados os bens iniciais trocáveis (`Item`, `Feitiço`, `Aliado`) nos seletores de troca (`#currency` e `#floatCurrency`).
+- **`trade.use` e contrato `R02` (1/1 falha corrigida · RRG §492.4 / PT §410.4 e FAQ Trade Action p. 4):**
+  - [server/abilities.js](server/abilities.js), [server/actions.js](server/actions.js), [server/decisions.js](server/decisions.js), [server/reactions.js](server/reactions.js), [server/windows.js](server/windows.js) e [server/engine.js](server/engine.js): registrado `usedPhase = stamp(g, 'phase')` quando o texto de um recurso afeta a partida (inclusive efeitos passivos como `Sachiko Higa` `565700`, armas, `Lita Chantler`, `Duque` à distância, transportes, prevenção/alocação e oportunidades). Ao transferir a carta a outro investigador durante a fase de ação (`g.phase === 0`), se `usedPhase === stamp(g, 'phase')`, aplica-se `tradeLockedRound = g.round`.
+  - [server/resources.js](server/resources.js), [server/effects.js](server/effects.js), [server/abilities.js](server/abilities.js), [server/reactions.js](server/reactions.js) e [server/windows.js](server/windows.js): recursos com `tradeLocked` ficam bloqueados até a próxima fase de ação (`g.round + 1`) em `prepare`, `canUse`, `modifier`, `has`, `reactions` e `windows`, preservando uso normal para bens apenas possuídos sem efeito aplicado. Campos internos `usedPhase` e `tradeLockedRound` omitidos de `view()`.
+- **`event.empty` (1/1 falha corrigida · FAQ 430.11):**
+  - [server/encounters.js](server/encounters.js): em `spawnClue` e `spreadDoom`, quando `g.piles.eventos` está vazio antes da chamada a `event()`, após colocar `+1` perdição no cenário e recompor o baralho a partir do descarte, o restante do efeito composto (`s.steps`) é interrompido sem reembolsar custos já pagos (ex.: `975500.2` mantém `Maculado` e não oferece a cura posterior).
+- **`asset.scope` (1/1 falha corrigida · FAQ Assets p. 3):**
+  - [server/encounters.js](server/encounters.js) e [server/programs.js](server/programs.js): estendido o operador `healAll` com `space: true` (curando cada investigador não derrotado no espaço do encontro e todos os seus aliados) e adicionado override declarativo `'975800|O Corda e Âncora'` em [server/programs.js](server/programs.js), mantendo [private/biblioteca/encontros.json](private/biblioteca/encontros.json) e o comportamento pessoal de `65300` preservados.
+- **`monster.visibility` (1/1 falha corrigida · FAQ Monster p. 3):**
+  - [server/engine.js](server/engine.js) (`useCard`): liberado `op: 'flip'` para monstros de reserva não convertidos, mantendo ativa a trava da linha seguinte que proíbe virar monstros `Encoberto` (`cards[c.key].hidden`) enquanto preparados.
+- **`move.engaged` (1/1 falha corrigida · FAQ 428.3.1 e 428.5.1):**
+  - [server/engine.js](server/engine.js) (`review`): arrastar manualmente um monstro engajado (`t.engaged != null`) para outro espaço agora exige confirmação explícita de regra da mesa (`confirmRule: true` + `expected: g.revision`), emitindo aviso claro sobre o engajamento.
+- **Testes de regressão:**
+  - Criado [tests/faq-conformidade.test.js](tests/faq-conformidade.test.js) (7 grupos cobrindo `R04`/`engage.symmetric` com cancelamento de ataque ao derrotar no Crucifixo, fase dos monstros letal e não letal, Mãe Hidra #75 bidirecional, `trade.starting` positivo/negativo e preservação de dano/horror, `R02`/`trade.use` em baralho e bem inicial com desbloqueio na rodada seguinte, `event.empty`, `asset.scope` com controle fora do espaço, `monster.visibility` e `move.engaged` com e sem confirmação).
+- **Preservado.** `private/biblioteca/` (intacto, `tests/base-gerada.test.js` 5/5), [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs), [revisao/contrato/vetores.json](revisao/contrato/vetores.json) e todo o trabalho paralelo do lote 7 de efeitos (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e sua entrada em `PROGRESS.md`).
+
+### Evidências
+
+- **Antes desta etapa:** `node --test revisao/faq/validacao.mjs` = `26/38` (12 falhas: 4 `engage.symmetric`, 3 `trade.starting`, 1 `trade.use`, 1 `event.empty`, 1 `asset.scope`, 1 `monster.visibility`, 1 `move.engaged`).
+- **Depois desta etapa:** `node --test revisao/faq/validacao.mjs` = **`38/38` (0 falhas, código de saída 0)** sem qualquer alteração nas asserções de [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs).
+- **Observação de escopo:** `Nathaniel Cho` e `Bob Jenkins` mantidos fora dos novos casos. O texto da `975800` em `O Corda e Âncora` segue a redação impressa de cura por espaço via `OVERRIDES` em [server/programs.js](server/programs.js) sem mexer no compilador Python ou na biblioteca gerada; caso no futuro se queira refletir essa extração também em `encontros.json` para JS/Lua, ela exigirá nova rodada isolada de `gerar_base.py`.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados (**0 falhas**; todas as 12 divergências anteriores resolvidas) | 0 |
+| `node --test tests/faq-conformidade.test.js` | **7/7** aprovados | 0 |
+| `npm.cmd test` | **358/358** aprovados (inclui `tests/faq-conformidade.test.js` 7/7, `tests/base-gerada.test.js` 5/5 e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | `web P` **46/0**, `web F` **15/0**, `js P` **46/0**, `js F` **0 diverge / 15 parcial / 0 nao_observado**, `lua P` **46/0**, `lua F` **0 diverge / 15 parcial / 0 nao_observado**, **61/61** paridade, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (0 divergências; apenas status `parcial` honesto nos cérebros stateless) |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py`, `python -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | **6/6**, **43/43** e Lua OK | 0 |
+
+- **Não testado nesta etapa.** Playwright de navegador (ex.: seleção visual de bens iniciais em `client/turn.js` e diálogo de confirmação ao arrastar monstro engajado), Tabletop Simulator físico e partidas salvas legadas.
+
+### Retomada
+
+- **Último passo concluído.** Commit local `de3c550` (`F08`/`F13` no Web) e correção validada de todas as **12 divergências remanescentes da FAQ** no motor Web (`38/38` em [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs), `358/358` em `npm.cmd test`, `235/235` em `tests/reserva-sol`, `0` divergências no [contrato 0.1.0](CONTRATO_TESTES.md)).
+- **Operações pendentes.** Revisão e commit local desta etapa (12 arquivos alterados em `server/` + `client/turn.js`, novo [tests/faq-conformidade.test.js](tests/faq-conformidade.test.js) e entrada de [PROGRESS.md](PROGRESS.md), mantendo o lote 7 de efeitos separado).
+- **Próximo passo seguro.** Após commitar esta etapa, avançar para os critérios restantes do [contrato 0.1.0](CONTRATO_TESTES.md) / [ACEITACAO.md](revisao/contrato/ACEITACAO.md) — especialmente `M01–M04` (idempotência por `commandId`, concorrência de revisão, reconexão/restauração de teste filho e invariância de serialização JS↔Lua) e `R03`/`R06` + validação E2E Playwright das novas interações de UI (`client/effects.js` Kate + `client/turn.js` troca inicial + arraste de monstro engajado).
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; não editar arquivos gerados em `private/biblioteca/` à mão; preservar o trabalho paralelo do lote 7 de efeitos fora dos commits do motor/contrato; não executar `git push` sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço alto para `M01–M04` (protocolo transacional, `commandId` e reconexão) ou validação Playwright E2E.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

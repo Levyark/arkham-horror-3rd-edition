@@ -1,5 +1,5 @@
 import {debts} from './reckoning.js'
-import {emit,mark,ready} from './effects.js'
+import {emit,mark,ready,stamp} from './effects.js'
 import {randomUUID,randomInt} from './random.js'
 import {pieceID} from './random.js'
 
@@ -34,7 +34,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    if(answer.avoid==='damage'&&damage)damage--
    else if(answer.avoid==='horror'&&horror)horror--
    else check(false,'Não há perda desse tipo.')
-   kit.state(g,i,amulet).roundUsed=g.round
+   const st=kit.state(g,i,amulet);st.roundUsed=g.round;st.usedPhase=stamp(g,'phase')
   }
   const applied=[]
   for(const row of rows){
@@ -49,6 +49,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    check(d+r.damage<=r.hp&&h+r.horror<=r.san,'O recurso não suporta essa quantidade.')
    if(!d&&!h)continue
    if(coat||elder)state.roundUsed=g.round
+   state.usedPhase=stamp(g,'phase')
    damage-=d;horror-=h
    state.damage=r.damage+actualD;state.horror=r.horror+actualH
    if(actualH&&r.name==='Gato Preto'&&t.spell)blackCat++
@@ -150,14 +151,27 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    const t=g.steps.shift()
    if(t.type==='onEngage'){
     const c=creatures.monsters(g).find(x=>x.id===t.id)
-    if(c?.engaged!=null)creatures.events.enter(g,c.engaged,c,!g.test)
+    const seat=t.hugeSeat??c?.engaged
+    if(c&&seat!=null){
+     const react=responses.engage(g,seat,c)
+     if(react)g.steps.unshift(react)
+     if(c.engaged!=null)creatures.events.enter(g,c.engaged,c,!g.test)
+    }
     continue
+   }
+   if(t.type==='hydra75Engage'){
+    const c=creatures.monsters(g).find(x=>x.id===t.id)
+    if(!c||g.players[t.i]?.defeated||!creatures.engaged(g,t.i).includes(c))continue
+    if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
+    g.test={i:t.i,name:'Mãe Hidra (#75)',spot:g.players[t.i].spot,id:c.id}
+    roll(g,t.i,'Determinação',0,'Mãe Hidra (#75)')
+    break
    }
    if(t.type==='afterEngageAttack'||t.type==='defeatOnReveal'){
     const enemy=creatures.engaged(g,t.i).find(c=>c.id===t.id)
     if(!enemy||g.players[t.i].defeated)continue
     if(t.type==='defeatOnReveal'){creatures.events.defeat(g,t.i,enemy);continue}
-    g.test={i:t.i,name:'Atacar',spot:enemy.spot,id:t.id}
+    g.test={i:t.i,name:'Atacar',spot:enemy.spot,id:t.id,...(t.extra||{})}
     roll(g,t.i,t.skill,t.mod,'Atacar',t.options)
     break
    }

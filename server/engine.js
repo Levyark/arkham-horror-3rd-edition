@@ -7,7 +7,7 @@ import {bandFor} from './sections.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
 import {rumors,surcharge} from './rumors.js'
-import {condition,emit,expire,eventQueue} from './effects.js'
+import {condition,emit,expire,eventQueue,stamp} from './effects.js'
 import {inventory} from './resources.js'
 import {abilities} from './abilities.js'
 import {decisions} from './decisions.js'
@@ -59,7 +59,7 @@ const creatures=createCreatures(catalog,cards,doom,initial,kit)
 const powers=abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend:(...args)=>spend(...args),remove,draw,put,shuffle})
 const monsterRules=monsterEvents({cards,people,creatures,kit,powers,draw,put,doom,remove,check,locs})
 creatures.events=monsterRules
-const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers,cards,put,take})
+const {spend,begin,resolve,restrictions}=actions({people,check,creatures,remove,kit,powers,cards,put,take,onAttackEngage:(g,i,c)=>responses.engage(g,i,c)})
 const opportunities=windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter})
 function extraEncounter(g,i){
  const spot=g.players[i].spot,mctx=mapOf(g,catalog),rawNb=mctx.spots[spot][2],nb=districtOf(spot,mctx),deck=anomaly(g,nb)?'anomalias':rawNb
@@ -428,11 +428,43 @@ function gain(g,i,c){
  remove(g,t)
  if(powers.gainClue(g,i)&&g.auto)emit(g,i,'districtClue')
 }
+function tradeableAsset(g,i,name){
+ const p=g.players[i]
+ if(!p?.assets?.includes(name))return null
+ const def=kit.definition(name)
+ return def&&['Item','Feitiço','Aliado'].includes(def.type)?def:null
+}
+function transferStartingAsset(g,i,target,name){
+ const p=g.players[i],q=g.players[target]
+ check(tradeableAsset(g,i,name),'Este bem inicial não pode ser trocado.')
+ check(!q.assets.includes(name),'O destinatário já possui este bem.')
+ const idx=p.assets.indexOf(name)
+ p.assets.splice(idx,1)
+ q.assets.push(name)
+ const gear=p.gear?.[name]
+ if(gear){
+  delete p.gear[name]
+  ;(q.gear??={})[name]=gear
+ }
+ if(g.auto&&g.phase===0&&q.gear?.[name]?.usedPhase===stamp(g,'phase')){
+  q.gear[name].tradeLockedRound=g.round
+ }
+ for(const owner of g.players){
+  const link=owner.gear?.['Arma Enfeitiçada']
+  if(link?.weapon==='base:'+name&&link.seat===i)link.seat=target
+ }
+}
 function useCard(g,i,m){
+ if(m.op==='give'&&typeof m.id==='string'&&m.id.startsWith('base:')){
+  const target=m.player
+  check(Number.isInteger(target)&&g.players[target]&&target!==i,'Destinatário inválido.')
+  transferStartingAsset(g,i,target,m.id.slice(5))
+  return `Carta para ${g.players[target].name}`
+ }
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
  const {deck:d,name,nb}=cards[c.key];const pile=g.piles[d];const price=m.op==='buy'?powers.buy(g,i,c,m):0,op=price?'hand':m.op
  if(c.id===g.rumor?.id&&op!=='flip')g.rumor=null
- if(cards[c.key].reserve&&g.auto&&!c.converted)check(['discard','bottom','top','damage'].includes(op),'Use o estado do monstro ou devolva-o à reserva.')
+ if(cards[c.key].reserve&&g.auto&&!c.converted)check(['flip','discard','bottom','top','damage'].includes(op),'Use o estado do monstro ou devolva-o à reserva.')
  if(op==='flip'){
   check(!g.auto||!cards[c.key].hidden||c.engaged!=null||c.exhausted,'Um monstro encoberto preparado mantém a face oculta.')
   c.side=c.side==='front'?'back':'front';return c.owner===null?`Virou ${name}`:'Virou uma carta privada'
@@ -443,9 +475,13 @@ function useCard(g,i,m){
  }
  check(d!=='cenario')
  if(op==='hand'||op==='public'||op==='give'){
+  const prevOwner=c.owner
   const owner=op==='public'?null:op==='give'?m.player:i;check(owner===null||Number.isInteger(owner)&&g.players[owner]);
   if(c.zone==='Vitrine'&&g.auto&&g.piles.itens.length)put(g,g.piles.itens.shift(),'Vitrine')
   c.owner=owner;c.zone=owner==null?'Mesa':'Mão';c.spot=null;c.engaged=null;c.exhausted=false
+  if(prevOwner!=null&&owner!=null&&prevOwner!==owner&&g.auto&&g.phase===0&&c.usedPhase===stamp(g,'phase')){
+   c.tradeLockedRound=g.round
+  }
   if(owner===null&&d==='manchetes'){const msg=rumor.reveal(g,c);if(msg)return msg}
   if(owner!=null)powers.received(g,c)
   if(price)return 'Comprou '+name+' · −$'+price
@@ -529,6 +565,14 @@ function review(g,i,m){
   check((m.player??i)===i||i===0,'Sem permissão')
   check(creatures.isSpace(m.spot,g)||m.spot==='O Futuro','Destino inválido.')
   name='Reposicionamento';issues.push('Ajuste manual de posição, sem gastar ação ou dinheiro.')
+ }
+ if(m.a==='move'&&m.id!=='player'){
+  const t=g.table.find(c=>c.id===m.id&&c.spot&&c.owner===null)
+  if(t&&(t.conditionMonster||cards[t.key].deck==='monstros'||cards[t.key].epic)&&t.engaged!=null&&m.spot!==t.spot){
+   check(creatures.isSpace(m.spot,g),'Destino inválido.')
+   name='Mover monstro engajado'
+   issues.push('Este monstro está engajado a '+g.players[t.engaged].name+'. Monstros engajados não se movem separadamente sem um efeito específico ou desengajamento prévio.')
+  }
  }
  if(m.a==='card'&&m.op==='flip'){
   const c=g.table.find(c=>c.id===m.id&&(c.owner==null||c.owner===i))
@@ -629,12 +673,23 @@ function act(g,i,m,opts={}){
  }
  case 'exchange':return partner.exchange(g,i,m)
  case 'trade':{
-  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(g.house||q.spot===p.spot||kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,target)),'Escolha outro investigador no seu espaço.')
+  const remoteDuke=q&&q.spot!==p.spot&&kit.has(g,i,'Duque')&&kit.sameDistrict(g,i,target)
+  check(Number.isInteger(target)&&q&&q!==p&&!p.defeated&&!q.defeated&&(g.house||q.spot===p.spot||remoteDuke),'Escolha outro investigador no seu espaço.')
   if(g.auto&&p.used.at(-1)!=='Trocar')spend(g,i,'Trocar')
   if(g.auto)check(g.house||g.turn===i&&g.phase===0&&p.used.at(-1)==='Trocar','A troca precisa ser a ação atual.')
-  check(['Pistas','Dinheiro','Espólios'].includes(m.key)&&Number.isInteger(m.amount)&&m.amount>0&&p.stats[m.key]>=m.amount,'Quantidade inválida ou insuficiente.')
-  p.stats[m.key]-=m.amount;q.stats[m.key]+=m.amount
-  return 'Entregou '+m.amount+' de '+m.key+' a '+q.name
+  if(remoteDuke){
+   const duke=kit.list(g,i,false).find(r=>r.name==='Duque'&&!r.tradeLocked)
+   if(duke){const st=kit.state(g,i,duke);if(st)st.usedPhase=stamp(g,'phase')}
+  }
+  if(['Pistas','Dinheiro','Espólios'].includes(m.key)){
+   check(Number.isInteger(m.amount)&&m.amount>0&&p.stats[m.key]>=m.amount,'Quantidade inválida ou insuficiente.')
+   p.stats[m.key]-=m.amount;q.stats[m.key]+=m.amount
+   return 'Entregou '+m.amount+' de '+m.key+' a '+q.name
+  }
+  const assetName=typeof m.key==='string'&&m.key.startsWith('base:')?m.key.slice(5):m.key
+  check(tradeableAsset(g,i,assetName)&&(m.amount==null||m.amount===1),'Quantidade inválida ou insuficiente.')
+  transferStartingAsset(g,i,target,assetName)
+  return 'Entregou '+assetName+' a '+q.name
  }
  case 'guided':
   check(g.auto&&m.name!=='Carta 9')
@@ -1117,7 +1172,7 @@ export function view(g,i,opts={}){
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot,g)
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
- visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,...c})=>{
+ visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,usedPhase,tradeLockedRound,...c})=>{
   const card=cards[key],monster=!c.converted&&(c.conditionMonster||card.deck==='monstros'||card.epic)?creatures.info(g,{key,...c}):undefined
   if(monster?.keywords?.includes('enorme'))monster.engagedHere=creatures.engaged(g,i).some(x=>x.id===c.id)
   const hidden=monster?.concealed&&g.auto

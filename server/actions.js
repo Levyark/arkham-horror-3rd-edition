@@ -1,9 +1,9 @@
 import {randomInt} from './random.js'
 import {funds,pay} from './funds.js'
-import {emit} from './effects.js'
+import {emit,stamp} from './effects.js'
 import {onEchoesLinkSuccess,findCodex,virtualAttackTargets,applyVirtualDamage,onSilenceDeviceSuccess,addCodex,backCodex,findOrDrawGangMonster,keyWhisperCheck,spawnBystander,districtOf,spawnEpic,RLYEH_BRANCHES} from './scenario.js'
 import {EPIC_TTS} from './scenarios-data.js'
-export function actions({people,check,creatures,remove,kit,powers,cards,put,take}){
+export function actions({people,check,creatures,remove,kit,powers,cards,put,take,onAttackEngage}){
  function reasons(g,i,name,{allowEngaged=false,additional=false}={}){
   const p=g.players[i],bonus=additional||g.bonusAction?.seat===i&&g.bonusAction.name===name,issues=[]
   if(g.phase!==0)issues.push('A fase atual não é a de ação.')
@@ -47,6 +47,10 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    pay(p,cost)
    creatures.relocate(g,i,move.spot);powers.trigger(g,i,'moved')
    const before=p.distance||0;p.distance=before+move.path.length
+   if(move.steps>2){
+    const tr=kit.list(g,i,false).find(r=>r.transport&&!r.tradeLocked)
+    if(tr){const st=kit.state(g,i,tr);if(st)st.usedPhase=stamp(g,'phase')}
+   }
    if(before<3&&p.distance>=3)emit(g,i,'distance')
    return 'Moveu · '+(move.path.join(' → ')||move.spot)+(cost?' · −$'+cost+(move.travelCost?' (rota $'+move.travelCost+')':''):'')
   }
@@ -76,11 +80,17 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
      return 'Monstro transformado ao engajar'
     }
     skill=creatures.info(g,c).attackSkill||'Força';mod+=creatures.info(g,c).attack;id=c.id
+    const wasEngaged=creatures.engaged(g,i).includes(c)
     // Guia 403.6 · atacar um exausto não provoca engajamento.
     if(!c.exhausted&&!g.astral)creatures.setState(c,i)
-    if(c.engaged===i&&!g.preview&&creatures.events.enter(g,i,c,true)){
-     creatures.queue(g,{type:'afterEngageAttack',i,id:c.id,skill,mod,options:{selected:m.selected,skip:m.skip}})
-     return 'Engajamento antes do ataque'
+    if(c.engaged===i&&!g.preview){
+     const react=!wasEngaged&&onAttackEngage?.(g,i,c)
+     if(react)(g.steps??=[]).unshift(react)
+     const entered=creatures.events.enter(g,i,c,true)
+     if(entered||react){
+      creatures.queue(g,{type:'afterEngageAttack',i,id:c.id,skill,mod,options:{selected:m.selected,skip:m.skip,beforeFocus:m.beforeFocus,replaceSkill:m.replaceSkill,alice:m.alice},extra:{...(m.scenarioClues?{scenarioClues:m.scenarioClues}:{})}})
+      return 'Engajamento antes do ataque'
+     }
     }
    }
   }
@@ -195,6 +205,10 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    if(!hits&&dragger)creatures.drag(g,i,dragger)
    if(!hits)for(const c of enemies)creatures.events.enqueue(g,i,c,'apos_falhar_evadir')
    return 'Evadir · '+n+' monstro(s) exausto(s)'+(n&&n===enemies.length?' · +1 ação':'')
+  }
+  if(t.name==='Mãe Hidra (#75)'){
+   if(!hits)creatures.queue(g,{type:'harm',i,damage:1,horror:1,source:'Mãe Hidra (Carta 75)'})
+   return 'Mãe Hidra (#75) · '+(hits?'passou no teste de Determinação':'falhou · 1 dano e 1 horror')
   }
   if(t.name==='Carta 9'){
    if(!hits)return 'Carta 9 · falha no ritual'

@@ -20,7 +20,12 @@ const extraText=[702000,565000,565026,44500,knife]
 export function abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend,remove,draw,put,shuffle}){
  const list=kit.list
  const get=(g,i,id)=>[...list(g,i),...kit.talent(g,i)].find(r=>r.id===id)
- const use=(g,i,r)=>{if(r.lender!=null)return;if(r.period)kit.state(g,i,r).periodUsed=stamp(g,r.period);if(r.once)kit.state(g,i,r).roundUsed=g.round}
+ const markUsed=(g,i,r)=>{
+  if(!g.auto||g.preview||!r||r.lender!=null||r.id?.startsWith('hero:')||r.id?.startsWith('enchantment:'))return
+  const st=kit.state(g,i,r)
+  if(st)st.usedPhase=stamp(g,'phase')
+ }
+ const use=(g,i,r)=>{if(r.lender!=null)return;markUsed(g,i,r);if(r.period)kit.state(g,i,r).periodUsed=stamp(g,r.period);if(r.once)kit.state(g,i,r).roundUsed=g.round}
  const trigger=(g,i,event,value=true)=>{
   g.triggers??={}
   const state=g.triggers[i]??={},old=state[event]
@@ -146,7 +151,13 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const far=c.spot!==g.players[i].spot
   if(far&&info.keywords?.includes('implacavel'))return false
   if(attack)creatures.events.enqueue(g,i,c,'apos_dano_monstro',true)
-  if(g.players.some((p,j)=>p.spot===c.spot&&kit.has(g,j,'Lita Chantler')))n++
+  if(g.players.some((p,j)=>p.spot===c.spot&&kit.has(g,j,'Lita Chantler'))){
+   n++
+   for(const [j,p] of g.players.entries())if(p.spot===c.spot){
+    const lita=list(g,j,false).find(r=>r.name==='Lita Chantler'&&!r.tradeLocked)
+    if(lita)markUsed(g,j,lita)
+   }
+  }
   c.damage+=n
   if(info.concealed)return false
   trigger(g,i,'monsterDamage',c.id)
@@ -210,7 +221,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function canUse(g,i,r){
   const p=g.players[i],a=g.roll,local=g.liveRoll&&a?.i===i&&a.skill!=='Livre'
-  if(!g.auto||g.status!=='game'||p.defeated||r.spent&&r.op!=='repeat')return false
+  if(!g.auto||g.status!=='game'||p.defeated||r.tradeLocked||r.spent&&r.op!=='repeat')return false
   if(r.when==='interrupt')return false
   if(r.op==='enchant'&&(p.gear?.[r.name]?.weapon&&g.players.some((q,j)=>list(g,j,false).some(w=>w.weapon&&w.id===p.gear[r.name].weapon&&(j===p.gear[r.name].seat||!w.id.startsWith('base:'))))||!weapons(g,i).length))return false
   if(r.op==='flash')return !g.test&&!g.question&&!g.story&&!!combat(g,i).length
@@ -281,7 +292,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  }
  function talents(g,i){return kit.talent(g,i).map(r=>({...r,available:canUse(g,i,r)}))}
  function view(g,i){
-  return list(g,i).map(r=>({...r,reason:r.spent?'Efeito já usado neste período.':r.hands&&g.liveRoll&&g.roll.i===i&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>2?'Limite de duas mãos.':r.when==='dice'?'Aguarde uma rolagem compatível e confira o custo.':r.when==='action'?'Confira vez, engajamento, ações e custo.':r.when?'Aguarde o gatilho da carta.':'Efeito passivo ou resolução pela mesa.',available:canUse(g,i,r),value:value(g,i,r),combat:r.op==='flash'?combat(g,i):undefined,targetIDs:['bind','wither','storm','boost','car','net','ruin','banish','hunt','beast','flash'].includes(r.op)?targets(g,i,r).filter(c=>r.op!=='car'||c.engaged===i).map(c=>c.id):undefined}))
+  return list(g,i).map(r=>({...r,reason:r.tradeLocked?'Efeito bloqueado após troca até a próxima fase de ação.':r.spent?'Efeito já usado neste período.':r.hands&&g.liveRoll&&g.roll.i===i&&!g.liveRoll.selected.includes(r.id)&&g.liveRoll.hands+r.hands>2?'Limite de duas mãos.':r.when==='dice'?'Aguarde uma rolagem compatível e confira o custo.':r.when==='action'?'Confira vez, engajamento, ações e custo.':r.when?'Aguarde o gatilho da carta.':'Efeito passivo ou resolução pela mesa.',available:canUse(g,i,r),value:value(g,i,r),combat:r.op==='flash'?combat(g,i):undefined,targetIDs:['bind','wither','storm','boost','car','net','ruin','banish','hunt','beast','flash'].includes(r.op)?targets(g,i,r).filter(c=>r.op!=='car'||c.engaged===i).map(c=>c.id):undefined}))
  }
  function score(g){
   const r=g.roll,l=g.liveRoll
@@ -308,7 +319,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     !(p.hero==='nathaniel-cho'&&context==='Atacar'&&r.weapon&&r.tts!==993200)
    const optional=!fixed&&(alice||r.hands>0)
    const useful=!aside&&(amount>0||boxer||extraText.includes(r.tts)||inventory.some(e=>e.weaponID===r.id&&!e.spent))
-   const reason=fixed?'':!compatible?'Incompatível com '+context:!optional&&!useful?'Não altera um teste de '+skill:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
+   const reason=fixed?'':r.tradeLocked?'Usada antes da troca nesta fase':!compatible?'Incompatível com '+context:!optional&&!useful?'Não altera um teste de '+skill:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
    const chosen=fixed||!reason&&(!optional||(explicit?m.selected.includes(r.id):alice?!!m.alice:useful&&!m.skip?.includes(r.id)&&hands+r.hands<=capacity))
    if(chosen){
     hands+=r.hands;selected.push(r.id);names.push(r.name);bonus+=amount
@@ -368,6 +379,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(g.table.some(c=>c.owner===i&&c.penalty===skill)){mod--;l.names.push('Assustado · −1 dado')}
   check(Number.isInteger(base)&&Number.isInteger(mod))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
+  for(const id of l.selected)markUsed(g,i,get(g,i,id))
+  if(l.names.includes('Mente Analítica'))markUsed(g,i,list(g,i,false).find(r=>r.name==='Mente Analítica'&&!r.tradeLocked))
+  if(l.adjust)markUsed(g,i,list(g,i,false).find(r=>r.name==='Tudo Faz Sentido'&&!r.tradeLocked))
+  if(p.condition!=='Abençoado'&&kit.has(g,i,'Benção Sombria'))markUsed(g,i,list(g,i,false).find(r=>r.name==='Benção Sombria'&&!r.tradeLocked))
+  if(skill!=='Livre'&&kit.has(g,i,'Coragem de Veterano')&&['Força','Determinação','Influência','Observação'].includes(skill))markUsed(g,i,list(g,i,false).find(r=>r.name==='Coragem de Veterano'&&!r.tradeLocked))
   if(skill!=='Livre'&&g.auto&&(p.study||p.studyActive)){p.study=0;p.studyActive=0}
   delete l.options
   g.liveRoll=l

@@ -189,7 +189,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
      extra=`<select id="floatTarget" aria-label="Alvo">${options(optsList)}</select>`
     }
     if(name==='Trocar'&&others.length){
-     extra=`<div class="swap"><select id="floatRecipient" aria-label="Destinatário">${options(others)}</select><select id="floatCurrency" aria-label="Recurso">${options(['Dinheiro','Pistas','Espólios'].map(x=>[x,x]))}</select><input id="floatQuantity" aria-label="Quantidade" type="number" value="1" min="1"></div>`
+     const tradeOpts=[...['Dinheiro','Pistas','Espólios'].map(x=>[x,x]),...(g.resources||[]).filter(r=>r.id.startsWith('base:')&&['Item','Feitiço','Aliado'].includes(r.type)).map(r=>[r.name,r.name+' ('+r.type+')'])]
+     extra=`<div class="swap"><select id="floatRecipient" aria-label="Destinatário">${options(others)}</select><select id="floatCurrency" aria-label="Recurso">${options(tradeOpts)}</select><input id="floatQuantity" aria-label="Quantidade" type="number" value="1" min="1"></div>`
     }
     if(['Defender','Analisar','Atacar','Evadir'].includes(name)){
      extra+=`<label class="floatMod">Modificador <input id="floatBonus" type="number" value="0" min="-30" max="30"></label>`
@@ -270,7 +271,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${blocked?'<small>⚠ '+esc(reasons.join(' '))+'</small>':''}</section>`
   }
   const select=(id,list)=>`<select aria-label="${id}" id="${id}">${options(list)}</select>`
-  const trade=others.length?`<div class="swap">${select('recipient',others)}${select('currency',['Dinheiro','Pistas','Espólios'].map(x=>[x,x]))}<input aria-label="Quantidade" id="quantity" type="number" value="1" min="1"></div>`:''
+  const tradeOpts=[...['Dinheiro','Pistas','Espólios'].map(x=>[x,x]),...(g.resources||[]).filter(r=>r.id.startsWith('base:')&&['Item','Feitiço','Aliado'].includes(r.type)).map(r=>[r.name,r.name+' ('+r.type+')'])]
+  const trade=others.length?`<div class="swap">${select('recipient',others)}${select('currency',tradeOpts)}<input aria-label="Quantidade" id="quantity" type="number" value="1" min="1"></div>`:''
   const actions=`${g.astral?.i===i?'<p>Projeção Astral · escolha uma ação em '+esc(g.astral.spot)+' sem deslocar sua peça.</p>'+btn('passAstral','Encerrar projeção'):''}<div class="actionGrid">
    ${state('Mover','Mover · arraste no mapa','showMoves','',`<small>${g.moveLimit} grátis · até +2 por $1 cada</small>`)}
    ${state('Coletar recursos','Coletar $1','action')}

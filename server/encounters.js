@@ -43,7 +43,7 @@ function describe(e){
  case 'clue':return '1 pista'
  case 'money':return e.n==='hits'?'$1 por sucesso':'$'+e.n
  case 'heal':return [e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
- case 'healAll':return 'Você e aliados recuperam '+[e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
+ case 'healAll':return (e.space?'Cada investigador e aliado no espaço recupera ':'Você e aliados recuperam ')+[e.life&&e.life+' vida',e.mind&&e.mind+' sanidade'].filter(Boolean).join(' e ')
  case 'deck':return e.name==='aliados'?'1 aliado':'1 feitiço'
  case 'item':return '1 item · '+traits[e.trait]+(e.min?' de $'+e.min+' ou mais':e.max?' de até $'+e.max:'')
  case 'spellOffer':return 'Revelar '+(e.count==='hits'?'feitiços por sucesso':e.count+' feitiço(s)')
@@ -392,12 +392,15 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     break
    }
    case 'healAll':{
-    if(e.life)powers.restore(g,s.i,'Vida',e.life)
-    if(e.mind)powers.restore(g,s.i,'Sanidade',e.mind)
-    for(const r of kit.list(g,s.i))if(r.type==='Aliado'){
-     const st=kit.state(g,s.i,r)
-     if(e.life&&r.damage)st.damage=Math.max(0,r.damage-e.life)
-     if(e.mind&&r.horror)st.horror=Math.max(0,r.horror-e.mind)
+    const targets=e.space?g.players.map((_,j)=>j).filter(j=>!g.players[j].defeated&&g.players[j].spot===s.spot):[s.i]
+    for(const j of targets){
+     if(e.life)powers.restore(g,j,'Vida',e.life)
+     if(e.mind)powers.restore(g,j,'Sanidade',e.mind)
+     for(const r of kit.list(g,j,false))if(r.type==='Aliado'){
+      const st=kit.state(g,j,r)
+      if(e.life&&r.damage)st.damage=Math.max(0,r.damage-e.life)
+      if(e.mind&&r.horror)st.horror=Math.max(0,r.horror-e.mind)
+     }
     }
     break
    }
@@ -431,8 +434,12 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     if(e.spot==='space')doom(g,s.spot)
     else creatures.queue(g,{type:'doom',spot:s.spot})
     break
-   case 'spreadDoom':
-    s.notes.push(event(g,'doom'));s.steps.shift();continue
+   case 'spreadDoom':{
+    const empty=!g.piles.eventos.length
+    s.notes.push(event(g,'doom'))
+    if(empty){s.steps=[];continue}
+    s.steps.shift();continue
+   }
    case 'shiftDoom':{
     const tok=g.tokens.find(t=>t.type==='Perdição'&&t.spot===s.spot)
     if(tok){remove(g,tok);g.track.Perdição++}
@@ -487,8 +494,12 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     }
     condition(p,e.name,kit.has(g,s.i,'Benção Sombria'));s.notes.push(p.condition||'Sem condição')
     s.steps.shift();continue
-   case 'spawnClue':
-    s.notes.push(event(g,'clue'));s.steps.shift();continue
+   case 'spawnClue':{
+    const empty=!g.piles.eventos.length
+    s.notes.push(event(g,'clue'))
+    if(empty){s.steps=[];continue}
+    s.steps.shift();continue
+   }
    case 'special':{
     const pile=g.piles.especiais,j=pile.findIndex(k=>e.tts?cards[k].tts===e.tts:cards[k].name===e.name)
     if(j===-1){s.notes.push(e.name+' · indisponível');s.steps.shift();continue}

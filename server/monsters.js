@@ -126,6 +126,7 @@ export function creatures(catalog,cards,doom,initial,kit){
  const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i):c.engaged===i)
  function evade(g,c,i){
   setState(c,null,true)
+  if(Array.isArray(c.engageReacted))c.engageReacted=c.engageReacted.filter(j=>j!==i)
   if(!canExhaust(c))(c.evaded??=[]).push(i)
   const tts=cards[c.key].tts
   if(tts===EPIC_TTS[28])doom(g,g.players[i].spot)
@@ -136,7 +137,8 @@ export function creatures(catalog,cards,doom,initial,kit){
  function reengage(g,i){
   for(const c of monsters(g))if(c.evaded?.includes(i)){
    c.evaded=c.evaded.filter(j=>j!==i)
-   if(!huge(c)&&c.spot===g.players[i].spot&&ready(c))setState(c,i)
+   if(huge(c)){if(g.auto&&c.spot===g.players[i].spot)hugeEngage(g,c,i)}
+   else if(c.spot===g.players[i].spot&&ready(c))setState(c,i)
   }
  }
  function mostDoom(g,spaces=placesOf(g)){
@@ -295,21 +297,32 @@ export function creatures(catalog,cards,doom,initial,kit){
   return candidates.filter(x=>value(x)===best)
  }
  function setState(c,engaged=null,exhausted=false){
-  if(c.engaged!==engaged)delete c.entered
+  if(c.engaged!==engaged){delete c.entered;delete c.engageReacted}
   if(huge(c)){c.engaged=null;c.exhausted=false;c.side='back';return}
   if(exhausted&&cards[c.key].hidden&&ready(c))return
   if(!canExhaust(c))exhausted=false
   if(c.conditionMonster&&cards[c.key].tts===51800&&engaged!==c.engaged)return
   c.engaged=engaged;c.exhausted=exhausted;c.side=ready(c)?'back':'front'
  }
+ function hugeEngage(g,c,i){
+  if(!g.auto||!huge(c)||g.players[i]?.defeated||c.evaded?.includes(i))return
+  ;(g.steps??=[]).unshift({type:'onEngage',id:c.id,hugeSeat:i})
+  if(cards[c.key].tts===EPIC_TTS[75])(g.steps??=[]).unshift({type:'hydra75Engage',i,id:c.id})
+ }
  function autoEngage(g,c,i){
   setState(c,i)
-  if(cards[c.key].reserve||cards[c.key].scenarioMonster)(g.steps??=[]).unshift({type:'onEngage',id:c.id})
+  ;(g.steps??=[]).unshift({type:'onEngage',id:c.id})
   const tommy=g.players.findIndex((p,j)=>p.hero==='tommy-muldoon'&&!p.defeated&&j!==i&&p.spot===c.spot)
   if(tommy>=0)(g.steps??=[]).unshift({type:'intercept',i:tommy,target:i,id:c.id})
  }
  function engage(g,c){
-  if(huge(c))return
+  if(huge(c)){
+   if(g.auto&&!c.exhausted)for(let n=g.players.length-1;n>=0;n--){
+    const j=(g.leader+n)%g.players.length
+    if(!g.players[j].defeated&&g.players[j].spot===c.spot&&!c.evaded?.includes(j))hugeEngage(g,c,j)
+   }
+   return
+  }
   if(!ready(c)||info(g,c).elusive)return
   if(discretaBlocks(g,c))return
   const available=targets(g,c,c.spot)
@@ -317,9 +330,16 @@ export function creatures(catalog,cards,doom,initial,kit){
   if(available.length>1)queue(g,{type:'engage',id:c.id})
  }
  function relocate(g,i,spot){
+  const old=g.players[i].spot
   g.players[i].spot=spot
   for(const c of engaged(g,i))if(!huge(c))c.spot=spot
-  if(g.auto)for(const c of monsters(g))if(c.spot===spot)engage(g,c)
+  if(old!==spot)for(const c of monsters(g))if(huge(c)&&c.spot===old&&Array.isArray(c.engageReacted)){
+   c.engageReacted=c.engageReacted.filter(j=>j!==i)
+  }
+  if(g.auto)for(const c of monsters(g))if(c.spot===spot){
+   if(huge(c)){if(old!==spot)hugeEngage(g,c,i)}
+   else engage(g,c)
+  }
  }
  function closestSpaces(start,spaces,adj=catalog.adjacent){
   const paths=routes(start,()=>false,adj)
@@ -480,7 +500,14 @@ export function creatures(catalog,cards,doom,initial,kit){
   if(!c)return
   const m=info(g,c)
   if(t.type==='engage'){
-   if(huge(c)||!ready(c)||m.elusive||discretaBlocks(g,c))return
+   if(huge(c)){
+    if(g.auto&&!c.exhausted)for(let n=g.players.length-1;n>=0;n--){
+     const j=(g.leader+n)%g.players.length
+     if(!g.players[j].defeated&&g.players[j].spot===c.spot&&!c.evaded?.includes(j))hugeEngage(g,c,j)
+    }
+    return
+   }
+   if(!ready(c)||m.elusive||discretaBlocks(g,c))return
    const available=targets(g,c,c.spot)
    if(available.length){
     const i=t.forced!=null&&g.players[t.forced]?.spot===c.spot?t.forced:choose('Engajar em '+c.spot,available.map(({p,i})=>[i,p.name]))
