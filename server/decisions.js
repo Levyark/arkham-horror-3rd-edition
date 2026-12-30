@@ -1073,7 +1073,9 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
  function answer(g,i,m){
   const q=g.question,t=g.steps?.[0]
   check(q&&t&&q.nonce===m.nonce,'Decisão já encerrada.')
-  check(i===q.seat||i===0&&q.type==='pick'&&!q.personal,'Aguarde a decisão do jogador.')
+  if(!(i===q.seat||i===0&&q.type==='pick'&&!q.personal)){
+   const e=Error('Aguarde a decisão do jogador.');e.reasonCode='not_decider';throw e
+  }
   g.question=null
   if(q.type==='pick'){
    const option=q.options.find(([v])=>v===m.value)||(g.house&&t.type==='pickMove'?[m.value,m.value]:null)

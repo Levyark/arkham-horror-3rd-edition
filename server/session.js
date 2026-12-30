@@ -1,4 +1,4 @@
-import {apply,check,image,join,leaveLobby,preview,view} from './engine.js'
+import {apply,check,findReceipt,image,join,leaveLobby,preview,view} from './engine.js'
 import {elapsed} from './history.js'
 
 export const protocol=1
@@ -92,8 +92,17 @@ export function openSession(db,send,readPicture){
     const mine=ownedSeats(room,peer.keyHash)
     const isHost=mine.includes(0)
     const actor=msg.a==='start'&&room.game.status==='lobby'&&isHost?0:peer.seat
+    const cached=findReceipt(room.game,actor,msg)
+    if(cached){
+     send({receipt:cached})
+     return
+    }
     const nextGame=apply(room.game,actor,msg,{isHost,mySeats:mine})
     db.save(room,nextGame)
+    if(msg.commandId!=null){
+     const rec=nextGame.commandReceipts?.at(-1)
+     send({receipt:{commandId:msg.commandId,revision:nextGame.revision,text:rec?.text||'',seat:actor,replayed:false}})
+    }
     if(nextGame.status==='game'){
      const qSeat=nextGame.question?.seat
      const switchTarget=(['next','yieldTurn','turn','answerTurnRequest'].includes(msg.a)&&nextGame.turn!==peer.seat&&mine.includes(nextGame.turn))
@@ -109,7 +118,7 @@ export function openSession(db,send,readPicture){
    broadcast(room,msg.a==='undo')
   }catch(e){
    if(e.review)return send({review:e.review,command:msg.a==='preview'?msg.command:msg,preview:msg.a==='preview'})
-   send({error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message})
+   send({error:e.code||e instanceof SyntaxError||e instanceof TypeError?'Não foi possível processar o pedido':e.message,...(e.reasonCode?{reasonCode:e.reasonCode}:{})})
   }
  }
  function close(){

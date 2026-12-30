@@ -20,6 +20,7 @@ import {statuses} from './status.js'
 import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf,spreadTerror,onAnomalyPlaced,onBanquetAdoradorCard,onDeadPhylacteryCard,onKeyElderCard,findCodex,echoesLinkForDistrict,gangStances,shotsTokenTotal,virtualAttackTargets,onVictimDefeated,onTsathogguaDoom,applyTsathogguaTransition,spawnBystander,spawnEpic,onKeyInvestigatorDefeated,onRlyeh107Doom,onPale90Defeated,checkRlyehFinalStand} from './scenario.js'
 import {SCENARIO_SPECS,EPIC_TTS,hiddenPathCorner} from './scenarios-data.js'
 import {createHash} from 'node:crypto'
+import {canonicalDigest} from './canonical.js'
 import {randomInt,pieceID as id} from './random.js'
 import {readFileSync,existsSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(resourcePath(`private/${name}.json`),'utf8'))
@@ -96,7 +97,17 @@ export function migrate(g){
  g.schema=saveSchema
  return g
 }
-export function check(ok,message='Operação indisponível'){if(!ok)throw new Error(message)}
+export function check(ok,message='Operação indisponível',reasonCode){if(!ok){const e=new Error(message);if(reasonCode)e.reasonCode=reasonCode;throw e}}
+export function findReceipt(g,i,m){
+ if(m?.commandId==null)return null
+ check(typeof m.commandId==='string'&&m.commandId.trim().length>0&&m.commandId.length<=128,'Identificador de comando inválido.','invalid_command_id')
+ const key=i+':'+m.commandId
+ const prev=(g.commandReceipts||[]).find(r=>r.key===key)
+ if(!prev)return null
+ const hash=canonicalDigest(m)
+ check(prev.hash===hash,'Chave de comando reutilizada com conteúdo diferente.','command_conflict')
+ return {commandId:prev.commandId,revision:prev.revision,text:prev.text,seat:prev.seat,replayed:true}
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const stats=['Vida','Sanidade','Dinheiro','Espólios','Pistas','Atraso']
 export function lobby(code,scenario=DEFAULT_SCENARIO){
@@ -960,11 +971,20 @@ export function preview(g,i,command){
  check(false,'Esta ação não requer um teste.')
 }
 export function apply(g,i,m,opts={}){
- if(m.expected!=null)check(g.revision===m.expected,'A mesa mudou. Confira a prévia novamente.')
  check(g.players[i]&&!Object.hasOwn(m,'internalCarry'))
+ const cached=findReceipt(g,i,m)
+ if(cached)return g
+ const expected=m.expected??m.expectedRevision
+ if(expected!=null)check(g.revision===expected,'A mesa mudou. Confira a prévia novamente.','stale_revision')
  const isHost=opts?.isHost??(i===0)
- if(m.a==='undo')return undo(g,i,m,check,isHost)
- const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0})
+ if(m.a==='undo'){
+  const restored=undo(g,i,m,check,isHost)
+  if(m.commandId!=null){
+   restored.commandReceipts=[...(restored.commandReceipts||[]).slice(-63),{key:i+':'+m.commandId,commandId:m.commandId,seat:i,hash:canonicalDigest(m),revision:restored.revision,text:restored.log?.at(-1)?.text||'undo'}]
+  }
+  return restored
+ }
+ const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0,commandReceipts:g.commandReceipts||[]})
  next.history=g.history||[]
  let text=act(next,i,m,opts)
  if(g.table&&next.table&&next.auto&&(g.turn!==next.turn||g.phase!==next.phase||next.players[i].used.length>g.players[i].used.length))creatures.reengage(next,g.turn)
@@ -1068,7 +1088,18 @@ export function apply(g,i,m,opts={}){
   text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
  }
  if(next.auto&&next.table)kit.looseEnchantments(next)
- if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;record(g,next,m,i,text);return next
+ if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;record(g,next,m,i,text)
+ if(m.commandId!=null){
+  next.commandReceipts=[...(next.commandReceipts||[]).slice(-63),{key:i+':'+m.commandId,commandId:m.commandId,seat:i,hash:canonicalDigest(m),revision:next.revision,text:text||m.a}]
+ }
+ return next
+}
+export function submit(g,i,m,opts={}){
+ const cached=findReceipt(g,i,m)
+ if(cached)return {game:g,receipt:cached}
+ const next=apply(g,i,m,opts)
+ const rec=m?.commandId!=null?next.commandReceipts?.at(-1):null
+ return {game:next,receipt:rec?{commandId:rec.commandId,revision:rec.revision,text:rec.text,seat:rec.seat,replayed:false}:null}
 }
 // A vista nunca contém as pilhas, os resultados futuros, caminhos de arquivos ou as mãos de terceiros.
 function eventTop(g){
@@ -1078,7 +1109,7 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i,opts={}){
- const {history,story:encounter,receipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,...visible}=g
+ const {history,story:encounter,receipts,commandReceipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,...visible}=g
  if(!piles)return visible
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null

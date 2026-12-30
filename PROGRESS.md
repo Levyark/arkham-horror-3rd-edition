@@ -5822,3 +5822,59 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Modelo/esforço recomendado.** Esforço alto para `M01–M04` (protocolo transacional, `commandId` e reconexão) ou validação Playwright E2E.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Integridade transacional (`M01–M04`), `R03`/`R06` e validação E2E Playwright das novas interações de UI
+
+**Estado.** Concluída (sem commit, aguardando revisão). A etapa anterior das 12 divergências da FAQ (`38/38`) foi consolidada no commit local `a45fff8` (*Corrigir as 12 divergencias remanescentes da FAQ (R02, R04 e 38/38)*), preservando intacto e fora do commit o trabalho paralelo do lote 7 de efeitos. Nesta etapa, foram implementados e validados os critérios **`M01`–`M04`**, **`R03`** e **`R06`** do [contrato 0.1.0](CONTRATO_TESTES.md) / [ACEITACAO.md](revisao/contrato/ACEITACAO.md), além da cobertura E2E real no navegador Chromium via Playwright para `F08` (`client/effects.js`), troca de bem inicial (`client/turn.js`) e aviso ao mover monstro engajado (`client/app.js`).
+
+### Escopo e alterações (sem commit)
+
+- **Serialização canônica (`M04`):**
+  - Criado [server/canonical.js](server/canonical.js): `canonicalJSON` e `canonicalDigest` (ordenação recursiva de chaves de objetos com preservação estrita da ordem das listas, listas vazias `[]`, `0`, `false` e `null`).
+  - [server/replay.js](server/replay.js): `recordCommand` e `replayCommand` agora usam `canonicalDigest`, tornando a reprodução determinística imune à permutação da ordem das chaves JSON nos instantâneos e rastros.
+- **Idempotência por `commandId`, concorrência de revisão e códigos de recusa (`M01` e `M03`):**
+  - [server/engine.js](server/engine.js):
+    - `check(ok, message, reasonCode)` agora anexa `reasonCode` (sem usar `e.code` para não colidir com códigos de erro de sistema tratados em [server/session.js](server/session.js)).
+    - Adicionados `findReceipt(g, i, m)` e `submit(g, i, m, opts)`: deduplicação por `(assento, commandId)` executada **antes** da conferência de revisão; repetição idêntica (mesmo após avanço de revisão, chaves JSON permutadas ou reconexão SQLite) devolve o recibo persistido sem mutação nem novo sorteio/débito; reutilização da mesma chave com conteúdo distinto lança `command_conflict`; revisão defasada aceita tanto `expected` quanto `expectedRevision` e lança `stale_revision`.
+    - Recibos aceitos persistidos em `g.commandReceipts` (anel limitado aos últimos 64 comandos, gravados atomicamente com `room.game` no SQLite) e omitidos de `view()` (`M03`).
+  - [server/history.js](server/history.js): `snapshot()` exclui `commandReceipts` dos instantâneos de `undo`, e `undo()` preserva `g.commandReceipts` para que uma repetição tardia de comando desfeito não reaplique o comando antigo.
+  - [server/decisions.js](server/decisions.js): recusa de outro assento tentando responder decisão pessoal anexa `reasonCode: 'not_decider'`.
+  - [server/session.js](server/session.js) e [client/app.js](client/app.js): `openSession` consulta `findReceipt` antes de `apply`, devolve `{receipt: {commandId, revision, text, seat, replayed}}` sem re-broadcast em reenvios duplicados, repassa `reasonCode` em respostas de erro e [client/app.js](client/app.js) ignora `m.receipt` com segurança.
+- **Testes automatizados (integração e E2E):**
+  - Criado [tests/contrato-integridade.test.js](tests/contrato-integridade.test.js) (6 grupos cobrindo `M01` em motor direto + WebSocket/SQLite com reconexão, `M02` com desconexão e recarga SQLite nos 3 pontos — antes de rolar com Crucifixo + `afterEngageAttack`, após o sorteio e durante teste filho `Intervenção` em `g.suspended`, `M03` sigilo em `view`/`image`/erros/prévia sem aleatoriedade, `M04` replay + paridade JS↔Lua com chaves JSON invertidas preservando `[]`/`0`/`false`/`d1`/`d2`, `R03` concentração de outra proficiência e da mesma sem recalcular acervo, e `R06` alvo explícito de ataque + escolha legítima de ordem em efeitos simultâneos).
+  - Criado [tests/contrato-faq-ui.spec.js](tests/contrato-faq-ui.spec.js) (3 ensaios E2E Playwright em porta isolada `4197` e banco `artifacts/playwright-contrato-faq.sqlite`, validando `F08` Kate + Pé de Coelho com checkbox *Anotações de Pesquisa*, `trade.starting` Faca de Chefe de Cozinha no seletor `#currency`, e `move.engaged` abrindo modal de aviso de regra e movendo apenas após `acceptRule`, com 0 erros de console/página/HTTP).
+- **Preservado.** `private/biblioteca/` (intacto, `tests/base-gerada.test.js` 5/5), [revisao/contrato/vetores.json](revisao/contrato/vetores.json), [revisao/faq/validacao.mjs](revisao/faq/validacao.mjs) e todo o trabalho paralelo do lote 7 de efeitos (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e sua entrada em `PROGRESS.md`).
+
+### Evidências
+
+- **`M01`:** reenvio idêntico de `commandId` (inclusive com chaves JSON permutadas e após fechamento de sala + recarga SQLite via `resume`) recuperou `replayed: true` com mesma revisão e 0 débitos extras; reuso de `commandId` com payload diferente devolveu `command_conflict`; revisão obsoleta devolveu `stale_revision`; assento não responsável devolveu `not_decider` sem consumir `commandId`.
+- **`M02`:** desconexão completa com evicção da memória (`db.drop`) e retomada SQLite (`resume`) preservou integralmente `question`/`afterEngageAttack` (antes de rolar), `roll.dice`/`roll.sequence` (após rolar) e `g.suspended` + teste filho `Intervenção` (durante teste filho), retomando o teste pai com os mesmos dados originais.
+- **`M04`:** `replayCommand` passou com todas as chaves JSON invertidas no instantâneo e no rastro; `calcularTeste`, `resolverPosTeste` e `aplicarManipulacaoTeste` tiveram saída canônica idêntica entre JS e Lua (normal vs chaves invertidas), preservando `adjustments: []`, `obrigatorios_pendentes: []`, `pistas_gastas: 0`, `sorteios_extras: 0`, `inalterado: false`, `generation: 0` e `dieId: ['d1', 'd2']`.
+- **Playwright E2E:** 3/3 aprovados em 10,7s com zero erros de console, página ou HTTP.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `npx.cmd playwright test tests/contrato-faq-ui.spec.js` (`PORT=4197`, `DB=artifacts/playwright-contrato-faq.sqlite`) | **3/3** aprovados em 10,7s (0 erros console/page/HTTP) | 0 |
+| `node --test tests/contrato-integridade.test.js` | **6/6** aprovados (`M01–M04`, `R03`, `R06`) | 0 |
+| `npm.cmd test` | **364/364** aprovados (inclui `tests/contrato-integridade.test.js` 6/6, `tests/faq-conformidade.test.js` 7/7, `tests/base-gerada.test.js` 5/5 e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados (**0 falhas**) | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | **0 divergências** (`web 46+15/0`, `js 46/0 + 15 parcial`, `lua 46/0 + 15 parcial`), **61/61** paridade, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (apenas `parcial` honesto nos cérebros stateless) |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py`, `python -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | **6/6**, **43/43** e Lua OK | 0 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico (adaptador físico de rolagem em `M02`), suíte completa de todos os demais `.spec.js` do Playwright, e critérios `M05–M08` (simulador bot leitor, fallback de componente desconhecido/perfil divergente e variante autoral em paralelo).
+
+### Retomada
+
+- **Último passo concluído.** Commit local `a45fff8` (FAQ `38/38`) e entrega validada de `M01–M04`, `R03`, `R06` e Playwright E2E (`364/364` `npm.cmd test`, `38/38` FAQ, `3/3` Playwright E2E, `235/235` `reserva-sol`, `0` divergências no [contrato 0.1.0](CONTRATO_TESTES.md)).
+- **Operações pendentes.** Revisão e commit local desta etapa ([server/canonical.js](server/canonical.js), [server/replay.js](server/replay.js), [server/history.js](server/history.js), [server/decisions.js](server/decisions.js), [server/engine.js](server/engine.js), [server/session.js](server/session.js), [client/app.js](client/app.js), [tests/contrato-integridade.test.js](tests/contrato-integridade.test.js), [tests/contrato-faq-ui.spec.js](tests/contrato-faq-ui.spec.js) e a entrada de [PROGRESS.md](PROGRESS.md), preservando o lote 7 paralelo separado).
+- **Próximo passo seguro.** Após commitar esta etapa, avançar para os critérios finais do [contrato 0.1.0](CONTRATO_TESTES.md) / [ACEITACAO.md](revisao/contrato/ACEITACAO.md): `M05` (simulação limpa para bot leitor sem mutação ou leitura privada), `M06` (interrupção explícita para componente desconhecido/perfil divergente/save futuro sem fallback silencioso), `M07` (auditoria explícita de exceções manuais da mesa bloqueando bot) e `M08` (reuso de identificadores em variante/idioma sem contaminar mesa oficial aberta).
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; não editar arquivos gerados em `private/biblioteca/` à mão; preservar o trabalho paralelo do lote 7 de efeitos fora dos commits do motor/contrato; não executar `git push` sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço alto para `M05–M08` (fechamento da matriz do contrato 0.1.0).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

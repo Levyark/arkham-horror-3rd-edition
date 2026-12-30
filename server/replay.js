@@ -1,9 +1,9 @@
 // Ferramenta local de diagnóstico. Nunca anexar o registro à vista pública.
-import {createHash} from 'node:crypto'
+import {canonicalDigest} from './canonical.js'
 import {apply,check} from './engine.js'
 import {capture,playback} from './random.js'
 
-const digest=g=>createHash('sha256').update(JSON.stringify(g)).digest('hex')
+const digest=canonicalDigest
 export function recordCommand(game,seat,command){
  const input=JSON.parse(JSON.stringify(command))
  const before=digest(game)

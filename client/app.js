@@ -90,6 +90,7 @@ function connect(data){
  channel?.close()
  clearTimeout(retry)
  channel=connectTable(data,m=>{
+  if(m.receipt)return
   if(m.review){review={...m.review,command:m.command,preview:m.preview,from:[panel,arg]};open('review');return}
   if(m.plan){
    if(m.request===request&&draft){Object.assign(draft,{requestPending:false,plan:m.plan,revision:m.revision});if(panel==='plan')refresh();else open('plan')}

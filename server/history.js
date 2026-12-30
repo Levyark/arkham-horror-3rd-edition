@@ -2,7 +2,7 @@ import {randomUUID} from './random.js'
 
 // O histórico e a medição de tempo não entram nos próprios instantâneos.
 export function snapshot(g){
- const {history,chat,elapsed,...state}=g
+ const {history,chat,elapsed,commandReceipts,...state}=g
  return state
 }
 export function record(g,next,m,i,text){
@@ -23,6 +23,7 @@ export function undo(g,i,m,check,isHost=i===0){
  check(!step.sensitive||m.confirm===true,'Confirmar a reversão. Informações reveladas permanecem conhecidas.')
  const restored=structuredClone(step.before)
  restored.history=g.history.slice(0,-1);restored.chat=g.chat;restored.elapsed=g.elapsed||0
+ restored.commandReceipts=g.commandReceipts||[]
  restored.revision=g.revision+1
  restored.lastAction={code:'undo',i,revision:restored.revision}
  if(restored.question)restored.question.nonce=randomUUID()
