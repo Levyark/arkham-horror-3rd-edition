@@ -5350,3 +5350,12 @@ A base em uso **não foi trocada**. A nova está em `private/base-nova` e espera
 **Dependências fora do projeto.** O save 1.1, o cache de imagens do Tabletop Simulator e `Acervo-do-Projeto-Arkham/database/arkham.db`. O manifesto guarda o SHA-256 do save e do acervo.
 
 Cópia de antes: `C:/Users/levya/Documents/Backup-Arkham-Experimental-2026-12-30-0251`.
+
+## Troca da base (30/12/2026)
+
+Aprovada por Yuri. A base em uso é a gerada por `tools/gerar_base.py`, idêntica à que foi comparada na etapa 2.
+
+- **Remendo do Declan retirado** de `server/library.js`. Ele fica exausto quando alguém foge dele, e o teste do lote 05 passou a exigir isso.
+- **Testes:** jogo 339/339 (o teste contra edição manual já vale), reserva-sol 235/235, Python 43/43, Lua e igualdade entre JavaScript e Lua aprovados.
+- **Chrome** (`HOST=127.0.0.1`, `PORT=0`, SQLite temporário), sem erro de console: partida aberta; fuga de Declan com sucesso o deixa exausto e desengajado; Enciclopédia mostra "durante o próximo teste nesta rodada" e guarda +2 dados.
+- **Para desfazer:** `python tools/gerar_base.py --restaurar "private/base-anterior-2026-12-30-031613"` e `git revert` do commit da troca. A pasta fica só neste computador.

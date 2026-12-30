@@ -1578,10 +1578,10 @@
    },
    "habilidades": [
     {
-     "gatilho": "apos_ataque_monstro",
+     "gatilho": "apos_ataque_investigador",
      "tipo": "desengajar_salvo_concentracao",
      "opcional": false,
-     "aviso": "Declan Pearce: após ataque, desengaja a menos que você gaste 1 concentração.",
+     "aviso": "Declan Pearce: após sua ação de ataque, desengaja a menos que você gaste 1 concentração.",
      "custo_manter": "concentracao_1"
     }
    ],

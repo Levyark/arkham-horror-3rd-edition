@@ -9,16 +9,6 @@ export const installed=['biblioteca','habilidades','encontros','mundo'].every(n=
 export const skills=installed?read('habilidades'):{cartas:{},habilidades:{}}
 export const world=installed?read('mundo'):{monstros:{},condicoes:{},manchetes:{}}
 export const scenarioPools={}
-// Compatibilidade com bibliotecas já compiladas antes da revisão de Declan.
-const declan=world.monstros[950400]
-if(declan){
- const reaction=declan.habilidades.find(h=>h.tipo==='desengajar_salvo_concentracao')
- if(reaction?.gatilho==='apos_ataque_monstro'){
-  reaction.gatilho='apos_ataque_investigador'
-  reaction.aviso='Declan Pearce: após sua ação de ataque, desengaja a menos que você gaste 1 concentração.'
- }
- if(!declan.palavras_chave.includes('nao_exaure'))declan.palavras_chave.push('nao_exaure')
-}
 export const scripts=installed?read('encontros').cartas:{}
 export const publicArt=new Map()
 const images=new Map()

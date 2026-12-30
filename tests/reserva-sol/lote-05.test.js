@@ -202,14 +202,10 @@ test('950400 · o ataque do próprio Declan não é uma ação de atacar do inve
   assert.equal(enemy(result, 950400).engaged, 0)
 })
 
-test('950400 · Declan não pode ficar exausto após evasão', {skip: !installed}, () => {
-  const game = setup(950400)
-  assert.throws(
-    () => play(game, 'monsterState', {id: enemy(game, 950400).id, state: 'exhausted'}),
-    /não pode ficar exausto/
-  )
-  const result = play(action(game, 950400, 'Evadir', 6, 2, 2), 'resolve')
-  assert.equal(enemy(result, 950400).exhausted, false)
+// "(He does not exhaust.)" só descreve o desengajamento depois do ataque.
+test('950400 · Declan fica exausto após evasão', {skip: !installed}, () => {
+  const result = play(action(setup(950400), 950400, 'Evadir', 6, 2, 2), 'resolve')
+  assert.equal(enemy(result, 950400).exhausted, true)
 })
 
 test('950400 · a ação de atacar outro monstro também provoca desengajamento', {skip: !installed}, () => {

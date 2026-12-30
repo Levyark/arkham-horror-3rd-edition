@@ -4289,7 +4289,7 @@
     {
      "id": "51500:estudar_enciclopedia",
      "rotulo": "Enciclopédia",
-     "aviso": "Enciclopédia: ação para dar +2 dados adicionais no próximo turno a um investigador no seu espaço (inclusive você).",
+     "aviso": "Enciclopédia: ação para dar +2 dados adicionais durante o próximo teste nesta rodada a um investigador no seu espaço (inclusive você).",
      "janelas": [
       "acao"
      ],
@@ -9308,7 +9308,7 @@
     {
      "id": "993200:tabela_luvas",
      "rotulo": "Luvas de Boxe",
-     "aviso": "Luvas de Boxe: substitui dano padrão — 2: 1 dano; 4: cura 1 vida ou sanidade; 6: 2 danos.",
+     "aviso": "Luvas de Boxe: substitui dano padrão — 2: 1 dano; 4: receba $1; 6: 2 danos.",
      "janelas": [
       "apos_rolar_dados",
       "apos_passar_teste"
