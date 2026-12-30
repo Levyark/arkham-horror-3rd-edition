@@ -5316,3 +5316,37 @@ Cópia de antes: `C:/Users/levya/Documents/Backup-Arkham-Experimental-2026-12-30
 Depois do ajuste, cada um dos quatro e o teste novo passaram 150 vezes seguidas, no mínimo. Suíte: 334 testes, 334 passaram.
 
 **Pendente para a etapa 2.** O cérebro tem o mesmo erro de contagem da Delilah em `server/abilities_engine.js:108` e em `tools/habilidades.lua`. O módulo Lua compilado depende do gerador, então os dois lados devem mudar juntos.
+
+## Etapa 2 · gerador da base consertado (30/12/2026)
+
+A base em uso **não foi trocada**. A nova está em `private/base-nova` e espera a decisão de Yuri.
+
+**Comando único.** `python tools/gerar_base.py` gera duas vezes em pasta separada, exige resultados iguais byte a byte e compara com a base em uso. `--trocar` instala e guarda a anterior em `private/base-anterior-DATA`. `--restaurar PASTA` volta; ensaiado na cópia, devolveu os mesmos bytes.
+
+| O que quebrava | Causa | Conserto |
+|---|---|---|
+| Compilação parava | 5 revisões presas a imagens antigas | Reassociadas às imagens atuais, conferidas uma a uma. |
+| 32 imagens sem leitura | Entraram à mão em `origens.json` | Leituras feitas pelo fluxo do projeto. |
+| Inventário voltaria às imagens antigas | O save de origem (1.1) ainda as traz | `private/biblioteca/trocas_imagem.json`: 36 trocas com o SHA-256 da imagem. |
+| Verso da Wendy RE (712800) | Regra a igualava à Wendy original e gravava um aviso falso | Regra e aviso retirados. |
+| Cobrando Favores (706200) perderia a marca de errata | A marca dependia do nome da imagem | Passa a ser gravada por imagem. |
+| Correções só no arquivo gerado | 51500, 713100, 993200, 993300, 950400, 991100 e 8 blocos do caderno | Levadas às fontes. |
+| `Aliada` (36900) não contava no cérebro | Comparação com "Aliado" | JS e Lua usam o prefixo comum. |
+
+**Comparação.** Nenhuma perda e nenhuma diferença inexplicada. `programas`, `codice`, `encontros`, `manchetes` e `index.html` saem iguais. Lista em `private/base-nova/comparacao.json` e `classificacao.csv`.
+
+- A primeira geração desfazia uma correção de texto no verso do Silas (991100). O teste do jogo acusou, e a correção foi para `revisoes.json`.
+- O SQLite em uso guarda o texto antigo de cerca de 25 cartas na tabela de conhecimento, e 29 imagens com a leitura da imagem anterior. A base nova corrige os dois.
+- Rex Murphy RE (712400): o campo `money` estava em 3. A imagem e o texto dizem $2.
+
+**Testes.** Base atual: 339 testes do jogo, 338 passam e 1 espera a troca; Python 43/43; Lua aprovado; reserva-sol 235/235. Base nova, na cópia: 339/339 (338 numa rodada e o último teste acrescentado em outra), Python 43/43, Lua aprovado, reserva-sol 235/235. Sem o remendo do Declan, também na cópia: 573/573.
+
+`tests/base-gerada.test.js` acusa arquivo gerado editado à mão e fonte alterada sem nova geração. O teste da base em uso começa a valer com a troca.
+
+**Na troca.** Rodar `--trocar` e aplicar `private/base-nova/declan-na-troca.patch`, que tira o remendo de `server/library.js` e corrige o teste do lote 05.
+
+**Save 1.3 Experimental (Versão 5) contra o 1.1 (Versão 1), só leitura.** Os dois têm 2.476 peças e 1.352 números. Três cartas mudaram de número: Tempo Fragmentado, #5 (590904 → 993500), Wendy RE (712800 → 993600) e Signum Crucis (706400 → 993700). As outras imagens do 1.3 são as da base nova. A #5 foi escaneada de novo: "se não houver marcador no tabuleiro", antes "se não houver mais nenhum marcador no tabuleiro".
+
+**Dependências fora do projeto.** O save 1.1, o cache de imagens do Tabletop Simulator e `Acervo-do-Projeto-Arkham/database/arkham.db`. O manifesto guarda o SHA-256 do save e do acervo.
+
+Cópia de antes: `C:/Users/levya/Documents/Backup-Arkham-Experimental-2026-12-30-0251`.
