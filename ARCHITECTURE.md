@@ -28,6 +28,8 @@ Tela e tabuleiro → client/platform.js → WebSocket /mesa
 | --- | --- | --- |
 | Entrada, preferências e arte pública | [platform.js](client/platform.js) | Conservar os nomes das preferências e das salas já salvas. Novos acessos ao transporte passam por este módulo. |
 | Tabuleiro e painéis | [app.js](client/app.js), [board.js](client/board.js), [turn.js](client/turn.js), [effects.js](client/effects.js), [presentation.js](client/presentation.js) | Renderizar a vista do assento. Usar IDs de instância e consultar o servidor para fotos privadas. |
+| Cartas da mão e aparência | [hand.js](client/hand.js), [visual.css](client/visual.css), [fontes](client/fontes/LICENCAS.md) | `hand.js` anima compra, uso, descarte e reorganização a partir do estado anterior e do novo. `visual.css` vem depois de `styles.css`, muda a aparência e distribui os menus. O conteúdo de cada área sai de `app.js`. |
+| Efeitos no tabuleiro | [efeitos](client/efeitos/jogo/ponte.js) | Partem das diferenças entre estados recebidos e nunca decidem regra. Se falharem, a partida segue sem eles. Guia em [LEIA-ME.md](experimental/efeitos-tcg/LEIA-ME.md). |
 | HTTP e WebSocket | [main.js](server/main.js) | Manter a lista explícita de arquivos públicos. Nunca expor a pasta privada como diretório estático. |
 | Sessão e estado persistido | [session.js](server/session.js), [store.js](server/store.js), [history.js](server/history.js) | Separar credenciais, relógio, presença e histórico de decisões. Gravar antes de difundir. |
 | Motor | [engine.js](server/engine.js), [actions.js](server/actions.js), [decisions.js](server/decisions.js) | Validar ações, manter o estado serializável e recalcular alternativas ao confirmar. |
