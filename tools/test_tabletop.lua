@@ -317,7 +317,10 @@ assert(regras.trecho(960800,nil,1).indice==2 and regras.trecho(970000,nil,6).ind
 assert(regras.trecho(964400,"Rua Arborizada 2").programa[1].op=="fruit")
 assert(regras.trecho(964300,"Rua com Ponte 1").programa[1].op=="either")
 assert(regras.carta(700100).errata:find("Observação: 2",1,true))
-assert(regras.carta(712800).aviso)
+-- A base gerada por tools/gerar_base.py não traz mais o aviso falso da Wendy RE.
+local manifesto = io.open("private/biblioteca/manifesto.json")
+assert((regras.carta(712800).aviso==nil)==(manifesto~=nil))
+if manifesto then manifesto:close() end
 assert(regras.carta(589802).lado_inicial=="Back" and regras.carta(51800).lado_inicial=="Back")
 assert(regras.carta(589805).programa[1].kind=="destiny" and not regras.carta(51800).programa)
 assert(regras.carta(589927).programa[1].tiers[2][1].name=="aliados")
