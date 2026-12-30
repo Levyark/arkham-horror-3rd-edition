@@ -272,7 +272,6 @@ def build_monsters(cards):
             ('enorme', 'enorme' in low_all),
             ('implacavel', 'implacável' in low_all),
             ('incansavel', 'incansável' in low_all),
-            ('nao_exaure', tts == 950400),
             ('observador', 'observador (' in low_all),
             ('perseguidor', 'perseguidor (' in low_all or 'perseguidor.' in low_all),
             ('retaliar', 'retaliar (' in low_all or 'retaliador (' in low_all),

@@ -76,9 +76,9 @@ def build():
             hab(
                 'estudar_enciclopedia', 'Enciclopédia', 'suporte',
                 ['acao'], lim('ilimitado'),
-                'Enciclopédia: ação para dar +2 dados adicionais no próximo turno a um investigador no seu espaço (inclusive você).',
+                'Enciclopédia: ação para dar +2 dados adicionais durante o próximo teste nesta rodada a um investigador no seu espaço (inclusive você).',
                 custos=[custo('acao', 1)],
-                efeitos=[ef('bonus_proficiencia', quantidade=2, alvo='investigador_espaco', duracao='proximo_turno')],
+                efeitos=[ef('bonus_proficiencia', quantidade=2, alvo='investigador_espaco', duracao='proximo_teste_rodada')],
             ),
         ]),
         51600: carta([

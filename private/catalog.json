@@ -2614,7 +2614,7 @@
     "Cobrando Favores": {
       "name": "Cobrando Favores",
       "image": "errata-706200-ab17262522.webp",
-      "text": "No início do seu turno, descarte todo o dinheiro desta carta e teste [Influência]. Para cada sucesso que rolar, coloque $1 nesta carta.\n\nVocê pode gastar o dinheiro desta carta. (Você não pode trocá-la.)",
+      "text": "No início do seu turno, descarte todo o dinheiro desta carta e teste [Influência]. Para cada sucesso que rolar, coloque $1 nesta carta.\n\nVocê pode gastar o dinheiro desta carta. (Você não pode trocá-lo.)",
       "type": "Talento",
       "traits": "Ganha-Pão",
       "tts": 706200
