@@ -451,16 +451,16 @@ test('Bloco B · Manchetes (base + 12 expansão), 7 rumores, 9 fichas do Mito e 
     g = drainQuestions(g)
   }
 
-  // Anomalia em Insólita Casa Alta (high_house -> harbor) e limpeza automática
+  // Anomalia em Insólita Casa Alta (high_house -> central, pelo exemplo de Sob Ondas Tenebrosas p. 5) e limpeza automática
   {
     let g = start6('the_pale_lantern', true, false)
-    g.tokens = g.tokens.filter(t => districtOf(t.spot, mapOf(g, catalog)) !== 'harbor')
+    g.tokens = g.tokens.filter(t => districtOf(t.spot, mapOf(g, catalog)) !== 'central')
     for (let k = 0; k < 3; k++) g = apply(g, 0, { a: 'token', type: 'Perdição', spot: 'Insólita Casa Alta' })
-    assert.ok(g.tokens.some(t => t.type === 'Anomalia' && t.spot === 'harbor'), 'Anomalia deve nascer em harbor')
+    assert.ok(g.tokens.some(t => t.type === 'Anomalia' && t.spot === 'central'), 'Anomalia deve nascer em central')
     for (const tok of g.tokens.filter(t => t.type === 'Perdição' && t.spot === 'Insólita Casa Alta')) {
       g = apply(g, 0, { a: 'remove', id: tok.id })
     }
-    assert.ok(!g.tokens.some(t => t.type === 'Anomalia' && t.spot === 'harbor'), 'Anomalia em harbor deve ser removida ao zerar perdições de high_house')
+    assert.ok(!g.tokens.some(t => t.type === 'Anomalia' && t.spot === 'central'), 'Anomalia em central deve ser removida ao zerar perdições de high_house')
   }
 })
 

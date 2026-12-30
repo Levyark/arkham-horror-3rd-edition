@@ -1,7 +1,7 @@
 import {randomInt} from './random.js'
 import {funds,pay} from './funds.js'
 import {emit} from './effects.js'
-import {onEchoesLinkSuccess,findCodex,virtualAttackTargets,applyVirtualDamage,onSilenceDeviceSuccess,addCodex,backCodex,findOrDrawGangMonster,keyWhisperCheck,spawnBystander,onTyrants64Analyse,districtOf,spawnEpic,RLYEH_BRANCHES} from './scenario.js'
+import {onEchoesLinkSuccess,findCodex,virtualAttackTargets,applyVirtualDamage,onSilenceDeviceSuccess,addCodex,backCodex,findOrDrawGangMonster,keyWhisperCheck,spawnBystander,districtOf,spawnEpic,RLYEH_BRANCHES} from './scenario.js'
 import {EPIC_TTS} from './scenarios-data.js'
 export function actions({people,check,creatures,remove,kit,powers,cards,put,take}){
  function reasons(g,i,name,{allowEngaged=false,additional=false}={}){
@@ -130,26 +130,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
   check(Number.isInteger(count)&&count>=0&&count<=hits)
   if(t.name==='Analisar'){
    const n=Math.min(count,p.stats.Pistas)
-   p.stats.Pistas-=n
-   const routeMsg=n&&g.scenario==='tyrants_of_ruin'&&findCodex(g,cards,64)?.side==='front'?onTyrants64Analyse(g,cards,creatures):null
-   if(routeMsg){
-    for(let k=1;k<n;k++)onTyrants64Analyse(g,cards,creatures)
-    if(n)powers.trigger(g,i,'analysisSuccess')
-    powers.trigger(g,i,'analysed');emit(g,i,'analysed',n)
-    return 'Analisar · '+n+' pista(s) convertida(s) em rota(s) (#64)'
-   }
-   const c109=g.scenario==='dreams_of_rlyeh'&&findCodex(g,cards,109)?.side==='front'
-   const cthulhu=c109&&creatures.monsters(g).find(c=>cards[c.key]?.tts===EPIC_TTS[40])
-   if(cthulhu&&n){
-    powers.damageMonster(g,i,cthulhu,4*n,false)
-    powers.trigger(g,i,'analysisSuccess')
-    powers.trigger(g,i,'analysed');emit(g,i,'analysed',n)
-    return 'Analisar (#109) · causou '+(4*n)+' danos em Cthulhu'
-   }
-   g.track.Pistas+=n
-   if(n)powers.trigger(g,i,'analysisSuccess')
-   powers.trigger(g,i,'analysed');emit(g,i,'analysed',n)
-   return 'Analisar · '+n+' pista(s) para o cenário'
+   return 'Analisar · '+powers.analyse(g,i,n,{action:true,hits})
   }
   if(t.name==='Defender'){
    const ids=m.exhaust||[]

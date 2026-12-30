@@ -4,6 +4,8 @@ import {grant,mark,ready,condition} from './effects.js'
 import {surcharge} from './rumors.js'
 import {randomInt} from './random.js'
 import {compile} from './brain-web.js'
+import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
+import {spentTrigger} from './abilities.js'
 // As opções contêm referências apenas enquanto são calculadas. Persistem somente
 // IDs e números. Cada comando recalcula a oferta usando o assento autenticado.
 export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put,remove,event,doom,shuffle,begin,useCard,extraEncounter}){
@@ -18,7 +20,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   const turn=g.turn===i&&!g.phase&&!rolling
   const inv=kit.list(g,i),monsters=creatures.monsters(g),mctx=creatures.map(g),nb=mctx.spots[p.spot]?.[2]
   const here=monsters.filter(c=>c.spot===p.spot)
-  const local=monsters.filter(c=>c.spot===p.spot||nb!=='ruas'&&mctx.spots[c.spot]?.[2]===nb)
+  const local=monsters.filter(c=>c.spot===p.spot||sameNeighborhood(p.spot,c.spot,mctx))
   const near=monsters.filter(c=>mctx.adjacent[p.spot]?.includes(c.spot))
   const humans=local.filter(c=>creatures.info(g,c).human)
   const stock=g.table.filter(c=>c.zone==='Vitrine')
@@ -29,7 +31,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    recursos:{dinheiro:funds(p),pistas:s.Pistas,espolios:s.Espólios,concentracoes:p.focus,vida:s.Vida,vida_max:h.health,sanidade:s.Sanidade,sanidade_max:h.sanity,
     acoes_restantes:kit.limit(g,i)-p.used.length,acoes_realizadas:p.used.length,maos_usadas:rolling?g.liveRoll.hands:0},
    estado:{engajado:creatures.blocks(g,i),atrasado:!!s.Atraso,condicoes:[p.condition,p.mood,owned('procurados')&&'Procurado',owned('maculados')&&'Maculado'].filter(Boolean),
-    vizinhanca:labels[nb],em_rua:nb==='ruas',vizinhanca_pistas:kit.clues(g,i),espaco_monstros:here.length,adjacente_monstros:near.length,
+    vizinhanca:labels[districtOf(p.spot,mctx)],cidade:cityOf(p.spot,mctx),em_rua:nb==='ruas',espaco_perdicao:g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot).length,vizinhanca_pistas:kit.clues(g,i),espaco_monstros:here.length,adjacente_monstros:near.length,
     espaco_monstro_nao_epico:!!here.length,vizinhanca_monstro_nao_epico:!!local.length,vizinhanca_monstro_humano_nao_epico:!!humans.length,
     vitrine_itens:stock.length,vitrine_item_comum:stock.some(c=>kit.definition(c.key).common),nao_possui_pacto:!owned('pactos')}}
   const dice=rolling?g.roll.dice:[]
@@ -65,7 +67,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     if(!info||!options.length)return
     const key=info.id,period={rodada:'round',turno:'turn',fase:'phase'}[info.limite.escopo]
     const t=trigger&&active(trigger)
-    if(period&&!ready(g,i,key,period)||trigger&&(!t||t.used?.includes(key)))return
+    if(period&&!ready(g,i,key,period)||trigger&&(!t||spentTrigger(t,key)))return
     const janela=window||info.janelas[0],action=janela==='acao'
     const encounter=janela==='fase_encontros'
     if(encounter&&(g.phase!==2||g.turn!==i||p.encounter||creatures.blocks(g,i)))return
@@ -96,7 +98,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    if(id===62308){
     const routes=[],mctx=creatures.map(g)
     for(const [j,q] of g.players.entries())if(!q.defeated&&!creatures.engaged(g,j).length){
-     for(const dest of Object.keys(mctx.adjacent))if(mctx.spots[q.spot][2]!==mctx.spots[dest][2]&&mctx.locs[mctx.spots[dest][2]]&&dest!==creatures.closedSpot(g))routes.push([j+'|'+dest,q.name+' → '+dest])
+     for(const dest of Object.keys(mctx.adjacent))if(districtOf(q.spot,mctx)!==districtOf(dest,mctx)&&mctx.locs[mctx.spots[dest][2]]&&dest!==creatures.closedSpot(g))routes.push([j+'|'+dest,q.name+' → '+dest])
     }
     offer(routes,k=>{const [j,x]=k.split('|');creatures.relocate(g,Number(j),x)})
    }
@@ -170,7 +172,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    if(id===62312&&g.piles.pactos.length&&!owned('pactos'))one('Receber pacto e limpar o espaço',()=>{
     discard();draw(g,'pactos',i,'Mão')
     for(const c of here)powers.defeatMonster(g,i,c)
-    for(const token of g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot))remove(g,token)
+    powers.cleanse(g,i,p.spot)
    })
    if(id===90100&&creatures.map(g).locs[nb]&&g.piles[nb]?.length)one('Descartar o topo de '+labels[nb],()=>{
     const k=g.piles[nb].shift()
@@ -249,7 +251,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    const c=creatures.monsters(g).find(x=>x.id===t.target)
    if(c)powers.damageMonster(g,i,c,hits)
   }
-  if(id===45300&&hits&&p.stats.Pistas){p.stats.Pistas--;g.track.Pistas++}
+  if(id===45300&&hits&&p.stats.Pistas)powers.analyse(g,i)
   if(id===43000&&hits){
    for(let n=0;n<2;n++)receive(g,i,k=>kit.definition(k).curiosity)
    kit.discard(g,i,kit.list(g,i).find(r=>r.tts===id))

@@ -193,6 +193,7 @@ VALID_PREREQ_KEYS = frozenset({
     'restam_perdicoes_espaco',
     'mapa_perdicao',
     'vizinhanca',
+    'cidade',
     'em_rua',
     'em_encontro_rua',
     'unico_na_vizinhanca',

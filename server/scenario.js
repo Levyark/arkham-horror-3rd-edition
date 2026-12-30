@@ -142,6 +142,15 @@ export function districtOf(spot, map) {
   return map?.expandedParent?.[raw] || raw
 }
 
+// Nome da vizinhança de uma ficha que guarda a peça, e não o espaço.
+export const parentNb = (nb, map) => map?.expandedParent?.[nb] || nb
+
+// Dois espaços da mesma vizinhança, contando o mistério ligado a ela. Ruas e rotas não formam vizinhança.
+export function sameNeighborhood(a, b, map) {
+  const nb = districtOf(a, map)
+  return nb !== 'futuro' && !!map?.locs?.[nb] && nb === districtOf(b, map)
+}
+
 export function cityOf(spot, map) {
   const meta = map?.travelMeta?.[spot]
   if (meta?.city) return meta.city
@@ -190,15 +199,21 @@ export function onRlyeh107Doom(g, cards, map) {
   g.tokens.push({ id: pieceID(), type: 'Branco', rlyeh106: true, spot: best, angle: 0 })
 }
 
-export function onTyrants64Analyse(g, cards, creatures) {
+// Espaço da próxima rota, ou null quando a carta 64 não se aplica.
+export function tyrants64Target(g, cards, creatures) {
   if (scenarioId(g) !== 'tyrants_of_ruin' || findCodex(g, cards, 64)?.side !== 'front') return null
   const map = creatures.map(g)
-  const nbs = Object.keys(map.locs).filter(nb => !g.tokens.some(t => t.tyrantsRoute && districtOf(t.spot, map) === nb))
-  if (!nbs.length) return 'Carta 64 · todas as vizinhanças já têm rota'
+  // Um mistério faz parte da vizinhança à qual se conecta.
+  const nbs = Object.keys(map.locs).filter(nb => parentNb(nb, map) === nb && !g.tokens.some(t => t.tyrantsRoute && districtOf(t.spot, map) === nb))
+  if (!nbs.length) return null
   const doomCount = nb => g.tokens.filter(t => t.type === 'Perdição' && districtOf(t.spot, map) === nb).length
   nbs.sort((a, b) => doomCount(b) - doomCount(a))
-  const nb = nbs[0]
-  const spot = map.locs[nb][0]
+  return map.locs[nbs[0]][0]
+}
+
+export function onTyrants64Analyse(g, cards, creatures) {
+  const spot = tyrants64Target(g, cards, creatures)
+  if (!spot) return null
   g.tokens.push({ id: pieceID(), type: 'Branco', tyrantsRoute: true, faceUp: true, spot, angle: 0 })
   return 'Carta 64 · rota colocada em ' + spot
 }
@@ -1299,7 +1314,7 @@ export function executeScenarioReckoning(g, creatures, effect = {}, ctx = {}) {
   }
   if (id === 'tyrants_62') {
     const map = creatures.map(g)
-    const nbs = Object.keys(map.locs).filter(nb => !g.tokens.some(t => t.tyrantsRoute && districtOf(t.spot, map) === nb))
+    const nbs = Object.keys(map.locs).filter(nb => parentNb(nb, map) === nb && !g.tokens.some(t => t.tyrantsRoute && districtOf(t.spot, map) === nb))
     for (const nb of nbs) creatures.queue(g, { type: 'doom', spot: map.locs[nb][0] })
     return 'Carta 62 · perdição em ' + nbs.length + ' vizinhança(s) sem rota'
   }
@@ -2770,10 +2785,10 @@ export function chapter(g, m, ctx) {
       if (g.auto) spend(g, m.player, 'Carta 80')
       g.track.Pistas -= 4
       const colors = ['Azul', 'Verde', 'Branco', 'Branco', 'Branco']; shuffle(colors)
-      for (const nb of Object.keys(map.locs)) {
+      for (const nb of Object.keys(map.locs).filter(nb => parentNb(nb, map) === nb)) {
         const c = colors.pop()
         if (!c) break
-        const best = map.locs[nb].reduce((a, b) =>
+        const best = Object.values(map.locs).flat().filter(s => districtOf(s, map) === nb).reduce((a, b) =>
           g.tokens.filter(t => t.type === 'Perdição' && t.spot === b).length > g.tokens.filter(t => t.type === 'Perdição' && t.spot === a).length ? b : a)
         g.tokens.push({ id: pieceID(), type: 'Oculto', chapter: 81, secret: c, spot: best, angle: 0 })
       }

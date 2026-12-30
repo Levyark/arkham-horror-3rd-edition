@@ -291,9 +291,10 @@ def build():
             hab(
                 'curar_sanidade_grimm', 'Contos de Fadas dos Irmãos Grimm', 'cura',
                 ['acao'], lim('ilimitado'),
-                'Contos de Fadas dos Irmãos Grimm: ação para um investigador no seu espaço recuperar 1 de sanidade.',
+                'Contos de Fadas dos Irmãos Grimm: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade.',
                 custos=[custo('acao', 1)],
-                efeitos=[ef('curar_sanidade', quantidade=1, alvo='investigador_espaco')],
+                # Decisão de Yuri, 27/12/2026: vale o inglês, "investigator or ally".
+                efeitos=[ef('curar_sanidade', quantidade=1, alvo='investigador_ou_aliado_espaco')],
             ),
         ]),
         565019: carta([

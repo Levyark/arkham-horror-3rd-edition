@@ -855,5 +855,29 @@
     "habilidade_id": "999999:inexistente",
     "expect_ok": false,
     "contexto": {"cartas": [565006], "evento": {"janela": "acao"}}
+  },
+  {
+    "id": "diario_eben_em_kingsport",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": ["62301:coleta_diario_eben"],
+    "contexto": {
+      "investigador": 700100,
+      "cartas": [62301],
+      "estado": {"vizinhanca": "Centro de Kingsport", "cidade": "Kingsport"},
+      "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
+    }
+  },
+  {
+    "id": "diario_eben_fora_de_kingsport",
+    "modo": "avisos",
+    "expect_ok": true,
+    "expect_disponiveis": [],
+    "contexto": {
+      "investigador": 700100,
+      "cartas": [62301],
+      "estado": {"vizinhanca": "Centro de Kingsport", "cidade": "Arkham"},
+      "evento": {"janela": "apos_coletar_recursos", "ator": "proprio"}
+    }
   }
 ]

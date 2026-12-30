@@ -2,7 +2,7 @@
 // textos integrais continuam no acervo privado.
 import {printedStats} from './library.js'
 import {modifier,stamp} from './effects.js'
-import {mapOf} from './scenario.js'
+import {districtOf,mapOf,parentNb,sameNeighborhood} from './scenario.js'
 const rules=new Map()
 function rule(names,hint,props={}){
  for(const name of names.split('|'))rules.set(name,{...rules.get(name),hint,...props})
@@ -50,6 +50,7 @@ rule('Induzir Coragem','Evite um horror por sucesso, inclusive para outro invest
 rule('A Fera Interior','Ataque após testar Conhecimento. Se passar, use exatamente cinco dados no ataque.',{when:'attack',op:'beast',cost:1})
 rule('Luz Ofuscante','Teste Conhecimento −1 ao atacar ou evadir. Um sucesso exaure e causa 1 dano antes da ação.',{when:'combat',op:'flash',cost:1})
 rule('Arma Enfeitiçada','No começo do turno, associe este feitiço a uma arma. Ao atacar, rerrole um dado ou todos.',{when:'opening',op:'enchant',period:'turn',cost:1})
+dice('Coragem de Veterano','grit','+1 em Força e Determinação, −1 em Influência e Observação. Uma vez por teste, depois de rerrolar, rerrole mais um dado.',{once:false})
 rule('Livro das Sombras','Ao lançar um feitiço, reserve uma mão para evitar o horror. Uma falha custa o dobro.',{hands:1,once:true})
 rule('Liturgia Desconhecida','Coloque uma perdição no espaço escolhido e cure vida e sanidade de um investigador ali.',{when:'action',op:'liturgy',cost:1})
 rule('Projeção Astral','Se passar, realize uma ação adicional em outro espaço, sem se deslocar.',{when:'action',op:'astral',cost:2})
@@ -84,7 +85,8 @@ rule('Leland Williams','Ao receber do baralho, ganhe uma curiosidade.')
 rule('Gato Preto','Um sucesso extra se este aliado receber horror ao lançar um feitiço.')
 rule('Dinamite','Descarte durante o ataque para causar cinco danos aos engajados.',{when:'dice',during:'Atacar',op:'blast'})
 rule('Benção Sombria','Sucessos em 4–6. Role dois dados no Pacto Obscuro. Não pode ficar abençoado nem amaldiçoado.')
-rule('Ás de Paus|Senso de Moda Impecável','Uma concentração permite rerrolar vários dados.')
+rule('Ás de Paus','Uma concentração permite rerrolar vários dados.')
+rule('Senso de Moda Impecável','Uma concentração permite rerrolar vários dados. Receba $2 adicionais com Fundo Fiduciário.')
 rule('Olhar de Innsmouth','Rerrolagem por horror sofrido. No acerto, gaste concentração ou sofra horror.')
 rule('Policial de Arkham','Mais uma concentração e +1 Observação nos encontros.',{focus:1})
 rule('A Lua|Sinergia','Aumente o limite de concentração em um.',{focus:1})
@@ -120,7 +122,7 @@ for(const [names,during,bonus,hands] of [
 }
 for(const [n,op,hint] of [
  ['Kit de Primeiros Socorros','life','Recupere uma vida de investigador ou aliado aqui.'],
- ['Contos de Fadas dos Irmãos Grimm','mind','Recupere uma sanidade de um investigador aqui.'],
+ ['Contos de Fadas dos Irmãos Grimm','mind','Recupere uma sanidade de um investigador ou aliado aqui.'],
  ['Zora Larson','mind','Recupere uma sanidade de investigador ou aliado aqui.'],
  ['Delphinia Bell','delphinia','Gaste um espólio para se concentrar acima do limite.'],
  ['Soro Misterioso','serum','Descarte, recupere toda a vida e sanidade e concentre-se mesmo acima do limite.'],
@@ -234,9 +236,22 @@ export function inventory(catalog,cards,decks){
    if(!link?.weapon||q.defeated||!q.assets?.includes('Arma Enfeitiçada'))continue
    const weapon=result.find(r=>r.weapon&&r.id===link.weapon&&(link.seat===i||!r.id.startsWith('base:')))
    if(weapon)result.push({id:'enchantment:'+owner,owner,name:'Arma Enfeitiçada · '+weapon.name,when:'dice',op:'all',during:'Atacar',once:true,
+    weaponID:weapon.id,weaponHands:weapon.hands||0,selectable:weapon.bonus!==undefined,
     spent:link.roundUsed===g.round,hands:0,type:'Habilidade',hint:'Rerrole um dado ou todos os dados deste ataque.'})
   }
   return result
+ }
+ // A associação é descartada junto com a arma (Sob Ondas Tenebrosas, p. 8).
+ function looseEnchantments(g){
+  for(const p of g.players){
+   const link=p.gear?.['Arma Enfeitiçada']
+   if(!link?.weapon||!p.assets?.includes('Arma Enfeitiçada'))continue
+   const kept=link.weapon.startsWith('base:')
+    ?g.players[link.seat]?.assets?.includes(link.weapon.slice(5))
+    :g.table.some(c=>c.id===link.weapon&&c.owner!=null&&c.zone==='Mão')
+   if(kept)continue
+   p.assets=p.assets.filter(n=>n!=='Arma Enfeitiçada');delete p.gear['Arma Enfeitiçada']
+  }
  }
  function talent(g,i){
   const p=g.players[i],a=abilities[p.hero]
@@ -287,9 +302,9 @@ export function inventory(catalog,cards,decks){
  }
  const walking=(g,i)=>g.phase===2&&g.turn===i&&g.table.find(c=>c.owner===i&&c.walkFrom&&c.encounter&&c.walkTurn===g.turnId)
  const location=(g,i)=>walking(g,i)?.encounter||g.players[i].spot
- const clues=(g,i)=>g.tokens.filter(t=>t.type==='Pista'&&t.spot===mapOf(g,catalog).spots[location(g,i)]?.[2]).length
+ const clues=(g,i)=>{const m=mapOf(g,catalog),nb=districtOf(location(g,i),m);return g.tokens.filter(t=>t.type==='Pista'&&parentNb(t.spot,m)===nb).length}
  const mod=(g,i,key,base=0)=>modifier(g,i,key,base,list(g,i))
  const limit=(g,i)=>mod(g,i,'actions',g.players[i].limit??2)
- const sameDistrict=(g,i,j)=>{const s=mapOf(g,catalog).spots,a=s[g.players[i].spot]?.[2];return a&&!['ruas','futuro'].includes(a)&&a===s[g.players[j].spot]?.[2]}
- return {shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
+ const sameDistrict=(g,i,j)=>sameNeighborhood(g.players[i].spot,g.players[j].spot,mapOf(g,catalog))
+ return {looseEnchantments,shopSize,health,walking,location,sameDistrict,list,talent,mod,has,state,discard,skill,limit,clues,focusLimit,definition:key=>entries.get(key)}
 }

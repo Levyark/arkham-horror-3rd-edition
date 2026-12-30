@@ -17,7 +17,7 @@ import {windows} from './windows.js'
 import {reactions} from './reactions.js'
 import {monsterEvents} from './monster-events.js'
 import {statuses} from './status.js'
-import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf,spreadTerror,onAnomalyPlaced,onBanquetAdoradorCard,onDeadPhylacteryCard,onKeyElderCard,findCodex,echoesLinkForDistrict,gangStances,shotsTokenTotal,virtualAttackTargets,onVictimDefeated,onTsathogguaDoom,applyTsathogguaTransition,spawnBystander,spawnEpic,onBoundClueIntercept,onKeyInvestigatorDefeated,onRlyeh107Doom,onPale90Defeated,checkRlyehFinalStand} from './scenario.js'
+import {chapter,ending,DEFAULT_SCENARIO,scenarioId,scenarioSpec,mapOf,districtOf,spreadTerror,onAnomalyPlaced,onBanquetAdoradorCard,onDeadPhylacteryCard,onKeyElderCard,findCodex,echoesLinkForDistrict,gangStances,shotsTokenTotal,virtualAttackTargets,onVictimDefeated,onTsathogguaDoom,applyTsathogguaTransition,spawnBystander,spawnEpic,onKeyInvestigatorDefeated,onRlyeh107Doom,onPale90Defeated,checkRlyehFinalStand} from './scenario.js'
 import {SCENARIO_SPECS,EPIC_TTS,hiddenPathCorner} from './scenarios-data.js'
 import {createHash} from 'node:crypto'
 import {randomInt,pieceID as id} from './random.js'
@@ -421,13 +421,12 @@ function walk(g,i){
 }
 function gain(g,i,c){
  const {deck,nb}=cards[c.key]
- check(deck==='eventos'&&districtOf(c.walkFrom?c.encounter:g.players[i].spot,mapOf(g,catalog))===nb,'O investigador precisa estar nesta vizinhança.')
+ // A pista de um mistério só sai no próprio espaço, e a da vizinhança só fora dele (Segredos da Ordem, p. 5).
+ check(deck==='eventos'&&mapOf(g,catalog).spots[c.walkFrom?c.encounter:g.players[i].spot]?.[2]===nb,'O investigador precisa estar nesta vizinhança.')
  const t=g.tokens.find(t=>t.type==='Pista'&&t.spot===nb)
  check(t,'Ajuste a pista manualmente')
  remove(g,t)
- if(g.auto&&onBoundClueIntercept(g,cards,{put,shuffle}))return
- g.players[i].stats.Pistas++
- if(g.auto){powers.clue(g,i);emit(g,i,'districtClue')}
+ if(powers.gainClue(g,i)&&g.auto)emit(g,i,'districtClue')
 }
 function useCard(g,i,m){
  const c=g.table.find(t=>t.id===m.id);check(c&&(c.owner==null||c.owner===i),'Carta indisponível')
@@ -1013,6 +1012,7 @@ export function apply(g,i,m,opts={}){
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||next.scenarioMarkers!==g.scenarioMarkers||next.tokens?.length!==g.tokens?.length||m.a==='mode'||m.a==='fetch'||m.a==='chapter'
   text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
  }
+ if(next.auto&&next.table)kit.looseEnchantments(next)
  if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;record(g,next,m,i,text);return next
 }
 // A vista nunca contém as pilhas, os resultados futuros, caminhos de arquivos ou as mãos de terceiros.

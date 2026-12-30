@@ -1,5 +1,6 @@
 import {expansionNews} from './programs.js'
 import {randomInt} from './random.js'
+import {parentNb,sameNeighborhood} from './scenario.js'
 
 // O título da notícia e o texto jornalístico são decorativos (Guia 464).
 // As quatro manchetes de rumor têm duração própria em rumors.js.
@@ -108,8 +109,8 @@ export function newspapers({cards,kit,creatures,locs,spots,adjacent,draw,doom,po
   }
   case 'count':{
    const n=e.what==='doom'?g.tokens.filter(t=>t.type==='Perdição'&&t.spot===spot).length:
-    !mctx.locs[nb]?0:e.what==='clues'?g.tokens.filter(t=>t.type==='Pista'&&t.spot===nb).length:
-    creatures.monsters(g).filter(c=>mctx.spots[c.spot]?.[2]===nb).length
+    !mctx.locs[nb]?0:e.what==='clues'?g.tokens.filter(t=>t.type==='Pista'&&parentNb(t.spot,mctx)===parentNb(nb,mctx)).length:
+    creatures.monsters(g).filter(c=>sameNeighborhood(spot,c.spot,mctx)).length
    if(e.kind==='split')split(n)
    else if(n)steps.unshift(e.kind==='damage'?harm(n):harm(0,n))
    else notes.push('Sem perdas')

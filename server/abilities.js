@@ -4,17 +4,29 @@ import {emit,grant,stamp,effect,focusChoices,champion,condition} from './effects
 import {randomInt} from './random.js'
 import {skills,world} from './library.js'
 import {monsterOps} from './brain-web.js'
-import {onMonsterDefeated} from './scenario.js'
+import {EPIC_TTS} from './scenarios-data.js'
+import {findCodex,onBoundClueIntercept,onMonsterDefeated,parentNb,tyrants64Target} from './scenario.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
-const fits=(r,context)=>!r.during||r.during.split('|').includes(context)
+export const spentTrigger=(t,key)=>(t?.used||[]).filter(k=>k===key).length>=(t?.times||1)
+// Um feitiço que troca a proficiência de um ataque ou evasão continua sendo parte dessa ação.
+const fits=(r,context,action)=>!r.during||r.during.split('|').some(d=>d===context||d===action)
+// O bônus impresso vale para uma proficiência. O resto do texto do item vale em qualquer teste da ação
+// (Segredos da Ordem, p. 6). Dados extras e modificadores do monstro não dependem dela.
+const printed={Atacar:'Força',Evadir:'Observação',Analisar:'Observação',Defender:'Conhecimento',Feitiço:'Conhecimento'}
+const unbound=['clues','knife','water']
+const knife=708100
+// Efeitos que continuam úteis sem o bônus.
+const extraText=[702000,565000,565026,44500,knife]
 export function abilities({event,doom,kit,cards,people,spots,adjacent,check,creatures,spend,remove,draw,put,shuffle}){
  const list=kit.list
  const get=(g,i,id)=>[...list(g,i),...kit.talent(g,i)].find(r=>r.id===id)
  const use=(g,i,r)=>{if(r.lender!=null)return;if(r.period)kit.state(g,i,r).periodUsed=stamp(g,r.period);if(r.once)kit.state(g,i,r).roundUsed=g.round}
  const trigger=(g,i,event,value=true)=>{
   g.triggers??={}
-  const state=g.triggers[i]??={}
+  const state=g.triggers[i]??={},old=state[event]
   state[event]={round:g.round,phase:g.phase,value}
+  // Cada pista recebida abre a sua própria reação, mesmo antes de usar a anterior.
+  if(event==='clue'&&old?.round===g.round&&old.phase===g.phase)Object.assign(state[event],{times:(old.times||1)+1,used:old.used||[]})
  }
  function triggered(g,i,event){
   const e=g.triggers?.[i]?.[event]
@@ -47,6 +59,37 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   trigger(g,i,'clue')
  }
+ // Único caminho para receber uma pista. A carta 121 pode ficar com ela.
+ function gainClue(g,i){
+  if(g.auto&&onBoundClueIntercept(g,cards,{put,shuffle}))return false
+  g.players[i].stats.Pistas++
+  if(g.auto)clue(g,i)
+  return true
+ }
+ // Cada pista que iria para a ficha fere Cthulhu enquanto a carta 109 estiver em jogo.
+ function sheetClue(g,i,n=1){
+  const cthulhu=n&&g.scenario==='dreams_of_rlyeh'&&findCodex(g,cards,109)?.side==='front'&&creatures.monsters(g).find(c=>cards[c.key]?.tts===EPIC_TTS[40])
+  if(cthulhu)damageMonster(g,i,cthulhu,4*n)
+  else g.track.Pistas+=n
+  return !!cthulhu
+ }
+ // Único caminho para analisar pistas em posse. Só a ação de Analisar passa `action`.
+ function analyse(g,i,n=1,{action=false,hits=n}={}){
+  g.players[i].stats.Pistas-=n
+  const lead=n&&tyrants64Target(g,cards,creatures)
+  if(lead)(g.steps??=[]).unshift(...Array.from({length:n},()=>({type:'effects',i,batch:[{title:'Carta 64 · destino da pista',result:'lead',frequency:'always'}]})))
+  const harmed=!lead&&sheetClue(g,i,n)
+  if(n)trigger(g,i,'analysisSuccess')
+  if(action){trigger(g,i,'analysed');emit(g,i,'analysed',n,hits)}
+  return lead?n+' pista(s) analisada(s) · escolha o destino (#64)':harmed?'causou '+4*n+' danos em Cthulhu (#109)':n+' pista(s) para o cenário'
+ }
+ // Remove perdições de um espaço por efeito do investigador.
+ function cleanse(g,i,spot,n=Infinity){
+  const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===spot).slice(0,n)
+  for(const token of tokens)remove(g,token)
+  if(spot===kit.location(g,i))emit(g,i,'ward',tokens.length)
+  return tokens.length
+ }
  function restore(g,i,what,n=1){
   const p=g.players[i],h=people[p.hero],max=what==='Vida'?kit.health(g,i):h.sanity
   p.stats[what]=Math.max(p.stats[what],Math.min(max,p.stats[what]+n))
@@ -66,20 +109,18 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   const mind=r.op==='mind'
   if(m.ally){
    const ally=get(g,target,m.ally)
-   check(target===i&&ally?.type==='Aliado'&&r.name!=='Contos de Fadas dos Irmãos Grimm','Aliado inválido.')
+   check(target===i&&ally?.type==='Aliado','Aliado inválido.')
    const field=mind?'horror':'damage'
    kit.state(g,i,ally)[field]=Math.max(0,ally[field]-amount)
-  }else if(target!==i&&r.name!=='Contos de Fadas dos Irmãos Grimm'&&list(g,target).some(a=>a.type==='Aliado'&&a[mind?'horror':'damage'])){
+  }else if(target!==i&&list(g,target).some(a=>a.type==='Aliado'&&a[mind?'horror':'damage'])){
    creatures.queue(g,{type:'heal',i:target,mind,amount})
   }else restore(g,target,mind?'Sanidade':'Vida',amount)
  }
  const losses=(i,damage,horror,source,extra={})=>({type:'harm',i,damage,horror,source,...extra})
  function defeatMonster(g,i,c,attack=false){
   const info=creatures.info(g,c)
-  for(const bound of g.table.filter(x=>x.attached===c.id)){
-   delete bound.attached;bound.zone='Mão';bound.owner=i
-   if(g.players[i].stats.Pistas){g.players[i].stats.Pistas--;g.track.Pistas++;trigger(g,i,'analysisSuccess')}
-  }
+  const bounds=g.table.filter(x=>x.attached===c.id)
+  for(const bound of bounds){delete bound.attached;bound.zone='Mão';bound.owner=i}
   g.table.splice(g.table.indexOf(c),1)
   if(c.conditionMonster){
    const pile=g.piles[cards[c.key].deck]
@@ -88,6 +129,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    const scenRes=onMonsterDefeated(g,i,c,cards,{put,shuffle,creatures,draw})
    if(!scenRes.removeFromPlay&&!cards[c.key].reserve)g.piles.monstros.unshift(c.key)
   }
+  for(const _ of bounds)if(g.players[i].stats.Pistas)analyse(g,i)
   creatures.events.enqueue(g,i,c,'apos_derrotar',attack)
   for(const other of creatures.engaged(g,i))creatures.events.enqueue(g,i,other,'apos_derrotar_outro_monstro')
   emit(g,i,'defeat')
@@ -186,12 +228,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
    if(['watcher','dream'].includes(r.op)&&!a.dice.some(n=>n+a.adjust>=a.threshold))return false
    if(r.id.startsWith('hero:')&&['all','smoke'].includes(r.op)&&a.skill!=='Conhecimento')return false
-   if(r.op==='districtPlus'&&g.liveRoll.context!=='Atacar')return false
+   if(r.op==='districtPlus'&&![g.liveRoll.context,g.liveRoll.action].includes('Atacar'))return false
    if(['districtPlus','doomPlus'].includes(r.op)&&(!value(g,i,r)||!a.dice.some(x=>x<6)))return false
    if(r.op==='mateo'&&!p.stats.Espólios||r.op==='pay'&&!funds(p))return false
    if(r.op==='rain'&&(a.hits||!p.focus.includes('Determinação'))||r.op==='extraDie'&&(a.hits||!p.focus.length))return false
-   if(r.op==='reckless'&&(p.stats.Atraso||a.hits>=a.dice.length))return false
-   if(!local||!fits(r,g.liveRoll.context)&&r.tts!==44500)return false
+   if(r.op==='reckless'&&(p.stats.Atraso||!a.dice.some(n=>n+a.adjust<a.threshold)))return false
+   if(!local||!fits(r,g.liveRoll.context,g.liveRoll.action)&&r.tts!==44500)return false
+   if(r.op==='grit'&&!g.liveRoll.rerolled)return false
+   // A associação dá o texto à arma: sem usar a arma, não há rerrolagem.
+   if(r.weaponID&&!g.liveRoll.selected.includes(r.weaponID)&&
+    (r.selectable||g.liveRoll.hands+r.weaponHands>kit.mod(g,i,'hands',2)))return false
    if(r.name==='Chave Prateada'&&!['Conhecimento','Observação'].includes(a.skill))return false
    if(['district','localDoom'].includes(r.op)&&!value(g,i,r))return false
    if(r.tts===42500&&!kit.clues(g,i)||r.tts===45000&&!p.stats.Espólios)return false
@@ -222,8 +268,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   if(r.when==='replacement')return false
   if(r.op==='club'&&funds(p)<2)return false
-  if(g.triggers?.[i]?.[r.when]?.used?.includes(r.id)||!triggered(g,i,r.when))return false
-  if(r.nb&&!r.nb.split('|').includes(area(g,i)))return false
+  if(spentTrigger(g.triggers?.[i]?.[r.when],r.id)||!triggered(g,i,r.when))return false
+  if(r.nb&&!r.nb.split('|').includes(parentNb(area(g,i),creatures.map(g))))return false
   if(r.op==='ward'&&!countDoom(g,i)||['analyse','statue'].includes(r.op)&&!p.stats.Pistas)return false
   if(r.op==='car'&&!creatures.engaged(g,i).length)return false
   if(r.op==='cuffs'&&!creatures.monsters(g).some(c=>c.id===triggered(g,i,'human')))return false
@@ -248,16 +294,22 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   let hands=spell?.hands||0,bonus=0
   const capacity=kit.mod(g,i,'hands',2)
   const explicit=Array.isArray(m.selected)
+  const action={storm:'Atacar',mist:'Evadir'}[spell?.op]
+  const bound=(r,amount)=>r.during&&!unbound.includes(r.bonus)&&!r.during.split('|').some(d=>[context,action].includes(d)&&printed[d]===skill)?0:amount
   const candidates=inventory.filter(r=>r.bonus!==undefined||r.when==='before'||carried.includes(r.id))
-  candidates.sort((a,b)=>Number(carried.includes(b.id))-Number(carried.includes(a.id))||value(g,i,b)-value(g,i,a))
+  candidates.sort((a,b)=>Number(carried.includes(b.id))-Number(carried.includes(a.id))||bound(b,value(g,i,b))-bound(a,value(g,i,a)))
   for(const r of candidates){
    const alice=r.when==='before',fixed=carried.includes(r.id)
-   const amount=r.bonus===undefined&&!alice?0:value(g,i,r)
-   const compatible=fits(r,context)&&(r.bonus!=='water'||amount>0)&&!(skill==='Conhecimento'&&context==='Atacar')&&
+   const boxer=[993200,993400].includes(r.tts)
+   const amount=r.bonus===undefined&&!alice?0:boxer?value(g,i,r):bound(r,value(g,i,r))
+   // A Faca de Chefe também melhora a rerrolagem fora do ataque, mas só entra se for escolhida.
+   const aside=!fits(r,context,action)
+   const compatible=(!aside||r.tts===knife)&&(r.bonus!=='water'||amount>0)&&!(boxer&&skill==='Conhecimento'&&context==='Atacar')&&
     !(p.hero==='nathaniel-cho'&&context==='Atacar'&&r.weapon&&r.tts!==993200)
-   const reason=fixed?'':!compatible?'Incompatível com '+context:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
    const optional=!fixed&&(alice||r.hands>0)
-   const chosen=fixed||!reason&&(!optional||(explicit?m.selected.includes(r.id):alice?!!m.alice:!m.skip?.includes(r.id)&&hands+r.hands<=capacity))
+   const useful=!aside&&(amount>0||boxer||extraText.includes(r.tts)||inventory.some(e=>e.weaponID===r.id&&!e.spent))
+   const reason=fixed?'':!compatible?'Incompatível com '+context:!optional&&!useful?'Não altera um teste de '+skill:alice&&r.spent?'Usada na rodada':alice&&!amount?'Sem pistas':''
+   const chosen=fixed||!reason&&(!optional||(explicit?m.selected.includes(r.id):alice?!!m.alice:useful&&!m.skip?.includes(r.id)&&hands+r.hands<=capacity))
    if(chosen){
     hands+=r.hands;selected.push(r.id);names.push(r.name);bonus+=amount
     if(alice)use(g,i,r)
@@ -266,13 +318,13 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   check(!explicit||m.selected.every(id=>selected.includes(id))&&new Set(m.selected).size===m.selected.length,'Seleção incompatível com o teste.')
   check(hands<=capacity,'Limite de mãos excedido.')
-  if(names.includes('Chave Inglesa')&&hands===1){bonus+=2;names.push('Mão livre +2')}
+  if(skill==='Força'&&names.includes('Chave Inglesa')&&hands===1){bonus+=2;names.push('Mão livre +2')}
   const study=(p.study||0)+(p.studyActive||0)
   if(study){bonus+=study;names.push('Enciclopédia +'+study)}
   if(['Conhecimento','Observação'].includes(skill)&&p.focus.length>=kit.focusLimit(g,i)&&kit.has(g,i,'Mente Analítica')){bonus++;names.push('Mente Analítica')}
   const threshold=p.hero==='rex-murphy'||p.condition==='Amaldiçoado'?6:p.condition==='Abençoado'||kit.has(g,i,'Benção Sombria')?4:5
   const faces=p.hero==='nathaniel-cho'?(p.assets.includes('Derrotado')?[2,6]:[2,4,6]):undefined
-  return {context,bonus,hands,capacity,selected,names,options,used:[],threshold,faces,adjust:Number(context==='Analisar'&&kit.has(g,i,'Tudo Faz Sentido')),double:names.includes('Espingarda')||names.includes('Mágica Verdadeira')}
+  return {context,action,bonus,hands,capacity,selected,names,options,used:[],threshold,faces,adjust:Number(context==='Analisar'&&kit.has(g,i,'Tudo Faz Sentido')),double:names.includes('Espingarda')||names.includes('Mágica Verdadeira')}
  }
  function roll(g,i,skill,mod,context,m={},spell=null){
   const p=g.players[i],replacements=[]
@@ -366,8 +418,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    check(canUse(g,i,r)&&r.when==='dice'&&!['cat','blast','rain','shirt','extraDie','reckless','carson','nearby'].includes(r.op))
    if(['watcher','dream'].includes(r.op))check(a.dice[ids[0]]+a.adjust>=a.threshold,'Selecione um sucesso.')
    if(r.hands&&!l.selected.includes(r.id)){l.hands+=r.hands;l.selected.push(r.id)}
+   if(r.weaponID&&!l.selected.includes(r.weaponID)){l.hands+=r.weaponHands;l.selected.push(r.weaponID)}
    if(r.op==='dream'){
-    if(m.action==='analyse'){check(p.stats.Pistas>0);p.stats.Pistas--;g.track.Pistas++}
+    if(m.action==='analyse'){check(p.stats.Pistas>0);analyse(g,i)}
     else event(g,'clue')
    }
    if(r.op==='pay'){pay(p,ids.length);max=ids.length}
@@ -411,6 +464,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(m.research||['plus','doomPlus','districtPlus'].includes(r?.op)){check(a.dice[j]<6,'Escolha um dado menor que seis.');a.dice[j]++}
    else a.dice[j]=Math.min(6,randomInt(1,7)+Number(l.selected.includes('base:Faca de Chefe de Cozinha')))
   }
+  if(!changed)l.rerolled=true
   a.sequence=g.revision+1;a.changed=ids;l.one||=a.dice.includes(1)
   if(!r&&m.cost&&m.cost!=='manual'&&m.cost!=='Pistas'&&ids.length===1&&!p.focus.length&&kit.has(g,i,'Nove de Paus'))a.dice.push(...dice(1))
   score(g)
@@ -483,6 +537,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(t.beforeFocus&&!list(g,i).some(a=>a.when==='beforeFocus'&&!a.spent)){
    delete t.beforeFocus;delete t.replaceSkill
   }
+  // Água Benta e Faca Enfeitiçada consultam o monstro do ataque ou da evasão.
+  if(['storm','mist'].includes(op))g.test={i,name:actionName(r),spot:p.spot,id:enemy?.id}
   roll(g,i,'Conhecimento',mod,'Feitiço',t,t.bookPenalty?{...r,hands:r.hands+1}:r)
   if(t.bookPenalty)g.liveRoll.bookPenalty=t.bookPenalty
   g.roll.extra=t.extra||0
@@ -538,7 +594,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    check(enemy,'Alvo removido.')
    if(!enemy.exhausted)creatures.setState(enemy,i)
    g.test={i,name:'Atacar',id:t.id,spot:t.spot}
-   if(!hits)roll(g,i,'Força',creatures.info(g,enemy).attack,'Atacar',{internalCarry:carried},s.spell)
+   if(!hits)roll(g,i,creatures.info(g,enemy).attackSkill||'Força',creatures.info(g,enemy).attack,'Atacar',{internalCarry:carried},s.spell)
    else{
     const threshold=g.players[i].condition==='Amaldiçoado'?6:g.players[i].condition==='Abençoado'?4:5
     g.liveRoll={context:'Atacar',threshold,used:[],selected:[],names:['A Fera Interior · cinco dados'],hands:0}
@@ -549,7 +605,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    const enemy=creatures.monsters(g).find(c=>c.id===t.id)
    check(enemy,'Alvo removido. Finalize manualmente.')
    if(!enemy.exhausted)creatures.setState(enemy,i)
-   roll(g,i,'Força',creatures.info(g,enemy).attack,'Atacar',{skip:s.skip,internalCarry:carried},s.spell)
+   roll(g,i,creatures.info(g,enemy).attackSkill||'Força',creatures.info(g,enemy).attack,'Atacar',{skip:s.skip,internalCarry:carried},s.spell)
    g.roll.extra=hits;score(g)
    g.test={i,name:'Atacar',id:t.id,spot:t.spot}
   }
@@ -568,7 +624,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     g.discards[cards[k].deck].push(k)
     if(cards[k].deck==='eventos'){
      const token=g.tokens.find(t=>t.type==='Pista'&&t.spot===area(g,i))
-     if(token){remove(g,token);p.stats.Pistas++;clue(g,i);emit(g,i,'districtClue')}
+     if(token){remove(g,token);if(gainClue(g,i))emit(g,i,'districtClue')}
     }
    }
   }else if(op==='travel'||op==='portal'){
@@ -622,7 +678,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
      check(Array.isArray(ids)&&ids.length&&ids.length<=(op==='carson'?1:kit.clues(g,i))&&new Set(ids).size===ids.length)
      for(const j of ids){check(Number.isInteger(j)&&a.dice[j]);a.dice[j]=randomInt(1,7)}
      if(op==='carson')restore(g,i,'Sanidade')
-     a.changed=ids
+     a.changed=ids;g.liveRoll.rerolled=true
     }else if(op==='shirt'){
      const s=kit.state(g,i,r);s.damage=r.damage+1;a.extra+=2
      if(s.damage>=r.hp)kit.discard(g,i,r)
@@ -660,7 +716,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else if(op==='camera'){
    spendLoot(g,i,2);p.myth=(p.myth||0)+1;g.mythDetail=event(g,'camera')
   }else if(op==='amulet'){grant(g,i,r.name,'actions',1);creatures.queue(g,losses(i,0,1,r.name,{direct:true}))}
-  else if(op==='fund')p.stats.Dinheiro+=3
+  else if(op==='fund')p.stats.Dinheiro+=3+2*Number(kit.has(g,i,'Senso de Moda Impecável'))
   else if(op==='recruit'){pay(p,2+list(g,i).filter(a=>a.type==='Aliado').length);draw(g,'aliados',i,'Mão')}
   else if(op==='flee'){
    for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
@@ -694,7 +750,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   else if(op==='restore')restore(g,i,'Sanidade')
   else if(op==='analyse'||op==='statue'){
    if(op==='statue')creatures.queue(g,losses(i,0,1,r.name))
-   p.stats.Pistas--;g.track.Pistas++
+   analyse(g,i)
   }else check(false,'Use a opção no momento indicado.')
   use(g,i,r)
   const window=g.triggers?.[i]?.[when]
@@ -715,5 +771,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   pay(g.players[i],price)
   return price
  }
- return {weapons,score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {weapons,score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,gainClue,sheetClue,analyse,cleanse,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
 }

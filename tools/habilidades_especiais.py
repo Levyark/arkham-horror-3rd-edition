@@ -236,7 +236,7 @@ def build():
             hab('coleta_diario_eben', 'Diário de Eben Hall (Kingsport)', 'feitico',
                 ['apos_coletar_recursos'], lim('por_evento'),
                 'Diário de Eben Hall: após coletar recursos em Kingsport, pode testar Conhecimento −1 para receber 1 feitiço.',
-                prerequisitos={'ator_evento': 'proprio', 'vizinhanca': 'Kingsport'},
+                prerequisitos={'ator_evento': 'proprio', 'cidade': 'Kingsport'},
                 efeitos=[ef('testar_e_resolver', proficiencia='Conhecimento', modificador=-1, sucesso='receber_feitico')]),
         ]),
         62302: carta([

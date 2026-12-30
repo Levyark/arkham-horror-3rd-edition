@@ -3,9 +3,10 @@
 import {mark,ready,condition,focusChoices} from './effects.js'
 import {funds,pay} from './funds.js'
 import {skills} from './library.js'
+import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
 import {dispatch,oncePerRound} from './brain-web.js'
 export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,doom,event,powers,check,useCard}){
- const group=(g,a,b)=>{const s=creatures.map(g).spots;return a===b||s[a]?.[2]!=='ruas'&&s[a]?.[2]===s[b]?.[2]}
+ const group=(g,a,b)=>a===b||sameNeighborhood(a,b,creatures.map(g))
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
  const resource=(g,i,id)=>kit.list(g,i,false).find(r=>r.tts===id)
  const limited=id=>oncePerRound(id)
@@ -55,7 +56,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    const add=(id,extra)=>{if(inv.has(id)&&can(g,i,id))tasks.push(step(i,id,extra))}
    if(i===actor&&m.a==='action'&&m.name==='Coletar recursos'){
     const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'},
-     {vizinhanca:labels[creatures.map(g).spots[p.spot]?.[2]],mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
+     {vizinhanca:labels[districtOf(p.spot,creatures.map(g))],cidade:cityOf(p.spot,creatures.map(g)),mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
     if(plans){
      for(const plan of plans){
       if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
@@ -81,8 +82,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(!old.stats.Atraso&&p.stats.Atraso)add(90900)
    if(removed.some(t=>t.spot===p.spot)&&!g.tokens.some(t=>t.spot===p.spot&&t.type==='Perdição'))add(90300)
    if(inv.has(709000)){
-    const sp=creatures.map(g).spots
-    for(const t of newDoom)if(group(g,t.spot,p.spot))add(709000,{token:t.id,newAnomaly:!before.tokens.some(x=>x.type==='Anomalia'&&x.spot===sp[t.spot][2])})
+    const map=creatures.map(g)
+    for(const t of newDoom)if(group(g,t.spot,p.spot))add(709000,{token:t.id,newAnomaly:!before.tokens.some(x=>x.type==='Anomalia'&&x.spot===districtOf(t.spot,map))})
     for(const c of spawned)if(group(g,c.spot,p.spot))add(709000,{monster:c.id})
    }
    for(const c of spawned)if(!creatures.info(g,c).human)add(89800)
@@ -95,7 +96,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(p.stats.Espólios>old.stats.Espólios){add(62309);add(90500)}
    if(before.test?.i===i&&before.liveRoll?.context==='Feitiço'&&m.a==='resolve'&&!m.manual)add(90800)
    if(before.phase===1&&g.phase===2)add(44900)
-   if(before.phase===0&&before.turn===i&&(g.turn!==i||g.phase!==0)){
+   if(before.phase===0&&before.turn===i&&(g.phase!==0||g.done.includes(i)&&!before.done.includes(i))){
     add(90000);add(710700)
     if(inv.has(92300))tasks.push({type:'doom',spot:p.spot})
    }
@@ -213,8 +214,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    if(c)yes('Descartar '+creatures.displayName(c),()=>useCard(g,i,{id:c.id,op:'discard'}))
    if(tok)yes('Cancelar perdição · '+tok.spot,()=>{
     remove(g,tok)
-    const nb=creatures.map(g).spots[tok.spot][2],anomaly=g.tokens.find(x=>x.type==='Anomalia'&&x.spot===nb)
-    const rest=g.tokens.filter(x=>x.type==='Perdição'&&creatures.map(g).spots[x.spot][2]===nb)
+    const map=creatures.map(g),nb=districtOf(tok.spot,map),anomaly=g.tokens.find(x=>x.type==='Anomalia'&&x.spot===nb)
+    const rest=g.tokens.filter(x=>x.type==='Perdição'&&districtOf(x.spot,map)===nb)
     if(t.newAnomaly&&anomaly&&rest.length<5&&!rest.some(x=>rest.filter(y=>x.spot===y.spot).length>=3))remove(g,anomaly)
    })
   }
@@ -253,7 +254,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
     add('Descartar condição',()=>useCard(g,j,{id:c.id,op:'discard'}))
   }
   if(id===709900&&enemy)yes('Causar 1 dano a '+creatures.displayName(enemy),()=>powers.damageMonster(g,i,enemy,1))
-  if(id===44900&&funds(p))for(const c of local.filter(x=>!x.exhausted&&!creatures.info(g,x).locked))
+  if(id===44900&&funds(p))for(const c of local.filter(x=>creatures.exhaustible(x)&&!creatures.info(g,x).epic&&!creatures.info(g,x).locked))
    option(c.id,'Gastar $1 e exaurir '+creatures.displayName(c),()=>{pay(p,1);creatures.setState(c,null,true)})
   if(id===710700&&creatures.engaged(g,i).length)for(let n=2;n<=s.Vida;n++)option(n,'Sofrer '+n+' danos diretos e causar '+(n-1)+' a cada monstro',()=>{
    creatures.queue(g,harm(i,source,n,0))
@@ -261,7 +262,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
   })
   if(id===710500&&!s.Atraso)for(const c of local)option(c.id,'Ficar atrasado e atacar '+creatures.displayName(c),()=>{
    s.Atraso=1;if(!c.exhausted)creatures.setState(c,i)
-   g.steps.unshift({type:'counterTest',i,id:c.id})
+   g.steps.unshift({type:'counterTest',i,id:c.id,skill:creatures.info(g,c).attackSkill})
   })
   if(id===708200&&enemy)yes('Causar 1 dano ao crucifixo para testar Determinação',()=>{
    damageCard('damage')
@@ -272,8 +273,10 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,d
    for(const c of creatures.engaged(g,i))creatures.setState(c)
    creatures.relocate(g,i,spot);condition(p,'Motivado');s.Atraso=0
   })
-  if(!options.length||t.answer==='skip')return
-  if(t.answer==null)return ask(g,t,{type:'pick',seat:i,personal:true,title:source,options:[...options.map(([k,label])=>[k,label]),['skip','Passar']]})
+  // Passar no teste da Arma Enfeitiçada obriga a associar.
+  const forced=id===708300
+  if(!options.length||t.answer==='skip'&&!forced)return
+  if(t.answer==null)return ask(g,t,{type:'pick',seat:i,personal:true,title:source,options:[...options.map(([k,label])=>[k,label]),...(forced?[]:[['skip','Passar']])]})
   const selected=options.find(([k])=>k===t.answer)
   check(selected,'Opção de reação encerrada.')
   if(limited(id))mark(g,i,'response'+id)

@@ -182,7 +182,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   if(e.op==='exhaustAny'){
    view.title=describe(e)
-   view.options=creatures.monsters(g).filter(c=>c.spot&&!c.exhausted).map(c=>[c.id,creatures.displayName(c)+' · '+c.spot])
+   view.options=creatures.monsters(g).filter(c=>c.spot&&creatures.exhaustible(c)).map(c=>[c.id,creatures.displayName(c)+' · '+c.spot])
   }
   if(e.op==='payOrOtherFatigue'){
    view.title='Gastar 1 espólio ou escolher outro investigador para ficar Fatigado'
@@ -401,11 +401,9 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     }
     break
    }
-   case 'boardClue':g.track.Pistas++;break
+   case 'boardClue':powers.sheetClue(g,s.i);break
    case 'cleanse':{
-    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).slice(0,e.n)
-    for(const token of tokens)remove(g,token)
-    s.notes.push('−'+tokens.length+' de perdição · '+s.spot)
+    s.notes.push('−'+powers.cleanse(g,s.i,s.spot,e.n)+' de perdição · '+s.spot)
     s.steps.shift();continue
    }
    case 'lose':
@@ -661,7 +659,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    s.steps.unshift({...e,target:j})
   }
   if(e.op==='clueChoice'){
-   if(key==='analyse'){p.stats.Pistas--;g.track.Pistas++}
+   if(key==='analyse')powers.analyse(g,i)
    else s.steps.unshift({op:'spawnClue'})
   }
   if(e.op==='fruit'&&key!=='skip'){
@@ -690,21 +688,18 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    }
   }
   if(e.op==='wardOneSpace'){
-   const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===key).slice(0,e.n||3)
-   for(const tok of tokens)remove(g,tok)
-   s.notes.push('−'+tokens.length+' perdição · '+key)
+   s.notes.push('−'+powers.cleanse(g,i,key,e.n||3)+' perdição · '+key)
   }
   if(e.op==='horrorForDoom'){
    const n=Number(key)
    if(n>0){
-    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===s.spot).slice(0,n)
-    for(const tok of tokens)remove(g,tok)
-    creatures.queue(g,{type:'harm',i,damage:0,horror:tokens.length,source:'Anomalia · '+s.spot})
-    s.notes.push(tokens.length+' horror → −'+tokens.length+' perdição')
+    const removed=powers.cleanse(g,i,s.spot,n)
+    creatures.queue(g,{type:'harm',i,damage:0,horror:removed,source:'Anomalia · '+s.spot})
+    s.notes.push(removed+' horror → −'+removed+' perdição')
    }
   }
   if(e.op==='analyseOptional'&&key==='yes'){
-   p.stats.Pistas--;g.track.Pistas++;emit(g,i,'analysed',1)
+   powers.analyse(g,i)
    s.notes.push('Analisou 1 pista')
   }
   if(e.op==='moveAny'){

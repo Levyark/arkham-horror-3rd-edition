@@ -1,5 +1,6 @@
 import {funds,pay as spendCash} from './funds.js'
 import {surcharge} from './rumors.js'
+import {onTyrants64Analyse,sameNeighborhood,tyrants64Target} from './scenario.js'
 // As instâncias persistidas contêm apenas dados. Predicados e operações ficam no servidor.
 const definitions=[]
 export function effect(source,trigger,result,options={}){
@@ -30,6 +31,8 @@ add('bob-jenkins','focusLimit','Item',{stack:'count'})
 add('Peter Sylvestre','hands',1)
 add('Coragem de Veterano','Força',1)
 add('Coragem de Veterano','Determinação',1)
+add('Coragem de Veterano','Influência',-1)
+add('Coragem de Veterano','Observação',-1)
 add('Espírito Aventureiro','skill',1,{condition:'encounter'})
 add('Policial de Arkham','Observação',1,{condition:'encounter'})
 add('Gabriel','move',3,{stack:'max'})
@@ -104,19 +107,20 @@ on('Violão do Peter','collect','Violão do Peter','guitar')
 on('patrice-hathaway','scenarioDoom','Pelos Olhos do Observador','over')
 on('wendy-adams-re','observed','Esperteza das Ruas','move')
 on('wendy-adams','evaded','Atalho · antes da ação extra','shortcut')
-export function emit(g,i,event,value=1){
+// `result` guarda o resultado do teste quando ele difere da quantidade aplicada.
+export function emit(g,i,event,value=1,result=value){
  if(!g.auto||g.players[i].defeated)return
  const p=g.players[i]
  const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source))&&
    (e.frequency==='always'||ready(g,i,e.title,e.frequency))&&
    (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.wasDelayed)&&
    (e.condition!=='curse'||p.condition==='Amaldiçoado'))
- if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value})
+ if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value,...(result!==value?{hits:result}:{})})
 }
-export function eventQueue({event,doom,kit,people,creatures,remove,draw,received,focus,restore,check,cards,spots,locs}){
+export function eventQueue({event,doom,kit,people,creatures,remove,draw,received,focus,restore,gainClue,analyse,sheetClue,check,cards,spots,locs}){
  function neighbors(g,i){
-  const m=creatures.map(g),district=m.locs[m.spots[g.players[i].spot]?.[2]]
-  return district?g.players.flatMap((p,j)=>!p.defeated&&district.includes(p.spot)?[j]:[]):[]
+  const m=creatures.map(g),spot=g.players[i].spot
+  return g.players.flatMap((p,j)=>!p.defeated&&sameNeighborhood(spot,p.spot,m)?[j]:[])
  }
  const response=(i,source,result,only)=>({type:'effects',i,batch:[{title:source,source,result,only,optional:true,frequency:'always'}]})
  function choices(g,t,e){
@@ -138,7 +142,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
    if(price<=funds(p))options.push([c.id,cards[c.key].name+' · $'+price])
   }
   if(['focus','research','over','mindFocus','early','manyFocus','clueFocus','twice'].includes(op)){
-   if(op==='manyFocus'&&!t.value||op==='clueFocus'&&!kit.clues(g,i))return []
+   if(op==='manyFocus'&&!(t.hits??t.value)||op==='clueFocus'&&!kit.clues(g,i))return []
    options.push(...focusChoices(g,i,kit,people,{only:e.only,over:op==='over'||op==='twice',suffix:op==='research'?' e +1 espólio':''}))
   }
   if(op==='violin'&&neighbors(g,i).length)for(const k in h.skills)options.push([k,'Escolher '+k])
@@ -151,7 +155,6 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(op==='guitarChoice'){
    options.push(...focusChoices(g,i,kit,people))
    if(s.Sanidade<h.sanity)options.push(['mind','Recuperar 1 sanidade'])
-   for(const r of kit.list(g,i))if(r.type==='Aliado'&&r.horror)options.push(['heal:'+r.id,'Recuperar 1 sanidade · '+r.name])
   }
   if(op==='mindFocus'||op==='comfort')options.push(['mind','Recuperar 1 sanidade'])
   if(op==='grace'||op==='comfort')options.push(['life','Recuperar 1 vida'])
@@ -165,6 +168,10 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(op==='dig'&&p.condition!=='Amaldiçoado'&&!kit.has(g,i,'Benção Sombria'))options.push(['dig','Amaldiçoar-se e ganhar mais uma pista'])
   if(op==='double')options.push(['double','Concentrar novamente · '+t.value])
   if(op==='clueBoard')options.push(['clueBoard','+1 pista para o cenário'])
+  if(op==='lead'){
+   const spot=tyrants64Target(g,cards,creatures)
+   if(spot)options.push(['lead','Descartar a pista e criar uma rota em '+spot],['sheet','Colocar a pista na ficha do cenário'])
+  }
   if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
   if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price+surcharge(g,i)<=2)options.push([c.id,cards[c.key].name])
   if(op==='anywhere'){const m=creatures.map(g);for(const x of Object.keys(m.spots))if(m.spots[x][2]!=='futuro'&&creatures.isSpace(x,g))options.push([x,x])}
@@ -177,6 +184,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   if(!t.chosen&&t.answer===undefined&&batch.length>1&&batch.every(e=>e.trigger==='collect')){
    for(let j=batch.length-1;j>=0;j--)if(!choices(g,t,batch[j]).length)batch.splice(j,1)
   }
+  if(p.defeated)for(const e of [...batch,...(t.chosen?[t.chosen]:[])])if(e.result==='lead')sheetClue(g,i)
   if(!batch.length&&!t.chosen||p.defeated)return
   const prompt=(title,options)=>ask(g,t,{type:'pick',seat:i,personal:true,title,options})
   if(batch.length>1&&!t.chosen){
@@ -195,6 +203,8 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     return prompt(e.title+extra+(e.cost?' · '+e.cost:''),options)
    }
    const key=t.answer
+   // Sem vizinhança livre para a rota, a pista segue para a ficha.
+   if(op==='lead'&&!options.length)sheetClue(g,i)
    if(op==='champion')p.stats.Dinheiro++
    if(op==='guitar'){
     if(key){
@@ -218,14 +228,10 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
      return
     }
     if(key==='mind'||key==='life')restore(g,i,key==='mind'?'Sanidade':'Vida')
-    else if(op==='guitarChoice'&&key.startsWith('heal:')){
-     const r=kit.list(g,i).find(r=>r.id===key.slice(5))
-     kit.state(g,i,r).horror=r.horror-1
-    }
     else if(key==='spawnClue'){p.stats.Espólios--;event(g,'clue')}
     else if(key==='recover'){p.stats.Espólios--;restore(g,i,'Vida');restore(g,i,'Sanidade')}
     else if(key==='watcher'){p.stats.Pistas--;p.assets=p.assets.filter(n=>n!=='O Observador')}
-    else if(key==='esoteric'){doom(g,p.spot);p.stats.Pistas++;p.assets[p.assets.indexOf('Princípio Esotérico')]='Método Científico'}
+    else if(key==='esoteric'){doom(g,p.spot);gainClue(g,i);p.assets[p.assets.indexOf('Princípio Esotérico')]='Método Científico'}
     else if(key==='scientific'){
      p.assets[p.assets.indexOf('Método Científico')]='Princípio Esotérico'
      g.bonusAction={seat:i,name:'Analisar',source:e.title}
@@ -233,12 +239,14 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     else if(key==='action')grant(g,i,e.source,'actions',1)
     else if(key==='remove')remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot))
     else if(key==='double')p.focus.push(t.value)
-    else if(key==='dig'){condition(p,'Amaldiçoado');p.stats.Pistas++}
+    else if(key==='dig'){condition(p,'Amaldiçoado');gainClue(g,i)}
     else if(key==='clueBoard')g.track.Pistas++
     else if(key==='analyse'){
      if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
-     p.stats.Pistas--;g.track.Pistas++
-    }else if(op==='liturgy'){
+     analyse(g,i)
+    }else if(key==='lead')g.log.push({i,text:onTyrants64Analyse(g,cards,creatures)})
+    else if(key==='sheet')sheetClue(g,i)
+    else if(op==='liturgy'){
      restore(g,Number(key),'Vida',e.hits);restore(g,Number(key),'Sanidade',e.hits)
     }else if(op==='byakhee'){
      const free=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
@@ -268,7 +276,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
      if(op==='twice')p.focus.push(k)
      if(op==='research')p.stats.Espólios++
      if(['manyFocus','clueFocus'].includes(op)){
-      t.left??=op==='manyFocus'?t.value:kit.clues(g,i)
+      t.left??=op==='manyFocus'?t.hits??t.value:kit.clues(g,i)
       if(--t.left>0)batch.unshift(e)
      }
     }

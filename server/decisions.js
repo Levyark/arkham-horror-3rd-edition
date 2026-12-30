@@ -191,7 +191,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     if(t.type==='counterTest'){
      if(g.steps.length)(g.afterEffects??=[]).push(g.steps.splice(0))
      g.test={i,name:'Atacar',spot:p.spot,id,counter:true}
-     roll(g,i,'Força',creatures.info(g,c).attack,'Atacar')
+     roll(g,i,t.skill||'Força',creatures.info(g,c).attack,'Atacar')
      break
     }
     if(!t.answer){
@@ -504,11 +504,11 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     if(g.players[t.i]?.defeated)continue
     if(t.answer==null){
      ask(g,t,{type:'pick',seat:t.i,personal:true,title:'Tsathoggua (#60) · após o ataque',
-      options:[['delay','Ficar atrasado'],['horror','Sofrer 2 horrores extras']]})
+      options:[['delay','Ficar atrasado'],['horror','Sofrer 1 horror extra']]})
      break
     }
     if(t.answer==='delay')g.players[t.i].stats.Atraso=1
-    else g.steps.unshift({type:'harm',i:t.i,damage:0,horror:2,source:'Tsathoggua (Carta 60)'})
+    else g.steps.unshift({type:'harm',i:t.i,damage:0,horror:1,source:'Tsathoggua (Carta 60)'})
     continue
    }
    // === Segredos da Ordem ===

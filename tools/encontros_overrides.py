@@ -47,6 +47,49 @@ CONDITION_NAMES = {
 # Overrides indexados por (tts, position_1_based).
 # Cada entrada define `abertura` e `desfechos` completos (sem `None` nem `float`).
 SECTION_OVERRIDES = {
+    # 53000 p2 — Pensão da Ma: decisão de Yuri, 27/12/2026. Maculado é opcional e
+    # a cura é de vida, como no inglês. A transcrição continua literal.
+    (53000, 2): {
+        'abertura': {
+            'passos_iniciais': [],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'condicao', 'acao': 'receber', 'nome': 'Maculado'}],
+                'prompt': 'Você pode ficar MACULADO para receber uma pista de sua vizinhança, e para que você ou um aliado recupere dois de vida.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'condicao', 'acao': 'receber', 'nome': 'Maculado'},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+                {'tipo': 'recuperar', 'vida': 2, 'sanidade': 0, 'alvo': 'voce_ou_aliado'},
+            ],
+            'se_recusar': [],
+        },
+    },
+    # 60600 p2 — Clube do Tique-Taque: decisão de Yuri, 27/12/2026. O ensopado
+    # recupera vida. A parte de $1 continua com sanidade.
+    (60600, 2): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'recuperar', 'vida': 2, 'sanidade': 0, 'alvo': 'voce_ou_aliado'},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1}],
+                'prompt': 'Você pode gastar $1 para que você ou um aliado recupere dois de sanidade.',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dinheiro', 'acao': 'gastar', 'quantidade': 1},
+                {'tipo': 'recuperar', 'vida': 0, 'sanidade': 2, 'alvo': 'voce_ou_aliado'},
+            ],
+            'se_recusar': [],
+        },
+    },
     # 35200 p3 — A Vedra Botica de Magia: [Conhecimento] é concentração, NÃO teste!
     (35200, 3): {
         'abertura': {

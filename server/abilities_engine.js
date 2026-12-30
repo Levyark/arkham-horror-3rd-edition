@@ -135,6 +135,7 @@ function normalizarEstado(ctx, rec, mapa) {
     atrasado: e.atrasado === true,
     condicoes: Array.isArray(e.condicoes) ? e.condicoes : [],
     vizinhanca: e.vizinhanca || '',
+    cidade: e.cidade || '',
     em_rua: e.em_rua === true,
     em_encontro_rua: e.em_encontro_rua === true,
     unico_na_vizinhanca: e.unico_na_vizinhanca === true,
@@ -251,6 +252,7 @@ function avaliar(h, cartaSpec, estadoCarta, ctx, mapa, rec, est, ev) {
     else if (pk === 'restam_perdicoes_espaco') ok = est.restam_perdicoes_espaco === pv
     else if (pk === 'mapa_perdicao') ok = est.mapa_perdicao === pv
     else if (pk === 'vizinhanca') ok = Array.isArray(pv) ? contem(pv, est.vizinhanca) : est.vizinhanca === pv
+    else if (pk === 'cidade') ok = Array.isArray(pv) ? contem(pv, est.cidade) : est.cidade === pv
     else if (pk === 'em_rua') ok = est.em_rua === pv
     else if (pk === 'em_encontro_rua') ok = ev.em_encontro_rua === pv || est.em_encontro_rua === pv
     else if (pk === 'unico_na_vizinhanca') ok = est.unico_na_vizinhanca === pv

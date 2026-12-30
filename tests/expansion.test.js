@@ -431,6 +431,7 @@ test('Violão usa Influência atual, alvos distintos e decisões individuais, co
  let g=game('peter-chamine',0,4)
  g.players[0].focus=['Influência']
  g.players[0].gear.Duque={horror:2}
+ const mind=g.players[0].stats.Sanidade--
  g.players[1].spot='Botica de Curiosidades'
  g.players[2].spot='Caverna Negra'
  const slot=g.table.find(c=>c.zone==='Vitrine')
@@ -443,8 +444,11 @@ test('Violão usa Influência atual, alvos distintos e decisões individuais, co
  g=choose(g,'0')
  assert.throws(()=>choose(g,'0'))
  g=choose(g,'1')
- g=choose(g,'heal:base:Duque')
- assert.equal(g.players[0].gear.Duque.horror,1)
+ // A carta só vale para investigadores: Duque não entra na recuperação.
+ assert.ok(!g.question.options.some(o=>o[0].startsWith('heal:')))
+ g=choose(g,'mind')
+ assert.equal(g.players[0].stats.Sanidade,mind)
+ assert.equal(g.players[0].gear.Duque.horror,2)
  assert.equal(g.question.seat,1)
  g=choose(g,'Determinação')
  assert.deepEqual(g.players[1].focus,['Determinação'])

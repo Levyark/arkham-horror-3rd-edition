@@ -616,7 +616,7 @@ def build_specs():
     S[60] = _spec("silence_of_tsathoggua", "epico",
         triggers=["ativacao_epico", "ao_atacar"],
         epico=_ep("Tsathoggua", "Ancião", 8, 4, -3, 0, 2, 2, "—", True, ["Enorme", "Espreitador", "Elite 4"],
-                  "Espreitador: devolve Explosão de portais ao mito. Após atacar, atrasado ou +2 horrores."),
+                  "Espreitador: devolve Explosão de portais ao mito. Após atacar, atrasado ou +1 horror."),
         externals=[_ext("mito", "devolver", "1 Explosão de portais", "Espreitador")],
     )
 
@@ -649,7 +649,7 @@ def build_specs():
             _t("Face", "tres_reliquias_reveladas", "virar", 64),
         ],
         externals=[
-            _ext("marcador", "rota", "Rotas (marcadores brancos)", "Ao analisar pista, descarta e põe rota na vizinhança com mais perdição sem rota"),
+            _ext("marcador", "rota", "Rotas (marcadores brancos)", "Ao analisar pista, pode descartá-la e pôr rota na vizinhança com mais perdição sem rota"),
             _ext("mito", "substituir", "1 Monstro → 1 Em branco", "Ao virar #64"),
         ],
     )

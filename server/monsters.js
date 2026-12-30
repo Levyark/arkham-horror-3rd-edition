@@ -2,7 +2,7 @@ import {funds} from './funds.js'
 import {randomInt} from './random.js'
 import {world} from './library.js'
 import {ready as availableUse} from './effects.js'
-import {mapOf,openScars} from './scenario.js'
+import {mapOf,openScars,sameNeighborhood} from './scenario.js'
 import {EPIC_TTS,OBANNION_TTS,SHELDON_TTS,SERVITOR_TTS,ABERRATION_TTS,FORMLESS_TTS,SPIRIT_TTS,LODGE_TTS,DEEP_ONE_TTS,MOON_BEAST_TTS,THRALL_TTS} from './scenarios-data.js'
 // Valores conferidos nas duas faces das dez cartas distintas do baralho do cenário.
 // A ordem das cópias, o GUID e a arte continuam vindo do save privado.
@@ -69,7 +69,7 @@ export function epicSpec(tts,g,damage=0,cards=null){
  if(tts===EPIC_TTS[60]){
   return {...vitality(8,4,count,0,damage),attack:-3,attackSkill:'Força',evade:0,evadeSkill:'Observação',
    damage:2,horror:2,loot:1,speed:0,prey:null,spawn:'cenário',epic:true,huge:true,stalker:'devolver_ficha_explosao_mito',
-   keywords:['enorme','espreitador','épico'],effects:['Enorme, Espreitador — Devolva uma ficha de Explosão de portais para o repositório do mito. Após atacar, fique atrasado a menos que sofra 2 horrores extras.']}
+   keywords:['enorme','espreitador','épico'],effects:['Enorme, Espreitador — Devolva uma ficha de Explosão de portais para o repositório do mito. Após atacar, fique atrasado a menos que sofra 1 horror extra.']}
  }
  if(tts===EPIC_TTS[74]){
   return {...vitality(4,3,count,0,damage),attack:-1,attackSkill:'Força',evade:0,evadeSkill:'Observação',
@@ -121,6 +121,8 @@ export function creatures(catalog,cards,doom,initial,kit){
  const has=(c,key)=>key==='enorme'?(isHugeTts(cards[c.key].tts)&&!(cards[c.key].tts===EPIC_TTS[89]&&c.blanked)||!!world.monstros[cards[c.key].tts]?.palavras_chave.includes('enorme')&&cards[c.key].tts!==EPIC_TTS[89]):!!world.monstros[cards[c.key].tts]?.palavras_chave.includes(key)
  const huge=c=>cards[c.key].tts===EPIC_TTS[89]?!(c.blanked):has(c,'enorme')
  const canExhaust=c=>!huge(c)&&!has(c,'implacavel')&&!has(c,'nao_exaure')
+ // Encoberto preparado também não pode ser exaurido (Segredos da Ordem, p. 6).
+ const exhaustible=c=>!c.exhausted&&canExhaust(c)&&!(cards[c.key].hidden&&ready(c))
  const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i):c.engaged===i)
  function evade(g,c,i){
   setState(c,null,true)
@@ -360,7 +362,7 @@ export function creatures(catalog,cards,doom,initial,kit){
   g.monsterReport=[g.monsterReport,line].filter(Boolean).join(' · ')
  }
  function stalk(g,c,choose,label,prepend){
-  const m=ctxOf(g),streets=streetsOf(g)
+  const m=ctxOf(g)
   const epic=epicSpec(cards[c.key].tts,g,c.damage||0)
   const e=epic?.stalker?{tipo:epic.stalker,quantidade:1}:world.monstros[cards[c.key].tts]?.ativacao.espreitador_efeito
   const kind=e?.tipo||(info(g,c).elusive?'perdicao_adjacente':'perdicao_este_espaco')
@@ -416,7 +418,7 @@ export function creatures(catalog,cards,doom,initial,kit){
   }
   if(kind==='cada_investigador_descarta_concentracao')prepend(...living.map(i=>({type:'dropFocus',title:label(c),i})))
   if(kind==='cada_investigador_dano'||kind==='cada_investigador_horror')prepend(...living.map(i=>harm(i,kind.endsWith('dano')?n:0,kind.endsWith('horror')?n:0)))
-  if(kind==='vizinhanca_dano')prepend(...living.filter(i=>spot===g.players[i].spot||!streets.includes(spot)&&m.spots[spot]?.[2]===m.spots[g.players[i].spot]?.[2]).map(i=>harm(i,n,0)))
+  if(kind==='vizinhanca_dano')prepend(...living.filter(i=>spot===g.players[i].spot||sameNeighborhood(spot,g.players[i].spot,m)).map(i=>harm(i,n,0)))
   report(g,label(c)+' · '+(e?.texto||kind))
  }
  // Cada passo contém IDs e valores simples para persistência no SQLite.
@@ -581,5 +583,5 @@ export function creatures(catalog,cards,doom,initial,kit){
    report(g,label(c)+' → '+dest)
   }
  }
- return {map:ctxOf,routes,displayName,evade,reengage,mostDoom,drag,adjacent:catalog.adjacent,closedSpot,isSpace:(s,g)=>!!(g?ctxOf(g).adjacent[s]:catalog.allSpots?.[s]||catalog.adjacent[s]),monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,canExhaust,spawn,phase,reckon,closestStreets,closestSpaces,queue,step,report}
+ return {map:ctxOf,routes,displayName,evade,reengage,mostDoom,drag,adjacent:catalog.adjacent,closedSpot,isSpace:(s,g)=>!!(g?ctxOf(g).adjacent[s]:catalog.allSpots?.[s]||catalog.adjacent[s]),monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,canExhaust,exhaustible,spawn,phase,reckon,closestStreets,closestSpaces,queue,step,report}
 }

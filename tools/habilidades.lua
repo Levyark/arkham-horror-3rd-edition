@@ -161,6 +161,7 @@ local function habNormalizarEstado(ctx, rec, mapa, ordem)
         atrasado=(e.atrasado == true) and true or false,
         condicoes=type(e.condicoes) == "table" and e.condicoes or {},
         vizinhanca=e.vizinhanca or "",
+        cidade=e.cidade or "",
         em_rua=(e.em_rua == true) and true or false,
         em_encontro_rua=(e.em_encontro_rua == true) and true or false,
         unico_na_vizinhanca=(e.unico_na_vizinhanca == true) and true or false,
@@ -290,6 +291,9 @@ local function habAvaliar(h, carta_spec, estado_carta, ctx, mapa, rec, est, ev)
         elseif pk == "vizinhanca" then
             if type(pv) == "table" then ok = habContem(pv, est.vizinhanca)
             else ok = (est.vizinhanca == pv) end
+        elseif pk == "cidade" then
+            if type(pv) == "table" then ok = habContem(pv, est.cidade)
+            else ok = (est.cidade == pv) end
         elseif pk == "em_rua" then ok = (est.em_rua == pv)
         elseif pk == "em_encontro_rua" then ok = (ev.em_encontro_rua == pv or est.em_encontro_rua == pv)
         elseif pk == "unico_na_vizinhanca" then ok = (est.unico_na_vizinhanca == pv)

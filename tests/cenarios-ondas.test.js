@@ -195,6 +195,8 @@ test('Tiranos da Ruína · #63→#64 (rotas e relíquias), #65→#66/#67 vitóri
   g = apply(g, 0, { a: 'guided', name: 'Analisar' })
   g.roll = { ...g.roll, dice: [6], hits: 1 }
   g = apply(g, 0, { a: 'resolve' })
+  // Decisão de 30/12/2026: a rota é opcional, como no texto em inglês da #64
+  g = apply(g, 0, { a: 'answer', nonce: g.question.nonce, value: 'lead' })
   assert.equal(g.tokens.filter(t => t.tyrantsRoute && t.faceUp).length, 1)
 
   // Investigar 4 cartas (3 relíquias + 1 emboscada) revela #65 e vira #64
