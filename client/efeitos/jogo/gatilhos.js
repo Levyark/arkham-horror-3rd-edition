@@ -1,0 +1,139 @@
+// Descobre, comparando o estado antigo com o novo, que carta acabou de agir e com que resultado.
+// Só lê o que o servidor já mandou para esta tela. Nenhuma regra é decidida aqui, e nada aqui desenha.
+
+// Armas que somam dados ao ataque e o jeito de cada uma atirar ou cortar.
+export const ARMAS={
+ 'Thompson .45':'thompson','Datilógrafa de Chicago':'thompson','Espingarda':'espingarda','Becky':'espingarda',
+ 'Revólver .38':'revolver','Revólver de Trabalho':'revolver','.38 Especial':'revolver',
+ 'Pistola Automática .45':'automatica','Gêmeas .45 da Jenny':'automatica','Novas .45 de Donohue':'automatica','Derringer .41':'derringer',
+ 'Faca':'faca','Faca de Chefe de Cozinha':'faca','Faca da Grand-mère':'faca','Faca Enfeitiçada':'faca'
+}
+// Cartas de bônus que têm cena própria em cada teste, da mais forte para a mais fraca.
+const BONUS={Analisar:[['Escritura do Oculto','escritura'],['Lupa','lupa']],Defender:[['Códice de Outro Mundo','codice'],['Página Secreta','pagina']],Evadir:[['Casaco de Couro','casaco']],Feitiço:[['Tomo Místico','tomo'],['Pergaminho Místico','pergaminho']]}
+// A operação é pública no teste, então vale também para os feitiços dos outros jogadores.
+const FEITICOS={bind:'Aprisionar',wither:'Secagem',heal:'Palavras de Cura',gold:'Processo Alquímico',assist:'Intervenção',shield:'Proteção de Pele',storm:'Tempestade de Espíritos',boost:'Perda de Vigor',mist:"Névoas de R'lyeh"}
+const ABSORVE={'Colete à Prova de Balas':'colete','Amuleto do Símbolo Ancestral':'amuleto','Amuleto de Fé':'fe','Analgésicos':'analgesicos','Coragem Líquida':'coragem'}
+const MAX=12
+
+export function novoEstado(g,m){
+ const n={...g,...m.patch};for(const k of m.removed||[])delete n[k];return n
+}
+// Separa os dados da pessoa dos que a carta somou. O servidor põe os somados no fim da lista.
+export function reparte(dados,soma){
+ let l=[...dados];const some=Math.max(0,Math.min(l.length-1,soma||0)),base=l.slice(0,l.length-some),mais=l.slice(l.length-some)
+ while(base.length+mais.length>MAX)(base.length>1?base:mais).shift()
+ return {valores:base,extras:mais}
+}
+
+export function criarGatilhos(){
+ let vigor=null,relogio='',manto=''
+ // g: antes. n: depois, já completo. m: o último pedido desta tela. eu: o lugar desta tela.
+ return function gatilhos(g,n,m,eu){
+  const l=[],acao=n.lastAction?.revision===n.revision?n.lastAction?.code:'',t=g.test,r=g.roll,recursos=g.resources||[]
+  if(!acao||acao==='undo'||g.status!=='game'||n.seat!==g.seat)return l
+  const soma=nome=>recursos.filter(x=>x.name===nome).reduce((s,x)=>Math.max(s,x.value||0),0)
+  const recurso=nome=>recursos.find(x=>x.name===nome),id=nome=>recurso(nome)?.id
+  const tabela=n.table||[],ainda=c=>tabela.find(x=>x.id===c.id&&x.spot),limite=r?.threshold??5
+  const ferida=c=>{const d=ainda(c);return d?(d.damage||0)-(c.damage||0):(c.monster?.hp||1)-(c.damage||0)}
+  const p0=g.players[eu],p1=n.players[eu],stat=(p,k)=>p?.stats?.[k]||0
+  const poe=(usa,nome,quem,o={})=>l.push({usa,nome,id:quem===eu?id(nome):undefined,quem,limite,...o})
+  const bonus=(teste,quem)=>quem===eu&&BONUS[teste]?.find(([nome])=>g.bonuses?.includes(nome))
+  const feridos=()=>g.table.filter(c=>c.spot&&c.monster&&!c.monster.concealed&&ferida(c)>0)
+  const paraFora=()=>g.table.filter(c=>c.spot===g.players[t.i].spot&&c.monster&&!c.exhausted&&ainda(c)?.exhausted)
+
+  // ---------- o fim de um teste ----------
+  if(acao==='resolve'&&t&&r){
+   const i=t.i,op=t.ability?.op,alvo=g.table.find(c=>c.id===t.id&&c.spot),conhece=r.skill==='Conhecimento'
+   if(op==='boost')vigor=r.hits?{i,id:t.id}:null
+   else if(t.name==='Atacar'&&!op){
+    const dano=alvo?.monster?ferida(alvo):0
+    if(dano>0){
+     const o={alvo,dano,mata:!ainda(alvo)}
+     if(vigor?.i===i&&vigor.id===t.id)poe('vigor',FEITICOS.boost,i,o)
+     else if(conhece&&(i!==eu||recurso(FEITICOS.storm)))poe('tempestade',FEITICOS.storm,i,o)
+     else{
+      const arma=i===eu&&(g.bonuses||[]).filter(b=>ARMAS[b]).sort((a,b)=>soma(b)-soma(a))[0]
+      arma?poe('ataca',arma,i,{...o,estilo:ARMAS[arma]}):poe('golpe',null,i,o)
+     }
+    }
+    vigor=null
+   }else if(t.name==='Evadir'){
+    const quem=paraFora()
+    if(quem.length){const b=bonus('Evadir',i);if(conhece)poe('nevoas',FEITICOS.mist,i,{alvo:quem[0]});else if(b)poe(b[1],b[0],i,{alvo:quem[0],...reparte(r.dice,soma(b[0]))})}
+   }else if(t.name==='Analisar'){
+    const b=bonus('Analisar',i);if(b&&r.hits)poe(b[1],b[0],i,reparte(r.dice,soma(b[0])))
+   }else if(t.name==='Defender'){
+    const b=bonus('Defender',i),some=g.tokens.filter(x=>x.type==='Perdição'&&x.spot===(g.astral?.i===i?g.astral.spot:g.players[i].spot)&&!n.tokens.some(y=>y.id===x.id))
+    if(b&&some.length)poe(b[1],b[0],i,{...reparte(r.dice,soma(b[0])),defesa:some.map(x=>x.id)})
+   }else if(op==='bind'&&alvo&&!alvo.exhausted&&ainda(alvo)?.exhausted)poe('aprisionar',FEITICOS.bind,i,{alvo})
+   else if(op==='wither'&&alvo&&ferida(alvo)>0)poe('secagem',FEITICOS.wither,i,{alvo,dano:ferida(alvo),mata:!ainda(alvo)})
+   else if(op==='heal')cura('cura',FEITICOS.heal,i,'Vida')
+   else if(op==='gold'&&r.hits)poe('alquimia',FEITICOS.gold,i,{valores:reparte(r.dice,0).valores})
+   else if(op==='shield'&&r.hits)poe('pele',FEITICOS.shield,i,{alvo:deQuem(g.players[i]),evita:r.hits})
+   else if(op==='assist'&&r.hits&&n.roll)poe('intervencao',FEITICOS.assist,i,{outro:n.roll.i,valores:reparte(n.roll.dice,0).valores.slice(0,6),ajuda:r.dice.slice(0,6)})
+  }
+  // Quem estava ferindo: o monstro engajado, ou qualquer um pronto no mesmo espaço.
+  function deQuem(p,titulo){
+   const aqui=g.table.filter(c=>c.spot===p.spot&&c.monster),i=g.players.indexOf(p)
+   return aqui.find(c=>titulo&&c.name===titulo)||aqui.find(c=>c.engaged===i)||aqui.find(c=>!c.exhausted)||aqui[0]
+  }
+  function cura(usa,nome,i,campo){
+   const j=n.players.findIndex((q,k)=>stat(q,campo)>stat(g.players[k],campo));if(j>=0)poe(usa,nome,i,{outro:j===i?undefined:j,valor:stat(n.players[j],campo)-stat(g.players[j],campo),falta:stat(n.players[j],campo)})
+  }
+
+  // ---------- o começo de um feitiço ----------
+  if(n.rolling&&n.test?.i===eu&&n.roll?.sequence!==r?.sequence&&(!t||t.name!==n.test.name||t.id!==n.test.id)&&n.roll?.skill==='Conhecimento'){
+   const b=BONUS.Feitiço.find(([nome])=>n.bonuses?.includes(nome));if(b){const v=(n.resources||recursos).find(x=>x.name===b[0])?.value||0;poe(b[1],b[0],eu,{...reparte(n.roll.dice,v),limite:n.roll.threshold??5})}
+  }
+
+  // ---------- cartas usadas daqui ----------
+  const usada=m&&(m.a==='activate'&&m.id||m.a==='reroll'&&m.resource),c=usada&&acao===m.a&&recursos.find(x=>x.id===usada)
+  if(c){
+   const antes=r?.dice||[],depois=n.roll?.dice||[],iguais=antes.length&&antes.length===depois.length,mudou=depois.findIndex((v,j)=>v!==antes[j]),qual=m.indices?.[0]??m.index??Math.max(0,mudou)
+   if(iguais&&antes.length<=MAX){
+    if(c.name==='Chave Prateada')poe('chave',c.name,eu,{valores:antes,novos:depois})
+    if(c.name==='Cigarreira da Sorte')poe('cigarreira',c.name,eu,{valores:antes,qual})
+    if(c.name==='Pé de Coelho')poe('coelho',c.name,eu,{valores:antes,qual,novo:depois[qual]})
+   }
+   if(c.name==='Dinamite'){const a=feridos();if(a.length)poe('ataca',c.name,eu,{estilo:'dinamite',gasta:true,alvo:a[0],dano:Math.min(5,ferida(a[0])),mata:!ainda(a[0])})}
+   if(c.name==='Kit de Primeiros Socorros')cura('kit',c.name,eu,'Vida')
+   if(c.name==='Contos de Fadas dos Irmãos Grimm')cura('contos',c.name,eu,'Sanidade')
+   if(c.name==='Estátua Grotesca')poe('estatua',c.name,eu)
+   for(const q of l)if(q.nome===c.name)q.id=c.id
+  }
+  const desconto=m?.discount&&recursos.find(x=>x.id===m.discount)
+  if(desconto?.name==='Roupas Chiques'){
+   const item=g.table.find(x=>x.id===(m.discountItem||m.id)&&x.zone==='Vitrine'),veio=item&&tabela.find(x=>x.id===item.id&&x.zone==='Mão')
+   if(veio)poe('roupas',desconto.name,eu,{item,preco:Math.ceil((item.price||2)/2)})
+  }
+
+  // ---------- respostas ----------
+  const q=g.question
+  if(acao==='answer'&&q){
+   if(/^(Viagem Astral|Encontrar Portal)/.test(q.title||'')&&g.players[q.seat].spot!==n.players[q.seat].spot)poe(q.title.startsWith('Viagem')?'astral':'portal',q.title.split(' · ')[0],q.seat,{destino:n.players[q.seat].spot})
+   if(q.type==='harm'&&q.seat===eu){
+    const alvo=deQuem(p0,q.title)
+    for(const x of recursos){
+     const usa=ABSORVE[x.name];if(!usa)continue
+     const d=(n.resources||[]).find(y=>y.id===x.id),dano=d?d.damage-x.damage:q.damage,horror=d?d.horror-x.horror:q.horror
+     if(usa==='colete'?dano>0:usa==='analgesicos'?dano>0:horror>0)poe(usa,x.name,eu,{id:x.id,alvo,dano:Math.max(1,usa==='colete'||usa==='analgesicos'?dano:horror),evita:Number(!!d?.spent&&!x.spent)})
+    }
+   }
+  }
+
+  // ---------- cartas que agem sozinhas ----------
+  const rodada=n.round+'|'+eu
+  if(recurso('Relógio de Bolso')&&n.phase===0&&g.phase===0&&relogio!==rodada&&p1.used?.length===n.actionLimit-1&&p0.used?.length<p1.used.length&&!n.test&&!n.question){relogio=rodada;poe('relogio','Relógio de Bolso',eu,{alvo:g.table.find(c=>c.spot===p1.spot&&c.monster)})}
+  if(recurso('Manto Esfarrapado')&&n.phase===1&&g.phase===0&&manto!==rodada){const c=tabela.find(c=>c.spot===p1.spot&&c.monster&&!c.exhausted&&c.engaged==null&&!c.monster.epic);if(c){manto=rodada;poe('manto','Manto Esfarrapado',eu,{alvo:c})}}
+
+  // ---------- o golpe do monstro ----------
+  for(const [i,a] of g.players.entries()){
+   const d=n.players[i];if(!d||a.defeated)continue
+   const vida=stat(a,'Vida')-stat(d,'Vida'),mente=stat(a,'Sanidade')-stat(d,'Sanidade'),caiu=d.defeated
+   const monstro=q?.type==='harm'&&q.seat===i&&g.table.find(c=>c.spot===a.spot&&c.monster&&c.name===q.title)||n.phase===1&&g.phase<=1&&g.table.find(c=>c.engaged===i&&c.spot===a.spot)||acao==='resolve'&&t?.i===i&&['Atacar','Evadir'].includes(t.name)&&tabela.find(c=>c.engaged===i&&c.spot===a.spot)
+   if(monstro&&(vida>0||mente>0)&&!l.some(x=>ABSORVE[x.nome]))poe(vida>0?'fere':'horror',null,i,{alvo:monstro,dano:vida>0?vida:mente,ambos:vida>0&&mente>0})
+   if(caiu)poe(stat(d,'Vida')<=0?'morre':'enlouquece',null,i)
+  }
+  return l.slice(0,3)
+ }
+}

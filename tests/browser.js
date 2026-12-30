@@ -5,6 +5,7 @@ import {mkdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {store} from '../server/store.js'
 import {apply} from '../server/engine.js'
+import {press} from './menus.js'
 mkdirSync('artifacts',{recursive:true})
 const db='artifacts/browser.sqlite',errors=[]
 async function start(port=0){
@@ -13,7 +14,7 @@ async function start(port=0){
 let [server,url]=await start(),browser
 const shot=(p,name)=>p.screenshot({path:`artifacts/${name}.png`,fullPage:true})
 const button=(page,cmd,value)=>page.locator(`[data-cmd="${cmd}"]${value===undefined?'':`[data-v="${value}"]`}`).last()
-const click=(page,cmd,value)=>button(page,cmd,value).click()
+const click=(page,cmd,value)=>press(button(page,cmd,value))
 const close=p=>click(p,'close')
 async function dragPlayer(p,key,spot,adjust=false){
  await click(p,'view','top')
@@ -194,8 +195,9 @@ try{
  await a.keyboard.up('d')
  await click(a,'view','top')
  await shot(a,'top')
- await click(a,'tab','Códice')
- const archiveID=await a.locator('#tray button:has-text("Arquivo #2")').getAttribute('data-v')
+ await click(a,'open','codex')
+ const archiveID=await a.locator('#modal button:has-text("Arquivo #2")').first().getAttribute('data-v')
+ await close(a)
  const point=await a.evaluate(id=>window.__arkhamTest.piece(id),archiveID)
  assert.ok(point)
  await a.mouse.click(point.x,point.y)
@@ -293,6 +295,7 @@ try{
  await click(b,'next')
  await a.waitForSelector('.round:has-text("Mito")')
  console.log('Movimento, defesa, monstros e encontros OK')
+ await click(a,'open','findCard')
  await click(a,'open','library')
  await a.fill('#query','Anomalia')
  await a.waitForSelector('summary:has-text("Anomalia")')

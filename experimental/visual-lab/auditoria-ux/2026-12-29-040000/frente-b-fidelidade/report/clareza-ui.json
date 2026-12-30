@@ -1,0 +1,881 @@
+{
+  "generatedAt": "2026-12-29T09:17:23.524Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-b-fidelidade\\db\\clareza-ui.sqlite",
+  "dbExistedAfterStart": true,
+  "scenario": "approach_of_azathoth",
+  "heroes": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "chromeVersion": "159.0.0.0",
+    "devicePixelRatio": 1,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "expansionsOptionDefault": {
+    "exists": true,
+    "checked": true,
+    "labelText": "Incluir baralhos das expansões",
+    "startBtnRect": {
+      "x": 1458,
+      "y": 1084,
+      "w": 42,
+      "h": 62,
+      "text": "Iniciar partida"
+    },
+    "inViewport1080": false
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "http4xx5xx": []
+  },
+  "checks": {
+    "lobbyStartBtn1920": {
+      "btnRect": {
+        "x": 1458,
+        "y": 1065,
+        "w": 42,
+        "h": 62,
+        "bottom": 1127
+      },
+      "btnText": "Iniciar partida",
+      "labelWidth": 320,
+      "belowFold": true
+    },
+    "codexCardsInScenario": 3,
+    "codexFlipBtnPresent": 1,
+    "trayTabs": [
+      {
+        "v": "Minha mão",
+        "text": "Minha mão"
+      },
+      {
+        "v": "Mesa",
+        "text": "Mesa"
+      },
+      {
+        "v": "Vitrine",
+        "text": "Vitrine"
+      },
+      {
+        "v": "resources",
+        "text": "Habilidades e bens"
+      }
+    ],
+    "vitrineCardText": "Analgésicos\nFechar ×\nItens\nPagar $1\nVirar\nAmpliar\nMinha mão\nDescartar\nAo topo\nAo fundo\nClara\nBruno\nHelena\nLucas\nSofia\nMateus\nEntregar",
+    "peekVisible": true,
+    "topOverflow1366": {
+      "topScrollW": 1366,
+      "topClientW": 1366,
+      "playersScrollW": 284,
+      "playersClientW": 277,
+      "playersOverflow": true
+    }
+  },
+  "images": {
+    "mesa1920": [
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "agnes-baker.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "tommy-muldoon.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "stella-clark.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "mark-harrigan.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "diana-stanley.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 34,
+        "renderH": 36,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.056,
+        "isBlobOrData": false,
+        "srcTag": "rex-murphy.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 22,
+        "renderH": 22,
+        "scaleRatioX": 0.09,
+        "scaleRatioY": 0.09,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Perdi%C3%A7%C3%A3o.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 22,
+        "renderH": 22,
+        "scaleRatioX": 0.09,
+        "scaleRatioY": 0.09,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Pista.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 22,
+        "renderH": 22,
+        "scaleRatioX": 0.09,
+        "scaleRatioY": 0.09,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Terror.webp"
+      },
+      {
+        "alt": "Evento · Zona Norte",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": true,
+        "naturalW": 1211,
+        "naturalH": 1900,
+        "renderW": 54,
+        "renderH": 83,
+        "scaleRatioX": 0.04,
+        "scaleRatioY": 0.04,
+        "aspectDrift": 0.013,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      },
+      {
+        "alt": "",
+        "className": "portrait",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 512,
+        "naturalH": 512,
+        "renderW": 56,
+        "renderH": 66,
+        "scaleRatioX": 0.11,
+        "scaleRatioY": 0.13,
+        "aspectDrift": 0.152,
+        "isBlobOrData": false,
+        "srcTag": "agnes-baker.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 163,
+        "naturalH": 256,
+        "renderW": 19,
+        "renderH": 19,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0.363,
+        "isBlobOrData": false,
+        "srcTag": "Vida.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 204,
+        "renderW": 19,
+        "renderH": 19,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.09,
+        "aspectDrift": 0.255,
+        "isBlobOrData": false,
+        "srcTag": "Sanidade.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 242,
+        "renderW": 19,
+        "renderH": 19,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0.058,
+        "isBlobOrData": false,
+        "srcTag": "Dinheiro.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 19,
+        "renderH": 19,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Esp%C3%B3lios.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 19,
+        "renderH": 19,
+        "scaleRatioX": 0.07,
+        "scaleRatioY": 0.07,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Pista.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 20,
+        "renderH": 20,
+        "scaleRatioX": 0.08,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Conhecimento.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 20,
+        "renderH": 20,
+        "scaleRatioX": 0.08,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Influ%C3%AAncia.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 20,
+        "renderH": 20,
+        "scaleRatioX": 0.08,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Observa%C3%A7%C3%A3o.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 20,
+        "renderH": 20,
+        "scaleRatioX": 0.08,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "For%C3%A7a.webp"
+      },
+      {
+        "alt": "",
+        "className": "badge",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 256,
+        "naturalH": 256,
+        "renderW": 20,
+        "renderH": 20,
+        "scaleRatioX": 0.08,
+        "scaleRatioY": 0.08,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "Determina%C3%A7%C3%A3o.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 116,
+        "renderH": 181,
+        "scaleRatioX": 0.24,
+        "scaleRatioY": 0.24,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "bem-heranca-de-hiperborea.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 116,
+        "renderH": 181,
+        "scaleRatioX": 0.24,
+        "scaleRatioY": 0.24,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "bem-tempestade-de-espiritos.webp"
+      }
+    ],
+    "unstableModal": [
+      {
+        "alt": "Evento · Zona Norte",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 1211,
+        "naturalH": 1900,
+        "renderW": 571,
+        "renderH": 745,
+        "scaleRatioX": 0.47,
+        "scaleRatioY": 0.39,
+        "aspectDrift": 0.129,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "codexFront": [
+      {
+        "alt": "Azathoth se Aproxima",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 1500,
+        "naturalH": 1200,
+        "renderW": 571,
+        "renderH": 457,
+        "scaleRatioX": 0.38,
+        "scaleRatioY": 0.38,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "codexBack": [
+      {
+        "alt": "Azathoth se Aproxima",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 1500,
+        "naturalH": 1200,
+        "renderW": 571,
+        "renderH": 457,
+        "scaleRatioX": 0.38,
+        "scaleRatioY": 0.38,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "scenarioSheet": [
+      {
+        "alt": "2",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 661,
+        "naturalH": 1040,
+        "renderW": 571,
+        "renderH": 745,
+        "scaleRatioX": 0.86,
+        "scaleRatioY": 0.72,
+        "aspectDrift": 0.131,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "vitrine": [
+      {
+        "alt": "Analgésicos",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 962,
+        "naturalH": 1492,
+        "renderW": 117,
+        "renderH": 181,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.12,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      },
+      {
+        "alt": "Elixir de Cura",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 954,
+        "naturalH": 1495,
+        "renderW": 116,
+        "renderH": 181,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.12,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      },
+      {
+        "alt": "Pé de Coelho",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 962,
+        "naturalH": 1492,
+        "renderW": 117,
+        "renderH": 181,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.12,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      },
+      {
+        "alt": "Escritura do Oculto",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 962,
+        "naturalH": 1492,
+        "renderW": 117,
+        "renderH": 181,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.12,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      },
+      {
+        "alt": "Lupa",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 962,
+        "naturalH": 1492,
+        "renderW": 117,
+        "renderH": 181,
+        "scaleRatioX": 0.12,
+        "scaleRatioY": 0.12,
+        "aspectDrift": 0,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "vitrineCardModal": [
+      {
+        "alt": "Analgésicos",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 962,
+        "naturalH": 1492,
+        "renderW": 571,
+        "renderH": 745,
+        "scaleRatioX": 0.59,
+        "scaleRatioY": 0.5,
+        "aspectDrift": 0.122,
+        "isBlobOrData": true,
+        "srcTag": "data-url"
+      }
+    ],
+    "trayHand": [
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 116,
+        "renderH": 181,
+        "scaleRatioX": 0.24,
+        "scaleRatioY": 0.24,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "bem-heranca-de-hiperborea.webp"
+      },
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": true,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 116,
+        "renderH": 181,
+        "scaleRatioX": 0.24,
+        "scaleRatioY": 0.24,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "bem-tempestade-de-espiritos.webp"
+      }
+    ],
+    "hoverPeek": [
+      {
+        "alt": "",
+        "className": "",
+        "inModal": false,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 275,
+        "renderH": 430,
+        "scaleRatioX": 0.57,
+        "scaleRatioY": 0.57,
+        "aspectDrift": 0,
+        "isBlobOrData": false,
+        "srcTag": "bem-heranca-de-hiperborea.webp"
+      }
+    ],
+    "cardModal1920": [
+      {
+        "alt": "",
+        "className": "read",
+        "inModal": true,
+        "inTray": false,
+        "inUnstable": false,
+        "naturalW": 484,
+        "naturalH": 756,
+        "renderW": 571,
+        "renderH": 745,
+        "scaleRatioX": 1.18,
+        "scaleRatioY": 0.99,
+        "aspectDrift": 0.127,
+        "isBlobOrData": false,
+        "srcTag": "bem-heranca-de-hiperborea.webp"
+      }
+    ]
+  },
+  "cardZoomRepeats": [],
+  "ariaMissing": {
+    "mesa1920": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "flat",
+        "cmd": "sheet",
+        "v": "agnes-baker",
+        "rect": [
+          1625,
+          92,
+          58,
+          68
+        ]
+      }
+    ],
+    "mesa1366": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "flat",
+        "cmd": "sheet",
+        "v": "agnes-baker",
+        "rect": [
+          1071,
+          84,
+          45,
+          49
+        ]
+      }
+    ]
+  },
+  "skillContrast": {
+    "rest1920": {
+      "text": "+",
+      "color": "rgb(226, 189, 120)",
+      "opacity": 0.28,
+      "bg": "rgb(12, 21, 23)",
+      "disabled": false,
+      "effectiveFg": {
+        "r": 72,
+        "g": 68,
+        "b": 50
+      },
+      "contrastRest": 1.89
+    },
+    "hover1920": {
+      "text": "+",
+      "color": "rgb(255, 233, 189)",
+      "opacity": 1,
+      "bg": "rgb(12, 21, 23)",
+      "disabled": false,
+      "effectiveFg": {
+        "r": 255,
+        "g": 233,
+        "b": 189
+      },
+      "contrastRest": 15.54
+    },
+    "rest1366": {
+      "text": "+",
+      "color": "rgb(226, 189, 120)",
+      "opacity": 0.28,
+      "bg": "rgb(12, 21, 23)",
+      "disabled": false,
+      "effectiveFg": {
+        "r": 72,
+        "g": 68,
+        "b": 50
+      },
+      "contrastRest": 1.89
+    }
+  },
+  "keyboard": {
+    "tabAfterTools": [
+      {
+        "tag": "BUTTON",
+        "text": "☰",
+        "cmd": "open",
+        "v": "admin",
+        "inDrawer": false
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Rolar dados",
+        "cmd": "open",
+        "v": "dice",
+        "inDrawer": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Baralhos",
+        "cmd": "open",
+        "v": "decks",
+        "inDrawer": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Peças",
+        "cmd": "open",
+        "v": "tokens",
+        "inDrawer": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Monstros",
+        "cmd": "open",
+        "v": "monsters",
+        "inDrawer": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Dano e horror",
+        "cmd": "open",
+        "v": "injury",
+        "inDrawer": true
+      }
+    ],
+    "actionPopoverEsc": {
+      "foundTrigger": 1,
+      "openBeforeEsc": 1,
+      "openAfterEsc": 1,
+      "openAfterSecondEsc": 1
+    }
+  },
+  "vistaUnstableOverlap": {
+    "1920x1080": {
+      "drawer": {
+        "x": 11,
+        "y": 129,
+        "w": 200,
+        "h": 223
+      },
+      "unstable": {
+        "x": 10,
+        "y": 136,
+        "w": 238,
+        "h": 99
+      },
+      "overlapArea": 19800,
+      "unstableArea": 23607,
+      "coveredPct": 83.9
+    },
+    "1366x768": {
+      "overlapArea": 19800,
+      "unstableArea": 23607,
+      "coveredPct": 83.9
+    }
+  },
+  "dragTest": {
+    "cameraChanged": true,
+    "canvasBox": {
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "blockedDuringSetupMs": [],
+  "serverStopped": true,
+  "serverStderr": ""
+}

@@ -157,7 +157,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   Atacar:()=>'Testa Força para causar dano a um monstro no seu espaço.',
   Evadir:()=>'Testa Observação para exaurir monstros engajados com você (evadir todos concede +1 ação).',
   Trocar:()=>'Entrega Dinheiro, Pistas ou Espólios para outro investigador no mesmo espaço.',
-  Componente:()=>'Registra a ação de uma carta ou componente da mesa (abra Recursos para habilidades guiadas).',
+  Componente:()=>'Registra a ação de uma carta ou componente da mesa (as habilidades guiadas ficam em Habilidades e bens).',
  }
  function floatingActions(g,i,expanded=''){
   if(g.status!=='game')return ''
@@ -204,7 +204,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    }
    return `<div class="actionChip ${blocked?'restricted':''} ${isOpen?'open':''}">${popover}<button class="chipMain" data-cmd="quickAction" data-v="${esc(name)}" title="${esc(blocked?reasons.join(' '):actionHelp[name](g))}">${esc(short)}</button><button class="chipInfo" data-cmd="expandAction" data-v="${esc(isOpen?'':name)}" aria-label="Explicar ${esc(name)}" title="Expandir e explicar ${esc(name)}">${isOpen?'▾':'?'}</button></div>`
   }).join('')
-  const counter=b?`<div class="actionChip bonusTag"><span>✦ ${esc(b.source)}</span>${btn('passBonus','Passar')}</div>`:`<button class="actionCount" data-cmd="open" data-v="actions" title="Abrir menu completo de ações">Ações ${p.used.length}/${g.actionLimit}</button>`
+  const counter=b?`<div class="actionChip bonusTag"><span>✦ ${esc(b.source)}</span>${btn('passBonus','Passar')}</div>`:`<button class="actionCount" data-cmd="open" data-v="actions" title="Abrir menu completo de ações">Ações ${g.actionLimit>6?p.used.length+'/'+g.actionLimit:`<span class="pips" role="img" aria-label="${p.used.length} de ${g.actionLimit} usadas">${Array.from({length:g.actionLimit},(_,k)=>`<i class="${k<p.used.length?'':'free'}"></i>`).join('')}</span>`}</button>`
   return `${counter}${items}`
  }
  function skillTray(g,i){

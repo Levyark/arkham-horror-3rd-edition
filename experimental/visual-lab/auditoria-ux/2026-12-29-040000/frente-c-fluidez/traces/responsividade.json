@@ -1,0 +1,1653 @@
+{
+  "generatedAt": "2026-12-29T09:36:12.981Z",
+  "url": "http://127.0.0.1:58588",
+  "port": 58588,
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-c-fluidez\\db\\responsividade.sqlite",
+  "scenario": "approach_of_azathoth",
+  "expandedDefault": true,
+  "party": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "gpu": {
+    "webgl": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 1,
+    "outerW": 1366,
+    "innerW": 1366,
+    "innerH": 768,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "resolutions": {
+    "1366x768": {
+      "lobby": {
+        "vw": 1366,
+        "vh": 768,
+        "docScrollW": 1366,
+        "docScrollH": 2346,
+        "lobbyRect": {
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 2346,
+          "r": 1366
+        },
+        "sideMargins": {
+          "left": 0,
+          "right": 0,
+          "total": 0
+        },
+        "startBtn": {
+          "text": "Iniciar partida",
+          "x": 1186,
+          "y": 1015,
+          "w": 59,
+          "h": 62,
+          "r": 1245,
+          "b": 1077,
+          "scrollW": 61,
+          "clientW": 57,
+          "truncated": true,
+          "belowFold": true,
+          "partiallyBelowFold": false,
+          "fullyBelowFold": true
+        },
+        "expandedCheckboxLabel": {
+          "text": "Incluir baralhos das expansões",
+          "x": 859,
+          "y": 1035,
+          "w": 320,
+          "h": 22,
+          "sameRowAsStart": true
+        },
+        "expandedChecked": true,
+        "rowRect": {
+          "w": 387,
+          "h": 62,
+          "flexWrap": "wrap"
+        },
+        "seatsCount": 0
+      },
+      "mesa": {
+        "vw": 1366,
+        "vh": 768,
+        "docOverflowX": false,
+        "docOverflowY": false,
+        "docScrollW": 1366,
+        "docScrollH": 768,
+        "comPalco": true,
+        "top": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1366,
+            "h": 70,
+            "r": 1366,
+            "b": 70
+          },
+          "scrollW": 1366,
+          "clientW": 1366,
+          "overflows": false,
+          "brandTruncated": true,
+          "brandText": "✦   Azathoth se Aproxima",
+          "toolsInViewport": true,
+          "adminInViewport": true
+        },
+        "players": {
+          "count": 6,
+          "rect": {
+            "x": 321,
+            "y": 17,
+            "w": 275,
+            "h": 36,
+            "r": 596,
+            "b": 53
+          },
+          "scrollW": 284,
+          "clientW": 275,
+          "overflowPx": 9,
+          "sixthAvatarRect": {
+            "x": 561,
+            "r": 605,
+            "w": 44,
+            "clippedPx": 9
+          }
+        },
+        "counters": [],
+        "unstable": {
+          "rect": {
+            "x": 10,
+            "y": 128,
+            "w": 256,
+            "h": 99,
+            "r": 266,
+            "b": 227
+          }
+        },
+        "actionBar": {
+          "rect": {
+            "x": 73,
+            "y": 552,
+            "w": 910,
+            "h": 36,
+            "r": 983,
+            "b": 588
+          },
+          "overflowX": false
+        },
+        "tray": {
+          "rect": {
+            "x": 0,
+            "y": 596,
+            "w": 1056,
+            "h": 172,
+            "r": 1056,
+            "b": 768
+          },
+          "stripChildCount": 3,
+          "trayEmptyRatio": 0.746,
+          "tabsOverflowX": false,
+          "visibleItems": 8
+        },
+        "dock": {
+          "rect": {
+            "x": 1056,
+            "y": 70,
+            "w": 310,
+            "h": 698,
+            "r": 1366,
+            "b": 768
+          },
+          "sideScrollOverflowY": false,
+          "sideScrollH": 370,
+          "sideClientH": 370,
+          "skillsInViewport": null,
+          "turnBoxRect": {
+            "x": 1057,
+            "y": 621,
+            "w": 309,
+            "h": 147,
+            "r": 1366,
+            "b": 768
+          },
+          "turnBoxBelowFold": false,
+          "endTurnBtn": {
+            "text": "Encerrar turno",
+            "disabled": false,
+            "className": "primary wide"
+          },
+          "skillCtrlCount": 10,
+          "skillCtrlSampleOpacity": "0.28"
+        },
+        "missingAriaLabels": [
+          "<button class=\"flat\" data-cmd=\"sheet\" data-v=\"agnes-baker\"><img class=\"portrait\""
+        ],
+        "vistaOverlapUnstable": {
+          "interArea": 19800,
+          "unstableArea": 25390,
+          "fraction": 0.78
+        }
+      },
+      "cartaAmpliada": {
+        "opened": true,
+        "beforeZoom": {
+          "title": "Pé de Coelho",
+          "hasZoomBtn": true,
+          "zoomBtnText": "Ampliar",
+          "modalClientH": 655,
+          "modalScrollH": 655,
+          "imgNat": {
+            "w": 962,
+            "h": 1492
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 530
+          }
+        },
+        "afterZoom": {
+          "isZoomedClass": true,
+          "modalClientH": 705,
+          "modalScrollH": 1824,
+          "modalScrollW": 968,
+          "modalClientW": 968,
+          "imgRect": {
+            "x": 225,
+            "y": 131,
+            "w": 916,
+            "h": 1421,
+            "b": 1551
+          },
+          "imgExceedsModalH": true,
+          "zoomBtnTextAfter": "Ampliar",
+          "toggledToReduzir": false,
+          "bodyButtonsTotal": 8,
+          "bodyButtonsOutsideFold": 8,
+          "outsideButtonLabels": [
+            "Ver recursos",
+            "Virar",
+            "Ampliar",
+            "Revelar",
+            "Descartar",
+            "Ao topo",
+            "Ao fundo",
+            "Entregar"
+          ],
+          "zoomRemovedOnSecondClick": true
+        }
+      },
+      "decisaoLonga": {
+        "title": "A Trabalho",
+        "modalRect": {
+          "x": 303,
+          "y": 31,
+          "w": 760,
+          "h": 707
+        },
+        "modalClientH": 705,
+        "modalScrollH": 1360,
+        "modalScrollW": 758,
+        "modalClientW": 758,
+        "hasVerticalScroll": true,
+        "hasHorizontalScroll": false,
+        "buttonCount": 23,
+        "buttonsOutsideFold": 12,
+        "closeBtnInView": true,
+        "lastButtonLabel": "Passar",
+        "lastButtonBottom": 1360,
+        "lastButtonScrollAccessible": true,
+        "closedWithEsc": true
+      },
+      "combate": {
+        "actionBtns": [
+          {
+            "text": "Ações",
+            "cmd": "open",
+            "v": "actions"
+          },
+          {
+            "text": "Mover",
+            "cmd": "quickAction",
+            "v": "Mover"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Mover"
+          },
+          {
+            "text": "Coletar $1",
+            "cmd": "quickAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "Defender",
+            "cmd": "quickAction",
+            "v": "Defender"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Defender"
+          },
+          {
+            "text": "Analisar",
+            "cmd": "quickAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "Atacar",
+            "cmd": "quickAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "Evadir",
+            "cmd": "quickAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "Trocar",
+            "cmd": "quickAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "Componente",
+            "cmd": "quickAction",
+            "v": "Componente"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Componente"
+          }
+        ],
+        "prepareModal": {
+          "title": "Preparar · Atacar",
+          "modalClientH": 341,
+          "modalScrollH": 341,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 303,
+            "y": 213,
+            "w": 759,
+            "h": 343
+          },
+          "primaryBtn": "Lançar 2 dado(s)"
+        },
+        "diceShotTaken": true,
+        "monstersModal": {
+          "title": "Monstros · 2",
+          "modalClientH": 628,
+          "modalScrollH": 628,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 303,
+            "y": 69,
+            "w": 760,
+            "h": 630
+          },
+          "monsterCount": 4
+        }
+      },
+      "codice": {
+        "listInfo": {
+          "title": "Azathoth se Aproxima",
+          "modalClientH": 603,
+          "modalScrollH": 603,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 303,
+            "y": 81,
+            "w": 760,
+            "h": 605
+          },
+          "cardCount": 3,
+          "cardLabels": [
+            "Azathoth se Aproxima",
+            "Arquivo #2",
+            "Arquivo #3"
+          ]
+        },
+        "cardInfo": {
+          "title": "Arquivo #2",
+          "modalClientH": 655,
+          "modalScrollH": 655,
+          "overflowY": false,
+          "overflowX": false,
+          "imgNat": {
+            "w": 661,
+            "h": 1040
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 530
+          },
+          "hasZoomBtn": true
+        }
+      },
+      "configAtalhos": {
+        "configInfo": {
+          "title": "Configurações",
+          "modalClientH": 705,
+          "modalScrollH": 763,
+          "overflowY": true,
+          "overflowX": false,
+          "modalRect": {
+            "x": 303,
+            "y": 31,
+            "w": 760,
+            "h": 707
+          },
+          "selects": [
+            {
+              "id": "figures",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Modelo 3D fiel"
+                },
+                {
+                  "v": "eco",
+                  "t": "Modelo 3D econômico"
+                },
+                {
+                  "v": "off",
+                  "t": "Peça de papel"
+                }
+              ]
+            },
+            {
+              "id": "motion",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Completas"
+                },
+                {
+                  "v": "reduced",
+                  "t": "Reduzidas"
+                },
+                {
+                  "v": "off",
+                  "t": "Desativadas"
+                }
+              ]
+            },
+            {
+              "id": "stage",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Ligados"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados · mesa simples"
+                }
+              ]
+            },
+            {
+              "id": "cardFx",
+              "value": "full",
+              "options": [
+                {
+                  "v": "full",
+                  "t": "Completos"
+                },
+                {
+                  "v": "fast",
+                  "t": "Rápidos"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados"
+                }
+              ]
+            },
+            {
+              "id": "animationScheduler",
+              "value": "timer",
+              "options": [
+                {
+                  "v": "timer",
+                  "t": "Temporizador padrão"
+                },
+                {
+                  "v": "raf30",
+                  "t": "Sincronizada com a tela · 30 FPS"
+                }
+              ]
+            },
+            {
+              "id": "speed",
+              "value": "1",
+              "options": [
+                {
+                  "v": "0.65",
+                  "t": "0,65×"
+                },
+                {
+                  "v": "1",
+                  "t": "Normal"
+                },
+                {
+                  "v": "1.5",
+                  "t": "1,5×"
+                },
+                {
+                  "v": "2",
+                  "t": "2×"
+                }
+              ]
+            }
+          ],
+          "hasShadowToggle": false,
+          "controlCount": 11
+        },
+        "shortcutsInfo": {
+          "title": "Atalhos da mesa",
+          "modalClientH": 641,
+          "modalScrollH": 641,
+          "overflowY": false,
+          "overflowX": false,
+          "mentionsQuestionMark": false,
+          "textSample": "Atalhos da mesaFechar ×W A S D Deslocar a câmera1 / 2 Superior / IsométricaEspaço Meu localAlt + arrastar Ajustar posição com confirmaçãoEsc Fechar janelaR Rolar dadosB BaralhosM MitoC CompêndioF AçõesE Recursos e efeitosT PeçasN MonstrosX CódiceI Espaço instá"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "1920x1080": {
+      "lobby": {
+        "vw": 1920,
+        "vh": 1080,
+        "docScrollW": 1920,
+        "docScrollH": 2939,
+        "lobbyRect": {
+          "x": 0,
+          "y": 0,
+          "w": 1920,
+          "h": 2939,
+          "r": 1920
+        },
+        "sideMargins": {
+          "left": 0,
+          "right": 0,
+          "total": 0
+        },
+        "startBtn": {
+          "text": "Iniciar partida",
+          "x": 1458,
+          "y": 1065,
+          "w": 42,
+          "h": 62,
+          "r": 1500,
+          "b": 1127,
+          "scrollW": 61,
+          "clientW": 40,
+          "truncated": true,
+          "belowFold": true,
+          "partiallyBelowFold": true,
+          "fullyBelowFold": false
+        },
+        "expandedCheckboxLabel": {
+          "text": "Incluir baralhos das expansões",
+          "x": 1130,
+          "y": 1085,
+          "w": 320,
+          "h": 22,
+          "sameRowAsStart": true
+        },
+        "expandedChecked": true,
+        "rowRect": {
+          "w": 370,
+          "h": 62,
+          "flexWrap": "wrap"
+        },
+        "seatsCount": 0
+      },
+      "mesa": {
+        "vw": 1920,
+        "vh": 1080,
+        "docOverflowX": false,
+        "docOverflowY": false,
+        "docScrollW": 1920,
+        "docScrollH": 1080,
+        "comPalco": true,
+        "top": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 78,
+            "r": 1920,
+            "b": 78
+          },
+          "scrollW": 1920,
+          "clientW": 1920,
+          "overflows": false,
+          "brandTruncated": false,
+          "brandText": "✦   Azathoth se Aproxima",
+          "toolsInViewport": true,
+          "adminInViewport": true
+        },
+        "players": {
+          "count": 6,
+          "rect": {
+            "x": 388,
+            "y": 13,
+            "w": 408,
+            "h": 50,
+            "r": 796,
+            "b": 63
+          },
+          "scrollW": 408,
+          "clientW": 408,
+          "overflowPx": 0,
+          "sixthAvatarRect": {
+            "x": 742,
+            "r": 796,
+            "w": 54,
+            "clippedPx": 0
+          }
+        },
+        "counters": [],
+        "unstable": {
+          "rect": {
+            "x": 10,
+            "y": 136,
+            "w": 256,
+            "h": 99,
+            "r": 266,
+            "b": 235
+          }
+        },
+        "actionBar": {
+          "rect": {
+            "x": 318,
+            "y": 778,
+            "w": 975,
+            "h": 42,
+            "r": 1292,
+            "b": 820
+          },
+          "overflowX": false
+        },
+        "tray": {
+          "rect": {
+            "x": 0,
+            "y": 828,
+            "w": 1610,
+            "h": 252,
+            "r": 1610,
+            "b": 1080
+          },
+          "stripChildCount": 3,
+          "trayEmptyRatio": 0.73,
+          "tabsOverflowX": false,
+          "visibleItems": 8
+        },
+        "dock": {
+          "rect": {
+            "x": 1610,
+            "y": 78,
+            "w": 310,
+            "h": 1003,
+            "r": 1920,
+            "b": 1080
+          },
+          "sideScrollOverflowY": false,
+          "sideScrollH": 393,
+          "sideClientH": 393,
+          "skillsInViewport": null,
+          "turnBoxRect": {
+            "x": 1611,
+            "y": 933,
+            "w": 309,
+            "h": 147,
+            "r": 1920,
+            "b": 1080
+          },
+          "turnBoxBelowFold": false,
+          "endTurnBtn": {
+            "text": "Encerrar turno",
+            "disabled": false,
+            "className": "primary wide"
+          },
+          "skillCtrlCount": 10,
+          "skillCtrlSampleOpacity": "0.28"
+        },
+        "missingAriaLabels": [
+          "<button class=\"flat\" data-cmd=\"sheet\" data-v=\"agnes-baker\"><img class=\"portrait\""
+        ],
+        "vistaOverlapUnstable": {
+          "interArea": 19800,
+          "unstableArea": 25390,
+          "fraction": 0.78
+        }
+      },
+      "cartaAmpliada": {
+        "opened": true,
+        "beforeZoom": {
+          "title": "Pé de Coelho",
+          "hasZoomBtn": true,
+          "zoomBtnText": "Ampliar",
+          "modalClientH": 870,
+          "modalScrollH": 870,
+          "imgNat": {
+            "w": 962,
+            "h": 1492
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 745
+          }
+        },
+        "afterZoom": {
+          "isZoomedClass": true,
+          "modalClientH": 992,
+          "modalScrollH": 1824,
+          "modalScrollW": 968,
+          "modalClientW": 968,
+          "imgRect": {
+            "x": 502,
+            "y": 143,
+            "w": 916,
+            "h": 1421,
+            "b": 1564
+          },
+          "imgExceedsModalH": true,
+          "zoomBtnTextAfter": "Ampliar",
+          "toggledToReduzir": false,
+          "bodyButtonsTotal": 8,
+          "bodyButtonsOutsideFold": 8,
+          "outsideButtonLabels": [
+            "Ver recursos",
+            "Virar",
+            "Ampliar",
+            "Revelar",
+            "Descartar",
+            "Ao topo",
+            "Ao fundo",
+            "Entregar"
+          ],
+          "zoomRemovedOnSecondClick": true
+        }
+      },
+      "decisaoLonga": {
+        "title": "A Trabalho",
+        "modalRect": {
+          "x": 580,
+          "y": 43,
+          "w": 760,
+          "h": 994
+        },
+        "modalClientH": 992,
+        "modalScrollH": 1360,
+        "modalScrollW": 758,
+        "modalClientW": 758,
+        "hasVerticalScroll": true,
+        "hasHorizontalScroll": false,
+        "buttonCount": 23,
+        "buttonsOutsideFold": 7,
+        "closeBtnInView": true,
+        "lastButtonLabel": "Passar",
+        "lastButtonBottom": 1373,
+        "lastButtonScrollAccessible": true,
+        "closedWithEsc": true
+      },
+      "combate": {
+        "actionBtns": [
+          {
+            "text": "Ações",
+            "cmd": "open",
+            "v": "actions"
+          },
+          {
+            "text": "Mover",
+            "cmd": "quickAction",
+            "v": "Mover"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Mover"
+          },
+          {
+            "text": "Coletar $1",
+            "cmd": "quickAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "Defender",
+            "cmd": "quickAction",
+            "v": "Defender"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Defender"
+          },
+          {
+            "text": "Analisar",
+            "cmd": "quickAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "Atacar",
+            "cmd": "quickAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "Evadir",
+            "cmd": "quickAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "Trocar",
+            "cmd": "quickAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "Componente",
+            "cmd": "quickAction",
+            "v": "Componente"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Componente"
+          }
+        ],
+        "prepareModal": {
+          "title": "Preparar · Atacar",
+          "modalClientH": 341,
+          "modalScrollH": 341,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 580,
+            "y": 369,
+            "w": 760,
+            "h": 343
+          },
+          "primaryBtn": "Lançar 2 dado(s)"
+        },
+        "diceShotTaken": true,
+        "monstersModal": {
+          "title": "Monstros · 3",
+          "modalClientH": 821,
+          "modalScrollH": 821,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 580,
+            "y": 128,
+            "w": 760,
+            "h": 823
+          },
+          "monsterCount": 6
+        }
+      },
+      "codice": {
+        "listInfo": {
+          "title": "Azathoth se Aproxima",
+          "modalClientH": 603,
+          "modalScrollH": 603,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 580,
+            "y": 237,
+            "w": 760,
+            "h": 605
+          },
+          "cardCount": 3,
+          "cardLabels": [
+            "Azathoth se Aproxima",
+            "Arquivo #2",
+            "Arquivo #3"
+          ]
+        },
+        "cardInfo": {
+          "title": "Arquivo #2",
+          "modalClientH": 870,
+          "modalScrollH": 870,
+          "overflowY": false,
+          "overflowX": false,
+          "imgNat": {
+            "w": 661,
+            "h": 1040
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 745
+          },
+          "hasZoomBtn": true
+        }
+      },
+      "configAtalhos": {
+        "configInfo": {
+          "title": "Configurações",
+          "modalClientH": 763,
+          "modalScrollH": 763,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 580,
+            "y": 157,
+            "w": 760,
+            "h": 765
+          },
+          "selects": [
+            {
+              "id": "figures",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Modelo 3D fiel"
+                },
+                {
+                  "v": "eco",
+                  "t": "Modelo 3D econômico"
+                },
+                {
+                  "v": "off",
+                  "t": "Peça de papel"
+                }
+              ]
+            },
+            {
+              "id": "motion",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Completas"
+                },
+                {
+                  "v": "reduced",
+                  "t": "Reduzidas"
+                },
+                {
+                  "v": "off",
+                  "t": "Desativadas"
+                }
+              ]
+            },
+            {
+              "id": "stage",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Ligados"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados · mesa simples"
+                }
+              ]
+            },
+            {
+              "id": "cardFx",
+              "value": "full",
+              "options": [
+                {
+                  "v": "full",
+                  "t": "Completos"
+                },
+                {
+                  "v": "fast",
+                  "t": "Rápidos"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados"
+                }
+              ]
+            },
+            {
+              "id": "animationScheduler",
+              "value": "timer",
+              "options": [
+                {
+                  "v": "timer",
+                  "t": "Temporizador padrão"
+                },
+                {
+                  "v": "raf30",
+                  "t": "Sincronizada com a tela · 30 FPS"
+                }
+              ]
+            },
+            {
+              "id": "speed",
+              "value": "1",
+              "options": [
+                {
+                  "v": "0.65",
+                  "t": "0,65×"
+                },
+                {
+                  "v": "1",
+                  "t": "Normal"
+                },
+                {
+                  "v": "1.5",
+                  "t": "1,5×"
+                },
+                {
+                  "v": "2",
+                  "t": "2×"
+                }
+              ]
+            }
+          ],
+          "hasShadowToggle": false,
+          "controlCount": 11
+        },
+        "shortcutsInfo": {
+          "title": "Atalhos da mesa",
+          "modalClientH": 641,
+          "modalScrollH": 641,
+          "overflowY": false,
+          "overflowX": false,
+          "mentionsQuestionMark": false,
+          "textSample": "Atalhos da mesaFechar ×W A S D Deslocar a câmera1 / 2 Superior / IsométricaEspaço Meu localAlt + arrastar Ajustar posição com confirmaçãoEsc Fechar janelaR Rolar dadosB BaralhosM MitoC CompêndioF AçõesE Recursos e efeitosT PeçasN MonstrosX CódiceI Espaço instá"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "2560x1440": {
+      "lobby": {
+        "vw": 2560,
+        "vh": 1440,
+        "docScrollW": 2560,
+        "docScrollH": 3097,
+        "lobbyRect": {
+          "x": 0,
+          "y": 0,
+          "w": 2560,
+          "h": 3097,
+          "r": 2560
+        },
+        "sideMargins": {
+          "left": 0,
+          "right": 0,
+          "total": 0
+        },
+        "startBtn": {
+          "text": "Iniciar partida",
+          "x": 1444,
+          "y": 1120,
+          "w": 351,
+          "h": 40,
+          "r": 1795,
+          "b": 1161,
+          "scrollW": 349,
+          "clientW": 349,
+          "truncated": false,
+          "belowFold": false,
+          "partiallyBelowFold": false,
+          "fullyBelowFold": false
+        },
+        "expandedCheckboxLabel": {
+          "text": "Incluir baralhos das expansões",
+          "x": 1444,
+          "y": 1076,
+          "w": 320,
+          "h": 22,
+          "sameRowAsStart": true
+        },
+        "expandedChecked": true,
+        "rowRect": {
+          "w": 351,
+          "h": 100,
+          "flexWrap": "wrap"
+        },
+        "seatsCount": 0
+      },
+      "mesa": {
+        "vw": 2560,
+        "vh": 1440,
+        "docOverflowX": false,
+        "docOverflowY": false,
+        "docScrollW": 2560,
+        "docScrollH": 1440,
+        "comPalco": true,
+        "top": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 2560,
+            "h": 78,
+            "r": 2560,
+            "b": 78
+          },
+          "scrollW": 2560,
+          "clientW": 2560,
+          "overflows": false,
+          "brandTruncated": false,
+          "brandText": "✦   Azathoth se Aproxima",
+          "toolsInViewport": true,
+          "adminInViewport": true
+        },
+        "players": {
+          "count": 6,
+          "rect": {
+            "x": 388,
+            "y": 13,
+            "w": 408,
+            "h": 50,
+            "r": 796,
+            "b": 63
+          },
+          "scrollW": 408,
+          "clientW": 408,
+          "overflowPx": 0,
+          "sixthAvatarRect": {
+            "x": 742,
+            "r": 796,
+            "w": 54,
+            "clippedPx": 0
+          }
+        },
+        "counters": [],
+        "unstable": {
+          "rect": {
+            "x": 10,
+            "y": 136,
+            "w": 256,
+            "h": 99,
+            "r": 266,
+            "b": 235
+          }
+        },
+        "actionBar": {
+          "rect": {
+            "x": 638,
+            "y": 1138,
+            "w": 975,
+            "h": 42,
+            "r": 1612,
+            "b": 1180
+          },
+          "overflowX": false
+        },
+        "tray": {
+          "rect": {
+            "x": 0,
+            "y": 1188,
+            "w": 2250,
+            "h": 252,
+            "r": 2250,
+            "b": 1440
+          },
+          "stripChildCount": 3,
+          "trayEmptyRatio": 0.807,
+          "tabsOverflowX": false,
+          "visibleItems": 8
+        },
+        "dock": {
+          "rect": {
+            "x": 2250,
+            "y": 78,
+            "w": 310,
+            "h": 1363,
+            "r": 2560,
+            "b": 1440
+          },
+          "sideScrollOverflowY": false,
+          "sideScrollH": 393,
+          "sideClientH": 393,
+          "skillsInViewport": null,
+          "turnBoxRect": {
+            "x": 2251,
+            "y": 1293,
+            "w": 309,
+            "h": 147,
+            "r": 2560,
+            "b": 1440
+          },
+          "turnBoxBelowFold": false,
+          "endTurnBtn": {
+            "text": "Encerrar turno",
+            "disabled": false,
+            "className": "primary wide"
+          },
+          "skillCtrlCount": 10,
+          "skillCtrlSampleOpacity": "0.28"
+        },
+        "missingAriaLabels": [
+          "<button class=\"flat\" data-cmd=\"sheet\" data-v=\"agnes-baker\"><img class=\"portrait\""
+        ],
+        "vistaOverlapUnstable": {
+          "interArea": 19800,
+          "unstableArea": 25390,
+          "fraction": 0.78
+        }
+      },
+      "cartaAmpliada": {
+        "opened": true,
+        "beforeZoom": {
+          "title": "Pé de Coelho",
+          "hasZoomBtn": true,
+          "zoomBtnText": "Ampliar",
+          "modalClientH": 1011,
+          "modalScrollH": 1011,
+          "imgNat": {
+            "w": 962,
+            "h": 1492
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 886
+          }
+        },
+        "afterZoom": {
+          "isZoomedClass": true,
+          "modalClientH": 1323,
+          "modalScrollH": 1824,
+          "modalScrollW": 968,
+          "modalClientW": 968,
+          "imgRect": {
+            "x": 822,
+            "y": 157,
+            "w": 916,
+            "h": 1421,
+            "b": 1578
+          },
+          "imgExceedsModalH": true,
+          "zoomBtnTextAfter": "Ampliar",
+          "toggledToReduzir": false,
+          "bodyButtonsTotal": 8,
+          "bodyButtonsOutsideFold": 8,
+          "outsideButtonLabels": [
+            "Ver recursos",
+            "Virar",
+            "Ampliar",
+            "Revelar",
+            "Descartar",
+            "Ao topo",
+            "Ao fundo",
+            "Entregar"
+          ],
+          "zoomRemovedOnSecondClick": true
+        }
+      },
+      "decisaoLonga": {
+        "title": "A Trabalho",
+        "modalRect": {
+          "x": 900,
+          "y": 58,
+          "w": 760,
+          "h": 1325
+        },
+        "modalClientH": 1323,
+        "modalScrollH": 1360,
+        "modalScrollW": 758,
+        "modalClientW": 758,
+        "hasVerticalScroll": true,
+        "hasHorizontalScroll": false,
+        "buttonCount": 23,
+        "buttonsOutsideFold": 1,
+        "closeBtnInView": true,
+        "lastButtonLabel": "Passar",
+        "lastButtonBottom": 1387,
+        "lastButtonScrollAccessible": true,
+        "closedWithEsc": true
+      },
+      "combate": {
+        "actionBtns": [
+          {
+            "text": "Ações",
+            "cmd": "open",
+            "v": "actions"
+          },
+          {
+            "text": "Mover",
+            "cmd": "quickAction",
+            "v": "Mover"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Mover"
+          },
+          {
+            "text": "Coletar $1",
+            "cmd": "quickAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Coletar recursos"
+          },
+          {
+            "text": "Defender",
+            "cmd": "quickAction",
+            "v": "Defender"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Defender"
+          },
+          {
+            "text": "Analisar",
+            "cmd": "quickAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Analisar"
+          },
+          {
+            "text": "Atacar",
+            "cmd": "quickAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Atacar"
+          },
+          {
+            "text": "Evadir",
+            "cmd": "quickAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Evadir"
+          },
+          {
+            "text": "Trocar",
+            "cmd": "quickAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Trocar"
+          },
+          {
+            "text": "Componente",
+            "cmd": "quickAction",
+            "v": "Componente"
+          },
+          {
+            "text": "?",
+            "cmd": "expandAction",
+            "v": "Componente"
+          }
+        ],
+        "prepareModal": {
+          "title": "Preparar · Atacar",
+          "modalClientH": 423,
+          "modalScrollH": 423,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 910,
+            "y": 531,
+            "w": 741,
+            "h": 415
+          },
+          "primaryBtn": "Lançar 3 dado(s)"
+        },
+        "diceShotTaken": true,
+        "monstersModal": {
+          "title": "Monstros · 2",
+          "modalClientH": 628,
+          "modalScrollH": 628,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 900,
+            "y": 405,
+            "w": 760,
+            "h": 630
+          },
+          "monsterCount": 4
+        }
+      },
+      "codice": {
+        "listInfo": {
+          "title": "Azathoth se Aproxima",
+          "modalClientH": 603,
+          "modalScrollH": 603,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 900,
+            "y": 417,
+            "w": 760,
+            "h": 605
+          },
+          "cardCount": 3,
+          "cardLabels": [
+            "Azathoth se Aproxima",
+            "Arquivo #2",
+            "Arquivo #3"
+          ]
+        },
+        "cardInfo": {
+          "title": "Arquivo #2",
+          "modalClientH": 1024,
+          "modalScrollH": 1024,
+          "overflowY": false,
+          "overflowX": false,
+          "imgNat": {
+            "w": 661,
+            "h": 1040
+          },
+          "imgRect": {
+            "w": 571,
+            "h": 899
+          },
+          "hasZoomBtn": true
+        }
+      },
+      "configAtalhos": {
+        "configInfo": {
+          "title": "Configurações",
+          "modalClientH": 763,
+          "modalScrollH": 763,
+          "overflowY": false,
+          "overflowX": false,
+          "modalRect": {
+            "x": 900,
+            "y": 337,
+            "w": 760,
+            "h": 765
+          },
+          "selects": [
+            {
+              "id": "figures",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Modelo 3D fiel"
+                },
+                {
+                  "v": "eco",
+                  "t": "Modelo 3D econômico"
+                },
+                {
+                  "v": "off",
+                  "t": "Peça de papel"
+                }
+              ]
+            },
+            {
+              "id": "motion",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Completas"
+                },
+                {
+                  "v": "reduced",
+                  "t": "Reduzidas"
+                },
+                {
+                  "v": "off",
+                  "t": "Desativadas"
+                }
+              ]
+            },
+            {
+              "id": "stage",
+              "value": "on",
+              "options": [
+                {
+                  "v": "on",
+                  "t": "Ligados"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados · mesa simples"
+                }
+              ]
+            },
+            {
+              "id": "cardFx",
+              "value": "full",
+              "options": [
+                {
+                  "v": "full",
+                  "t": "Completos"
+                },
+                {
+                  "v": "fast",
+                  "t": "Rápidos"
+                },
+                {
+                  "v": "off",
+                  "t": "Desligados"
+                }
+              ]
+            },
+            {
+              "id": "animationScheduler",
+              "value": "timer",
+              "options": [
+                {
+                  "v": "timer",
+                  "t": "Temporizador padrão"
+                },
+                {
+                  "v": "raf30",
+                  "t": "Sincronizada com a tela · 30 FPS"
+                }
+              ]
+            },
+            {
+              "id": "speed",
+              "value": "1",
+              "options": [
+                {
+                  "v": "0.65",
+                  "t": "0,65×"
+                },
+                {
+                  "v": "1",
+                  "t": "Normal"
+                },
+                {
+                  "v": "1.5",
+                  "t": "1,5×"
+                },
+                {
+                  "v": "2",
+                  "t": "2×"
+                }
+              ]
+            }
+          ],
+          "hasShadowToggle": false,
+          "controlCount": 11
+        },
+        "shortcutsInfo": {
+          "title": "Atalhos da mesa",
+          "modalClientH": 641,
+          "modalScrollH": 641,
+          "overflowY": false,
+          "overflowX": false,
+          "mentionsQuestionMark": false,
+          "textSample": "Atalhos da mesaFechar ×W A S D Deslocar a câmera1 / 2 Superior / IsométricaEspaço Meu localAlt + arrastar Ajustar posição com confirmaçãoEsc Fechar janelaR Rolar dadosB BaralhosM MitoC CompêndioF AçõesE Recursos e efeitosT PeçasN MonstrosX CódiceI Espaço instá"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "httpErrors": []
+  },
+  "cleanup": {
+    "pid": 15856,
+    "port": 58588,
+    "portFree": true
+  }
+}

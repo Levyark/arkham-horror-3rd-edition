@@ -1,0 +1,50 @@
+{
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": []
+  },
+  "buscarClean": {
+    "logBefore": 7,
+    "logAfterCancel": 7,
+    "tableBefore": 10,
+    "tableAfterCancel": 10,
+    "logAfterProceed": 8,
+    "tableAfterProceed": 10,
+    "newLogEntries": [
+      "Escolheu Agnes Baker",
+      "Escolheu Tommy Muldoon"
+    ]
+  },
+  "zoom1366": {
+    "modalClientH": 705,
+    "modalScrollH": 1791,
+    "imgRender": [
+      916,
+      1421
+    ],
+    "imgNatural": [
+      962,
+      1492
+    ],
+    "zoomLabelAfter": "Ampliar",
+    "totalBtns": 9,
+    "btnsOutOfView": 8
+  },
+  "move3d": {},
+  "encounterDecision": {
+    "btnFound": 1,
+    "decksAvailable": [
+      "Eventos · 20",
+      "Monstros · 12",
+      "Zona Norte · 9",
+      "Centro · 9",
+      "Zona Leste · 8",
+      "Ribeira · 8",
+      "Distrito Comercial · 9",
+      "As Ruas · 8",
+      "Fissura Temporal · 12",
+      "Itens · 23"
+    ]
+  }
+}

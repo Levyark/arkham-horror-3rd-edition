@@ -1,0 +1,2715 @@
+{
+  "generatedAt": "2026-12-29T09:36:12.189Z",
+  "respDbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-c-fluidez\\db\\responsividade.sqlite",
+  "benchDbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-c-fluidez\\db\\fluidez-bench.sqlite",
+  "scenario": "approach_of_azathoth",
+  "expandedDefault": true,
+  "party": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "excludedHeroes": [
+    "nathaniel-cho",
+    "bob-jenkins"
+  ],
+  "forbiddenCounts": {
+    "responsividade.sqlite": {
+      "nathaniel-cho": 0,
+      "bob-jenkins": 0
+    },
+    "fluidez-bench.sqlite": {
+      "nathaniel-cho": 0,
+      "bob-jenkins": 0
+    }
+  },
+  "resp": {
+    "lobby6": {
+      "label": "lobby6",
+      "code": "4D3F39936B",
+      "scenario": "approach_of_azathoth",
+      "expanded": false,
+      "status": "lobby",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": null,
+      "initialQuestionSeat": null,
+      "initialQuestionOptions": 0,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "21e13bc903ab5ffb1a27626e4891a0bd5fd929d449bebb172302adc65b6b633f",
+        "3b123e4407209f67255b7158f70ed9788b1412e3978e5434328014431a5cb9f3",
+        "dfd857d8377f01dced88929ae60c02337bacaf2a1d0b810626eae8e5488a9ea2",
+        "7d7857086a1f0d0784dfacc103cbef1b8d5f7c3a9501150a9a0cb81f26128d50",
+        "b02707f2996a73bdee633d559d8bb89cf9b77138c9bc3cfab949d956c2d351c5",
+        "529b19f614db798b3d31dc3e712792e357d107b2a046a1e9456a2e597189f4dd"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy"
+        }
+      ],
+      "tokens": [],
+      "monsters": [],
+      "codexCards": [],
+      "hand0": [],
+      "bagTop": null,
+      "unstable": null,
+      "eventDiscard": 0
+    },
+    "decisao6": {
+      "label": "decisao6",
+      "code": "E1ED4B236E",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": "A Trabalho",
+      "pendingQuestionSeat": 2,
+      "pendingQuestionOptions": 23,
+      "seatTokens": [
+        "59d2b519fb55358e874f29e6d6a7c9db2a487299f00e5c03de8679dba3958711",
+        "d5155b0666e551ec8913146b0d83efc04a66085d287025fc04089b38bf48d40c",
+        "c10f89d3859033fe8915ea3447e567fc35f1ba9f4ba825ebeac61431cdd5f851",
+        "8e0b95e421214428214ed864ee0ab36a5650fe6d2f1d3dc4a8d96a71da77e4a8",
+        "9b92730afdf26a4f1529de5e768c92e6307634c30f127b007d9f7ae10decdbd2",
+        "2e9b840b33bd521d72f0452f7cdfeeb10565a7e30d234ef3494ce0c22917bb5c"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Estação Ferroviária"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "La Bella Luna"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "b4ec38ea14a0b79e7222",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "a5ef7a5ff0d3ea3e4640",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "72b3363b4f2ac9cef424",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "5b0727fdcbcdf4e3bcbd",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [],
+      "bagTop": 1,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "mesa6": {
+      "label": "mesa6",
+      "code": "C0EF01DCA3",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "ba64a17099dbc5bc2a8d6652503e19f0ee5f527c623661ee370c65985e5c7dd5",
+        "4cbd52fcc339d2c125a3de9a4d71da89484893e90585caac2360c74c81cc8717",
+        "fa3091e49be19db4ffb5464b0384d0ec840f439edb17a09972a04f5651bd470d",
+        "18e44ff088b82a7ca044ca252ad1df1d7b7613ec317310a4db2a4c43fa261743",
+        "7984920237fe428421ae404d07ddb47ed7965ff152d063b9885dcfa5391449ca",
+        "148fdd2c1d27228f0999a267f254c886f5cf020c2bf3767a2bbfb42035ccd23a"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "f36dda71112c2da0958e",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "c446b7374289c9024b34",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "7cec847e3e61bf361327",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "37af7e9d6624d1d291cc",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "67046a741ec97becf2c2",
+          "name": "Pé de Coelho",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 1,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "combat6": {
+      "label": "combat6_1366x768",
+      "code": "6748F5DAEB",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "a6c0b977de2ed24e9ba86ee21ccb143123e3c19a783c715dd019d18873d24985",
+        "da78a2311610421a1bf38a107d66bbda2614223b4bd422caab1f746454f40ce6",
+        "1c946c52c6cd2c536c8c685d269a3d0e45bc76cd9048767d13fd25e8bc17a341",
+        "1fe08a334f462d9aa03ea788262f04b656759393aec524c0abfd5d66a8ef84c5",
+        "b4811685af8a77f20b99e1bf3128b3621ee569bbf78945fe9ce6e021281a0641",
+        "5eb8b319a3bcfc9f8405aeea38ccc51e3c7c26fef692809f293b8790db3e45ab"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Docas do Rio"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "51353fd20fdc95285f06",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Estação Ferroviária",
+          "engaged": 0,
+          "zone": "Mapa"
+        },
+        {
+          "id": "27fef1c7ae936083881c",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "fb2e63a33faaf6b5b23e",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "077ad21aaf22fefad99b",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "ff5e9aa6b2f2a39f6a5d",
+          "name": "Estátua Grotesca",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 3,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "combat6ByRes": {
+      "1366x768": {
+        "label": "combat6_1366x768",
+        "code": "6748F5DAEB",
+        "scenario": "approach_of_azathoth",
+        "expanded": true,
+        "status": "game",
+        "round": 1,
+        "phase": 0,
+        "initialQuestion": "A Trabalho",
+        "initialQuestionSeat": 2,
+        "initialQuestionOptions": 23,
+        "pendingQuestion": null,
+        "pendingQuestionSeat": null,
+        "pendingQuestionOptions": 0,
+        "seatTokens": [
+          "a6c0b977de2ed24e9ba86ee21ccb143123e3c19a783c715dd019d18873d24985",
+          "da78a2311610421a1bf38a107d66bbda2614223b4bd422caab1f746454f40ce6",
+          "1c946c52c6cd2c536c8c685d269a3d0e45bc76cd9048767d13fd25e8bc17a341",
+          "1fe08a334f462d9aa03ea788262f04b656759393aec524c0abfd5d66a8ef84c5",
+          "b4811685af8a77f20b99e1bf3128b3621ee569bbf78945fe9ce6e021281a0641",
+          "5eb8b319a3bcfc9f8405aeea38ccc51e3c7c26fef692809f293b8790db3e45ab"
+        ],
+        "players": [
+          {
+            "seat": 0,
+            "name": "Clara",
+            "hero": "agnes-baker",
+            "spot": "Estação Ferroviária"
+          },
+          {
+            "seat": 1,
+            "name": "Bruno",
+            "hero": "tommy-muldoon",
+            "spot": "Praça da Independência"
+          },
+          {
+            "seat": 2,
+            "name": "Helena",
+            "hero": "stella-clark",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "seat": 3,
+            "name": "Lucas",
+            "hero": "mark-harrigan",
+            "spot": "Docas do Rio"
+          },
+          {
+            "seat": 4,
+            "name": "Sofia",
+            "hero": "diana-stanley",
+            "spot": "Cemitério"
+          },
+          {
+            "seat": 5,
+            "name": "Mateus",
+            "hero": "rex-murphy",
+            "spot": "Gazeta de Arkham"
+          }
+        ],
+        "tokens": [
+          {
+            "type": "Pista",
+            "spot": "zona_norte"
+          },
+          {
+            "type": "Pista",
+            "spot": "zona_leste"
+          },
+          {
+            "type": "Pista",
+            "spot": "centro"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Gazeta de Arkham"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Praça da Independência"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Ilha Não Visitada"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Caverna Negra"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Docas do Rio"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "51353fd20fdc95285f06",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Estação Ferroviária",
+            "engaged": 0,
+            "zone": "Mapa"
+          },
+          {
+            "id": "27fef1c7ae936083881c",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Caverna Negra",
+            "zone": "Mapa"
+          }
+        ],
+        "codexCards": [
+          {
+            "id": "fb2e63a33faaf6b5b23e",
+            "name": "2",
+            "deck": "arquivo"
+          },
+          {
+            "id": "077ad21aaf22fefad99b",
+            "name": "3",
+            "deck": "arquivo"
+          }
+        ],
+        "hand0": [
+          {
+            "id": "ff5e9aa6b2f2a39f6a5d",
+            "name": "Estátua Grotesca",
+            "deck": "itens"
+          }
+        ],
+        "bagTop": 3,
+        "unstable": null,
+        "eventDiscard": 1
+      },
+      "1920x1080": {
+        "label": "combat6_1920x1080",
+        "code": "BEEE1371FE",
+        "scenario": "approach_of_azathoth",
+        "expanded": true,
+        "status": "game",
+        "round": 1,
+        "phase": 0,
+        "initialQuestion": "A Trabalho",
+        "initialQuestionSeat": 2,
+        "initialQuestionOptions": 23,
+        "pendingQuestion": null,
+        "pendingQuestionSeat": null,
+        "pendingQuestionOptions": 0,
+        "seatTokens": [
+          "7ececabb6cc8e892b9d8ccbf44da5af25ba15c2f5dad4ecf64b6d026c08407b8",
+          "e4569963e1c57c99dc72c1d70f8f4223babdabac862940e8ddf660ac5609bfa0",
+          "61b5e9dcb2c076cbf48a03aa522ca432290c0d34d134bb380bc3bbc6302eaf07",
+          "36b169c7f1ea170cf1a785c27c1df73b5e5b9001420a6ca9aeb4cc368881b869",
+          "d535006173334d24839271bb8643421c936de1852a7cc323f5f74c0434ee9813",
+          "bcd5b74174343d3c28b997ac136d2c1aa8d428bb1f2efad2f3bcfe8236caee23"
+        ],
+        "players": [
+          {
+            "seat": 0,
+            "name": "Clara",
+            "hero": "agnes-baker",
+            "spot": "Estação Ferroviária"
+          },
+          {
+            "seat": 1,
+            "name": "Bruno",
+            "hero": "tommy-muldoon",
+            "spot": "Praça da Independência"
+          },
+          {
+            "seat": 2,
+            "name": "Helena",
+            "hero": "stella-clark",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "seat": 3,
+            "name": "Lucas",
+            "hero": "mark-harrigan",
+            "spot": "Docas do Rio"
+          },
+          {
+            "seat": 4,
+            "name": "Sofia",
+            "hero": "diana-stanley",
+            "spot": "Cemitério"
+          },
+          {
+            "seat": 5,
+            "name": "Mateus",
+            "hero": "rex-murphy",
+            "spot": "Gazeta de Arkham"
+          }
+        ],
+        "tokens": [
+          {
+            "type": "Pista",
+            "spot": "zona_norte"
+          },
+          {
+            "type": "Pista",
+            "spot": "centro"
+          },
+          {
+            "type": "Pista",
+            "spot": "zona_leste"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Gazeta de Arkham"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Praça da Independência"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Ilha Não Visitada"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Caverna Negra"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Ilha Não Visitada"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "5c17a038dd1052b606c9",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Estação Ferroviária",
+            "engaged": 0,
+            "zone": "Mapa"
+          },
+          {
+            "id": "10532c2641969c98a85c",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Caverna Negra",
+            "zone": "Mapa"
+          },
+          {
+            "id": "7c004a5883379534f07e",
+            "name": "Cão Uivador - Cão de Tíndalos",
+            "spot": "Ilha Não Visitada",
+            "zone": "Mapa"
+          }
+        ],
+        "codexCards": [
+          {
+            "id": "d8f193893a31ccec4277",
+            "name": "2",
+            "deck": "arquivo"
+          },
+          {
+            "id": "c3fd1167032555e8ec98",
+            "name": "3",
+            "deck": "arquivo"
+          }
+        ],
+        "hand0": [
+          {
+            "id": "ea6e502cdd3fdb71e791",
+            "name": "Roupas Chiques",
+            "deck": "itens"
+          }
+        ],
+        "bagTop": 2,
+        "unstable": null,
+        "eventDiscard": 1
+      },
+      "2560x1440": {
+        "label": "combat6_2560x1440",
+        "code": "5E0D7AD9A0",
+        "scenario": "approach_of_azathoth",
+        "expanded": true,
+        "status": "game",
+        "round": 1,
+        "phase": 0,
+        "initialQuestion": "A Trabalho",
+        "initialQuestionSeat": 2,
+        "initialQuestionOptions": 23,
+        "pendingQuestion": null,
+        "pendingQuestionSeat": null,
+        "pendingQuestionOptions": 0,
+        "seatTokens": [
+          "282fbf42fb872970264d30a9b4964c2245d1473f599b1b101ba03e47c828c349",
+          "045621779c78d0b6583c2126305883b2305390fa818032054a368c9516144e7a",
+          "9d683ab44b29efc5856323b896fa870a0e5e2baf2286a4ec6ef0b1151c847bdf",
+          "0b5183373a0ec4f8901360f88879f7db4bdd128d148372beffcecc946457a395",
+          "45418ee244aa8f00ab6c2dc5d6ad9c5649d15d9ae801ba9058d0dc551decd313",
+          "3e0ed949ce29fd9ea8e41633af87950666c85e2dc15e44050a9aeb81c7b6edfb"
+        ],
+        "players": [
+          {
+            "seat": 0,
+            "name": "Clara",
+            "hero": "agnes-baker",
+            "spot": "Estação Ferroviária"
+          },
+          {
+            "seat": 1,
+            "name": "Bruno",
+            "hero": "tommy-muldoon",
+            "spot": "Praça da Independência"
+          },
+          {
+            "seat": 2,
+            "name": "Helena",
+            "hero": "stella-clark",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "seat": 3,
+            "name": "Lucas",
+            "hero": "mark-harrigan",
+            "spot": "Docas do Rio"
+          },
+          {
+            "seat": 4,
+            "name": "Sofia",
+            "hero": "diana-stanley",
+            "spot": "Cemitério"
+          },
+          {
+            "seat": 5,
+            "name": "Mateus",
+            "hero": "rex-murphy",
+            "spot": "Gazeta de Arkham"
+          }
+        ],
+        "tokens": [
+          {
+            "type": "Pista",
+            "spot": "zona_norte"
+          },
+          {
+            "type": "Pista",
+            "spot": "zona_norte"
+          },
+          {
+            "type": "Pista",
+            "spot": "zona_leste"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Gazeta de Arkham"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Praça da Independência"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Lanchonete da Velma"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Ilha Não Visitada"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Caverna Negra"
+          },
+          {
+            "type": "Perdição",
+            "spot": "Lanchonete da Velma"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "9b98342b1d65dbb9f121",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Estação Ferroviária",
+            "engaged": 0,
+            "zone": "Mapa"
+          },
+          {
+            "id": "4c8febf4ca2205c6e049",
+            "name": "Indivíduo de Túnica - Humano Cultista",
+            "spot": "Caverna Negra",
+            "zone": "Mapa"
+          }
+        ],
+        "codexCards": [
+          {
+            "id": "474cc45d38bcb4f782c4",
+            "name": "2",
+            "deck": "arquivo"
+          },
+          {
+            "id": "b2d9b5edc0953b723a94",
+            "name": "3",
+            "deck": "arquivo"
+          }
+        ],
+        "hand0": [
+          {
+            "id": "4db10c0286a9a1b6eb00",
+            "name": "Faca Enfeitiçada",
+            "deck": "itens"
+          }
+        ],
+        "bagTop": 4,
+        "unstable": null,
+        "eventDiscard": 1
+      }
+    },
+    "codex6": {
+      "label": "codex6",
+      "code": "2100D4AC5C",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "394d9a655902e0e21d695552c7b2e75fafbb2c93de440fb465dbdd220a7c8b4f",
+        "c9268fb31e4bcb4f572f4c01682aa73833a2f2ceae47e0a47396be57dd9ca487",
+        "f8af02b971c46c789f24962c8bfe1e21479c6ae945a8fcf8bf010adb04d3385e",
+        "9ae9d2dbeb38bcdb52d670870c8e8628db62128f55619e4d52817fe032417d4e",
+        "a5cfdd280ef76f52f4c0be26b466a0a169884638e46df240aa4ad9a8dd71b4be",
+        "03f0813403fd24a6d8db3fdea32765841d116a71a2751d61aaf6e817d43d2cfb"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Docas do Rio"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "ba82db3d0340ce6c8e5b",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "1503f2d9ecb225dd1e3c",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "1e48da7ba064dcbcd846",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "b860c363a51813eb3713",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [],
+      "bagTop": 1,
+      "unstable": null,
+      "eventDiscard": 1
+    }
+  },
+  "bench": {
+    "run1_on": {
+      "label": "run1_on",
+      "code": "3187F7EA9A",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "8fb36c3d5b78e6ead01103e6c4f0780508f41d6fcc9e917d27e5a56970e00482",
+        "7d739e4b25d782e28f81d37c96667e1bcad69ce9830ba5b3c8333f48e195cb34",
+        "1b0c9921d6e71bd94d5a9948e3ab866495c958348b688f0429a2eb94dea92bbe",
+        "add2fb9f1f196951cd74d9083f5651438f4efe31218ff8ada9b866e330b09eff",
+        "0d2888ee7fe4dc3e9b3211adf2ac85fd063e70424a45fc72041d31420f3e367e",
+        "025489f81515c05995d3ce82aac359373f347720a1cb572d8792634e8d189c4a"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Cemitério"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "9182afbfb3c55a608ff4",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "40f2e61746c0684e377c",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "b896511c4f8c1d958ca5",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "a2014b6e1296469818d6",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "0ad9fe1396fd57675d3d",
+          "name": "Cigarreira da Sorte",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "run2_eco": {
+      "label": "run2_eco",
+      "code": "88867351C6",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "bcfcbcd01c492499e68172eacfc448a7c4897d2f1e45ac7b580f4c266d810de5",
+        "1e986b024ee4af98b745e5c03ac5ad3850b0eca5f510c1c6eb44ebc21595ec66",
+        "27b83080544d23a3b1a3fc7fe09689ec0b38a07993778efe58cb81f708864c33",
+        "f6ed08cca6233e8da66b6746caf054497f251848c1885deecd2f52a5faefa40e",
+        "af1ddb764e327a4d84501c60cc0077333758cdd0f6c2b041db983c0aa4656aa1",
+        "50553302aa1122d85c1c108b268dd03b590af0c584f3807adcdd6be7fcb3bcdd"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "1a5225e7ad93cdcc9e31",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "d907cfba71c4e1a1cbcc",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "221eaafa84848201b206",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "9e3a4401346d1ce2c7a4",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "f041e4ef9a7c5b0e9f52",
+          "name": "Roupas Chiques",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "run3_eco": {
+      "label": "run3_eco",
+      "code": "B1FCEB667D",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "907d8fe8d0f79d0b9ad04aca6aef6df6ef5ac075a19fa861b5f7061ddffec556",
+        "807a36ead61edd9cc67c89f84f6b4126fc82f4f7ac3f64a40a9eded6fab13ffa",
+        "4c0e202d4f5fc8070e69918520bdb3acc2d1991fc55016d1ae543619b4f8ee84",
+        "6cf8f6c6830f39dfb9f0683b33235be37e1e7c0da27c55de9e83dec36fc43e02",
+        "652cc946d2b3ae831eb027229fc63114431a76518f651a1ca68e77f0f99e4290",
+        "51820ac21bfe50ee6703eeb83fbf6dc5f9b9a6871625924b84255c98f5b31e0e"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Bar do Hibb"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "0631a11b6c5f8f327359",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "1cf8f8af19d3cc049278",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "83b3658c29a1b304ab33",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "1f15246262edf5b8a368",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "55f388a5b481e1960137",
+          "name": "Espingarda",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "run4_on": {
+      "label": "run4_on",
+      "code": "FEDE05DFF9",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "6f1639b95a4bc386ba79b53b9fcb915168e0d1ee33a6c433a3dcf61351ecc1b8",
+        "555477c673509b6527829900208309e5adc159553f0fe98aa2bc2d3676dc8208",
+        "3bc54db7e52e0bd66a9f20d42bb7b67504fb47cefeba79b719adf08e1c527aad",
+        "37da4faf45c506a87c1abfc008fe586494fe988a61bdf6f29b30d6d868354245",
+        "16c0d9e8f5d40f5cd12ad5aff17c55f7aa5f3b9cbef96e926561ea4bfad629e2",
+        "dcdc16528a7c68ffb2c07519372562454498c44b0c8070a932bc230b1219388c"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "c2f8cc695cf47d097a57",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "479405d496b52a7c310d",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "38e1d6ba4afc1fa89d3a",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "55611c5ce57131dc3eb9",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "1c28ce2065edf82f3641",
+          "name": "Chave Prateada",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "motion_off": {
+      "label": "motion_off",
+      "code": "19A34CBD2F",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "cd2401664c47ae790435d79f08ccb690c715ff941355526cc8047981ffeabfe7",
+        "59a00bbde6fb14c8d70be6b60cb39517f47b457c4d40c2c096dc4df73641f080",
+        "7bc5bbb2a65d749147418c2cd86d4a62de71281cb39a0d451d6a82db1b4b8d95",
+        "64b762d38b68a337463c3c7d22007153611e24f2c043b850f0fd01fe12218172",
+        "041aa266ce2e19219c9578ad24f620788844a09b3c03619a986c17f9a3150b2e",
+        "64c1537e73b180b0f7cb2aa8c1384f774ba39a500eca3db4f1337b79b892715c"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "549297a26014fcce59ba",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "7e70a089e68bc1cb8a84",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "fa909eb2bb7a075bae3e",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "cfaa15b32163f955a493",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "f1099599a37ad800f96a",
+          "name": "Manto Esfarrapado",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "res_2560_on": {
+      "label": "res_2560_on",
+      "code": "C8BE654B01",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "d0a73c0507a0cf7590698fab379bf8b602b03821627731b23977f4adf9d1dfc4",
+        "486b99efc5a5c0cea2520377953dbd90ba2fd04f8179581b733d807d3fda0c78",
+        "6007bc04a9a70610d5800b129fb8cd3d43095f020cdea7b0a36fdaf1c7740318",
+        "176c2d97313887bd5d684e05fa3b6c9286e62934a2d36096311fe7f70889a138",
+        "4c8c76c417aa498c7155c8bfc0a90ad46070d92ba40602177b90d61dec6d47cf",
+        "87ca4cab56bc9d9a138fd5b6cac83e3987faf222460fbe80241db657aeebcadb"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Docas do Rio"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "2297ea1d0887db70b7f4",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "39cba60b145c65b8fbf6",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "d80ccba90753a1fcf347",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "4b23502380e5adcb1aad",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "abb97d62d1a167009d2e",
+          "name": "Página Secreta",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "res_2560_eco": {
+      "label": "res_2560_eco",
+      "code": "29E333A482",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "fcd763a435276cf51dc61b4d994dfc860d4c271806614850edcdbfb59ba59c84",
+        "b71c5e702c60edb8086dab5d7459d11c0377c49b3b474a9d2952cbfce3063720",
+        "cebc993062b7a383204afc495d9e81618fe2fbbe1d2b4347b7b202e9379ed01c",
+        "5f2220b50bd2fa54f29c43842d6cccc0c4029a746c1fd259859dd8bf3b830547",
+        "0b90a96cd94ec3586a3cdd2b039b537aa2f3bcff526fd32fb5d9e57cfc455f5f",
+        "21f911f55655f1cb7330826a36d23c671a0ae1e99042203a8aa82741931cca3d"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "La Bella Luna"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "74939006852242ba05ff",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "24214d906807eaa79b47",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "d4e96d1af26a63548212",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "c985421655fae0767b67",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "5e9314b4e1cb257f1c70",
+          "name": "Contos de Fadas dos Irmãos Grimm",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "e2e_stats": {
+      "label": "e2e_stats",
+      "code": "B12FF2E7A9",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "13cebd137842a7c0e217b4c597ddeceeb42cfde1688c1ecd66993f1a08569e0a",
+        "64c4576b3638a932e3893f81b99757a9df8e81d31d9ab32aba31fc38cd469ab4",
+        "4dc27edb9802932d16951259d69e080b46a43384c42e96d5d6c3d3475aef7e54",
+        "0a1b01ad0cc41066eb35b953d11b99f423cf02f8b95e7be0e08bb600a72c4a14",
+        "0ed2cfab8430a0b289b7789b13d05a74133e3f890125d00ac4d84d00c2db9361",
+        "c28f7b1a5d366c16ed902bcde6c68d6bbf5cf63316c188ec4e902eb6416548f1"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "23fd5fd67cb867641bca",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "930747bbb573523147dd",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "b523811248d4add7112d",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "7bb18a06c99a26ad7292",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "510aa7fea264ced08a13",
+          "name": "Analgésicos",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "anims": {
+      "label": "anims",
+      "code": "C30DE2ACB5",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "7627f19611f0f4d5edfc9afa0849827b244d01984dd9d1df9960fa7173389676",
+        "0b46fecde9bb3a027e154fc95013d8cd89358cbfa672839c61b39b677186fa5c",
+        "870a0f3747c8777bf2757994cf64376a6dccb8281f6e7156cbba17d4ca543ffb",
+        "54d9c84882604c19c5b4b452a48b6f677b27507cb0b3276a4511a6a26c5f1949",
+        "dd6488975fb5355fef7eb6242827a0f0e16859ef7f5ea6a3d731faaeca2ee9d9",
+        "2760d3fae6b91c8fcc425519de33137d3fe1a9e65d9dbdb1cf510e45a19101fd"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "99a680e23d730da1cd5f",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "b24c837526d8b69647dd",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "42847cd393e9860768fb",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "176ba9a84a4f50e9e817",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "ed0c1410db6e49024977",
+          "name": "Colete à Prova de Balas",
+          "deck": "itens"
+        },
+        {
+          "id": "d1761fdfa4532fcbb4a1",
+          "name": "Espingarda",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "video_fx": {
+      "label": "video_fx",
+      "code": "C1E53D3B40",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "a00f815f1f0cdca0f43efd08b0947d80be8adc59a25eb1aa78ba4aae8abe4935",
+        "34f10b59d3044244a1815b29ff0b0fdefe009d24b15acb0e257c1d0dbecfa564",
+        "5e4e3e64372ff7bb352196b7409a1a98296db981cc4cd80583d061e829201418",
+        "210791608c2fee52088bc9577527e80f6ab48262e6926a08a59fde1c8fcc0d77",
+        "664de6c18339f714255af84f0703075de8283c9f3411115f306fa824bb04a254",
+        "1100877c454ce360c3f91ed851f2f2c91d46b97f6fbe69f89c67edafb9ae3ac9"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "055e97603d0e96341cf9",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "4450bf3ea2c7e76a5ca7",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "ecabd3dbfa6934e05610",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "5af33536971adf3a9289",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "02e2cf5078a3d9a2a650",
+          "name": "Thompson .45",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "video_move_on": {
+      "label": "video_move_on",
+      "code": "920DC7A0BC",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "de48b7ba80185185a58bdbdeaf56ecda69d48aa9ca726222df8786f8046c292d",
+        "fa8a5a7742e8393a8f8890ccbe4c24a5f16768594044909c5e62bb896cb5c59f",
+        "dd00ae4658e95215cbadbe06339b0f5e9d9ec46cdf1c0bf20ebf3f4c82f7c85e",
+        "83e823e01c284793a17f9b873bc08244e8822ffe5d3cefe274cd40d9a590d642",
+        "0e927abf1c5ee0bd9f92144b8fd08fd8d502b0bb9f5d7496840e3e489e05bacb",
+        "9ff97f0fd8faf95b79a4f50b3fc0af3a71fa6b5f53c1c7703485638424c00b7a"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "b7615092b7d46b5ccfb1",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "f7a683eadb4a251cebcb",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "85573710a7c81259913e",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "f203f120ed0dc3e1205e",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "4617772c30d0024ee7b9",
+          "name": "Elixir de Cura",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    },
+    "video_move_eco": {
+      "label": "video_move_eco",
+      "code": "7192704764",
+      "scenario": "approach_of_azathoth",
+      "expanded": true,
+      "status": "game",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "initialQuestionSeat": 2,
+      "initialQuestionOptions": 23,
+      "pendingQuestion": null,
+      "pendingQuestionSeat": null,
+      "pendingQuestionOptions": 0,
+      "seatTokens": [
+        "38537ca20e5cef7dda0a3cdca4028b6bd62056f20bdf231d7f0b89c3e5164808",
+        "e94de0ec055a782c82d89738479d87601482aa281ebc01833f25510c2f6b265b",
+        "e5ce0ee79309ef83d66e8c6a91189416c51d065b9167eb5849f1e7e61c5216f8",
+        "283e110e363ff4783d2c7a5110df1e742e16a964e661f220a31d4a15ecc0e697",
+        "c832434d6e2197c5fd893ebda58640d35db35db6c562f4328186066a62d6b86c",
+        "83a81d7d0d15afbebc3465d243a64428c70933a97aab52f32c0c9d1a429033c5"
+      ],
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "2297fc3f6978876a3e62",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Praça da Independência",
+          "zone": "Mapa"
+        },
+        {
+          "id": "39f156fe885b848f273b",
+          "name": "Indivíduo de Túnica - Humano Cultista",
+          "spot": "Caverna Negra",
+          "zone": "Mapa"
+        }
+      ],
+      "codexCards": [
+        {
+          "id": "d1d362b66471f9acded5",
+          "name": "2",
+          "deck": "arquivo"
+        },
+        {
+          "id": "d0cc236ae144d5c19792",
+          "name": "3",
+          "deck": "arquivo"
+        }
+      ],
+      "hand0": [
+        {
+          "id": "3534819b7e37aaf4bdfe",
+          "name": "Roupas Chiques",
+          "deck": "itens"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null,
+      "eventDiscard": 1
+    }
+  }
+}

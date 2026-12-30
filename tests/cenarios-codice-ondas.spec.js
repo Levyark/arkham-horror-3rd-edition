@@ -1,3 +1,4 @@
+import { press } from './menus.js'
 import { test, expect } from 'playwright/test'
 import { readFileSync } from 'node:fs'
 import { view } from '../server/engine.js'
@@ -67,12 +68,12 @@ async function resolveRoll(page, entry) {
 }
 
 async function stat(page, key, number = 1) {
-  await button(page.locator('#side'), 'stat', 'board|' + key + '|' + number).click()
+  await press(button(page.locator('#top'), 'stat', 'board|' + key + '|' + number))
 }
 
 async function openPreparedRoll(page) {
   await button(modal(page), 'close').click()
-  await button(page.locator('#side'), 'open', 'actions').click()
+  await button(page.locator('#actionBar'), 'open', 'actions').click()
 }
 
 async function allocateIfOpen(page) {

@@ -1,3 +1,4 @@
+import {press} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -191,7 +192,7 @@ test('1. bound_to_serve · A Casa da Bruxa (modo escolha) abre newsPick e resolv
 
 test('2. silence_of_tsathoggua · Anomalia Yuggoth Emergente exibe faixa impressa e fluxo guiado', async ({ page }) => {
   const errors = await openSeededRoom(page, 'AABB000002')
-  await expect(page.locator('#side [data-cmd="encounter"]')).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('#turnBox [data-cmd="encounter"]')).toBeVisible({ timeout: 15000 })
   await page.locator('[data-cmd="encounter"]').click()
   const band = page.locator('#modal .anomalyBand')
   await expect(band).toBeVisible()
@@ -243,7 +244,7 @@ test("4. dreams_of_rlyeh · alerta proativo >= 8 perdições e rlyehFinalStand a
   await expect(page.locator('#modal .cautionText')).toContainText('Perigo iminente')
   await page.locator('[data-cmd="close"]').click()
 
-  await page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]').click()
+  await press(page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]'))
   await expect(page.locator('#modal')).toContainText('Carta 113 · 10 perdições!', { timeout: 10000 })
   await page.waitForTimeout(350)
   await page.screenshot({ path: resolve(SHOT_DIR, '04-rlyeh-final-stand.png') })

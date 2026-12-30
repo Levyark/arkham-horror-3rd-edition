@@ -378,3 +378,168 @@ node experimental/visual-lab/validacao_web_smd.mjs --mode static
 - Testes de estresse GPU (`Intel Arc B580`) e Software (`SwiftShader`) aprovados com `geo_drift = 0`, `tex_drift = 0` após `12` trocas sucessivas e composições 6P (`_composition_6p_gpu.png` e `_composition_6p_software.png`) inspecionadas via `read_file`.
 - Manifesto privado consolidado em `private/visual-lab/revisao-2/manifest.json` e relatório público sanitizado em `artifacts/visual-lab/revisao-2/consolidated-report-r2.json` via `consolidate_r2.py`.
 - **Nenhuma integração ao Arkham Web foi realizada** e nenhum recurso foi publicado.
+
+## Auditoria Visual Web · Playwright (`2026-12-28-2205` — CONCLUÍDA)
+
+- **Coordenação e swarm**: **Gemini Neon (XHigh)** como coordenador + 4 agentes **Gemini Helium (High)** executados em **3 ondas isoladas** + 1 agente **Verificador de Bloqueios** (`verificador-bloqueios`, Gemini Helium High) + `monitor` (Gemini Neon XHigh):
+  - **Onda 1 (paralela)**: `celular` (`agente-a-celular`, portas `4411`/`4412`/`4415`) e `notebook` (`agente-b-notebook`, porta `4412`).
+  - **Onda 2 (isolada, sem outra carga gráfica)**: `mesa-ampla` (`agente-c-mesa-ampla`, porta `4413`, **6 clientes independentes** em `6 BrowserContexts`).
+  - **Onda 3 (isolada, sem outra carga gráfica)**: `movimento` (`agente-d-movimento`, porta `4414`, animações, ociosidade e comparativo controlado).
+  - **Verificação independente de bloqueios**: `verificador-bloqueios` (porta `4419`, 1 script consolidado com instrumentação WebSocket nos 6 clientes).
+- **Janela temporal e Git**:
+  - Início: `2026-12-28 22:04:42 -03:00` · Término: `2026-12-28 23:14:11 -03:00` · `HEAD`: `bce19220620698669a4fda0b20d707cb79a0afda`.
+  - Estado inicial preservado integralmente (`24` arquivos modificados + `9` itens não rastreados pré-existentes intactos; **nenhum arquivo em `client/` ou `server/` foi alterado durante a auditoria**, portanto nenhum caso precisou ser invalidado por mudança concorrente).
+  - **Únicas gravações próprias**: subpastas em `experimental/visual-lab/auditoria-web/2026-12-28-2205/` (`agente-a-celular` 98 arq., `agente-b-notebook` 86 arq., `agente-c-mesa-ampla` 54 arq., `agente-d-movimento` 87 arq., `verificador-bloqueios` 4 arq.) e o acréscimo desta seção em `experimental/visual-lab/PROGRESS_VISUAL.md`.
+- **Ambiente e mesa de referência**:
+  - SO: Windows (`win32 x64`, PowerShell 5.1) · Node `v26.14.0` · Google Chrome `159.0.8154.113` (headless via Playwright `channel: 'chrome'`, `--enable-unsafe-swiftshader`).
+  - Renderizador WebGL real: `WebGL 2.0` · `Google Inc. (Intel)` · `ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
+  - Cenário: **Azathoth se Aproxima** (`approach_of_azathoth`) com os 6 investigadores válidos: `agnes-baker` (`Clara`), `tommy-muldoon` (`Bruno`), `stella-clark` (`Helena`), `mark-harrigan` (`Lucas`), `diana-stanley` (`Sofia`) e `rex-murphy` (`Mateus`).
+  - **Exclusão auditada em 100% dos bancos SQLite (`9` bancos, `88` salas)**: **`bad: []`** — `nathaniel-cho` e `bob-jenkins` estritamente ausentes.
+  - **Erros globais**: `0` console errors, `0` page errors e `0` respostas HTTP `>= 400` em todas as frentes.
+  - **Diferenciação de sessão**: **6 clientes independentes** (`6 BrowserContexts`) na frente C e em `verificador-bloqueios`; **solo multi-investigador** testado no lobby das frentes A (`2/5`) e B (`5/5 · sala 5/6`); mesas completas de 6 heróis nas frentes A, B e D como **6 assentos semeados vistos de 1 cliente**.
+  - **Métodos documentados (Frente B)**: zoom `125%`/`150%` via viewport CSS dividido pelo fator + `deviceScaleFactor` equivalente (sem injeção de CSS); contraste via luminância relativa WCAG 2.1 sobre `getComputedStyle` efetivo verificado analiticamente.
+  - **Nota de medição (Frente D)**: `EXT_disjoint_timer_query_webgl2` estava disponível mas não foi amostrado — tempos `renderCallCpuMs` medem chamada CPU/driver de `renderer.render()`, **não** tempo de GPU.
+
+### Matriz Consolidada por Frente e Resolução
+
+| Frente / Agente | Resolução / Bloco | Total | PASS | FAIL | BLOCKED | NOT_RUN | Relatório principal (relativo) |
+|---|---|---:|---:|---:|---:|---:|---|
+| **A · Celular** (`agente-a-celular`) | `360×800` (`dpr=2`, toque) | 17 | 15 | 2 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/report/matriz.md` |
+| **A · Celular** (`agente-a-celular`) | `390×844` (`dpr=2`, toque) | 17 | 16 | 1 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/report/matriz.md` |
+| **A · Celular** (`agente-a-celular`) | `844×390` paisagem (`dpr=2`, toque) | 17 | 12 | 4 | 1 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/report/matriz.md` |
+| **A · Celular** (`agente-a-celular`) | Fluxos móveis (rotação, pinça, retorno, arrasto) | 7 | 6 | 1 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/report/matriz.md` |
+| **B · Notebook** (`agente-b-notebook`) | `1366×768`, `1280×720`, zoom `125%` (`1093×614`/`1024×576`) e `150%` (`911×512`/`853×480`) | 64 | 44 | 18 | 2 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/report/matriz.md` |
+| **C · Mesa ampla** (`agente-c-mesa-ampla`) | `1920×1080` (`dpr=1`, 6 clientes) | 14 | 10 | 4 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/report/matriz.md` |
+| **C · Mesa ampla** (`agente-c-mesa-ampla`) | `2560×1080` (`dpr=1`, 6 clientes) | 16 | 12 | 4 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/report/matriz.md` |
+| **C · Mesa ampla** (`agente-c-mesa-ampla`) | Sincronização 6 clientes independentes* | 12 | 9 | 3* | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/report/matriz.md` |
+| **D · Movimento** (`agente-d-movimento`) | `1920×1080` percurso de animações/preferências | 9 | 8 | 1 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/report/matriz.md` |
+| **D · Movimento** (`agente-d-movimento`) | `390×844` percurso de animações/preferências | 9 | 8 | 1 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/report/matriz.md` |
+| **D · Movimento** (`agente-d-movimento`) | Ociosidade (`/?e2e` 5/5 PASS; `/` palco `motion='off'` 1 FAIL) | 6 | 5 | 1 | 0 | 0 | `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/report/matriz.md` |
+| **Total consolidado (4 frentes)** | *+ 6 baterias comparativas de fluidez + 6 reproduções independentes do coordenador* | **188** | **145** | **40** | **3** | **0** | `experimental/visual-lab/auditoria-web/2026-12-28-2205/verificador-bloqueios/report/verificacao.md` |
+
+*\*Nota de deduplicação/verificação do coordenador sobre os 3 FAILs de sincronização da Frente C: a instrumentação WebSocket independente (`verificador-bloqueios`) comprovou que (1) `DEF-C01` não é bug de broadcast — todos os 6 assentos permaneceram conectados (`readyState=1`, `online=[0..5]`), mas o 6º contexto (`Mateus`, carregando `rex-murphy-r2-anim.glb` sem variante `-eco`) sofreu pausa transitória de main-thread de `~2,4 s` no cold-start WebGL (ultrapassando `wait(2000)`), caindo para `24–45 ms` logo em seguida; e (2) em `DEF-C02`, o `encounter=false` + botão `Encontro` foi artefato de pré-semeadura (com compra real `{a:'encounter'}`, `encounter` fica `true` e o botão some), restando apenas o texto menor em `client/turn.js:141-142` (`"Conclua o texto e devolva a carta."` mesmo após `skip` devolver a carta).*
+
+### Comparativo Controlado de Movimento e Fluidez (Onda 3 isolada, mesma cena 6p e câmera `inspect`, `/?e2e`)
+
+| Janela | Modo | Agendador | Duração | Navegador `rAF` (FPS / P95) | WebGL Render (FPS / med / P95) | `renderCallCpuMs` med / P95 *(CPU/driver, NÃO GPU)* | `animToFrameMs` P95 | `updates` |
+|---|---|---|---:|---|---|---|---|---:|
+| `1920×1080` | `on` | `timer` | 9,01 s | `19,75` / `57,7 ms` | `18,42` / `56,0 ms` / `57,8 ms` | `4,30` / `5,50 ms` | `37,7 ms` | 211 |
+| `1920×1080` | `on` | `raf30` | 9,00 s | `18,55` / `58,7 ms` | `17,89` / `57,0 ms` / `58,0 ms` | `4,00` / `5,20 ms` | `0,1 ms` | 161 |
+| `1920×1080` | `eco` | `timer` | 9,00 s | `21,00` / `57,3 ms` | `18,11` / `56,3 ms` / `57,3 ms` | `4,00` / `5,20 ms` | `37,7 ms` | 209 |
+| `1920×1080` | `eco` | `raf30` | 9,01 s | `18,43` / `57,0 ms` | `18,21` / `55,3 ms` / `56,2 ms` | `3,90` / `5,20 ms` | `0,1 ms` | 164 |
+| `390×844` | `eco` | `timer` | 8,00 s | `44,73` / `55,2 ms` | `21,12` / `50,4 ms` / `55,4 ms` | `4,60` / `7,20 ms` | `36,4 ms` | 191 |
+| `390×844` | `eco` | `raf30` | 8,00 s | `89,61` / `46,4 ms` | **`28,00` / `33,6 ms` / `53,4 ms`** | `5,50` / `8,70 ms` | **`0,1 ms`** | 224 |
+
+*(Em `/?e2e`, a ociosidade zerou para `0` renders em `iso`, `motion='off'` e `4,5–8 s` pós-dados; porém na URL normal `/` com `palco-jogo.js` montado, o loop permaneceu ativo mesmo com `motion='off'` — ver achado `D-01` abaixo.)*
+
+### Os 5 Principais Problemas (Deduplicados, Verificados e Priorizados)
+
+1. **`P0 · Bloqueio de partida / controles essenciais` — Cabeçalho `#top` transborda sem rolagem (`overflow: clip`) e `@media(max-height:520px)` empilha `#dock` abaixo da dobra** *(consolidando `DEF-A02`, `B-01`, `B-02`)*
+   - **Resolução**: `844×390` (celular paisagem), `1366×768 @ 125%` (`1093×614`), `1280×720 @ 125%` (`1024×576`), `1366×768 @ 150%` (`911×512`) e `1280×720 @ 150%` (`853×480`).
+   - **Ação**: Abrir mesa com 6 investigadores e tentar acionar `Buscar`, `Ferramentas` (Dados/Baralhos/Peças/Monstros/Dano e Horror) ou `☰ Sala` (Configurações/Atalhos/Convite/Sair), ou observar `#dock` (`Encerrar turno`, Vida/Sanidade) a `150%`.
+   - **Esperado**: Todos os controles do topo acessíveis (via quebra de linha, colapso ou rolagem horizontal real) e controles principais da partida visíveis sem empilhamento destrutivo.
+   - **Observado**: `#top` mede `1054–1066 px` em janelas de `844–1093 px` com `flex-wrap: nowrap` e `canScrollTop: false` (`.game` usa `overflow: clip`); regras `@media(min-width:801px)` em `client/visual.css:332-334,385-386` sobrepõem o `flex-wrap: wrap` de `client/styles.css:366`. Em `844×390` e `150%`, `Buscar`, `Ferramentas` e `☰` ficam fora da tela (`inViewport: false`, `tappable: false`, bloqueando `SHORTCUTS-844x390` e gavetas em `150%`), e `#dock` cai abaixo da dobra (`top: 572/390 px` e `659/512 px`), cortando também `Minha mão`.
+   - **Frequência**: `2/2` em `844×390` (Agente A) + `4/4` em zooms `125%–150%` (Agente B) + `1/1` reprodução independente (`verificador-bloqueios`).
+   - **Impacto**: Bloqueia acesso a Dados, Baralhos, Peças, Monstros, Dano/Horror, Buscar, Configurações, Atalhos e gerenciamento da sala em celular horizontal e notebooks com zoom/escala de sistema `125%–150%`.
+   - **Recomendação (sem alterar o jogo)**: Respeitar `(max-height:520px)` e larguras `<1160 px` no cabeçalho (quebra de linha real, colapso de ações secundárias no `☰` ou rolagem horizontal dedicada em `#top`) e evitar o empilhamento vertical estilo retrato para `911×512` CSS.
+   - **Evidências**: `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/shots/844x390-03-mesa.png`, `agente-b-notebook/shots/1366x768_150-02-mesa-6p-v2.png`, `agente-b-notebook/shots/1366x768_125-02-mesa-6p.png`, `verificador-bloqueios/report/verificacao.json`.
+
+2. **`P1 · Bloqueio de interação mobile` — Popover `?` da barra `#actionBar` recortado/invisível em celular** *(`DEF-A01`)*
+   - **Resolução**: `360×800`, `390×844` e `844×390`.
+   - **Ação**: Tocar no botão `?` de qualquer chip da barra flutuante `#actionBar` (ex.: `Defender`).
+   - **Esperado**: Popover flutuante exibindo descrição da ação, campo de modificador e botão `Executar ...` totalmente visível acima da barra.
+   - **Observado**: `.actionPopover` permanece dentro da subárvore de `#actionBar` (`overflow-x: auto; overflow-y: hidden` em `client/styles.css:347` / `client/visual.css`), resultando em `clippedByActionBar: true` e `visibleFractionWithinBar: 0`: fica **100% invisível** em `360×800` e `390×844` (`pop y:358..486` fora de `#actionBar y:548..587`) e cortado na 1ª linha em `844×390` (ocultando o botão `Executar Defender`).
+   - **Frequência**: `6/6` (Agente A, `2/2` em cada resolução) + `2/2` reprodução independente (`verificador-bloqueios`).
+   - **Impacto**: Inviabiliza ajuda contextual, ajuste de modificador e execução via popover em celulares.
+   - **Recomendação (sem alterar o jogo)**: Renderizar `.actionPopover` fora do contêiner com `overflow` de `#actionBar` (ex.: portal direto em `#world` ou `document.body` / `<dialog>` leve).
+   - **Evidências**: `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/shots/360x800-06-action-popover.png`, `agente-a-celular/shots/390x844-06-action-popover.png`, `agente-a-celular/shots/844x390-06-action-popover.png`, `verificador-bloqueios/report/verificacao.json`.
+
+3. **`P1 · Bloqueio de interação direta no mapa mobile` — Cartão `#unstable` (`ESPAÇO INSTÁVEL`) cobre a miniatura inicial `p0` na vista `Superior`** *(`DEF-A06`)*
+   - **Resolução**: `390×844` (retrato mobile).
+   - **Ação**: Selecionar `Vista → Superior` e tentar toque longo (`≥380 ms`) na miniatura `p0` no espaço inicial (`Gazeta de Arkham` / `Estação Ferroviária`) para arrastar o investigador.
+   - **Esperado**: A miniatura `p0` fica desobstruída para toque longo e arrasto direto.
+   - **Observado**: `#unstable` (`x=6..162, y=238..314/327`) sobrepõe diretamente `p0` (`x=104, y=310`); `document.elementFromPoint(104, 310)` atinge `<BUTTON>`/`<SPAN>` dentro de `#unstable` (`hitInsideUnstable: true`), impedindo o arrasto até que o usuário faça pan manual antes (após pan, o arrasto por toque longo funciona `2/2`).
+   - **Frequência**: `2/2` (Agente A) + `1/1` reprodução independente (`verificador-bloqueios`).
+   - **Impacto**: Impede a principal interação tátil de movimento na câmera `Superior` padrão em celular.
+   - **Recomendação (sem alterar o jogo)**: Tornar `#unstable` recolhível/compacto por padrão em retrato mobile ou ajustar o enquadramento padrão da câmera `Superior` para afastar o quadrante inicial do canto superior esquerdo.
+   - **Evidências**: `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/shots/touch-longpress-1-before.png`, `agente-a-celular/shots/touch-unobstructed-1-after.png`, `verificador-bloqueios/report/verificacao.json`.
+
+4. **`P1 · Perda de informação` — Modo `Ampliar` da carta excede o modal e joga os controles para fora da área visível** *(consolidando `DEF-C06`, `B-09`, `DEF-A05`)*
+   - **Resolução**: `1280×720`, `1366×768`, `1920×1080` e `2560×1080` (e sem lightbox dedicado em `360×800`/`390×844`).
+   - **Ação**: Abrir carta da mão (ex.: `Alice Luxley` ou `Palavras de Cura`) e clicar em `Ampliar`.
+   - **Esperado**: Imagem ampliada cabendo na altura útil do modal, texto integral legível, rótulo alternando para `Reduzir` e ações (`Virar`, `Descartar`, `Reduzir`) acessíveis sem rolagem extensa.
+   - **Observado**: `.reader.zoomed img.read` expande para `916×1431 px` dentro de modal com `clientH=705–992 px` (`scrollH=1834 px`), cortando o texto da carta na dobra e empurrando `8/9` botões (`Virar`, `Ampliar`, `Revelar`, `Descartar`, etc.) para `y=1644..1841 px`, sem alternar o texto do botão para `Reduzir`.
+   - **Frequência**: `2/2` em Notebook (Agente B) + `4/4` em `1920×1080`/`2560×1080` (Agente C) + `1/1` reprodução independente (`verificador-bloqueios`).
+   - **Impacto**: Perda imediata de leitura do texto inferior da carta e dificuldade de operar ações ou sair do modo ampliado.
+   - **Recomendação (sem alterar o jogo)**: Limitar a imagem ampliada por `max-height` relativa à viewport (`object-fit: contain`), manter barra de ações fixa (`position: sticky`) e alternar o rótulo `Ampliar` ↔ `Reduzir`.
+   - **Evidências**: `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/shots/carta-ampliada-1920x1080.png`, `agente-c-mesa-ampla/shots/carta-ampliada-2560x1080.png`, `agente-b-notebook/report/zoom_repeat.json`, `verificador-bloqueios/report/verificacao.json`.
+
+5. **`P1 · Dificuldade de interação crítica` — Lobby comprime o botão `Iniciar partida` (`42–62 px`) e o posiciona abaixo da dobra** *(consolidando `DEF-C05`, `B-03`)*
+   - **Resolução**: `1280×720`, `1366×768`, `1920×1080` e `2560×1080`.
+   - **Ação**: Criar sala no lobby como anfitrião (solo ou 6 clientes) e localizar o botão `Iniciar partida` no painel lateral direito.
+   - **Esperado**: Botão `Iniciar partida` íntegro, legível e acima da dobra, com checkbox `Incluir baralhos das expansões` alinhado ao próprio rótulo.
+   - **Observado**: Como o `<label>` do checkbox ocupa `width: 100%` (`~320 px`) na `.row` flex ao lado do botão, `Iniciar partida` é espremido para **`59–62 px`** em `1366×768`/`1280×720` (truncando `"Iniciar partid"`) e **`42×62 px`** em `1920×1080`, ficando ainda abaixo da dobra (`y=1033–1109 px`, com `794–1485 px` de margem vazia nas laterais em telas largas). O mesmo desalinhamento de checkbox ocorre em `Magia de Sangue` no modal `Recursos`.
+   - **Frequência**: `2/2` (Agente B) + `4/4` (Agente C) + `2/2` reprodução independente (`verificador-bloqueios`).
+   - **Impacto**: Degrada fortemente o início de toda partida em desktop e notebook.
+   - **Recomendação (sem alterar o jogo)**: Remover `width: 100%` de `label:has(>input[type=checkbox])` em `.row`, aplicar `flex-wrap: wrap` com `min-width` em `Iniciar partida` e manter o bloco de início visível acima da dobra em telas desktop.
+   - **Evidências**: `experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/shots/lobby-1920x1080-host.png`, `agente-c-mesa-ampla/shots/lobby-2560x1080-host.png`, `agente-b-notebook/shots/1366x768_100-01-lobby.png`, `verificador-bloqueios/report/verificacao.json`.
+
+### Outros Achados Deduplicados Relevantes (P1–P3, sem correção aplicada)
+
+- **Desempenho/Ociosidade e Movimento (`D-01` Alta `3/3`, `D-02` Média `3/3`, `D-03` Média `3/3`)**: na URL normal `/` com `palco-jogo.js` montado, `settings.motion='off'` **não para o loop WebGL ocioso** (`1105`/`1037` clears em `3,5 s` no Agente D; `66` clears / `7` frames em `3 s` no `verificador-bloqueios`) nem desativa animações/transições CSS (`unfold`, `dim`, `button 0.16s`, `palco.css`), ao passo que `prefers-reduced-motion: reduce` do SO zera as animações CSS; `.cenaCheia`/`.cenaMapa` oculta temporariamente o modal `Peças e marcadores` durante colocação manual sequencial de fichas.
+- **Layout e Perda de Informação (`B-04` Alta `6/6`, `B-05`/`DEF-C07` Média `6/6`, `DEF-A03` Média `4/4`, `DEF-C04` Média `2/2`)**: 6º avatar (`Mateus`) cortado em `#top .players` em todas as 6 configurações de notebook (`8–42 px` overflow); gaveta `Vista` cobre `20.400–21.063 px²` (~78%) de `#unstable`; `#tray .tabs` corta `Usar agora · 2` em `360×800` e `Habilidades e bens` em `390×844`; botão `Encerrar turno` aparece `primary wide` e habilitado em clientes fora da vez; números de proficiência cortam na dobra em `1280×720 @ 125%`.
+- **Acessibilidade e Teclado (`B-08` Média `2/2`, `B-07` Média `2/2`, `B-06`/`DEF-C08` Média/Baixa `5/5`, `B-10` Baixa `3/3`)**: `.skillCtrl button` ativos ficam com contraste **`1.89:1`** fora de hover/foco (`opacity: 0.28`, subindo para `10.38:1` no hover/foco); 3 controles sem `aria-label` (`button[data-cmd='sheet']`, `.removeSeatBtn`, botão `×` do `.actionPopover`); `Esc` não fecha `.actionPopover`; `Tab` em `Ferramentas` pula para `☰` antes dos itens da gaveta. *(Aprovados: foco visível `2px` dourado em todos os focáveis, restauração de foco e `WASD`/atalhos isolados em todos os 5 campos de texto.)*
+- **Acabamento e Transitórios (`DEF-A04`/`D-04` Baixa `4/4`, `D-05` Baixa `2/2`, `B-11` Baixa `2/2`)**: toast transitório `#notice` sobrepõe título/`Fechar ×` de modais (`Mito`/`Baralhos`) em `390×844`; `inspect` mobile corta cabeça de Agnes Baker e clipe `Respiracao_local` exibe A-pose; input `Modificador` desalinhado em `Dados`; ajuda de `Atalhos` omite `?`; `trayEmptyRatio` de `55,4%` (`1920×1080`) e `68,2%` (`2560×1080`).
+- **Limitações de regra / texto separadas de layout**: limite intencional de 5 investigadores por aba no solo multi-investigador; texto menor em `client/turn.js:141-142` pós-`skip`; título duplicado em `distrito_comercial-7-17602e` (`LIM-R01`); ausência de variantes `-eco` para `agnes-baker` e `rex-murphy` (fallback esperado).
+
+### Comandos de Reprodução (Windows PowerShell 5.1, a partir da raiz)
+
+```powershell
+Set-Location 'C:\Users\levya\Documents\Arkham Experimental'
+# Agente A · Celular (portas 4411/4412/4415)
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/audit-mobile.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/reverify-mobile.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/test-touch-drag-after-pan.mjs'
+# Agente B · Notebook (porta 4412)
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/scripts/run_audit.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/scripts/verify_and_repeat.mjs'
+# Agente C · Mesa ampla · 6 clientes independentes (porta 4413 — rodar sem outra carga gráfica)
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/scripts/audit-wide.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/scripts/audit-wide-part2.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-c-mesa-ampla/scripts/reverify-wide.mjs'
+# Agente D · Movimento (porta 4414 — rodar sem outra carga gráfica)
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/scripts/run-bench.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/scripts/run-journey.mjs'
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/scripts/run-verify.mjs'
+# Verificação independente dos bloqueios (porta 4419)
+node 'experimental/visual-lab/auditoria-web/2026-12-28-2205/verificador-bloqueios/scripts/verify-blockers.mjs'
+```
+
+- **Limpeza e encerramento confirmados**: portas `4411`, `4412`, `4413`, `4414`, `4415` e `4419` livres (`0` `LISTENING`), `0` processos `node server/main.js` ou `auditoria-web` remanescentes, nenhum recurso publicado e nenhuma correção aplicada ao jogo.
+
+---
+
+## Auditoria de Usabilidade, Fidelidade Visual e Multiplayer (`2026-12-29-040000`)
+
+- **Modo**: **Somente diagnóstico** (zero alterações no motor, cérebro, banco, regras/traduções, testes existentes, ativos ou código do Web — coexistência isolada com revisão paralela do Codex).
+- **Pasta da execução**: `experimental/visual-lab/auditoria-ux/2026-12-29-040000/`
+- **Relatórios consolidados**:
+  - `AUDITORIA_UX.md` (raiz do repositório)
+  - `experimental/visual-lab/auditoria-ux/2026-12-29-040000/AUDITORIA_UX.md` (pasta canônica)
+- **Ambiente / Composição / Limitações**:
+  - Windows PowerShell `5.1`, Node `v26.14.0`, Google Chrome `159.0.8154.113` via Playwright local `1.66.0` (`channel: 'chrome'`, `dpr=1`, zoom `100%`, URL normal `/` + medição separada `/?e2e&shadows=on` para `renderStats`).
+  - GPU real (sem software rendering): `ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)` (driver `32.0.101.9175`).
+  - Cenário `approach_of_azathoth` (*Azathoth se Aproxima*) com `6` heróis oficiais (`Clara`/`agnes-baker`, `Bruno`/`tommy-muldoon`, `Helena`/`stella-clark`, `Lucas`/`mark-harrigan`, `Sofia`/`diana-stanley`, `Mateus`/`rex-murphy`). **`nathaniel-cho` e `bob-jenkins`: `0` ocorrências nos `13` bancos SQLite (`36` salas)**.
+  - Limitações registradas: Playwright MCP indisponível neste ambiente; VFX de explosão de portais e anomalia ativa marcados como `não verificada` vs mod TTS (sem captura local equivalente); modais raros de custo de horror de feitiço / alocação com aliado não disparados na Frente B; `Content-Length` ausente em `/art/*.glb`.
+- **Resumo por Frente (ondas isoladas · Neon Orchestrator + 3 Helium + verificador em sala limpa)**:
+  - **Frente A (`frente-a-multiplayer`) — Concluída**: partida completa 6p (`6` `BrowserContext`s, zero toque no SQLite) chegou ao desfecho normal **`Derrota · Caos Cego`** (`10m29s`, `rev 0 → 159`, `Perdição 13/13`, `report/server-completa.log` sem `stderr`). `23/23` `syncChecks` OK (`mediana 0 ms`), `0` vazamentos privados (DOM/WS), reconexões decisora/aguardando e `Pedir`/`Passar a vez` OK. `4` salas auxiliares separadas validaram `DEF-C04` (`2/2`), disputa simultânea de `Pedir a vez` (`2/2`), `Acerto de Contas` com 3 Pactos sem vazamento e fila simultânea de `harm` aplicada `1×` após reconexão. **`26` bloqueios `.cenaMapa` = `420,4 s` (~7 min)**.
+  - **Frente B (`frente-b-fidelidade`) — Concluída**: auditados `Release 1.3 Experimental (Versão 5).json/.png`, `ícones corrigidos.json/.png` e `Versão Beta 60 - Versão 1.0.json`; layout dos 5 bairros, Ficha do Cenário, Códice, Vitrine, área do jogador e `#unstable` fiéis/adaptados ao TTS. Vídeo WebM `videos/efeitos-dinamicos-pista-perdicao-anomalia-explosao.webm` (`12,4 MB`) gravado; `Buscar` (cancelar vs prosseguir) validado.
+  - **Frente C (`frente-c-fluidez`) — Concluída**: matriz `7 telas × 3 resoluções` (`1366×768`, `1920×1080`, `2560×1440`), benchmark alternado `on → eco → eco → on` (`"1 página com 6 peças"`, `shadows='on'`, `timer`), `eco` reduz GLBs em **`-64,6%`** (`123,35 → 43,70 MiB`), vídeos WebM `transicoes-e-efeitos-1920x1080.webm` (`23,84 MB`) e `fiel-vs-eco-movimento.webm` (`9,35 MB`).
+  - **Verificação independente em sala limpa (`verificacao-orquestrador`) — Concluída (`7/7`)**: reproduziu `V-01..V-07` em bancos limpos sem `force: true`/CSS injetado; reconciliou `8/9` botões fora da dobra em `V-03`, corrigiu `#peek` por resolução (`0%` sobre `#unstable` em `1080p`, `100%` em `1366×768`) e fechou o fluxo `review` engajado (`Mover` por clique não abre `review`, apenas arraste).
+- **Principais Achados Consolidados (`UX-01` .. `UX-20`, sem correção aplicada)**:
+  - **Suspeita P0**: `UX-01` (`A-02`, desconexão `Reconectando à mesa…` em `1/4` execuções da Frente A; snapshot preservado em `db/snapshot-crash-r1.sqlite`, não reproduzido nas demais).
+  - **Confirmadas P1**: `UX-02` (`.cenaMapa #modal { opacity:0; pointer-events:none }` bloqueando modais por `1,3–7,8 s` em 1p / `6,7–27,1 s` em 6p, cauda `+798–801 ms`), `UX-03` (novo: botão restrito `Executar` em `.actionPopover` com contraste `1.17:1` e `disabled: false`), `UX-04` (`DEF-C06`: `.reader.zoomed` `916×1421 px`, `8/9` botões fora da dobra até em `2560×1440`), `UX-05` (`DEF-C05`: `Iniciar partida` `42–59 px` em `1366`/`1920`), `UX-06` (`B-04`: 6º avatar cortado `7–9 px` em `1366×768`), `UX-07` (`B-05`: `Vista` cobre `78–83,9%` de `#unstable`), `UX-08` (`DEF-C04`: `Encerrar turno` ativo fora da vez).
+  - **Confirmadas P2**: `UX-09` (`D-01`/`D-02`: `motion='off'` ainda roda `66–73 FPS` WebGL ocioso em `palco-jogo.js` `29/12 02:33` + animações CSS `unfold`/`dim`), `UX-10` (novo: `palco-jogo.js` ignora `figures='eco'` carregando `agnes.glb` fiel), `UX-11` (novo: clique no destino após `Mover` engajado não abre `review`), `UX-12` (novo: disputa simultânea de `Pedir a vez` sobrescreve silenciosamente), `UX-13` (sinais conflitantes de turno/ações locais/bloqueio por decisão alheia e `Virar` ficha bloqueado), `UX-14` (`#peek` cobre `Aguardando` em `1080p` e `#unstable`/`Vista` em `1366×768`), `UX-15` (ativos `bem-*.webp` em `484×756`, metade do TTS `964×1491`, sem `Ampliar`), `UX-16` (`Configurações` corta `Velocidade` em `1366×768`, `.skillCtrl` `1.89:1`, `Esc` no popover, `Tab` em `Ferramentas`, `A Trabalho` sem agrupamento, `Atalhos` omite `?`).
+  - **P3 / Notas para o Codex**: `UX-17` (toast `#notice` sobrescrito em `410,5 ms` e sobrepondo topo de modais), `UX-18` (Histórico duplicando autor `"Bruno Bruno..."`, `aria-label` faltantes, sintomas de texto `"1 retiradas neste turno"`, `"0 evento(s) no descarte"` e `client/turn.js:141-142`), `UX-19` (saliência do anel de Espaço Instável e botão `Minha mão` na Vitrine sem aviso de bypass `$1`), `UX-20` (preferências estéticas: bandeja `73–80,7%` vazia, cenas sem legenda e monstros homônimos sem índice).
+- **Ponto de retomada**: Auditoria 100% concluída — pronta para priorização e execução das correções em rodada futura coordenada com o Codex.
+- **Limpeza e integridade**: `13` bancos SQLite auditados (`36` salas, `bad: []`), `0` processos `node server/main.js` remanescentes, portas efêmeras livres e nenhuma alteração aplicada ao jogo.

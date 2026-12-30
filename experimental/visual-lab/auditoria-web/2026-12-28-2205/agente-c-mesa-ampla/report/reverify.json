@@ -1,0 +1,152 @@
+{
+  "enc": {
+    "before": [
+      {
+        "seat": 0,
+        "name": "Clara",
+        "guide": "Encontro de Clara · Ilha Não Visitada",
+        "modalOpen": 1
+      },
+      {
+        "seat": 1,
+        "name": "Bruno",
+        "guide": "Encontro de Clara · Aguardando resolução",
+        "modalOpen": 0
+      },
+      {
+        "seat": 2,
+        "name": "Helena",
+        "guide": "Encontro de Clara · Aguardando resolução",
+        "modalOpen": 0
+      },
+      {
+        "seat": 3,
+        "name": "Lucas",
+        "guide": "Encontro de Clara · Aguardando resolução",
+        "modalOpen": 0
+      },
+      {
+        "seat": 4,
+        "name": "Sofia",
+        "guide": "Encontro de Clara · Aguardando resolução",
+        "modalOpen": 0
+      },
+      {
+        "seat": 5,
+        "name": "Mateus",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      }
+    ],
+    "after": [
+      {
+        "seat": 0,
+        "name": "Clara",
+        "guide": "Encontro · Ilha Não Visitada · Leia o trecho correspondente ao seu local.",
+        "turnBtn": [
+          "Encontro",
+          "Encerrar turno",
+          "Passar a vez"
+        ]
+      },
+      {
+        "seat": 1,
+        "name": "Bruno",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBtn": [
+          "Encerrar turno",
+          "Pedir a vez"
+        ]
+      },
+      {
+        "seat": 2,
+        "name": "Helena",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBtn": [
+          "Encerrar turno",
+          "Pedir a vez"
+        ]
+      },
+      {
+        "seat": 3,
+        "name": "Lucas",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBtn": [
+          "Encerrar turno",
+          "Pedir a vez"
+        ]
+      },
+      {
+        "seat": 4,
+        "name": "Sofia",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBtn": [
+          "Encerrar turno",
+          "Pedir a vez"
+        ]
+      },
+      {
+        "seat": 5,
+        "name": "Mateus",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBtn": [
+          "Encerrar turno",
+          "Pedir a vez"
+        ]
+      }
+    ],
+    "dbEncounterSeat0": false,
+    "dbStory": null
+  },
+  "harm": {
+    "after2s": [
+      {
+        "seat": 0,
+        "name": "Clara",
+        "lastText": "",
+        "guide": "Ações · 0/2 · Analise pistas para avançar · 0/3 no cenário"
+      },
+      {
+        "seat": 1,
+        "name": "Bruno",
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      },
+      {
+        "seat": 2,
+        "name": "Helena",
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      },
+      {
+        "seat": 3,
+        "name": "Lucas",
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      },
+      {
+        "seat": 4,
+        "name": "Sofia",
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      },
+      {
+        "seat": 5,
+        "name": "Mateus",
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      }
+    ],
+    "db": {
+      "vida": 4,
+      "san": 5,
+      "aliceDmg": 1,
+      "q": null
+    }
+  },
+  "peerEndTurnBtn": {
+    "text": "Encerrar turno",
+    "disabled": false,
+    "cls": "primary wide"
+  }
+}

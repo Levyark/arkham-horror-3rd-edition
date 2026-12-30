@@ -1,3 +1,4 @@
+import { press } from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -435,7 +436,7 @@ test("4. Sob Ondas Tenebrosas 6p · Tiranos (#61/#63), Lanterna (#77 Determinaç
   await page.locator('[data-cmd="chapter"][data-v="rlyeh107Flip"]').click()
   await page.locator('[data-cmd="close"]').click()
   await expect(page.locator('#world canvas')).toHaveAttribute('data-tiles', '15', { timeout: 10000 })
-  for (let k = 0; k < 6; k++) await page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]').click()
+  for (let k = 0; k < 6; k++) await press(page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]'))
   await page.locator('[data-cmd="open"][data-v="codex"]').click()
   await page.locator('[data-cmd="chapter"][data-v="rlyehSpawnDoomCard"]').click()
   await expect(page.locator('#modal')).toContainText('10 perdições!', { timeout: 10000 })
@@ -447,7 +448,7 @@ test("4. Sob Ondas Tenebrosas 6p · Tiranos (#61/#63), Lanterna (#77 Determinaç
 test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia hidratada', async ({ page }) => {
   // modo: escolha (A Casa da Bruxa)
   let errors = await openSeededRoom(page, 'EE00000014')
-  await page.locator('[data-cmd="encounter"]').click()
+  await press(page.locator('[data-cmd="encounter"]'))
   await page.locator('#modal [data-cmd="story"]').click()
   await expect(page.locator('#modal .storyReader h3')).toContainText('Escolha uma opção')
   await expect(page.locator('#modal [data-cmd="storyChoice"][data-v="opt3"]')).toBeVisible()
@@ -455,7 +456,7 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
 
   // spellShop + spellTop
   errors = await openSeededRoom(page, 'EE00000015')
-  await page.locator('[data-cmd="encounter"]').click()
+  await press(page.locator('[data-cmd="encounter"]'))
   await page.locator('#modal [data-cmd="story"]').click()
   await expect(page.locator('#modal .spellItem img[data-card][src^="data:"]')).toHaveCount(3, { timeout: 10000 })
   await page.locator('#modal .spellItem input[name="acquireSpell"]').first().check()
@@ -466,7 +467,7 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
 
   // Anomalia Yuggoth Emergente com imagem hidratada ANTES do screenshot
   errors = await openSeededRoom(page, 'EE00000016')
-  await page.locator('[data-cmd="encounter"]').click()
+  await press(page.locator('[data-cmd="encounter"]'))
   await page.locator('#modal [data-cmd="story"]').click()
   await expect(page.locator('#modal .storyReader img[data-card][src^="data:"]')).toHaveCount(1, { timeout: 10000 })
   const imgOk = await page.evaluate(() => {
@@ -479,7 +480,7 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
 
   // Terror 970400
   errors = await openSeededRoom(page, 'EE00000017')
-  await page.locator('[data-cmd="encounter"]').click()
+  await press(page.locator('[data-cmd="encounter"]'))
   await page.locator('#modal [data-cmd="story"]').click()
   await expect(page.locator('#modal .storyReader')).toBeVisible()
   await expect(page.locator('#modal .storyReader')).toContainText('3 danos')

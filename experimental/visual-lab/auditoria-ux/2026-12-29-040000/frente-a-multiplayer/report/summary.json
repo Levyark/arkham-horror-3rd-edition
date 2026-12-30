@@ -1,0 +1,172 @@
+{
+  "front": "Frente A · Partida Completa e Multiplayer (6 jogadores)",
+  "date": "2026-12-29",
+  "mode": "diagnostic-only",
+  "writeScope": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/",
+  "environment": {
+    "os": "win32 x64 (PowerShell 5.1)",
+    "node": "v26.14.0",
+    "browser": "Google Chrome 159.0.8154.113 (Playwright channel: 'chrome')",
+    "playwrightMcpInstalled": false,
+    "urlMode": "/ (no /?e2e; real palco-jogo.js and hand.js)",
+    "viewport": "1920x1080",
+    "devicePixelRatio": 1,
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "scenario": "approach_of_azathoth",
+  "expansionsCheckboxDefault": true,
+  "expansionsUsed": true,
+  "players": [
+    { "seat": 0, "name": "Clara", "hero": "agnes-baker", "role": "host" },
+    { "seat": 1, "name": "Bruno", "hero": "tommy-muldoon", "role": "guest" },
+    { "seat": 2, "name": "Helena", "hero": "stella-clark", "role": "guest" },
+    { "seat": 3, "name": "Lucas", "hero": "mark-harrigan", "role": "guest" },
+    { "seat": 4, "name": "Sofia", "hero": "diana-stanley", "role": "guest" },
+    { "seat": 5, "name": "Mateus", "hero": "rex-murphy", "role": "guest" }
+  ],
+  "forbiddenHeroesAudit": {
+    "excluded": ["nathaniel-cho", "bob-jenkins"],
+    "databasesChecked": 5,
+    "roomsChecked": 8,
+    "occurrences": 0
+  },
+  "databases": [
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/db/partida-6p-completa.sqlite",
+      "kind": "main-6p-match-complete",
+      "rooms": 1,
+      "badHits": 0,
+      "stateReached": "Derrota · Caos Cego (Round 2, rev 159, Doom 13/13)"
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/db/partida-6p-r2-backup.sqlite",
+      "kind": "backup-previous-run-task-196",
+      "rooms": 1,
+      "badHits": 0
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/db/partida-6p.sqlite",
+      "kind": "previous-run-task-196",
+      "rooms": 1,
+      "badHits": 0
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/db/auxiliar-raros.sqlite",
+      "kind": "auxiliary-rare-events-not-full-match",
+      "rooms": 4,
+      "badHits": 0
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/db/snapshot-crash-r1.sqlite",
+      "kind": "preserved-disconnect-snapshot-task-106",
+      "rooms": 1,
+      "badHits": 0
+    }
+  ],
+  "mainMatch": {
+    "run": "task-254 (Opção B — sala limpa, zero toque no SQLite)",
+    "serverLogPath": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-a-multiplayer/report/server-completa.log",
+    "serverStderrLines": 0,
+    "duration": "10m29s",
+    "completedFullMatch": true,
+    "reachedNormalEnding": true,
+    "ending": {
+      "status": "Derrota",
+      "ending": "Caos Cego",
+      "round": 2,
+      "track": { "Perdição": 13, "Pistas": 0, "Terror": 0 },
+      "doomOnMap": 12,
+      "playersAlive": 6,
+      "codex": [{ "name": "2", "side": "front" }, { "name": "8", "side": "back" }, { "name": "9", "side": "back" }]
+    },
+    "codexEvents": [
+      { "round": 1, "event": "Carta #3 (early)", "doom": 3, "rev": 89 },
+      { "round": 2, "event": "Carta #5 (future -> Cartas #8 e #9)", "doom": 9, "rev": 155 }
+    ],
+    "roundsCompleted": 2,
+    "finalRevision": 159,
+    "errorsTask254": { "console": 0, "page": 0, "http4xx5xx": 0, "wsErrors": 0 },
+    "stageLocksTotal": {
+      "count": 26,
+      "minMs": 6710,
+      "maxMs": 27119,
+      "totalMs": 420412
+    },
+    "syncChecks": {
+      "total": 8,
+      "publicMatchPassed": 8,
+      "privacyLeaks": 0,
+      "maxLatencyMs": 0
+    },
+    "turnMechanics": {
+      "requestTurnRefuse": true,
+      "requestTurnAccept": true,
+      "yieldTurnModalAndReturn": true
+    },
+    "modalReopenEncounter": {
+      "success": true,
+      "reopenButton": "Retomar encontro",
+      "privacyLeaks": 0
+    },
+    "reconnectTests": {
+      "activeDecisionOwner": { "seat": 2, "name": "Helena", "autoReopened": true, "sameNonce": true, "statsUnchanged": true },
+      "waitingPlayer": { "seat": 3, "name": "Lucas", "ownerIntact": true }
+    }
+  },
+  "auxiliaryRooms": {
+    "countedAsFullMatch": false,
+    "aux1DefC04AndTurnRequestRace": {
+      "defC04NonTurnEnabled": 5,
+      "defC04WsErrorOnClick": "Aguarde a sua vez",
+      "simultaneousTurnRequestOverwritesSilently": true,
+      "loserNotified": false,
+      "reproduced": "2/2"
+    },
+    "aux2Reckoning3Pacts": {
+      "hostLeakDuringPersonalPact": false,
+      "otherLeakDuringPersonalPact": false,
+      "nextQueuedPlayerReconnectedSafely": true,
+      "returnedToLeaderWithRemainingOptions": 3
+    },
+    "aux3TurnJsCheck": {
+      "guidedStoryTriggered": false,
+      "staleTextObserved": false,
+      "note": "Non-guided encounter drew normally; DEF-C02 residual text on guided skip remains code reference (client/turn.js:141-142)"
+    },
+    "aux4SimultaneousHarmQueue": {
+      "appliedExactlyOnceVerifiedInSqlite": true,
+      "brunoHpTransition": "7 -> 6",
+      "brunoSanityTransition": "5 -> 4",
+      "nonOwnerLeak": false,
+      "interleavedBackToLeader": true,
+      "openModalOnWaitingClientShowsBlocker": false
+    }
+  },
+  "findings": [
+    { "id": "A-01", "severity": "P1", "category": "falha confirmada", "frequency": "26/26 (task-254) + 14/14 (task-196) + timeout >30s (task-128)", "summary": ".cenaMapa #modal { opacity:0; pointer-events:none } esconde e bloqueia cliques em modais por 6.7-27.1s (420.4s acumulados numa partida de 10m29s)" },
+    { "id": "A-02", "severity": "P0", "category": "suspeita", "frequency": "1/4 execuções (task-106; não reproduzido nas 3 runs seguintes)", "summary": "Queda/desconexão inesperada do servidor durante R1 Encontros (Reconectando à mesa, 42x ERR_CONNECTION_REFUSED); sem stderr nessa run, snapshot preservado" },
+    { "id": "A-03", "severity": "P1", "category": "falha confirmada", "frequency": "5/5", "summary": "Regressão DEF-C05: Iniciar partida comprimido (42x62 px) abaixo da dobra (y=1065) no lobby 1920x1080" },
+    { "id": "A-04", "severity": "P2", "category": "falha confirmada", "frequency": "3/3", "summary": "Regressão DEF-C04: Encerrar turno habilitado e primary wide nos 5 clientes fora da vez" },
+    { "id": "A-05", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "summary": "Disputa simultânea de Pedir a vez sobrescreve g.turnRequest silenciosamente sem aviso ao preterido" },
+    { "id": "A-06", "severity": "P2", "category": "falha confirmada", "frequency": "6/6", "summary": "Rótulo 'Vez de Clara · 2 de 2 ações livres' mistura dono da vez com ações locais e barra #actionBar parece ativa fora da vez" },
+    { "id": "A-07", "severity": "P2", "category": "falha confirmada", "frequency": "1/1", "summary": "Modal já aberto em outro cliente (Monstros · 2) não informa internamente que outro jogador trava a mesa com decisão de dano/horror" },
+    { "id": "A-08", "severity": "P2", "category": "falha confirmada", "frequency": "3/3", "summary": "Modal A Trabalho lista 16+ locais sem agrupamento por bairro, dica de rolagem ou contexto da escolha" },
+    { "id": "A-09", "severity": "P3", "category": "falha confirmada", "frequency": ">=3/3", "summary": "Histórico duplica nome do autor ('Bruno Bruno pediu a vez para Clara', 'Helena Helena pediu a vez para Clara')" },
+    { "id": "A-10", "severity": "P3", "category": "falha confirmada", "frequency": ">=2/2", "summary": "Inconsistências menores: rolagem em #last sem autor, '1 retiradas', herói vs jogador em Distribuir perdas, toast sobrepondo modal Mito/Códice e fade-out residual em Códice, atalho duplicado Pedir a vez só com Ceder" },
+    { "id": "A-11", "severity": "P3", "category": "preferência estética", "frequency": "2/2", "summary": "Monstros homônimos sem índice diferenciador no relatório de ativação" }
+  ],
+  "priorDefComparison": {
+    "DEF-C01": "Não é erro de broadcast (23/23 syncChecks ok somando task-254 + task-196; mediana 0ms pós-cold-start)",
+    "DEF-C02": "Não reproduzido por sorteio direto na Aux 3; client/turn.js:141-142 permanece referência de código",
+    "DEF-C04": "Confirmado 3/3 (A-04)",
+    "DEF-C05": "Confirmado 5/5 (A-03)"
+  },
+  "cleanup": {
+    "serverProcessesRemaining": 0,
+    "portsChecked": [4173, 49202, 54519, 56195, 57768, 58527, 59394, 60176, 64485, 64693, 64854],
+    "portsStillListening": [],
+    "gameFilesModified": false
+  }
+}

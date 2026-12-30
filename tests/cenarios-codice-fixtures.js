@@ -42,7 +42,7 @@ function card(game, number, zone = 'Códice') {
 
 async function openCodex(page) {
   if (await modal(page).isVisible()) await button(modal(page), 'close').click()
-  await button(page.locator('#side'), 'open', 'codex').click()
+  await button(page.locator('#top'), 'open', 'codex').click()
   await expect(modal(page).locator('.objective')).toBeVisible()
 }
 

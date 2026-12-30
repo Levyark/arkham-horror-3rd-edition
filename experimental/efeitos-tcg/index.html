@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arkham Horror · Cena de efeitos</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/estilo.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body>
+<main id="palco"><div id="veu"></div></main>
+<nav aria-label="Efeitos">
+ <button data-acao="comprar">Comprar <kbd>1</kbd></button>
+ <button data-acao="jogar">Jogar <kbd>2</kbd></button>
+ <button data-acao="revelar">Revelar <kbd>3</kbd></button>
+ <button data-acao="usar">Usar <kbd>4</kbd></button>
+ <button data-acao="horror">Horror <kbd>5</kbd></button>
+ <button id="tudo" class="principal">Ver tudo</button>
+ <button id="comeca">Recomeçar</button>
+</nav>
+<details id="ajustes"><summary>Ajustes</summary><div>
+ <label>Qualidade<select id="qualidade"><option value="high">Alta</option><option value="low">Econômica</option></select></label>
+ <label>Movimento<select id="movimento"><option value="full">Completo</option><option value="reduced">Reduzido</option></select></label>
+ <label>Velocidade<select id="velocidade"><option value="0.35">Lenta</option><option value="1">Normal</option><option value="1.5">Rápida</option><option value="2">Muito rápida</option></select></label>
+ <label class="linha"><input type="checkbox" id="corpos">Personagens em 3D</label>
+ <label class="linha"><input type="checkbox" id="cenas">Cenas de tela cheia</label>
+ <label class="linha"><input type="checkbox" id="som">Som</label>
+ <output id="fps"></output>
+</div></details>
+<aside id="lote" aria-label="Cartas com efeito próprio"><h2>Efeitos por carta</h2></aside>
+<aside id="pessoa"></aside>
+<p id="dica"></p>
+<div id="legenda" hidden></div>
+<div id="pular" hidden>Clique para pular</div>
+<div id="aviso" role="status" hidden></div>
+<div id="carregando">Preparando a mesa…</div>
+<script type="module" src="/cena.js"></script></body></html>

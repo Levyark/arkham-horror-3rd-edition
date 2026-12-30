@@ -1,0 +1,189 @@
+{
+  "runId": "2026-12-28-2205",
+  "agent": "agente-a-celular",
+  "generatedAt": "2026-12-28T22:21:00-03:00",
+  "environment": {
+    "repoHead": "bce19220620698669a4fda0b20d707cb79a0afda",
+    "os": "win32 x64 (Windows PowerShell 5.1)",
+    "node": "v26.14.0",
+    "playwright": "^1.66.0",
+    "browser": "Google Chrome 159.0.8154.113 (headless, --enable-unsafe-swiftshader)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "deviceScaleFactor": 2,
+    "hasTouch": true,
+    "isMobile": true,
+    "viewportsCss": ["360x800", "390x844", "844x390"],
+    "graphicsMode": {
+      "figures": "eco",
+      "quality": "low",
+      "motion": "on",
+      "animationScheduler": "timer"
+    }
+  },
+  "isolation": {
+    "baseDir": "experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular",
+    "portsUsed": [4411, 4412, 4415],
+    "dbsCreated": ["db/audit.sqlite", "db/reverify.sqlite", "db/touch-drag.sqlite", "db/touch-drag2.sqlite"],
+    "serverCleanup": [
+      { "script": "audit-mobile.mjs", "pid": 31564, "port": 4411, "portFreeAfterExit": true },
+      { "script": "reverify-mobile.mjs", "pid": 33004, "port": 4412, "portFreeAfterExit": true },
+      { "script": "test-touch-drag.mjs", "pid": 29064, "port": 4415, "portFreeAfterExit": true },
+      { "script": "test-touch-drag-after-pan.mjs", "pid": 29176, "port": 4415, "portFreeAfterExit": true }
+    ],
+    "errors": { "console": 0, "page": 0, "networkHttp4xx5xx": 0 }
+  },
+  "scenarioAndCast": {
+    "scenario": "approach_of_azathoth",
+    "heroes6": ["agnes-baker", "tommy-muldoon", "stella-clark", "mark-harrigan", "diana-stanley", "rex-murphy"],
+    "excludedHeroes": ["nathaniel-cho", "bob-jenkins"],
+    "fictitiousNames": ["Clara", "Bruno", "Helena", "Lucas", "Sofia", "Mateus"],
+    "soloVs6SeatsNote": "Lobby testado como solo multi-investigador (1 cliente adicionando assentos: '2/5 · sala 2/6'). Mesa completa de 6 investigadores testada como 6 assentos semeados no SQLite isolado e vistos de 1 cliente (6 clientes simultâneos são escopo do Agente C)."
+  },
+  "seeds": [
+    { "code": "A000000001", "db": "db/audit.sqlite", "purpose": "Mesa 6 assentos semeados (vista de 1 cliente), cartas/aliados na mão, $6, 2 pistas, Vida/Sanidade 4" },
+    { "code": "A000000002", "db": "db/audit.sqlite", "purpose": "Encontro guiado longo (eventos-6-61b1b5 / 39605 em Praça da Independência): Vitrine · Curiosidade" },
+    { "code": "A000000003", "db": "db/audit.sqlite", "purpose": "Encontro guiado escolha (eventos-18-9e0dac / 1710 em Clube do Tique-Taque): pagar $1 / Recusar / Continuar manualmente" },
+    { "code": "A000000004", "db": "db/audit.sqlite", "purpose": "Decisão pendente de dano/horror (2/2) com Amuleto da Mamãe, Patavinas, Zora Larson, Grace Bechman e Arthur Johnson" },
+    { "code": "A000000005", "db": "db/audit.sqlite", "purpose": "Fase do Mito com Explosão de Portais (bag=[4,0,4,0]) para prévia .effectPreview antes/depois de visibilitychange" },
+    { "code": "A000000006", "db": "db/audit.sqlite", "purpose": "Cura com aliado (Zora Larson + Contos de Fadas dos Irmãos Grimm + Grace Bechman ferida + Agnes ferida)" },
+    { "code": "B000000001", "db": "db/reverify.sqlite", "purpose": "Re-verificação em scrollY=0 (Dados, Configurações, Atalhos, Popover, #top, #tray .tabs e ciclo completo Defender)" },
+    { "code": "B000000002", "db": "db/reverify.sqlite", "purpose": "Re-verificação de sobreposição do toast #notice no modal do Mito (bag=[4,0,4,0])" },
+    { "code": "C000000001..03", "db": "db/touch-drag.sqlite", "purpose": "Teste real de arrasto por toque longo em p0 (__arkhamTest) na vista Superior padrão e pan fora da miniatura (390x844, porta 4415)" },
+    { "code": "D000000001..02", "db": "db/touch-drag2.sqlite", "purpose": "Confirmação de obstrução por #unstable (elementFromPoint) e arrasto real desobstruído (2/2) de Gazeta de Arkham para Estação Ferroviária (porta 4415)" }
+  ],
+  "totals": {
+    "total": 58,
+    "PASS": 49,
+    "FAIL": 8,
+    "BLOCKED": 1,
+    "NOT_RUN": 0,
+    "byViewport": {
+      "360x800": { "total": 17, "PASS": 15, "FAIL": 2, "BLOCKED": 0, "NOT_RUN": 0 },
+      "390x844": { "total": 17, "PASS": 16, "FAIL": 1, "BLOCKED": 0, "NOT_RUN": 0 },
+      "844x390": { "total": 17, "PASS": 12, "FAIL": 4, "BLOCKED": 1, "NOT_RUN": 0 },
+      "mobileFlows": { "total": 7, "PASS": 6, "FAIL": 1, "BLOCKED": 0, "NOT_RUN": 0 }
+    }
+  },
+  "defects": [
+    {
+      "id": "DEF-A01",
+      "severity": "ALTA (bloqueio de interação / perda de controle)",
+      "viewports": ["360x800", "390x844", "844x390"],
+      "area": "Barra flutuante de ações (#actionBar / .actionPopover)",
+      "action": "Tocar no botão '?' de qualquer chip da barra #actionBar (ex.: Defender).",
+      "expected": "Popover flutuante com descrição da ação, modificador e botão 'Executar Defender' visível e tocável sobre a mesa.",
+      "observed": "Em 360x800 e 390x844 o popover fica 100% invisível/recortado (execCheck.isHit=false); em 844x390 aparece apenas o título e parte da 1ª linha. Causa raiz CSS observada: #actionBar tem overflow-x:auto + overflow-y:hidden e backdrop-filter (client/styles.css:347 e client/visual.css:142,398), criando containing block que recorta o .actionPopover mesmo com position:fixed.",
+      "frequency": "2/2 por viewport (6/6 reproduções somando as 3 resoluções)",
+      "impact": "Impede ler a explicação contextual, ajustar modificador rápido ou acionar a ação a partir do popover '?' em celular.",
+      "recommendation": "Renderizar o popover fora da subárvore de #actionBar (portal no body/dialog) ou remover backdrop-filter/overflow-y:hidden de #actionBar em mobile (sem alterar o jogo nesta auditoria).",
+      "evidence": [
+        "shots/360x800-06-action-popover.png",
+        "shots/390x844-06-action-popover.png",
+        "shots/844x390-06-action-popover.png",
+        "report/raw-results.json",
+        "report/reverify-results.json"
+      ]
+    },
+    {
+      "id": "DEF-A02",
+      "severity": "ALTA (bloqueio de acesso a controles essenciais)",
+      "viewports": ["844x390"],
+      "area": "Cabeçalho superior (#top) em paisagem com 6 jogadores",
+      "action": "Abrir mesa de 6 assentos em 844x390 e tentar tocar em Ferramentas (Dados/Baralhos/Peças/Monstros) ou ☰ Sala (Configurações/Atalhos).",
+      "expected": "Todos os controles do cabeçalho e os 6 avatares cabem por quebra de linha (flex-wrap:wrap) ou ficam acessíveis por rolagem horizontal.",
+      "observed": "#top tem scrollWidth=1054..1058 px em viewport de 844 px com overflow-x:visible (canScrollTop=false). 6º avatar, 'Desfazer' (x=764..856), 'Buscar' (x=855..929), 'Ferramentas' (x=929..1027) e '☰' (x=1027..1058) ficam fora da tela e intocáveis (toolsTappableNormal=false, adminTappableNormal=false). Causa raiz CSS observada: regras @media(min-width:801px) em client/visual.css:332-334,385-386 sobrepõem o flex-wrap:wrap da media query de paisagem baixa (client/styles.css:366).",
+      "frequency": "2/2 (reproduzido em audit-mobile.mjs e reverify-mobile.mjs)",
+      "impact": "Em celular na horizontal com 6 jogadores, bloqueia totalmente Dados, Baralhos, Peças, Monstros, Dano/Horror manual, Buscar, Configurações, Atalhos e gerenciamento de sala.",
+      "recommendation": "Ajustar as regras de quebra de linha / colapso para considerar também (max-height:520px) and (orientation:landscape), ou habilitar scroll horizontal real em #top e/ou agrupar ações secundárias no menu ☰.",
+      "evidence": [
+        "shots/844x390-03-mesa.png",
+        "report/raw-results.json",
+        "report/reverify-results.json"
+      ]
+    },
+    {
+      "id": "DEF-A03",
+      "severity": "MÉDIA (perda parcial de informação / corte horizontal)",
+      "viewports": ["360x800", "390x844"],
+      "area": "Barra de abas da bandeja (#tray .tabs)",
+      "action": "Abrir mesa em 360x800 com recursos disponíveis ('Usar agora · 2') ou em 390x844 no estado inicial sem recursos ('Habilidades e bens').",
+      "expected": "Botão direito de #tray .tabs completamente visível sem truncamento.",
+      "observed": "Em 360x800, 'Usar agora · 2' termina em x=371 px (> 360 px), cortando '· 2'. Em 390x844 sem recursos disponíveis, 'Habilidades e bens' termina em x=401 px (> 390 px), cortando para 'Habilidades e be'.",
+      "frequency": "2/2 por estado/viewport",
+      "impact": "Oculta contador de recursos ativáveis em 360 px e trunca rótulo padrão em 390 px.",
+      "recommendation": "Compactar padding/gap das abas em <=400 px ou usar rótulo curto ('Bens' / 'Usar · 2').",
+      "evidence": [
+        "shots/360x800-03-mesa.png",
+        "shots/touch-longpress-1-before.png",
+        "report/reverify-results.json",
+        "report/touch-drag2-results.json"
+      ]
+    },
+    {
+      "id": "DEF-A06",
+      "severity": "ALTA (obstrução de interação direta no mapa)",
+      "viewports": ["390x844"],
+      "area": "Cartão #unstable (ESPAÇO INSTÁVEL) sobre peão p0 na vista Superior",
+      "action": "Em 390x844, abrir Vista -> Superior com o investigador inicial em Gazeta de Arkham e tentar tocar/segurar (≥380 ms) na miniatura p0 para arrastar.",
+      "expected": "A miniatura p0 fica livre para toque longo e arrasto até o espaço adjacente sem necessidade de pan prévio.",
+      "observed": "#unstable (x=6..162, y=238..327) fica exatamente sobre p0 (x=104, y=310); document.elementFromPoint(p0.x, p0.y) retorna SPAN dentro de #unstable (hitInsideUnstable=true). Após fazer pan manual deslocando p0 para área livre, o arrasto por toque longo funciona 2/2 (Gazeta de Arkham -> Estação Ferroviária).",
+      "frequency": "2/2 (touch-drag.mjs e touch-drag2.mjs)",
+      "impact": "Impede arrastar o próprio investigador em 390x844 na vista Superior padrão sem deslocar a câmera antes.",
+      "recommendation": "Tornar #unstable recolhível/compacto por padrão em retrato mobile ou ajustar enquadramento inicial da câmera Superior para evitar o quadrante superior esquerdo.",
+      "evidence": [
+        "shots/touch-longpress-1-before.png",
+        "shots/touch-unobstructed-1-during.png",
+        "shots/touch-unobstructed-1-after.png",
+        "report/touch-drag-results.json",
+        "report/touch-drag2-results.json"
+      ]
+    },
+    {
+      "id": "DEF-A04",
+      "severity": "BAIXA (sobreposição transitória de aviso)",
+      "viewports": ["390x844"],
+      "area": "Toast #notice sobre modal #modal (Fase do Mito)",
+      "action": "Abrir Repositório do Mito e tocar em 'Retirar ficha' (Explosão de Portais).",
+      "expected": "Aviso transitório posicionado sem cobrir o título do modal nem o botão 'Fechar ×'.",
+      "observed": "Toast 'Perdição · Botica de Curiosidades' / 'Perdição · Gazeta de Arkham' (y=84..129, x=63..327) sobrepõe o h2 e o botão 'Fechar ×' (y=79..119, x=274..353). Efeito transitório que some automaticamente após o timer do aviso.",
+      "frequency": "2/2 (audit-mobile.mjs e reverify-mobile.mjs)",
+      "impact": "Obscurece brevemente o título e o botão de fechar logo após sortear ficha de Mito.",
+      "recommendation": "Posicionar #notice em área segura (rodapé acima da dobra ou topo abaixo do header do modal) quando dialog[open] estiver ativo.",
+      "evidence": [
+        "shots/flow-myth-preview-pos-visibility.png",
+        "report/reverify-results.json"
+      ]
+    },
+    {
+      "id": "DEF-A05",
+      "severity": "BAIXA (acabamento / dobra inicial e comportamento do botão Ampliar)",
+      "viewports": ["360x800", "390x844"],
+      "area": "Dobra inicial de #turnBox em 360x800 e botão 'Ampliar' no leitor de carta",
+      "action": "Abrir mesa em 360x800 e abrir carta da mão tocando em 'Ampliar'.",
+      "expected": "Rodapé da dobra inicial sem texto partido ao meio; 'Ampliar' abrir visualização em tela cheia destacada se esperado.",
+      "observed": "Em 360x800 o texto 'Vez de Clara · 2 de 2 ações livres' aparece cortado horizontalmente na borda inferior inicial (mas acessível ao rolar). No leitor de carta em 390x844, 'Ampliar' mantém img.read com 316x490 px sem overlay/lightbox adicional (zoomCheck.hasZoomedEl=false).",
+      "frequency": "1/1 observado visualmente e por DOM",
+      "impact": "Acabamento visual menor; não impede jogar.",
+      "recommendation": "Avaliar pequeno ajuste de altura de #world (ex.: svh menor) em 360x800 para não partir o texto de #turnBox; confirmar intenção do botão 'Ampliar' em telas estreitas.",
+      "evidence": [
+        "shots/360x800-03-mesa.png",
+        "shots/360x800-05b-carta-ampliada.png",
+        "report/reverify-results.json"
+      ]
+    }
+  ],
+  "ruleLimitationsSeparateFromLayout": [
+    "No lobby, o modo solo multi-investigador permite até 5 assentos em uma mesma aba ('2/5 · sala 2/6'); a mesa completa de 6 investigadores exige ao menos 2 abas/clientes ou assentos semeados.",
+    "Em eventos de encontro guiado (Vitrine · Curiosidade / Clube do Tique-Taque), a imagem exibida no modal usa o verso genérico da carta de evento (padrão esperado quando a carta não está virada/com imagem frontal individualizada).",
+    "Alguns retratos no fim da grade do lobby em 360x800 aparecem escuros em screenshot fullPage porque não haviam entrado na viewport (lazy loading)."
+  ],
+  "reproductionCommands": [
+    "Set-Location 'C:\\Users\\levya\\Documents\\Arkham Experimental'",
+    "node experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/audit-mobile.mjs",
+    "node experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/reverify-mobile.mjs",
+    "node experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/test-touch-drag.mjs",
+    "node experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-a-celular/scripts/test-touch-drag-after-pan.mjs"
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "front": "frente-c-fluidez",
+  "executionId": "2026-12-29-040000",
+  "generatedAt": "2026-12-29T09:47:00.000Z",
+  "diagnosticOnly": true,
+  "gameFilesModified": false,
+  "isolatedWindow": true,
+  "environment": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "shell": "Windows PowerShell 5.1",
+    "node": "v26.14.0",
+    "browser": "Google Chrome 159.0.8154.113 (headless, Playwright local channel: 'chrome')",
+    "mcpAvailable": false,
+    "gpuAdapter": "Intel(R) Arc(TM) B580 Graphics (driver 32.0.101.9175)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "zoom": "100%",
+    "methodology": "1 página com 6 peças (sem abas concorrentes; cache HTTP desativado via CDP em cada execução)"
+  },
+  "scenario": "approach_of_azathoth",
+  "expandedDefault": true,
+  "party": [
+    { "name": "Clara", "hero": "agnes-baker" },
+    { "name": "Bruno", "hero": "tommy-muldoon" },
+    { "name": "Helena", "hero": "stella-clark" },
+    { "name": "Lucas", "hero": "mark-harrigan" },
+    { "name": "Sofia", "hero": "diana-stanley" },
+    { "name": "Mateus", "hero": "rex-murphy" }
+  ],
+  "excludedHeroes": ["nathaniel-cho", "bob-jenkins"],
+  "databases": [
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-c-fluidez/db/responsividade.sqlite",
+      "bytes": 290816,
+      "forbiddenCounts": { "nathaniel-cho": 0, "bob-jenkins": 0 }
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-c-fluidez/db/fluidez-bench.sqlite",
+      "bytes": 1224704,
+      "forbiddenCounts": { "nathaniel-cho": 0, "bob-jenkins": 0 }
+    },
+    {
+      "path": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-c-fluidez/db/burst-toast.sqlite",
+      "bytes": 73728,
+      "forbiddenCounts": { "nathaniel-cho": 0, "bob-jenkins": 0 }
+    }
+  ],
+  "errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "httpErrors400Plus": 0
+  },
+  "responsivenessMatrix": {
+    "1366x768": {
+      "lobby": { "status": "FAIL", "startBtn": { "w": 59, "h": 62, "y": 1015, "truncated": true, "fullyBelowFold": true }, "rowW": 387, "checkboxW": 320 },
+      "mesa": { "status": "FAIL", "brandTruncated": true, "playersOverflowPx": 9, "sixthAvatarClippedPx": 9, "trayEmptyRatio": 0.746, "vistaOverlapUnstable": 0.78, "missingAriaLabels": 1 },
+      "cartaAmpliada": { "status": "FAIL", "imgNat": "962x1492", "imgZoomed": "916x1421", "modalClientH": 705, "modalScrollH": 1824, "outsideButtons": "8/8", "toggledToReduzir": false },
+      "decisaoLonga": { "status": "PASS_SCROLL", "title": "A Trabalho", "buttons": 23, "outsideFold": 12, "modalClientH": 705, "modalScrollH": 1360, "escClose": true },
+      "combate": { "status": "PASS", "prepare": "Preparar · Atacar", "diceRolled": true, "monstersCount": 4 },
+      "codice": { "status": "PASS", "listCount": 3, "openedCard": "Arquivo #2" },
+      "configAtalhos": { "status": "FAIL_MINOR", "overflowY": true, "modalClientH": 705, "modalScrollH": 763, "shadowToggle": false, "shortcutsMentionsQuestionMark": false }
+    },
+    "1920x1080": {
+      "lobby": { "status": "FAIL", "startBtn": { "w": 42, "h": 62, "y": 1065, "truncated": true, "partiallyBelowFold": true }, "rowW": 370, "checkboxW": 320 },
+      "mesa": { "status": "PASS_WITH_CAVEAT", "brandTruncated": false, "playersOverflowPx": 0, "sixthAvatarClippedPx": 0, "trayEmptyRatio": 0.73, "vistaOverlapUnstable": 0.78, "missingAriaLabels": 1 },
+      "cartaAmpliada": { "status": "FAIL", "imgNat": "962x1492", "imgZoomed": "916x1421", "modalClientH": 992, "modalScrollH": 1824, "outsideButtons": "8/8", "toggledToReduzir": false },
+      "decisaoLonga": { "status": "PASS_SCROLL", "title": "A Trabalho", "buttons": 23, "outsideFold": 7, "modalClientH": 992, "modalScrollH": 1360, "escClose": true },
+      "combate": { "status": "PASS", "prepare": "Preparar · Atacar", "diceRolled": true, "monstersCount": 6 },
+      "codice": { "status": "PASS", "listCount": 3, "openedCard": "Arquivo #2" },
+      "configAtalhos": { "status": "PASS_WITH_CAVEAT", "overflowY": false, "modalClientH": 763, "modalScrollH": 763, "shadowToggle": false, "shortcutsMentionsQuestionMark": false }
+    },
+    "2560x1440": {
+      "lobby": { "status": "PASS_WITH_CAVEAT", "startBtn": { "w": 351, "h": 40, "y": 1120, "truncated": false, "belowFold": false }, "rowW": 351, "checkboxW": 320 },
+      "mesa": { "status": "PASS_WITH_CAVEAT", "brandTruncated": false, "playersOverflowPx": 0, "sixthAvatarClippedPx": 0, "trayEmptyRatio": 0.807, "vistaOverlapUnstable": 0.78, "missingAriaLabels": 1 },
+      "cartaAmpliada": { "status": "FAIL", "imgNat": "962x1492", "imgZoomed": "916x1421", "modalClientH": 1323, "modalScrollH": 1824, "outsideButtons": "8/8", "toggledToReduzir": false },
+      "decisaoLonga": { "status": "PASS", "title": "A Trabalho", "buttons": 23, "outsideFold": 1, "modalClientH": 1323, "modalScrollH": 1360, "escClose": true },
+      "combate": { "status": "PASS", "prepare": "Preparar · Atacar", "diceRolled": true, "monstersCount": 4 },
+      "codice": { "status": "PASS", "listCount": 3, "openedCard": "Arquivo #2" },
+      "configAtalhos": { "status": "PASS_WITH_CAVEAT", "overflowY": false, "modalClientH": 763, "modalScrollH": 763, "shadowToggle": false, "shortcutsMentionsQuestionMark": false }
+    }
+  },
+  "benchmark": {
+    "surface": "/",
+    "resolution": "1920x1080",
+    "shadows": "on (quality=high)",
+    "scheduler": "timer",
+    "order": ["on", "eco", "eco", "on"],
+    "glbDiskBytes": {
+      "on_total": 129337184,
+      "eco_total": 45820528,
+      "reductionPercent": -64.6,
+      "ecoVariants": ["tommy-muldoon-r2-eco-anim.glb", "stella-clark-r2-eco-anim.glb", "diana-stanley-r2-eco-anim.glb", "mark-harrigan-r2-eco-anim.glb"],
+      "expectedFallbacks": ["agnes-baker-anim.glb", "rex-murphy-r2-anim.glb"],
+      "palcoAlwaysLoadsFaithfulAgnes": true
+    },
+    "runs": [
+      { "label": "run1_on", "mode": "on", "loadWallMs": 2542, "idle_motion_on": { "rafFps": 96.92, "rafMedMs": 6.9, "rafP95Ms": 20.8, "pauses50": 6, "pauses100": 3, "glClears": 90, "glFramesEst": 27, "note": "still compiling shaders" }, "move": { "rafFps": 83.7, "rafP95Ms": 7.1, "pauses50": 6, "pauses100": 4, "glClears": 6717, "glFramesEst": 311 }, "fx": { "rafFps": 140.32, "rafP95Ms": 7.0, "pauses50": 2, "pauses100": 0, "glClears": 46549, "glFramesEst": 410 } },
+      { "label": "run2_eco", "mode": "eco", "loadWallMs": 1833, "idle_motion_on": { "rafFps": 100.86, "rafMedMs": 6.9, "rafP95Ms": 7.1, "pauses50": 3, "pauses100": 3, "glClears": 4862, "glFramesEst": 236 }, "move": { "rafFps": 132.24, "rafP95Ms": 7.1, "pauses50": 3, "pauses100": 0, "glClears": 9554, "glFramesEst": 421 }, "fx": { "rafFps": 141.32, "rafP95Ms": 7.0, "pauses50": 0, "pauses100": 0, "glClears": 46923, "glFramesEst": 414 } },
+      { "label": "run3_eco", "mode": "eco", "loadWallMs": 1895, "idle_motion_on": { "rafFps": 115.67, "rafMedMs": 6.9, "rafP95Ms": 7.1, "pauses50": 3, "pauses100": 2, "glClears": 5525, "glFramesEst": 273 }, "move": { "rafFps": 132.42, "rafP95Ms": 7.1, "pauses50": 2, "pauses100": 0, "glClears": 9435, "glFramesEst": 415 }, "fx": { "rafFps": 141.74, "rafP95Ms": 7.0, "pauses50": 0, "pauses100": 0, "glClears": 46736, "glFramesEst": 427 } },
+      { "label": "run4_on", "mode": "on", "loadWallMs": 1846, "idle_motion_on": { "rafFps": 114.55, "rafMedMs": 6.9, "rafP95Ms": 7.1, "pauses50": 4, "pauses100": 3, "glClears": 4607, "glFramesEst": 227 }, "move": { "rafFps": 132.09, "rafP95Ms": 7.1, "pauses50": 3, "pauses100": 0, "glClears": 9503, "glFramesEst": 412 }, "fx": { "rafFps": 140.71, "rafP95Ms": 7.0, "pauses50": 0, "pauses100": 0, "glClears": 46192, "glFramesEst": 431 } }
+    ],
+    "compare2560x1440": {
+      "on_idle_rafFps": 108.63, "on_idle_glFramesEst": 216,
+      "eco_idle_rafFps": 117.18, "eco_idle_glFramesEst": 243
+    },
+    "e2eRenderStatsSeparate": {
+      "surface": "/?e2e&shadows=on",
+      "on": { "shadows": true, "pixelRatio": 1, "width": 1610, "height": 751, "calls": 323, "scheduler": "timer", "idleMotionOffClears": 0 },
+      "eco": { "shadows": true, "pixelRatio": 1, "width": 1610, "height": 751, "calls": 323, "scheduler": "timer", "idleMotionOffClears": 0 }
+    }
+  },
+  "motionOffRegression": {
+    "surface": "/",
+    "repetitions": [
+      { "rep": 1, "glClears4s": 5338, "glFramesEst4s": 266, "rafFps": 118.49, "modalAnim": "unfold" },
+      { "rep": 2, "glClears4s": 5049, "glFramesEst4s": 292, "glFramesPerSec": 72.76, "rafFps": 144.03, "modalAnim": "unfold", "modalTransition": "0.35s", "topTransition": "0.7s", "btnTransition": "0.16s", "runningAnims": ["unfold", "dim"] }
+    ],
+    "verdict": "FAIL (2/2)"
+  },
+  "animationsAndToasts": {
+    "cardDrawFlyingMs": 1362,
+    "cardDrawWallMs": 2069,
+    "cardDiscardBurnMs": 1059,
+    "drawerVistaTransition": "0s (anim: lower)",
+    "modalCodexAnim": "unfold (0.26s, transition: 0.35s)",
+    "sceneClue": { "cenaMapaMs": 4313.2, "cenaCheiaMs": 3514.8, "tailMs": 798.4 },
+    "sceneDoomAnomaly": { "cenaMapaMs": 7801.9, "cenaCheiaMs": 7007.0, "tailMs": 794.9 },
+    "sceneBurstMyth4": { "cenaMapaMs": 7050.3, "cenaCheiaMs": 6251.8, "tailMs": 798.5 },
+    "toastSingleVisibleMs": 4608.5,
+    "toastOverwriteFirstVisibleMs": 410.5,
+    "turnChangeWallMs": 699
+  },
+  "videos": [
+    "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-c-fluidez/videos/transicoes-e-efeitos-1920x1080.webm",
+    "experimental/visual-lab/auditoria-ux/2026-12-29-040000/frente-c-fluidez/videos/fiel-vs-eco-movimento.webm"
+  ],
+  "findings": [
+    { "id": "C-01", "severity": "P1", "category": "falha confirmada", "frequency": "3/3", "resolutions": ["1366x768", "1920x1080", "2560x1440"], "priorRef": "DEF-C06 / B-01", "summary": ".reader.zoomed img.read 916x1421 px empurra 8/8 botões para fora e não alterna Ampliar/Reduzir, inclusive em 2560x1440" },
+    { "id": "C-02", "severity": "P1", "category": "falha confirmada", "frequency": "2/3", "resolutions": ["1366x768", "1920x1080"], "priorRef": "DEF-C05 / B-05", "summary": "Lobby espreme Iniciar partida em 59x62 px (1366) e 42x62 px (1920); quebra em 2560x1440 (351x40 px)" },
+    { "id": "C-03", "severity": "P1", "category": "falha confirmada", "frequency": "2/2", "resolutions": ["1366x768"], "priorRef": "B-04 / B-12", "summary": "#top .players corta o 6º avatar (Mateus) em 9 px e trunca título/oculta rótulos de contadores" },
+    { "id": "C-04", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolutions": ["1366x768", "1920x1080", "2560x1440"], "priorRef": "D-01", "summary": "settings.motion='off' não para loop WebGL ocioso de palco-jogo.js (5049-5338 clears / 66-73 fps em 4 s)" },
+    { "id": "C-05", "severity": "P2", "category": "falha confirmada", "frequency": "3/3", "resolutions": ["1366x768", "1920x1080", "2560x1440"], "priorRef": "B-05 / B-03", "summary": "Gaveta Vista cobre 78.0% de #unstable e abre com transition: 0s" },
+    { "id": "C-06", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolutions": ["1920x1080"], "priorRef": "D-02", "summary": "settings.motion='off' mantém animações/transições CSS (unfold, dim, 0.7s, 0.16s)" },
+    { "id": "C-07", "severity": "P2", "category": "falha confirmada", "frequency": "1/1", "resolutions": ["1366x768"], "priorRef": null, "summary": "Modal Configurações transborda verticalmente em 1366x768 (scrollH=763 > clientH=705) cortando Velocidade" },
+    { "id": "C-08", "severity": "P2", "category": "falha confirmada", "frequency": "3/3", "resolutions": ["1366x768", "1920x1080", "2560x1440"], "priorRef": "B-10", "summary": "Sem toggle dedicado de sombras em Configurações; Atalhos omite '?'; 1 botão sem aria-label" },
+    { "id": "C-09", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolutions": ["1920x1080"], "priorRef": null, "summary": "palco-jogo.js checa settings.quality==='low' e ignora settings.figures==='eco', carregando agnes.glb fiel" },
+    { "id": "C-10", "severity": "P2", "category": "falha confirmada", "frequency": "3/3", "resolutions": ["1920x1080"], "priorRef": "D-03 / B-06", "summary": ".cenaMapa/.cenaCheia oculta modal e UI por 4.31 s (Pista), 7.05 s (Explosão) e 7.80 s (Perdição→Anomalia) com cauda de ~798 ms" },
+    { "id": "C-11", "severity": "P3", "category": "falha confirmada", "frequency": "1/1", "resolutions": ["1920x1080"], "priorRef": "D-04", "summary": "Toasts #notice sobrescrevem sem fila; primeiro aviso ficou visível por apenas 410.5 ms" }
+  ],
+  "cleanup": {
+    "portsVerifiedFree": [49560, 49594, 58588, 61141, 61173, 61404, 61464],
+    "strayNodeServerProcesses": 0,
+    "allPortsFree": true
+  }
+}

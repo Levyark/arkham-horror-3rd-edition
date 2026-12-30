@@ -1,0 +1,116 @@
+{
+  "port": 4415,
+  "startSpot": "Gazeta de Arkham",
+  "adj": "Estação Ferroviária",
+  "attempts": [
+    {
+      "attemptLabel": "quick-swipe",
+      "holdMs": 0,
+      "startSpot": "Gazeta de Arkham",
+      "targetSpot": "Estação Ferroviária",
+      "origin": {
+        "x": 104,
+        "y": 310
+      },
+      "finish": {
+        "x": 85,
+        "y": 362
+      },
+      "noticeDuringHold": "",
+      "beforeSpot": "Gazeta de Arkham",
+      "afterSpot": "Gazeta de Arkham",
+      "modalOpen": false,
+      "modalTitle": "",
+      "confirmedMove": false,
+      "movedToTarget": false,
+      "shots": {
+        "beforeShot": "shots/touch-quick-swipe-before.png",
+        "duringShot": "shots/touch-quick-swipe-during.png",
+        "afterShot": "shots/touch-quick-swipe-after.png"
+      }
+    },
+    {
+      "attemptLabel": "longpress-1",
+      "holdMs": 520,
+      "startSpot": "Gazeta de Arkham",
+      "targetSpot": "Estação Ferroviária",
+      "origin": {
+        "x": 104,
+        "y": 310
+      },
+      "finish": {
+        "x": 85,
+        "y": 362
+      },
+      "noticeDuringHold": "",
+      "beforeSpot": "Gazeta de Arkham",
+      "afterSpot": "Gazeta de Arkham",
+      "modalOpen": false,
+      "modalTitle": "",
+      "confirmedMove": false,
+      "movedToTarget": false,
+      "shots": {
+        "beforeShot": "shots/touch-longpress-1-before.png",
+        "duringShot": "shots/touch-longpress-1-during.png",
+        "afterShot": "shots/touch-longpress-1-after.png"
+      }
+    },
+    {
+      "attemptLabel": "longpress-2",
+      "holdMs": 520,
+      "startSpot": "Gazeta de Arkham",
+      "targetSpot": "Estação Ferroviária",
+      "origin": {
+        "x": 104,
+        "y": 310
+      },
+      "finish": {
+        "x": 85,
+        "y": 362
+      },
+      "noticeDuringHold": "",
+      "beforeSpot": "Gazeta de Arkham",
+      "afterSpot": "Gazeta de Arkham",
+      "modalOpen": false,
+      "modalTitle": "",
+      "confirmedMove": false,
+      "movedToTarget": false,
+      "shots": {
+        "beforeShot": "shots/touch-longpress-2-before.png",
+        "duringShot": "shots/touch-longpress-2-during.png",
+        "afterShot": "shots/touch-longpress-2-after.png"
+      }
+    }
+  ],
+  "panOutside": {
+    "p0": {
+      "x": 104,
+      "y": 310
+    },
+    "startX": 332,
+    "startY": 504,
+    "distFromP0": 299,
+    "canvasClip": {
+      "x": 0,
+      "y": 188,
+      "width": 390,
+      "height": 405
+    },
+    "cameraMoved": true,
+    "beforeSpot": "Gazeta de Arkham",
+    "afterSpot": "Gazeta de Arkham",
+    "pawnStayed": true,
+    "modalOpened": false,
+    "shot": "shots/touch-pan-outside-after.png"
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "cleanup": {
+    "pid": 29064,
+    "port": 4415,
+    "portFreeAfterExit": true
+  }
+}

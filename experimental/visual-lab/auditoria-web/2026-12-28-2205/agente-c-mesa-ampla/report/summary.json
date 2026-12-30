@@ -1,0 +1,152 @@
+{
+  "runId": "2026-12-28-2205",
+  "agent": "agente-c-mesa-ampla",
+  "wave": 2,
+  "isolated": true,
+  "gitHead": "bce1922",
+  "sessionType": "6 clientes independentes (6 BrowserContexts separados conectados à mesma sala)",
+  "scenario": "approach_of_azathoth",
+  "heroes": [
+    { "seat": 0, "name": "Clara", "hero": "agnes-baker" },
+    { "seat": 1, "name": "Bruno", "hero": "tommy-muldoon" },
+    { "seat": 2, "name": "Helena", "hero": "stella-clark" },
+    { "seat": 3, "name": "Lucas", "hero": "mark-harrigan" },
+    { "seat": 4, "name": "Sofia", "hero": "diana-stanley" },
+    { "seat": 5, "name": "Mateus", "hero": "rex-murphy" }
+  ],
+  "excludedHeroes": ["nathaniel-cho", "bob-jenkins"],
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell 5.1",
+    "node": "v26.14.0",
+    "browser": "Chrome 159.0.8154.113",
+    "dpr": 1,
+    "viewports": ["1920x1080", "2560x1080"],
+    "graphicsMode": {
+      "figures": "eco",
+      "quality": "high",
+      "motion": "on",
+      "animationScheduler": "raf30",
+      "shadows": true
+    },
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "host": "127.0.0.1",
+    "port": 4413,
+    "portReleased": true,
+    "errors": { "console": 0, "page": 0, "http4xx5xx": 0 }
+  },
+  "totals": {
+    "cases": 42,
+    "pass": 31,
+    "fail": 11,
+    "blocked": 0,
+    "notRun": 0,
+    "byBlock": {
+      "1920x1080": { "cases": 14, "pass": 10, "fail": 4, "blocked": 0, "notRun": 0 },
+      "2560x1080": { "cases": 16, "pass": 12, "fail": 4, "blocked": 0, "notRun": 0 },
+      "sync6Clients": { "cases": 12, "pass": 9, "fail": 3, "blocked": 0, "notRun": 0 }
+    }
+  },
+  "layoutMetrics": {
+    "1920x1080": {
+      "canvasToViewport": 0.583,
+      "trayEmptyRatio": 0.554,
+      "topPlayersOverflow": 0,
+      "avatarsClipped": 0,
+      "lobbySideEmptySpacePx": 794,
+      "lobbyMainScrollH": 2939,
+      "lobbyStartBtnRect": { "x": 1458, "y": 1065, "w": 42, "h": 62, "inVp": false },
+      "drawerViewOverlapUnstablePx2": 21063,
+      "cardZoomImg": { "w": 916, "h": 1431, "modalClientH": 992, "modalScrollH": 1834, "outOfVpBtns": 8 }
+    },
+    "2560x1080": {
+      "canvasToViewport": 0.611,
+      "trayEmptyRatio": 0.682,
+      "topPlayersOverflow": 0,
+      "avatarsClipped": 0,
+      "lobbySideEmptySpacePx": 1485,
+      "lobbyMainScrollH": 3018,
+      "lobbyStartBtnRect": { "x": 1444, "y": 1109, "w": 351, "h": 40, "inVp": false },
+      "drawerViewOverlapUnstablePx2": 21063,
+      "cardZoomImg": { "w": 916, "h": 1431, "modalClientH": 992, "modalScrollH": 1834, "outOfVpBtns": 8 }
+    }
+  },
+  "defects": [
+    {
+      "id": "DEF-C01",
+      "severity": "ALTA",
+      "resolutions": ["1920x1080"],
+      "frequency": "3/3",
+      "title": "6º cliente (Mateus, assento 5) não exibe 'Encontro de Clara · Aguardando resolução'",
+      "evidence": ["report/raw-audit.json", "report/raw-audit-part2.json", "report/reverify.json"]
+    },
+    {
+      "id": "DEF-C05",
+      "severity": "ALTA",
+      "resolutions": ["1920x1080", "2560x1080"],
+      "frequency": "2/2",
+      "title": "Lobby empurra 'Iniciar partida' abaixo da dobra (42×62 px em 1920×1080) e deixa 794–1485 px vazios",
+      "evidence": ["shots/lobby-1920x1080-host.png", "shots/lobby-2560x1080-host.png"]
+    },
+    {
+      "id": "DEF-C06",
+      "severity": "ALTA",
+      "resolutions": ["1920x1080", "2560x1080"],
+      "frequency": "2/2",
+      "title": "Carta ampliada (916×1431) excede modal (clientH=992), corta texto e joga 8 botões para fora da dobra",
+      "evidence": ["shots/carta-ampliada-1920x1080.png", "shots/carta-ampliada-2560x1080.png"]
+    },
+    {
+      "id": "DEF-C02",
+      "severity": "MÉDIA",
+      "resolutions": ["1920x1080"],
+      "frequency": "3/3",
+      "title": "Recusar encontro op:'pay' mantém dbEncounterSeat0=false e UI de Clara divergente dos 5 pares",
+      "evidence": ["shots/encontro-longo-1920x1080-after-decider.png", "shots/encontro-longo-1920x1080-after-peer.png", "report/reverify.json"]
+    },
+    {
+      "id": "DEF-C07",
+      "severity": "MÉDIA",
+      "resolutions": ["1920x1080", "2560x1080"],
+      "frequency": "2/2",
+      "title": "Gaveta Vista cobre 21.063 px² (~78%) do cartão #unstable",
+      "evidence": ["shots/gaveta-vista-1920x1080.png", "shots/gaveta-vista-2560x1080.png"]
+    },
+    {
+      "id": "DEF-C04",
+      "severity": "MÉDIA",
+      "resolutions": ["1920x1080", "2560x1080"],
+      "frequency": "2/2",
+      "title": "Botão 'Encerrar turno' aparece habilitado (primary wide) em clientes sem a vez",
+      "evidence": ["shots/sync-harm-before-peer-1920.png", "shots/sync-shared-before-peer-2560.png", "report/reverify.json"]
+    },
+    {
+      "id": "DEF-C08",
+      "severity": "BAIXA",
+      "resolutions": ["1920x1080", "2560x1080"],
+      "frequency": "2/2",
+      "title": "Tecla Esc não fecha .actionPopover em #actionBar",
+      "evidence": ["report/raw-audit.json"]
+    }
+  ],
+  "ruleLimitationsSeparateFromLayout": [
+    {
+      "id": "LIM-R01",
+      "title": "Texto duplicado no título gerado de distrito_comercial-7-17602e ('Concentração acima do limite' repetido 2×)",
+      "evidence": ["shots/encontro-longo-1920x1080-decider.png"]
+    }
+  ],
+  "transientObservations": [
+    "Animação de descarte (Docas do Rio em brasas) em shots/encontro-longo-1920x1080-after-decider.png",
+    "Bruno (seat 1) exibiu 'Aguardando Clara' por >700 ms após reload no 1º ensaio de harmReconnect, mas normalizou em 2000 ms (1/2) e o efeito ocorreu exatamente uma vez"
+  ],
+  "artifacts": {
+    "matriz": "report/matriz.md",
+    "summary": "report/summary.json",
+    "rawAudit": "report/raw-audit.json",
+    "rawAuditPart2": "report/raw-audit-part2.json",
+    "reverify": "report/reverify.json",
+    "trace": "traces/trace-1920-sync.zip"
+  }
+}

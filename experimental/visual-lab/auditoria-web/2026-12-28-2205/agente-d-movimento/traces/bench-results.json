@@ -1,0 +1,714 @@
+{
+  "generatedAt": "2026-12-29T01:49:14.359Z",
+  "environment": {
+    "node": "v26.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "browserVersion": "159.0.8154.113",
+    "launchArgs": [
+      "--enable-unsafe-swiftshader"
+    ],
+    "serverPort": 4414,
+    "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-web\\2026-12-28-2205\\agente-d-movimento\\db\\audit.sqlite"
+  },
+  "heroAssets": {
+    "agnes-baker-anim.glb": 4592004,
+    "tommy-muldoon-r2-anim.glb": 14890132,
+    "tommy-muldoon-r2-eco-anim.glb": 6455076,
+    "tommy-muldoon-anim.glb": 6455076,
+    "stella-clark-r2-anim.glb": 24716568,
+    "stella-clark-r2-eco-anim.glb": 19656188,
+    "stella-clark-anim.glb": 19656188,
+    "mark-harrigan-r2-anim.glb": 49990184,
+    "mark-harrigan-r2-eco-anim.glb": 5478576,
+    "mark-harrigan-anim.glb": 15738704,
+    "diana-stanley-r2-anim.glb": 29896880,
+    "diana-stanley-r2-eco-anim.glb": 4387268,
+    "diana-stanley-anim.glb": 12133252,
+    "rex-murphy-r2-anim.glb": 5251416,
+    "rex-murphy-anim.glb": 5251416
+  },
+  "e2eComparativeDesktop": [
+    {
+      "label": "1920×1080 · on + timer",
+      "viewport": "1920×1080",
+      "mode": "on",
+      "scheduler": "timer",
+      "durationMs": 9013.5,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "timer"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-anim.glb",
+        "mark-harrigan-r2-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-anim.glb",
+        "tommy-muldoon-r2-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 178,
+        "approxFps": 19.75,
+        "intervals": {
+          "count": 177,
+          "min": 0.9,
+          "median": 55.8,
+          "p95": 57.7,
+          "max": 62.3,
+          "mean": 50.67
+        }
+      },
+      "webglRender": {
+        "samples": 166,
+        "approxFps": 18.42,
+        "intervals": {
+          "count": 165,
+          "min": 5.2,
+          "median": 56,
+          "p95": 57.8,
+          "max": 62.4,
+          "mean": 54.35
+        },
+        "renderCallCpuMs": {
+          "count": 166,
+          "min": 2.2,
+          "median": 4.3,
+          "p95": 5.5,
+          "max": 6,
+          "mean": 4.32
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 166,
+          "min": 0.1,
+          "median": 0.4,
+          "p95": 0.8,
+          "max": 1.3,
+          "mean": 0.41
+        },
+        "timerWaitMs": {
+          "count": 165,
+          "min": 34.1,
+          "median": 45,
+          "p95": 47.2,
+          "max": 48.3,
+          "mean": 42.59
+        },
+        "rafWaitMs": {
+          "count": 166,
+          "min": 0,
+          "median": 25.1,
+          "p95": 51.7,
+          "max": 53.5,
+          "mean": 28.33
+        },
+        "animationToFrameMs": {
+          "count": 166,
+          "min": 0,
+          "median": 15.8,
+          "p95": 37.7,
+          "max": 38.9,
+          "mean": 17.28
+        },
+        "updatesTotal": 211
+      },
+      "memory": {
+        "beforeMB": 48.27,
+        "afterMB": 47.17,
+        "deltaMB": -1.1
+      }
+    },
+    {
+      "label": "1920×1080 · on + raf30",
+      "viewport": "1920×1080",
+      "mode": "on",
+      "scheduler": "raf30",
+      "durationMs": 9001.2,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "raf30"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-anim.glb",
+        "mark-harrigan-r2-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-anim.glb",
+        "tommy-muldoon-r2-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 167,
+        "approxFps": 18.55,
+        "intervals": {
+          "count": 166,
+          "min": 0.3,
+          "median": 56.6,
+          "p95": 58.7,
+          "max": 70.1,
+          "mean": 54.13
+        }
+      },
+      "webglRender": {
+        "samples": 161,
+        "approxFps": 17.89,
+        "intervals": {
+          "count": 160,
+          "min": 44.9,
+          "median": 57,
+          "p95": 58,
+          "max": 69.8,
+          "mean": 56.16
+        },
+        "renderCallCpuMs": {
+          "count": 161,
+          "min": 2.4,
+          "median": 4,
+          "p95": 5.2,
+          "max": 6.1,
+          "mean": 4
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 161,
+          "min": 0.1,
+          "median": 0.3,
+          "p95": 0.5,
+          "max": 0.7,
+          "mean": 0.31
+        },
+        "timerWaitMs": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "mean": null
+        },
+        "rafWaitMs": {
+          "count": 161,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0.1,
+          "mean": 0
+        },
+        "animationToFrameMs": {
+          "count": 161,
+          "min": 0,
+          "median": 0,
+          "p95": 0.1,
+          "max": 0.1,
+          "mean": 0.01
+        },
+        "updatesTotal": 161
+      },
+      "memory": {
+        "beforeMB": 52.34,
+        "afterMB": 46.16,
+        "deltaMB": -6.18
+      }
+    },
+    {
+      "label": "1920×1080 · eco + timer",
+      "viewport": "1920×1080",
+      "mode": "eco",
+      "scheduler": "timer",
+      "durationMs": 9000.8,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "timer"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-eco-anim.glb",
+        "mark-harrigan-r2-eco-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-eco-anim.glb",
+        "tommy-muldoon-r2-eco-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 189,
+        "approxFps": 21,
+        "intervals": {
+          "count": 188,
+          "min": 2.2,
+          "median": 56.1,
+          "p95": 57.3,
+          "max": 62.1,
+          "mean": 47.57
+        }
+      },
+      "webglRender": {
+        "samples": 163,
+        "approxFps": 18.11,
+        "intervals": {
+          "count": 162,
+          "min": 5.2,
+          "median": 56.3,
+          "p95": 57.3,
+          "max": 62.3,
+          "mean": 55.23
+        },
+        "renderCallCpuMs": {
+          "count": 163,
+          "min": 2.4,
+          "median": 4,
+          "p95": 5.2,
+          "max": 6.6,
+          "mean": 4.06
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 162,
+          "min": 0.1,
+          "median": 0.3,
+          "p95": 0.7,
+          "max": 1.5,
+          "mean": 0.36
+        },
+        "timerWaitMs": {
+          "count": 161,
+          "min": 34,
+          "median": 45.5,
+          "p95": 47.6,
+          "max": 48.8,
+          "mean": 42.76
+        },
+        "rafWaitMs": {
+          "count": 162,
+          "min": 0.1,
+          "median": 24,
+          "p95": 51.9,
+          "max": 57.1,
+          "mean": 28.64
+        },
+        "animationToFrameMs": {
+          "count": 162,
+          "min": 0,
+          "median": 14.8,
+          "p95": 37.7,
+          "max": 38.4,
+          "mean": 16.84
+        },
+        "updatesTotal": 209
+      },
+      "memory": {
+        "beforeMB": 45.06,
+        "afterMB": 56.75,
+        "deltaMB": 11.69
+      }
+    },
+    {
+      "label": "1920×1080 · eco + raf30",
+      "viewport": "1920×1080",
+      "mode": "eco",
+      "scheduler": "raf30",
+      "durationMs": 9005.6,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "raf30"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-eco-anim.glb",
+        "mark-harrigan-r2-eco-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-eco-anim.glb",
+        "tommy-muldoon-r2-eco-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 166,
+        "approxFps": 18.43,
+        "intervals": {
+          "count": 165,
+          "min": 0.6,
+          "median": 55.4,
+          "p95": 57,
+          "max": 61.9,
+          "mean": 54.25
+        }
+      },
+      "webglRender": {
+        "samples": 164,
+        "approxFps": 18.21,
+        "intervals": {
+          "count": 163,
+          "min": 5.7,
+          "median": 55.3,
+          "p95": 56.2,
+          "max": 61.4,
+          "mean": 54.92
+        },
+        "renderCallCpuMs": {
+          "count": 164,
+          "min": 2.5,
+          "median": 3.9,
+          "p95": 5.2,
+          "max": 5.6,
+          "mean": 3.96
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 164,
+          "min": 0.1,
+          "median": 0.3,
+          "p95": 0.4,
+          "max": 0.6,
+          "mean": 0.28
+        },
+        "timerWaitMs": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "mean": null
+        },
+        "rafWaitMs": {
+          "count": 164,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0.1,
+          "mean": 0
+        },
+        "animationToFrameMs": {
+          "count": 164,
+          "min": 0,
+          "median": 0,
+          "p95": 0.1,
+          "max": 0.1,
+          "mean": 0.01
+        },
+        "updatesTotal": 164
+      },
+      "memory": {
+        "beforeMB": 48.85,
+        "afterMB": 46.63,
+        "deltaMB": -2.22
+      }
+    }
+  ],
+  "e2eComparativeMobile": [
+    {
+      "label": "390×844 · eco + timer",
+      "viewport": "390×844",
+      "mode": "eco",
+      "scheduler": "timer",
+      "durationMs": 8002.9,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1.25,
+        "width": 487,
+        "height": 506,
+        "calls": 253,
+        "scheduler": "timer"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-eco-anim.glb",
+        "mark-harrigan-r2-eco-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-eco-anim.glb",
+        "tommy-muldoon-r2-eco-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 358,
+        "approxFps": 44.73,
+        "intervals": {
+          "count": 357,
+          "min": 0.6,
+          "median": 8.5,
+          "p95": 55.2,
+          "max": 57.1,
+          "mean": 22.4
+        }
+      },
+      "webglRender": {
+        "samples": 169,
+        "approxFps": 21.12,
+        "intervals": {
+          "count": 168,
+          "min": 6,
+          "median": 50.4,
+          "p95": 55.4,
+          "max": 57.2,
+          "mean": 47.43
+        },
+        "renderCallCpuMs": {
+          "count": 169,
+          "min": 2.4,
+          "median": 4.6,
+          "p95": 7.2,
+          "max": 11.9,
+          "mean": 4.91
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 168,
+          "min": 0.1,
+          "median": 0.4,
+          "p95": 0.7,
+          "max": 1,
+          "mean": 0.41
+        },
+        "timerWaitMs": {
+          "count": 167,
+          "min": 34.2,
+          "median": 42.8,
+          "p95": 47.6,
+          "max": 48.8,
+          "mean": 41.46
+        },
+        "rafWaitMs": {
+          "count": 168,
+          "min": 0.2,
+          "median": 13.5,
+          "p95": 49.9,
+          "max": 51,
+          "mean": 18.98
+        },
+        "animationToFrameMs": {
+          "count": 168,
+          "min": 0,
+          "median": 8.2,
+          "p95": 36.4,
+          "max": 47.4,
+          "mean": 13.07
+        },
+        "updatesTotal": 191
+      },
+      "memory": {
+        "beforeMB": 113.12,
+        "afterMB": 53.17,
+        "deltaMB": -59.95
+      }
+    },
+    {
+      "label": "390×844 · eco + raf30",
+      "viewport": "390×844",
+      "mode": "eco",
+      "scheduler": "raf30",
+      "durationMs": 8001.4,
+      "rendererName": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hasGpuTimerExt": true,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1.25,
+        "width": 487,
+        "height": 506,
+        "calls": 253,
+        "scheduler": "raf30"
+      },
+      "glbLoaded": [
+        "agnes-baker-anim.glb",
+        "diana-stanley-r2-eco-anim.glb",
+        "mark-harrigan-r2-eco-anim.glb",
+        "rex-murphy-r2-anim.glb",
+        "stella-clark-r2-eco-anim.glb",
+        "tommy-muldoon-r2-eco-anim.glb"
+      ],
+      "browserRaf": {
+        "samples": 717,
+        "approxFps": 89.61,
+        "intervals": {
+          "count": 716,
+          "min": 0.2,
+          "median": 8.5,
+          "p95": 46.4,
+          "max": 57.5,
+          "mean": 11.17
+        }
+      },
+      "webglRender": {
+        "samples": 224,
+        "approxFps": 28,
+        "intervals": {
+          "count": 223,
+          "min": 6.5,
+          "median": 33.6,
+          "p95": 53.4,
+          "max": 76,
+          "mean": 35.74
+        },
+        "renderCallCpuMs": {
+          "count": 224,
+          "min": 2.4,
+          "median": 5.5,
+          "p95": 8.7,
+          "max": 10.4,
+          "mean": 5.72
+        },
+        "note": "renderCallCpuMs mede tempo CPU/driver de renderer.render(), NÃO tempo de GPU."
+      },
+      "scheduling": {
+        "animationMs": {
+          "count": 224,
+          "min": 0.2,
+          "median": 0.5,
+          "p95": 0.8,
+          "max": 1.8,
+          "mean": 0.52
+        },
+        "timerWaitMs": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "mean": null
+        },
+        "rafWaitMs": {
+          "count": 224,
+          "min": 0,
+          "median": 0,
+          "p95": 0.1,
+          "max": 0.1,
+          "mean": 0.01
+        },
+        "animationToFrameMs": {
+          "count": 224,
+          "min": 0,
+          "median": 0,
+          "p95": 0.1,
+          "max": 0.1,
+          "mean": 0.01
+        },
+        "updatesTotal": 224
+      },
+      "memory": {
+        "beforeMB": 48.81,
+        "afterMB": 54.57,
+        "deltaMB": 5.76
+      }
+    }
+  ],
+  "idlenessE2E": [
+    {
+      "label": "e2e_1920_iso_idle_3.5s",
+      "durationMs": 3500,
+      "webglRenders": 0,
+      "browserRafTicks": 382,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 323,
+        "scheduler": "raf30"
+      }
+    },
+    {
+      "label": "e2e_1920_iso_post_dice_3.5s",
+      "durationMs": 3501,
+      "webglRenders": 10,
+      "browserRafTicks": 312,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 323,
+        "scheduler": "raf30"
+      }
+    },
+    {
+      "label": "e2e_1920_inspect_motion_on_3.5s",
+      "durationMs": 3503,
+      "webglRenders": 60,
+      "browserRafTicks": 62,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "raf30"
+      }
+    },
+    {
+      "label": "e2e_1920_inspect_motion_off_3.5s",
+      "durationMs": 3501,
+      "webglRenders": 0,
+      "browserRafTicks": 369,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 254,
+        "scheduler": "raf30"
+      }
+    },
+    {
+      "label": "e2e_390_iso_idle_3.5s",
+      "durationMs": 3501,
+      "webglRenders": 0,
+      "browserRafTicks": 400,
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1.25,
+        "width": 487,
+        "height": 506,
+        "calls": 323,
+        "scheduler": "raf30"
+      }
+    }
+  ],
+  "idlenessStageNormal": [
+    {
+      "label": "stage_1920_iso_idle_motion_on_3.5s",
+      "durationMs": 3503,
+      "webglClears": 0,
+      "webglFrameCount": 0,
+      "webglMedianMs": null,
+      "browserRafTicks": 308
+    },
+    {
+      "label": "stage_1920_iso_idle_motion_off_3.5s",
+      "durationMs": 3503,
+      "webglClears": 1105,
+      "webglFrameCount": 65,
+      "webglMedianMs": 52.6,
+      "browserRafTicks": 131
+    }
+  ],
+  "errors": []
+}

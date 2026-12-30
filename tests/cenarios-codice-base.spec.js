@@ -1,3 +1,4 @@
+import {press} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { apply, view } from '../server/engine.js'
 import { button, card, chapter, finale, modal, openCodex, resume, rollChapter, saved, seed, step } from './cenarios-codice-fixtures.js'
@@ -42,7 +43,7 @@ test.describe('Jogo base · Azathoth', () => {
     await resume(page, entry)
     await expect(step(page, 'early')).toHaveCount(0)
     await button(modal(page), 'close').click()
-    await button(page.locator('#side'), 'stat', 'board|Perdição|1').click()
+    await press(button(page.locator('#top'), 'stat', 'board|Perdição|1'))
     await openCodex(page)
     await modal(page).locator('#street').selectOption(streets.at(-1))
     await step(page, 'early').click()
@@ -122,7 +123,7 @@ test('Jogo base · Banquete · banquet11 desperta Umôrdhoth, revela a #18 e lig
   expect(card(game, 11)).toBeUndefined()
   expect(card(game, 12)?.side).toBe('front')
   await button(modal(page), 'close').click()
-  await button(page.locator('#side'), 'stat', 'board|Perdição|1').click()
+  await press(button(page.locator('#top'), 'stat', 'board|Perdição|1'))
   await finale(page, entry, 'Derrota', 18, 'O Banquete dos Ghouls')
   game = saved(entry)
   expect(game.track.Perdição).toBe(15)
@@ -237,7 +238,7 @@ test.describe('Jogo base · Véu', () => {
     })
     await resume(page, entry)
     await button(modal(page), 'close').click()
-    await button(page.locator('#side'), 'open', 'actions').click()
+    await button(page.locator('#actionBar'), 'open', 'actions').click()
     await button(modal(page), 'resolve').click()
     await chooseProbeDestination(page, entry)
     expect(saved(entry).question).toBeNull()
@@ -289,7 +290,7 @@ test.describe('Jogo base · Ecos', () => {
     await expect.poll(() => card(saved(entry), 38)?.side).toBe('front')
     expect(card(saved(entry), 40, 'Mapa')).toMatchObject({ spot: 'Docas do Rio', monster: { hp: 6 } })
     await button(modal(page), 'close').click()
-    await button(page.locator('#side'), 'stat', 'board|Perdição|1').click()
+    await press(button(page.locator('#top'), 'stat', 'board|Perdição|1'))
     await finale(page, entry, 'Derrota', 38, 'Éons Estranhos Chegaram')
   })
 

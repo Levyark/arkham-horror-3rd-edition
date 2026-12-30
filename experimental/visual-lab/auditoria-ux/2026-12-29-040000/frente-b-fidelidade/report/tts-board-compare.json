@@ -1,0 +1,8352 @@
+{
+  "saves": {
+    "release-1.3-v5": {
+      "totalRoot": 716,
+      "nearBoardCount": 383,
+      "leftAreaCount": 235,
+      "leftAreaSample": [
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "x": -43.9,
+          "z": 27.9,
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Diana Stanley",
+          "x": -111.8,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Diana Stanley",
+          "x": -117.8,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Jenny Barnes",
+          "x": -111.8,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Kate Winthrop",
+          "x": -94.5,
+          "z": -7.7,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Kate Winthrop",
+          "x": -100.6,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Jenny Barnes",
+          "x": -117.8,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Daniela Reyes",
+          "x": -77.3,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Daniela Reyes",
+          "x": -83.4,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Dexter Drake",
+          "x": -60.1,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Dexter Drake",
+          "x": -66.2,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Roland Banks",
+          "x": -77.3,
+          "z": -7.7,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Rex Murphy",
+          "x": -94.5,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Norman Withers",
+          "x": -111.8,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Marie Lambeau",
+          "x": -100.6,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Norman Withers",
+          "x": -117.8,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Tommy Muldoon",
+          "x": -83.4,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Wendy Adams",
+          "x": -60.1,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Marie Lambeau",
+          "x": -94.5,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Rex Murphy",
+          "x": -100.6,
+          "z": 6.3,
+          "cnt": 0
+        }
+      ],
+      "namedDecks": [
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário",
+          "cnt": 4,
+          "pos": [
+            -43.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (CdN)",
+          "cnt": 2,
+          "pos": [
+            -40.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SOT)",
+          "cnt": 4,
+          "pos": [
+            -37.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SdO)",
+          "cnt": 3,
+          "pos": [
+            -34.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos",
+          "cnt": 5,
+          "pos": [
+            -23.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (CdN)",
+          "cnt": 2,
+          "pos": [
+            -20.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SOT)",
+          "cnt": 6,
+          "pos": [
+            -17.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SdO)",
+          "cnt": 4,
+          "pos": [
+            -14.8,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros",
+          "cnt": 10,
+          "pos": [
+            -6.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (CdN)",
+          "cnt": 5,
+          "pos": [
+            -3.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SOT)",
+          "cnt": 5,
+          "pos": [
+            -1.1,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SdO)",
+          "cnt": 4,
+          "pos": [
+            1.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças",
+          "cnt": 12,
+          "pos": [
+            13.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (CdN)",
+          "cnt": 10,
+          "pos": [
+            16.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SOT)",
+          "cnt": 18,
+          "pos": [
+            19,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SdO)",
+          "cnt": 14,
+          "pos": [
+            21.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (CdN)",
+          "cnt": 5,
+          "pos": [
+            35.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SOT)",
+          "cnt": 6,
+          "pos": [
+            39,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SdO)",
+          "cnt": 5,
+          "pos": [
+            42.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -1.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "cnt": 1,
+          "pos": [
+            2.2,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "cnt": 1,
+          "pos": [
+            6.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "cnt": 1,
+          "pos": [
+            10.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            19.5,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            23.7,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            27.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "cnt": 0,
+          "pos": [
+            -15.9,
+            28.8
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "cnt": 3,
+          "pos": [
+            -43.9,
+            27.9
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "cnt": 32,
+          "pos": [
+            -38.2,
+            27.9
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            27.8
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "cnt": 1,
+          "pos": [
+            -5.5,
+            27.8
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "cnt": 26,
+          "pos": [
+            30.4,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "cnt": 12,
+          "pos": [
+            32.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "cnt": 10,
+          "pos": [
+            34.9,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "cnt": 28,
+          "pos": [
+            37,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "cnt": 6,
+          "pos": [
+            39.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "cnt": 6,
+          "pos": [
+            42.1,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "cnt": 40,
+          "pos": [
+            -18.6,
+            27.7
+          ],
+          "scale": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "cnt": 0,
+          "pos": [
+            -11.9,
+            27.7
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "cnt": 1,
+          "pos": [
+            4.3,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            8.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "cnt": 1,
+          "pos": [
+            12.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            21.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            25.6,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            26.3
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "cnt": 0,
+          "pos": [
+            15.7,
+            26.3
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa do Jogo Base",
+          "cnt": 17,
+          "pos": [
+            67.3,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Calada da Noite",
+          "cnt": 18,
+          "pos": [
+            76.5,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Sob Ondas Tenebrosas",
+          "cnt": 31,
+          "pos": [
+            67.3,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Segredos da Ordem",
+          "cnt": 24,
+          "pos": [
+            76.5,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Miniaturas 3D dos Investigadores",
+          "cnt": 0,
+          "pos": [
+            -88,
+            0
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -11
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -11.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -11.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -12.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -12.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -13
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -13.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -13.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -0.1,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -28
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -31.5,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            -29.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -1.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -0.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            0.8,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            29.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            31.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -31.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            -30.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -0.6,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            0.3,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            29.8,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            30.7,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -31.3,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            -29.8,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -0.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.6,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            29.5,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            30.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        }
+      ],
+      "azathothHits": [
+        {
+          "parent": "Caixa do Jogo Base",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Baralhos de Eventos",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Monstros",
+          "name": "Deck",
+          "nick": "Monstros Base de Azathoth se Aproxima",
+          "desc": ""
+        }
+      ],
+      "nbTileCount": 81,
+      "nbTileSampleScale": {
+        "sx": 0.95,
+        "sy": 1,
+        "sz": 0.95
+      },
+      "invFigCount": 38,
+      "invFigs": [
+        {
+          "nick": "Descarte de Fichas do Mito",
+          "scale": [
+            0.38,
+            0.38,
+            0.38
+          ],
+          "pos": [
+            -15.9,
+            28.8
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Controlador de Efeitos Sonoros",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -46.5,
+            27.8
+          ]
+        },
+        {
+          "nick": "Jenny Barnes",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            13.1
+          ]
+        },
+        {
+          "nick": "Kate Winthrop",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Roland Banks",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.9,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Norman Withers",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -114.3,
+            7.9
+          ]
+        },
+        {
+          "nick": "Marie Lambeau",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            13.1
+          ]
+        },
+        {
+          "nick": "\"Skids\" O'Toole",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -62.7,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Agnes Baker",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            18.4
+          ]
+        },
+        {
+          "nick": "Preston Fairmont",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.9,
+            -13.1
+          ]
+        },
+        {
+          "nick": "Dexter Drake",
+          "scale": [
+            0.55,
+            0.55,
+            0.55
+          ],
+          "pos": [
+            -62.6,
+            18.4
+          ]
+        },
+        {
+          "nick": "Rex Murphy",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -97,
+            7.9
+          ]
+        },
+        {
+          "nick": "Padre Mateo",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -62.7,
+            2.6
+          ]
+        },
+        {
+          "nick": "Calvin Wright",
+          "scale": [
+            0.43,
+            0.43,
+            0.43
+          ],
+          "pos": [
+            -97,
+            18.4
+          ]
+        }
+      ],
+      "tokenItems": [
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            4.3,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "pos": [
+            -5.5,
+            27.8
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            8.5,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            2.2,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            6.4,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -33.1,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -28,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -30.6,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -0.1,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -2.7,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            2.5,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            30.2,
+            -28
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            27.6,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            32.8,
+            -29.5
+          ]
+        }
+      ],
+      "playerBoardsCount": 3,
+      "playerBoards": [
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -0.16,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -30.57,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            30.2,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "topZoneItems": [
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -35.91,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            7.22,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "pos": [
+            -43.86,
+            27.91
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ],
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "pos": [
+            0.2,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "pos": [
+            4.29,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "pos": [
+            10.35,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "pos": [
+            -5.46,
+            27.84
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "pos": [
+            8.47,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "pos": [
+            2.22,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "pos": [
+            19.54,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "pos": [
+            -1.6,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "pos": [
+            6.37,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "pos": [
+            21.52,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "pos": [
+            23.66,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "pos": [
+            25.62,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "pos": [
+            27.64,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "pos": [
+            -11.87,
+            27.73
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "pos": [
+            12.23,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "pos": [
+            16.68,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "pos": [
+            14.79,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "pos": [
+            16.68,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "pos": [
+            14.79,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "pos": [
+            15.75,
+            26.26
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "pos": [
+            -15.94,
+            28.76
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Dicas de Uso",
+          "pos": [
+            37.06,
+            22.46
+          ],
+          "scale": [
+            0.58,
+            0.58
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            28.41,
+            18.75
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -13.99,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Board",
+          "nick": "(unnamed)",
+          "pos": [
+            -3.75,
+            20.72
+          ],
+          "scale": [
+            0.36,
+            0.36
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            0.15,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            4.01,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            7.76,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            11.46,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            15.03,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            18.66,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            22.29,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            25.91,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            29.48,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            32.98,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "pos": [
+            39.71,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            18.76
+          ],
+          "scale": [
+            1.2,
+            1.2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            22.11
+          ],
+          "scale": [
+            1.6,
+            1.6
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "pos": [
+            34.88,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 10
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "pos": [
+            37.01,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 28
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "pos": [
+            30.45,
+            27.81
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 26
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "pos": [
+            32.69,
+            27.83
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 12
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "pos": [
+            42.05,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "pos": [
+            -8.79,
+            27.84
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "pos": [
+            -8.76,
+            26.29
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -25.38,
+            20.89
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -32.4,
+            18.37
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "pos": [
+            -38.24,
+            27.89
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ],
+          "cnt": 32
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Fase de Ação",
+          "pos": [
+            -9.26,
+            20.69
+          ],
+          "scale": [
+            3,
+            3
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "(unnamed)",
+          "pos": [
+            -31.3,
+            27.84
+          ],
+          "scale": [
+            1.42,
+            1.42
+          ],
+          "cnt": 165
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "pos": [
+            -18.63,
+            27.71
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 40
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            37.2,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            39.47,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            41.71,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            43.94,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            46.19,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            37.4,
+            18.75
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -4.83,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            16.2,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -26.96,
+            18.84
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle",
+          "nick": "Controlador de Efeitos Sonoros",
+          "pos": [
+            -46.5,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        }
+      ]
+    },
+    "icones-corrigidos": {
+      "totalRoot": 698,
+      "nearBoardCount": 377,
+      "leftAreaCount": 225,
+      "leftAreaSample": [
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "x": -43.9,
+          "z": 27.9,
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Diana Stanley",
+          "x": -111.8,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Diana Stanley",
+          "x": -117.8,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Jenny Barnes",
+          "x": -111.8,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Kate Winthrop",
+          "x": -94.5,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Kate Winthrop",
+          "x": -100.6,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Jenny Barnes",
+          "x": -117.8,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Daniela Reyes",
+          "x": -77.3,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Daniela Reyes",
+          "x": -83.4,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Dexter Drake",
+          "x": -60.1,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Dexter Drake",
+          "x": -66.2,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Roland Banks",
+          "x": -77.3,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Rex Murphy",
+          "x": -94.5,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Norman Withers",
+          "x": -111.8,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Marie Lambeau",
+          "x": -100.6,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Norman Withers",
+          "x": -117.8,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Tommy Muldoon",
+          "x": -83.4,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Wendy Adams",
+          "x": -60.1,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Marie Lambeau",
+          "x": -94.5,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Rex Murphy",
+          "x": -100.6,
+          "z": 6.3,
+          "cnt": 0
+        }
+      ],
+      "namedDecks": [
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário",
+          "cnt": 4,
+          "pos": [
+            -43.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (CdN)",
+          "cnt": 2,
+          "pos": [
+            -40.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SOT)",
+          "cnt": 4,
+          "pos": [
+            -37.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SdO)",
+          "cnt": 3,
+          "pos": [
+            -34.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos",
+          "cnt": 5,
+          "pos": [
+            -23.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (CdN)",
+          "cnt": 2,
+          "pos": [
+            -20.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SOT)",
+          "cnt": 6,
+          "pos": [
+            -17.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SdO)",
+          "cnt": 4,
+          "pos": [
+            -14.8,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros",
+          "cnt": 10,
+          "pos": [
+            -6.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (CdN)",
+          "cnt": 5,
+          "pos": [
+            -3.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SOT)",
+          "cnt": 5,
+          "pos": [
+            -1.1,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SdO)",
+          "cnt": 4,
+          "pos": [
+            1.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças",
+          "cnt": 12,
+          "pos": [
+            13.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (CdN)",
+          "cnt": 10,
+          "pos": [
+            16.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SOT)",
+          "cnt": 18,
+          "pos": [
+            19,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SdO)",
+          "cnt": 14,
+          "pos": [
+            21.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (CdN)",
+          "cnt": 5,
+          "pos": [
+            35.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SOT)",
+          "cnt": 6,
+          "pos": [
+            39,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SdO)",
+          "cnt": 5,
+          "pos": [
+            42.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -1.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "cnt": 1,
+          "pos": [
+            2.2,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "cnt": 1,
+          "pos": [
+            6.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "cnt": 1,
+          "pos": [
+            10.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            19.5,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            23.7,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            27.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "cnt": 0,
+          "pos": [
+            -15.9,
+            28.8
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "cnt": 3,
+          "pos": [
+            -43.9,
+            27.9
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "cnt": 32,
+          "pos": [
+            -38.2,
+            27.9
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            27.8
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "cnt": 1,
+          "pos": [
+            -5.5,
+            27.8
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "cnt": 26,
+          "pos": [
+            30.4,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "cnt": 12,
+          "pos": [
+            32.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "cnt": 10,
+          "pos": [
+            34.9,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "cnt": 28,
+          "pos": [
+            37,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "cnt": 6,
+          "pos": [
+            39.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "cnt": 6,
+          "pos": [
+            42.1,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "cnt": 40,
+          "pos": [
+            -18.6,
+            27.7
+          ],
+          "scale": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "cnt": 0,
+          "pos": [
+            -11.9,
+            27.7
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "cnt": 1,
+          "pos": [
+            4.3,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            8.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "cnt": 1,
+          "pos": [
+            12.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            21.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            25.6,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            26.3
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "cnt": 0,
+          "pos": [
+            15.7,
+            26.3
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa do Jogo Base",
+          "cnt": 17,
+          "pos": [
+            67.3,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Calada da Noite",
+          "cnt": 18,
+          "pos": [
+            76.5,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Sob Ondas Tenebrosas",
+          "cnt": 31,
+          "pos": [
+            67.3,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Segredos da Ordem",
+          "cnt": 24,
+          "pos": [
+            76.5,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Miniaturas 3D dos Investigadores",
+          "cnt": 0,
+          "pos": [
+            -88,
+            0
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -11
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -11.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -11.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -12.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -12.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -13
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -13.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -13.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -0.1,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -28
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -31.5,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            -29.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -1.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -0.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            0.8,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            29.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            31.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -31.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            -30.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -0.6,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            0.3,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            29.8,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            30.7,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -31.3,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            -29.8,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -0.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.6,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            29.5,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            30.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        }
+      ],
+      "azathothHits": [
+        {
+          "parent": "Caixa do Jogo Base",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Baralhos de Eventos",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Monstros",
+          "name": "Deck",
+          "nick": "Monstros Base de Azathoth se Aproxima",
+          "desc": ""
+        }
+      ],
+      "nbTileCount": 81,
+      "nbTileSampleScale": {
+        "sx": 0.95,
+        "sy": 1,
+        "sz": 0.95
+      },
+      "invFigCount": 36,
+      "invFigs": [
+        {
+          "nick": "Descarte de Fichas do Mito",
+          "scale": [
+            0.38,
+            0.38,
+            0.38
+          ],
+          "pos": [
+            -15.9,
+            28.8
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Controlador de Efeitos Sonoros",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -46.5,
+            27.8
+          ]
+        },
+        {
+          "nick": "Jenny Barnes",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            13.1
+          ]
+        },
+        {
+          "nick": "Kate Winthrop",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Roland Banks",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.8,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Norman Withers",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -114.3,
+            7.9
+          ]
+        },
+        {
+          "nick": "Marie Lambeau",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            13.1
+          ]
+        },
+        {
+          "nick": "\"Skids\" O'Toole",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -62.6,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Agnes Baker",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            18.4
+          ]
+        },
+        {
+          "nick": "Preston Fairmont",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.8,
+            -13.1
+          ]
+        },
+        {
+          "nick": "Dexter Drake",
+          "scale": [
+            0.55,
+            0.55,
+            0.55
+          ],
+          "pos": [
+            -62.6,
+            18.4
+          ]
+        },
+        {
+          "nick": "Rex Murphy",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -97,
+            7.9
+          ]
+        },
+        {
+          "nick": "Padre Mateo",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -62.6,
+            2.6
+          ]
+        },
+        {
+          "nick": "Calvin Wright",
+          "scale": [
+            0.43,
+            0.43,
+            0.43
+          ],
+          "pos": [
+            -97,
+            18.4
+          ]
+        }
+      ],
+      "tokenItems": [
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            4.3,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "pos": [
+            -5.5,
+            27.8
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            8.5,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            2.2,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            6.4,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -33.1,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -28,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -30.6,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -0.1,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -2.7,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            2.5,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            30.2,
+            -28
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            27.6,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            32.8,
+            -29.5
+          ]
+        }
+      ],
+      "playerBoardsCount": 3,
+      "playerBoards": [
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -0.16,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -30.57,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            30.2,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "topZoneItems": [
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -35.91,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            7.22,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "pos": [
+            -43.86,
+            27.91
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ],
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "pos": [
+            0.2,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "pos": [
+            4.29,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "pos": [
+            10.35,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "pos": [
+            -5.46,
+            27.84
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "pos": [
+            8.47,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "pos": [
+            2.22,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "pos": [
+            19.54,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "pos": [
+            -1.6,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "pos": [
+            6.37,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "pos": [
+            21.52,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "pos": [
+            23.66,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "pos": [
+            25.62,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "pos": [
+            27.64,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "pos": [
+            -11.87,
+            27.73
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "pos": [
+            12.23,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "pos": [
+            16.68,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "pos": [
+            14.79,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "pos": [
+            16.68,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "pos": [
+            14.79,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "pos": [
+            15.75,
+            26.26
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "pos": [
+            -15.94,
+            28.76
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Dicas de Uso",
+          "pos": [
+            37.06,
+            22.46
+          ],
+          "scale": [
+            0.58,
+            0.58
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            28.41,
+            18.75
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -13.99,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Board",
+          "nick": "(unnamed)",
+          "pos": [
+            -3.75,
+            20.72
+          ],
+          "scale": [
+            0.36,
+            0.36
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            0.15,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            4.01,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            7.76,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            11.46,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            15.03,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            18.66,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            22.29,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            25.91,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            29.48,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            32.98,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "pos": [
+            39.71,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            18.76
+          ],
+          "scale": [
+            1.2,
+            1.2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            22.11
+          ],
+          "scale": [
+            1.6,
+            1.6
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "pos": [
+            34.88,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 10
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "pos": [
+            37.01,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 28
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "pos": [
+            30.45,
+            27.81
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 26
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "pos": [
+            32.69,
+            27.83
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 12
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "pos": [
+            42.05,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "pos": [
+            -8.79,
+            27.84
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "pos": [
+            -8.76,
+            26.29
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -25.38,
+            20.89
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -32.4,
+            18.37
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "pos": [
+            -38.24,
+            27.89
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ],
+          "cnt": 32
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Fase de Ação",
+          "pos": [
+            -9.26,
+            20.69
+          ],
+          "scale": [
+            3,
+            3
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "(unnamed)",
+          "pos": [
+            -31.3,
+            27.84
+          ],
+          "scale": [
+            1.42,
+            1.42
+          ],
+          "cnt": 165
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "pos": [
+            -18.63,
+            27.71
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 40
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            37.2,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            39.47,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            41.71,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            43.94,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            46.19,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            37.4,
+            18.75
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -4.83,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            16.2,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -26.96,
+            18.84
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle",
+          "nick": "Controlador de Efeitos Sonoros",
+          "pos": [
+            -46.5,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        }
+      ]
+    },
+    "beta-60-v1": {
+      "totalRoot": 698,
+      "nearBoardCount": 377,
+      "leftAreaCount": 225,
+      "leftAreaSample": [
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "x": -43.9,
+          "z": 27.9,
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Diana Stanley",
+          "x": -111.8,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Diana Stanley",
+          "x": -117.8,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Jenny Barnes",
+          "x": -111.8,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Kate Winthrop",
+          "x": -94.5,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Kate Winthrop",
+          "x": -100.6,
+          "z": -9.4,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Jenny Barnes",
+          "x": -117.8,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Daniela Reyes",
+          "x": -77.3,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Daniela Reyes",
+          "x": -83.4,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Dexter Drake",
+          "x": -60.1,
+          "z": 18.5,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Dexter Drake",
+          "x": -66.2,
+          "z": 16.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Roland Banks",
+          "x": -77.3,
+          "z": -7.8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Rex Murphy",
+          "x": -94.5,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Norman Withers",
+          "x": -111.8,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Marie Lambeau",
+          "x": -100.6,
+          "z": 11.6,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Norman Withers",
+          "x": -117.8,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Tommy Muldoon",
+          "x": -83.4,
+          "z": 6.3,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Wendy Adams",
+          "x": -60.1,
+          "z": 8,
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "Marie Lambeau",
+          "x": -94.5,
+          "z": 13.3,
+          "cnt": 0
+        },
+        {
+          "name": "CardCustom",
+          "nick": "Rex Murphy",
+          "x": -100.6,
+          "z": 6.3,
+          "cnt": 0
+        }
+      ],
+      "namedDecks": [
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário",
+          "cnt": 4,
+          "pos": [
+            -43.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (CdN)",
+          "cnt": 2,
+          "pos": [
+            -40.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SOT)",
+          "cnt": 4,
+          "pos": [
+            -37.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Fichas de Cenário (SdO)",
+          "cnt": 3,
+          "pos": [
+            -34.3,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos",
+          "cnt": 5,
+          "pos": [
+            -23.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (CdN)",
+          "cnt": 2,
+          "pos": [
+            -20.4,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SOT)",
+          "cnt": 6,
+          "pos": [
+            -17.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Baralhos de Eventos (SdO)",
+          "cnt": 4,
+          "pos": [
+            -14.8,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros",
+          "cnt": 10,
+          "pos": [
+            -6.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (CdN)",
+          "cnt": 5,
+          "pos": [
+            -3.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SOT)",
+          "cnt": 5,
+          "pos": [
+            -1.1,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Monstros (SdO)",
+          "cnt": 4,
+          "pos": [
+            1.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças",
+          "cnt": 12,
+          "pos": [
+            13.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (CdN)",
+          "cnt": 10,
+          "pos": [
+            16.2,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SOT)",
+          "cnt": 18,
+          "pos": [
+            19,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Vizinhanças (SdO)",
+          "cnt": 14,
+          "pos": [
+            21.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (CdN)",
+          "cnt": 5,
+          "pos": [
+            35.9,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SOT)",
+          "cnt": 6,
+          "pos": [
+            39,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Itens/Aliados/Feitiços (SdO)",
+          "cnt": 5,
+          "pos": [
+            42.5,
+            38
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            29.9
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -1.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "cnt": 1,
+          "pos": [
+            2.2,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "cnt": 1,
+          "pos": [
+            6.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "cnt": 1,
+          "pos": [
+            10.4,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            19.5,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            23.7,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            27.6,
+            28.9
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "cnt": 0,
+          "pos": [
+            -15.9,
+            28.8
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "cnt": 1,
+          "pos": [
+            14.8,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "cnt": 1,
+          "pos": [
+            16.7,
+            28.3
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "cnt": 3,
+          "pos": [
+            -43.9,
+            27.9
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "cnt": 32,
+          "pos": [
+            -38.2,
+            27.9
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            27.8
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "cnt": 1,
+          "pos": [
+            -5.5,
+            27.8
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "cnt": 26,
+          "pos": [
+            30.4,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "cnt": 12,
+          "pos": [
+            32.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "cnt": 10,
+          "pos": [
+            34.9,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "cnt": 28,
+          "pos": [
+            37,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "cnt": 6,
+          "pos": [
+            39.7,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "cnt": 6,
+          "pos": [
+            42.1,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "cnt": 40,
+          "pos": [
+            -18.6,
+            27.7
+          ],
+          "scale": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "cnt": 0,
+          "pos": [
+            -11.9,
+            27.7
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "cnt": 1,
+          "pos": [
+            4.3,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            8.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "cnt": 1,
+          "pos": [
+            12.2,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            21.5,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            25.6,
+            26.7
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -8.8,
+            26.3
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "cnt": 0,
+          "pos": [
+            15.7,
+            26.3
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa do Jogo Base",
+          "cnt": 17,
+          "pos": [
+            67.3,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Calada da Noite",
+          "cnt": 18,
+          "pos": [
+            76.5,
+            15.8
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Sob Ondas Tenebrosas",
+          "cnt": 31,
+          "pos": [
+            67.3,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Caixa da Expansão Segredos da Ordem",
+          "cnt": 24,
+          "pos": [
+            76.5,
+            6.6
+          ],
+          "scale": [
+            4.25,
+            4.25
+          ]
+        },
+        {
+          "name": "Bag",
+          "nick": "Miniaturas 3D dos Investigadores",
+          "cnt": 0,
+          "pos": [
+            -88,
+            0
+          ],
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -10.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -11
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -11.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -11.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -11.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -12.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -12.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -37.7,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -7.3,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            22.9,
+            -12.9
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            6.2,
+            -13
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            -23.3,
+            -13.1
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "cnt": 1,
+          "pos": [
+            36.4,
+            -13.2
+          ],
+          "scale": [
+            0.43,
+            0.43
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            -0.1,
+            -27.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -28
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -31.5,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -30.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            -29.6,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            -1.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            -0.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            0.8,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "cnt": 1,
+          "pos": [
+            29.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "cnt": 1,
+          "pos": [
+            30.2,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "cnt": 1,
+          "pos": [
+            31.1,
+            -29
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -31.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            -30.1,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            -0.6,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            0.3,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "cnt": 1,
+          "pos": [
+            29.8,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "cnt": 1,
+          "pos": [
+            30.7,
+            -29.7
+          ],
+          "scale": [
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -31.3,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            -29.8,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            -0.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            0.6,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "cnt": 1,
+          "pos": [
+            29.5,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "cnt": 1,
+          "pos": [
+            30.9,
+            -30.9
+          ],
+          "scale": [
+            1.1,
+            1.1
+          ]
+        }
+      ],
+      "azathothHits": [
+        {
+          "parent": "Caixa do Jogo Base",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Baralhos de Eventos",
+          "name": "Deck",
+          "nick": "Baralho de Eventos de Azathoth se Aproxima",
+          "desc": ""
+        },
+        {
+          "parent": "Monstros",
+          "name": "Deck",
+          "nick": "Monstros Base de Azathoth se Aproxima",
+          "desc": ""
+        }
+      ],
+      "nbTileCount": 81,
+      "nbTileSampleScale": {
+        "sx": 0.95,
+        "sy": 1,
+        "sz": 0.95
+      },
+      "invFigCount": 36,
+      "invFigs": [
+        {
+          "nick": "Descarte de Fichas do Mito",
+          "scale": [
+            0.38,
+            0.38,
+            0.38
+          ],
+          "pos": [
+            -15.9,
+            28.8
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -36,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "nick": "Gaveta do Tabuleiro",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            36,
+            0
+          ]
+        },
+        {
+          "nick": "Controlador de Efeitos Sonoros",
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "pos": [
+            -46.5,
+            27.8
+          ]
+        },
+        {
+          "nick": "Jenny Barnes",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            13.1
+          ]
+        },
+        {
+          "nick": "Kate Winthrop",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Roland Banks",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.8,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Norman Withers",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -114.3,
+            7.9
+          ]
+        },
+        {
+          "nick": "Marie Lambeau",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -97,
+            13.1
+          ]
+        },
+        {
+          "nick": "\"Skids\" O'Toole",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -62.6,
+            -7.9
+          ]
+        },
+        {
+          "nick": "Agnes Baker",
+          "scale": [
+            0.63,
+            0.63,
+            0.63
+          ],
+          "pos": [
+            -114.3,
+            18.4
+          ]
+        },
+        {
+          "nick": "Preston Fairmont",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -79.8,
+            -13.1
+          ]
+        },
+        {
+          "nick": "Dexter Drake",
+          "scale": [
+            0.55,
+            0.55,
+            0.55
+          ],
+          "pos": [
+            -62.6,
+            18.4
+          ]
+        },
+        {
+          "nick": "Rex Murphy",
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "pos": [
+            -97,
+            7.9
+          ]
+        },
+        {
+          "nick": "Padre Mateo",
+          "scale": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "pos": [
+            -62.6,
+            2.6
+          ]
+        },
+        {
+          "nick": "Calvin Wright",
+          "scale": [
+            0.43,
+            0.43,
+            0.43
+          ],
+          "pos": [
+            -97,
+            18.4
+          ]
+        }
+      ],
+      "tokenItems": [
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            4.3,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "pos": [
+            -5.5,
+            27.8
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            8.5,
+            26.7
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            2.2,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "pos": [
+            6.4,
+            28.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -33.1,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -28,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -30.6,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            -0.1,
+            -27.9
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            -2.7,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            2.5,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "scale": [
+            1.1,
+            1.1
+          ],
+          "pos": [
+            30.2,
+            -28
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            27.6,
+            -29.5
+          ]
+        },
+        {
+          "name": "Custom_Token",
+          "nick": "Dinheiro",
+          "scale": [
+            0.31,
+            0.31
+          ],
+          "pos": [
+            32.8,
+            -29.5
+          ]
+        }
+      ],
+      "playerBoardsCount": 3,
+      "playerBoards": [
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -0.16,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            -30.57,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "nick": "(unnamed)",
+          "pos": [
+            30.2,
+            -21.57
+          ],
+          "scale": [
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "topZoneItems": [
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -35.91,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            7.22,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Baralho de Manchetes",
+          "pos": [
+            -43.86,
+            27.91
+          ],
+          "scale": [
+            3.2,
+            3.2
+          ],
+          "cnt": 3
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Horror",
+          "pos": [
+            0.2,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Perdições",
+          "pos": [
+            4.29,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Terror",
+          "pos": [
+            10.35,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Anomalia",
+          "pos": [
+            -5.46,
+            27.84
+          ],
+          "scale": [
+            4.6,
+            4.6
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Espólios",
+          "pos": [
+            8.47,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Pistas",
+          "pos": [
+            2.22,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Conhecimento",
+          "pos": [
+            19.54,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Dano",
+          "pos": [
+            -1.6,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Contadores de Dinheiro",
+          "pos": [
+            6.37,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Influência",
+          "pos": [
+            21.52,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Observação",
+          "pos": [
+            23.66,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Força",
+          "pos": [
+            25.62,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Determinação",
+          "pos": [
+            27.64,
+            28.94
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório do Mito",
+          "pos": [
+            -11.87,
+            27.73
+          ],
+          "scale": [
+            3.15,
+            3.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Fichas de Ativação",
+          "pos": [
+            12.23,
+            26.73
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Vermelhos",
+          "pos": [
+            16.68,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Verdes",
+          "pos": [
+            14.79,
+            28.33
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Azuis",
+          "pos": [
+            16.68,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Repositório de Marcadores Brancos",
+          "pos": [
+            14.79,
+            29.88
+          ],
+          "scale": [
+            1.4,
+            1.4
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Repositório Randomizador de Marcadores",
+          "pos": [
+            15.75,
+            26.26
+          ],
+          "scale": [
+            2.4,
+            2.4
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle_Bag",
+          "nick": "Descarte de Fichas do Mito",
+          "pos": [
+            -15.94,
+            28.76
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Dicas de Uso",
+          "pos": [
+            37.06,
+            22.46
+          ],
+          "scale": [
+            0.58,
+            0.58
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            28.41,
+            18.75
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -13.99,
+            18.87
+          ],
+          "scale": [
+            2.5,
+            2.5
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Board",
+          "nick": "(unnamed)",
+          "pos": [
+            -3.75,
+            20.72
+          ],
+          "scale": [
+            0.36,
+            0.36
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            0.15,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            4.01,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            7.76,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            11.46,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            15.03,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            18.66,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            22.29,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            25.91,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            29.48,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            32.98,
+            23.15
+          ],
+          "scale": [
+            0.38,
+            0.38
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Abençoado / Amaldiçoado",
+          "pos": [
+            39.71,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            18.76
+          ],
+          "scale": [
+            1.2,
+            1.2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "(unnamed)",
+          "pos": [
+            -30.11,
+            22.11
+          ],
+          "scale": [
+            1.6,
+            1.6
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Feitiços",
+          "pos": [
+            34.88,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 10
+        },
+        {
+          "name": "Deck",
+          "nick": "Itens",
+          "pos": [
+            37.01,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 28
+        },
+        {
+          "name": "Deck",
+          "nick": "Especiais",
+          "pos": [
+            30.45,
+            27.81
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 26
+        },
+        {
+          "name": "Deck",
+          "nick": "Aliados",
+          "pos": [
+            32.69,
+            27.83
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 12
+        },
+        {
+          "name": "Deck",
+          "nick": "Pactos Obscuros",
+          "pos": [
+            42.05,
+            27.84
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 6
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Abençoados",
+          "pos": [
+            -8.8,
+            29.4
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Normais",
+          "pos": [
+            -8.79,
+            27.84
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model_Infinite_Bag",
+          "nick": "Dados Amaldiçoados",
+          "pos": [
+            -8.76,
+            26.29
+          ],
+          "scale": [
+            0.68,
+            0.68
+          ],
+          "cnt": 1
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -25.38,
+            20.89
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Model",
+          "nick": "(unnamed)",
+          "pos": [
+            -32.4,
+            18.37
+          ],
+          "scale": [
+            1.15,
+            1.15
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "Manchetes",
+          "pos": [
+            -38.24,
+            27.89
+          ],
+          "scale": [
+            1.5,
+            1.5
+          ],
+          "cnt": 32
+        },
+        {
+          "name": "Custom_Tile",
+          "nick": "Fase de Ação",
+          "pos": [
+            -9.26,
+            20.69
+          ],
+          "scale": [
+            3,
+            3
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Deck",
+          "nick": "(unnamed)",
+          "pos": [
+            -31.3,
+            27.84
+          ],
+          "scale": [
+            1.42,
+            1.42
+          ],
+          "cnt": 165
+        },
+        {
+          "name": "Custom_Model_Bag",
+          "nick": "Reserva de Fichas do Mito",
+          "pos": [
+            -18.63,
+            27.71
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 40
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            37.2,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            39.47,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            41.71,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            43.94,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Checker_black",
+          "nick": "(unnamed)",
+          "pos": [
+            46.19,
+            17.94
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            37.4,
+            18.75
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -4.83,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            16.2,
+            18.87
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Card",
+          "nick": "(unnamed)",
+          "pos": [
+            -26.96,
+            18.84
+          ],
+          "scale": [
+            2,
+            2
+          ],
+          "cnt": 0
+        },
+        {
+          "name": "Custom_Assetbundle",
+          "nick": "Controlador de Efeitos Sonoros",
+          "pos": [
+            -46.5,
+            27.8
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "cnt": 0
+        }
+      ]
+    }
+  },
+  "localArtDirs": {
+    "cartas_individuais": {
+      "totalEntries": 4,
+      "dirs": [],
+      "filesSample": [
+        "carta_93_frente.png",
+        "carta_93_verso.png",
+        "carta_94_frente.png",
+        "carta_94_verso.png"
+      ]
+    },
+    "cartas_investigadores": {
+      "totalEntries": 262,
+      "dirs": [],
+      "filesSample": [
+        "bem_003d2c_principio_esoterico_frente.jpg",
+        "bem_003d2c_principio_esoterico_verso.jpg",
+        "bem_004304_em_fuga_frente.jpg",
+        "bem_004304_em_fuga_verso.jpg",
+        "bem_008c88_esquadrao_acrobatico_frente.jpg",
+        "bem_008c88_esquadrao_acrobatico_verso.jpg",
+        "bem_02fe5a_camisa_de_flanela_frente.jpg",
+        "bem_02fe5a_camisa_de_flanela_verso.jpg",
+        "bem_0a5691_andarilho_frente.jpg",
+        "bem_0a5691_andarilho_verso.jpg"
+      ]
+    },
+    "cartas_monstros": {
+      "totalEntries": 118,
+      "dirs": [],
+      "filesSample": [
+        "monstro_511_00_sonambulo_maldito_frente.jpg",
+        "monstro_511_00_sonambulo_maldito_verso.jpg",
+        "monstro_511_01_orador_de_r_lyeh_frente.jpg",
+        "monstro_511_01_orador_de_r_lyeh_verso.jpg",
+        "monstro_511_02_salivante_cruel_frente.jpg",
+        "monstro_511_02_salivante_cruel_verso.jpg",
+        "monstro_511_03_declan_pearce_frente.jpg",
+        "monstro_511_03_declan_pearce_verso.jpg",
+        "monstro_511_04_sombra_do_temor_frente.jpg",
+        "monstro_511_04_sombra_do_temor_verso.jpg"
+      ]
+    },
+    "cartas_vizinhancas": {
+      "totalEntries": 277,
+      "dirs": [],
+      "filesSample": [
+        "viz_d17_s12_frente.jpg",
+        "viz_d17_s13_frente.jpg",
+        "viz_d17_s14_frente.jpg",
+        "viz_d17_s15_frente.jpg",
+        "viz_d17_s16_frente.jpg",
+        "viz_d17_s17_frente.jpg",
+        "viz_d17_s18_frente.jpg",
+        "viz_d17_s19_frente.jpg",
+        "viz_d17_verso.jpg",
+        "viz_d18_s10_frente.jpg"
+      ]
+    },
+    "Correcoes_imagens": {
+      "totalEntries": 7,
+      "dirs": [
+        "geradas",
+        "lote_selecionado",
+        "originais",
+        "referencias"
+      ],
+      "filesSample": [
+        "manifesto.json",
+        "PROMPTS_GEMINI.md",
+        "STATUS.md"
+      ]
+    }
+  }
+}

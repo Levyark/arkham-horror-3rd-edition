@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-29T01:57:53.439Z",
+  "serverPort": 4414,
+  "stageIdleRepeat": {
+    "onIdle": {
+      "label": "stage_1920_iso_idle_motion_on_confirmed",
+      "durationMs": 3508,
+      "webglClears": 76,
+      "webglFrames": 12,
+      "medianMs": 78,
+      "stageMounted": true
+    },
+    "offIdle": {
+      "label": "stage_1920_iso_idle_motion_off_confirmed",
+      "durationMs": 3510,
+      "webglClears": 1037,
+      "webglFrames": 61,
+      "medianMs": 56.4,
+      "stageMounted": true
+    },
+    "errs": []
+  },
+  "mobBurst": {
+    "beforeUnstable": "ESPAÇO INSTÁVELEstação FerroviáriaZona Norte · Descarte (1)",
+    "afterUnstable": "✧ESPAÇO INSTÁVELEstação FerroviáriaZona Norte · Início",
+    "during": {
+      "preview": true,
+      "previewSpot": "zona_leste",
+      "cenaCheia": false
+    },
+    "burstText": true,
+    "errs": []
+  },
+  "burn_desk_1920": {
+    "found": true,
+    "burnMax": 1,
+    "afterShot": true,
+    "errs": []
+  },
+  "burn_mob_390": {
+    "found": true,
+    "burnMax": 1,
+    "afterShot": true,
+    "errs": []
+  },
+  "postDiceRepeat": {
+    "early": {
+      "label": "post_dice_1s_to_4.5s",
+      "renders": 19,
+      "clip": "idle"
+    },
+    "late": {
+      "label": "post_dice_4.5s_to_8s",
+      "renders": 0,
+      "clip": "idle"
+    },
+    "errs": []
+  },
+  "cssOffRepeat": {
+    "motionSetting": "off",
+    "dlgAnimationName": "unfold",
+    "btnTransitionDuration": "0.16s, 0.16s, 0.16s, 0.16s, 0.16s",
+    "runningAnims": 2
+  }
+}

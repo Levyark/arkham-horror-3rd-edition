@@ -1,3 +1,4 @@
+import { press } from './menus.js'
 import { test, expect } from 'playwright/test'
 import { readFileSync } from 'node:fs'
 import { apply, view } from '../server/engine.js'
@@ -46,12 +47,12 @@ async function resolveRoll(page, entry) {
 }
 
 async function stat(page, key, number = 1) {
-  await button(page.locator('#side'), 'stat', 'board|' + key + '|' + number).click()
+  await press(button(page.locator('#top'), 'stat', 'board|' + key + '|' + number))
 }
 
 async function openPreparedRoll(page) {
   await button(modal(page), 'close').click()
-  await button(page.locator('#side'), 'open', 'actions').click()
+  await button(page.locator('#actionBar'), 'open', 'actions').click()
 }
 
 function allyInFortress(game, side, spot) {
@@ -376,7 +377,7 @@ test.describe('Noites · O Silêncio de Tsathoggua', () => {
       })
       await resume(page, entry)
       await button(modal(page), 'close').click()
-      await button(page.locator('#side'), 'encounter').click()
+      await press(button(page.locator('.game'), 'encounter'))
       await button(modal(page), 'story', 'encontro-' + number).click()
       await button(modal(page), 'storyChoice', 'skip').click()
       await expect(modal(page).locator('h2')).toContainText('Carta ' + number + ' · testar ' + skill)
@@ -417,7 +418,7 @@ test.describe('Noites · O Silêncio de Tsathoggua', () => {
     })
     await resume(page, entry)
     await button(modal(page), 'close').click()
-    await button(page.locator('#side'), 'encounter').click()
+    await press(button(page.locator('.game'), 'encounter'))
     await button(modal(page), 'story', 'encontro-cidade-alta').click()
     await expect(modal(page).locator('.spellItem')).toHaveCount(3)
     await button(modal(page), 'storyChoice', 'skip').click()

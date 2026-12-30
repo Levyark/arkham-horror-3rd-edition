@@ -125,15 +125,15 @@ test('Auditoria móvel · 390x844 retrato, solo multi-investigador e 844x390 pai
   await page.waitForTimeout(300)
   const undoBtn = page.locator('#top [data-cmd="undoTop"]')
   await expect(undoBtn).toBeEnabled()
-  const assumeBtn = page.locator('#side [data-cmd="yieldTurn"]')
+  const assumeBtn = page.locator('#turnBox [data-cmd="yieldTurn"]')
   await expect(assumeBtn).toContainText('Assumir a vez agora')
   await page.screenshot({ path: resolve(SHOT_DIR, '09-multi-undo-390.png') })
   await assumeBtn.click()
   await page.waitForTimeout(300)
-  await expect(page.locator('#side')).toContainText('Vez de Celular · 2')
+  await expect(page.locator('#turnBox')).toContainText('Vez de Celular · 2')
 
   // 3) Encerrar turno de Agnes (assento 1) deve alternar automaticamente para Jenny (assento 0)
-  await page.locator('#side [data-cmd="next"]').click()
+  await page.locator('#turnBox [data-cmd="next"]').click()
   await page.waitForTimeout(400)
   await expect(page.locator('#side h3').first()).toHaveText('Jenny Barnes')
 

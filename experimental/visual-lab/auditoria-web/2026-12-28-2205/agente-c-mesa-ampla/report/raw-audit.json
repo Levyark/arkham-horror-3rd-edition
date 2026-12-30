@@ -1,0 +1,3457 @@
+{
+  "meta": {
+    "startedAt": "2026-12-29T01:34:17.248Z",
+    "host": "127.0.0.1",
+    "port": 4413,
+    "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-web\\2026-12-28-2205\\agente-c-mesa-ampla\\db\\audit.sqlite",
+    "serverPid": 28468,
+    "viewports": [
+      {
+        "label": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "label": "2560x1080",
+        "width": 2560,
+        "height": 1080
+      }
+    ],
+    "heroes": [
+      {
+        "name": "Clara",
+        "hero": "agnes-baker"
+      },
+      {
+        "name": "Bruno",
+        "hero": "tommy-muldoon"
+      },
+      {
+        "name": "Helena",
+        "hero": "stella-clark"
+      },
+      {
+        "name": "Lucas",
+        "hero": "mark-harrigan"
+      },
+      {
+        "name": "Sofia",
+        "hero": "diana-stanley"
+      },
+      {
+        "name": "Mateus",
+        "hero": "rex-murphy"
+      }
+    ],
+    "sessionType": "6 clientes independentes (6 BrowserContexts separados conectados à mesma sala)",
+    "browserVersion": "159.0.8154.113",
+    "finishedAt": "2026-12-29T01:37:26.010Z"
+  },
+  "seeds": {
+    "BASE": {
+      "code": "AC00000001",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Mesa inicial rodada 1 fase 0 com 6 investigadores validos, Clara na vez, 2 pistas e 2 perdicoes no cenario.",
+      "heroes": [
+        {
+          "name": "Clara",
+          "hero": "agnes-baker"
+        },
+        {
+          "name": "Bruno",
+          "hero": "tommy-muldoon"
+        },
+        {
+          "name": "Helena",
+          "hero": "stella-clark"
+        },
+        {
+          "name": "Lucas",
+          "hero": "mark-harrigan"
+        },
+        {
+          "name": "Sofia",
+          "hero": "diana-stanley"
+        },
+        {
+          "name": "Mateus",
+          "hero": "rex-murphy"
+        }
+      ]
+    },
+    "ENC_LONG": {
+      "code": "AC00000002",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Fase 2 (Encontro), Clara em Ilha Nao Visitada com distrito_comercial-7-17602e (op:pay com titulo longo e botoes Confirmar/Recusar) + 1 evento descartado."
+    },
+    "HEAL_ALLY": {
+      "code": "AC00000003",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Decisao pendente de cura (2 vida) com aliados Grace Bechman (1 dano, 1 horror) e Alice Luxley (1 dano) e Agnes Baker (2 vida)."
+    },
+    "HARM": {
+      "code": "AC00000004",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Decisao pendente harm (2 dano / 1 horror) com Alice Luxley, Tetsuo Mori e Grace Bechman na mao de Clara, usada para testar distribuicao + reconexao + efeito unico."
+    },
+    "SHARED": {
+      "code": "AC00000005",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Decisao compartilhada da mesa (lider Clara, personal:false) com 2 opcoes de espaco, comparando lider vs 5 demais clientes."
+    },
+    "TURN_EVENTS": {
+      "code": "AC00000006",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Mesa rodada 1 fase 0 com cartas na mao de Clara (item, feitico, Alice Luxley) para testar descarte de eventos, #unstable, passagem de turno, pedir/recusar vez e carta ampliada."
+    },
+    "ENC_SHOP": {
+      "code": "AC00000007",
+      "scenario": "approach_of_azathoth",
+      "mode": "6 clientes independentes",
+      "description": "Fase 2 (Encontro) em Praca da Independencia com centro-2-b8cd3a (op:shop com vitrine e imagens hidratadas)."
+    }
+  },
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "dpr": 1,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "figures": "eco",
+    "quality": "high",
+    "motion": "on",
+    "animationScheduler": "raf30",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "renderStats": {
+      "shadows": true,
+      "pixelRatio": 1,
+      "width": 1610,
+      "height": 751,
+      "calls": 323,
+      "scheduler": "raf30"
+    }
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": []
+  },
+  "lobby": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docOverflowX": 0,
+      "docOverflowY": 1859,
+      "mainScrollH": 2939,
+      "avatarCount": 6,
+      "avatarsClipped": 0,
+      "startBtnText": "Iniciar partida",
+      "startBtnRect": {
+        "x": 1458,
+        "y": 1065,
+        "w": 42,
+        "h": 62,
+        "inVp": false
+      },
+      "partyW": 1126,
+      "heroesCount": 36,
+      "sideEmptySpace": 794,
+      "all6EnteredGame": true,
+      "roomCode": "65B2E74FA3"
+    },
+    "2560x1080": {
+      "vw": 2560,
+      "vh": 1080,
+      "docOverflowX": 0,
+      "docOverflowY": 1938,
+      "mainScrollH": 3018,
+      "avatarCount": 6,
+      "avatarsClipped": 0,
+      "startBtnText": "Iniciar partida",
+      "startBtnRect": {
+        "x": 1444,
+        "y": 1109,
+        "w": 351,
+        "h": 40,
+        "inVp": false
+      },
+      "partyW": 1075,
+      "heroesCount": 36,
+      "sideEmptySpace": 1485,
+      "all6EnteredGame": true,
+      "roomCode": "BBF9C494C4"
+    }
+  },
+  "viewports": {
+    "1920x1080": {
+      "layout": {
+        "mesa": {
+          "vw": 1920,
+          "vh": 1080,
+          "docOverflowX": 0,
+          "docOverflowY": 0,
+          "rects": {
+            "top": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 78,
+              "right": 1920,
+              "bottom": 78,
+              "scrollW": 1920,
+              "clientW": 1920,
+              "scrollH": 77,
+              "clientH": 77,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "world": {
+              "x": 0,
+              "y": 78,
+              "w": 1610,
+              "h": 751,
+              "right": 1610,
+              "bottom": 828,
+              "scrollW": 1610,
+              "clientW": 1610,
+              "scrollH": 751,
+              "clientH": 751,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "canvas": {
+              "x": 0,
+              "y": 78,
+              "w": 1610,
+              "h": 751,
+              "right": 1610,
+              "bottom": 828,
+              "scrollW": 1610,
+              "clientW": 1610,
+              "scrollH": 751,
+              "clientH": 751,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "dock": {
+              "x": 1610,
+              "y": 78,
+              "w": 310,
+              "h": 1003,
+              "right": 1920,
+              "bottom": 1080,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 1003,
+              "clientH": 1003,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "side": {
+              "x": 1611,
+              "y": 78,
+              "w": 309,
+              "h": 393,
+              "right": 1920,
+              "bottom": 471,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 393,
+              "clientH": 393,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "journal": {
+              "x": 1611,
+              "y": 471,
+              "w": 309,
+              "h": 463,
+              "right": 1920,
+              "bottom": 933,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 462,
+              "clientH": 462,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "turnBox": {
+              "x": 1611,
+              "y": 933,
+              "w": 309,
+              "h": 147,
+              "right": 1920,
+              "bottom": 1080,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 146,
+              "clientH": 146,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "tray": {
+              "x": 0,
+              "y": 828,
+              "w": 1610,
+              "h": 252,
+              "right": 1610,
+              "bottom": 1080,
+              "scrollW": 1610,
+              "clientW": 1610,
+              "scrollH": 251,
+              "clientH": 251,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "unstable": {
+              "x": 10,
+              "y": 136,
+              "w": 258,
+              "h": 105,
+              "right": 268,
+              "bottom": 241,
+              "scrollW": 258,
+              "clientW": 258,
+              "scrollH": 105,
+              "clientH": 105,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            },
+            "actionBar": {
+              "x": 318,
+              "y": 778,
+              "w": 975,
+              "h": 42,
+              "right": 1292,
+              "bottom": 820,
+              "scrollW": 973,
+              "clientW": 973,
+              "scrollH": 40,
+              "clientH": 40,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            },
+            "last": {
+              "x": 10,
+              "y": 774,
+              "w": 0,
+              "h": 0,
+              "right": 10,
+              "bottom": 774,
+              "scrollW": 0,
+              "clientW": 0,
+              "scrollH": 0,
+              "clientH": 0,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            }
+          },
+          "ratios": {
+            "canvasToViewport": 0.583,
+            "worldToViewport": 0.583,
+            "sideToViewport": 0.059,
+            "journalToViewport": 0.069,
+            "trayToViewport": 0.196,
+            "trayEmptyRatio": 0.554
+          },
+          "overlaps": {
+            "unstableVsActionBar": 0,
+            "unstableVsTop": 0,
+            "actionBarVsTray": 0,
+            "unstableVsDock": 0,
+            "lastVsActionBar": 0,
+            "lastVsTray": 0,
+            "cameraVsUnstable": 0
+          },
+          "avatars": [
+            {
+              "text": "Clara ✦",
+              "x": 388,
+              "w": 117,
+              "right": 505,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Bruno",
+              "x": 509,
+              "w": 54,
+              "right": 563,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Helena",
+              "x": 567,
+              "w": 54,
+              "right": 621,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Lucas",
+              "x": 625,
+              "w": 54,
+              "right": 679,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Sofia",
+              "x": 683,
+              "w": 54,
+              "right": 738,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Mateus",
+              "x": 742,
+              "w": 54,
+              "right": 796,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            }
+          ],
+          "topPlayersOverflow": 0,
+          "topButtons": [
+            {
+              "text": "✦   Azathoth se Aproxima",
+              "cmd": "open",
+              "v": "scenario",
+              "x": 12,
+              "right": 283,
+              "w": 271,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "RODADA 1 Ação 00:00:16",
+              "cmd": "open",
+              "v": "timeline",
+              "x": 291,
+              "right": 380,
+              "w": 89,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Perdição|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Perdição|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Pistas|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Pistas|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Terror|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Terror|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Códice",
+              "cmd": "open",
+              "v": "codex",
+              "x": 1124,
+              "right": 1210,
+              "w": 87,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Mito · 14",
+              "cmd": "open",
+              "v": "myth",
+              "x": 1218,
+              "right": 1315,
+              "w": 96,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "↺ Desfazer (6)",
+              "cmd": "undoTop",
+              "x": 1556,
+              "right": 1659,
+              "w": 104,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Buscar",
+              "cmd": "open",
+              "v": "findCard",
+              "x": 1667,
+              "right": 1750,
+              "w": 82,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Ferramentas",
+              "cmd": "menu",
+              "v": "tools",
+              "x": 1758,
+              "right": 1867,
+              "w": 109,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "☰",
+              "cmd": "open",
+              "v": "admin",
+              "x": 1875,
+              "right": 1908,
+              "w": 33,
+              "clippedViewport": false,
+              "clippedTop": false
+            }
+          ],
+          "trayTabs": [
+            {
+              "text": "Minha mão",
+              "x": 12,
+              "right": 123,
+              "clipped": false
+            },
+            {
+              "text": "Mesa",
+              "x": 127,
+              "right": 192,
+              "clipped": false
+            },
+            {
+              "text": "Vitrine",
+              "x": 196,
+              "right": 274,
+              "clipped": false
+            },
+            {
+              "text": "Habilidades e bens",
+              "x": 1441,
+              "right": 1598,
+              "clipped": false
+            }
+          ],
+          "stripCardsCount": 5,
+          "stripCardSample": [
+            {
+              "text": "Herança de Hiperbórea",
+              "w": 131,
+              "h": 189,
+              "x": 18,
+              "right": 149
+            },
+            {
+              "text": "Tempestade de Espíritos",
+              "w": 131,
+              "h": 189,
+              "x": 161,
+              "right": 291
+            },
+            {
+              "text": "Alice Luxley",
+              "w": 131,
+              "h": 189,
+              "x": 303,
+              "right": 434
+            }
+          ],
+          "actionChipsCount": 8,
+          "p0": {
+            "x": 678.3769351707737,
+            "y": 307.4805447860952
+          },
+          "p0HitTag": "CANVAS",
+          "p0CoveredByUnstable": false,
+          "clickChecks": {
+            "brand": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 12,
+                "y": 11,
+                "w": 271,
+                "h": 55
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON.brand"
+            },
+            "tools": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 1758,
+                "y": 21,
+                "w": 109,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "view": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 11,
+                "y": 89,
+                "w": 63,
+                "h": 32
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "admin": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 1875,
+                "y": 21,
+                "w": 33,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "findCard": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 1667,
+                "y": 21,
+                "w": 82,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "unstable": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 10,
+                "y": 136,
+                "w": 258,
+                "h": 105
+              },
+              "hitOk": true,
+              "hitBy": "STRONG"
+            },
+            "next": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 1625,
+                "y": 968,
+                "w": 281,
+                "h": 50
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON.primary"
+            },
+            "resources": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 1441,
+                "y": 838,
+                "w": 157,
+                "h": 30
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            }
+          }
+        }
+      },
+      "panels": {
+        "tab_Minha mão": {
+          "cards": 5,
+          "overflowX": 0,
+          "imgs": [
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 484
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 484
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 954
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 954
+            }
+          ]
+        },
+        "tab_Mesa": {
+          "cards": 0,
+          "overflowX": 0,
+          "imgs": []
+        },
+        "tab_Vitrine": {
+          "cards": 5,
+          "overflowX": 0,
+          "imgs": [
+            {
+              "w": 117,
+              "h": 181,
+              "natW": 962
+            },
+            {
+              "w": 117,
+              "h": 181,
+              "natW": 962
+            },
+            {
+              "w": 117,
+              "h": 181,
+              "natW": 960
+            },
+            {
+              "w": 117,
+              "h": 181,
+              "natW": 962
+            }
+          ]
+        },
+        "cardModal": {
+          "open": true,
+          "title": "Alice Luxley",
+          "rect": {
+            "x": 475,
+            "y": 104,
+            "w": 970,
+            "h": 872,
+            "right": 1445,
+            "bottom": 976
+          },
+          "scrollH": 870,
+          "clientH": 870,
+          "scrollW": 968,
+          "clientW": 968,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "Alice Luxley",
+              "w": 571,
+              "h": 745,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 9,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1339,
+              "y": 131,
+              "bottom": 172,
+              "right": 1418,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ver recursos",
+              "cmd": "open",
+              "w": 104,
+              "h": 40,
+              "x": 1091,
+              "y": 289,
+              "bottom": 329,
+              "right": 1195,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Virar",
+              "cmd": "use",
+              "w": 58,
+              "h": 40,
+              "x": 1091,
+              "y": 341,
+              "bottom": 381,
+              "right": 1150,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ampliar",
+              "cmd": "zoom",
+              "w": 79,
+              "h": 40,
+              "x": 1158,
+              "y": 341,
+              "bottom": 381,
+              "right": 1237,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Revelar",
+              "cmd": "use",
+              "w": 74,
+              "h": 40,
+              "x": 1091,
+              "y": 393,
+              "bottom": 433,
+              "right": 1166,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Descartar",
+              "cmd": "use",
+              "w": 88,
+              "h": 40,
+              "x": 1174,
+              "y": 393,
+              "bottom": 433,
+              "right": 1262,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ao topo",
+              "cmd": "use",
+              "w": 77,
+              "h": 40,
+              "x": 1270,
+              "y": 393,
+              "bottom": 433,
+              "right": 1346,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ao fundo",
+              "cmd": "use",
+              "w": 85,
+              "h": 40,
+              "x": 1091,
+              "y": 441,
+              "bottom": 482,
+              "right": 1177,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Entregar",
+              "cmd": "use",
+              "w": 82,
+              "h": 40,
+              "x": 1336,
+              "y": 494,
+              "bottom": 534,
+              "right": 1418,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "cardZoom": {
+          "open": true,
+          "title": "Alice Luxley",
+          "rect": {
+            "x": 475,
+            "y": 43,
+            "w": 970,
+            "h": 994,
+            "right": 1445,
+            "bottom": 1037
+          },
+          "scrollH": 1834,
+          "clientH": 992,
+          "scrollW": 968,
+          "clientW": 968,
+          "canScrollY": true,
+          "imgs": [
+            {
+              "alt": "Alice Luxley",
+              "w": 916,
+              "h": 1431,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 9,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1339,
+              "y": 70,
+              "bottom": 111,
+              "right": 1418,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ver recursos",
+              "cmd": "open",
+              "w": 104,
+              "h": 40,
+              "x": 502,
+              "y": 1644,
+              "bottom": 1684,
+              "right": 606,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Virar",
+              "cmd": "use",
+              "w": 58,
+              "h": 40,
+              "x": 502,
+              "y": 1696,
+              "bottom": 1736,
+              "right": 560,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ampliar",
+              "cmd": "zoom",
+              "w": 79,
+              "h": 40,
+              "x": 568,
+              "y": 1696,
+              "bottom": 1736,
+              "right": 647,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Revelar",
+              "cmd": "use",
+              "w": 74,
+              "h": 40,
+              "x": 502,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 576,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Descartar",
+              "cmd": "use",
+              "w": 88,
+              "h": 40,
+              "x": 584,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 672,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ao topo",
+              "cmd": "use",
+              "w": 77,
+              "h": 40,
+              "x": 680,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 757,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ao fundo",
+              "cmd": "use",
+              "w": 85,
+              "h": 40,
+              "x": 765,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 850,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Entregar",
+              "cmd": "use",
+              "w": 82,
+              "h": 40,
+              "x": 1336,
+              "y": 1800,
+              "bottom": 1841,
+              "right": 1418,
+              "inVp": false,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": [
+            {
+              "text": "Ver recursos",
+              "y": 1644,
+              "bottom": 1684
+            },
+            {
+              "text": "Virar",
+              "y": 1696,
+              "bottom": 1736
+            },
+            {
+              "text": "Ampliar",
+              "y": 1696,
+              "bottom": 1736
+            },
+            {
+              "text": "Revelar",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Descartar",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Ao topo",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Ao fundo",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Entregar",
+              "y": 1800,
+              "bottom": 1841
+            }
+          ]
+        },
+        "actionPopover": {
+          "present": true,
+          "popoverRect": {
+            "x": 322,
+            "y": 624,
+            "w": 270,
+            "h": 148,
+            "bottom": 771
+          },
+          "barRect": {
+            "x": 315,
+            "y": 778,
+            "w": 980,
+            "h": 42,
+            "bottom": 820
+          },
+          "barOverflowY": "visible",
+          "clipped": false,
+          "hitInsidePopover": true
+        },
+        "actionMoverClick": {
+          "openedModal": false,
+          "noticeText": "Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.",
+          "hintText": ""
+        },
+        "actionMoverModal": {
+          "open": true,
+          "title": "Ações · 0/2",
+          "rect": {
+            "x": 580,
+            "y": 167,
+            "w": 760,
+            "h": 747,
+            "right": 1340,
+            "bottom": 913
+          },
+          "scrollH": 745,
+          "clientH": 745,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            }
+          ],
+          "btnCount": 19,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1234,
+              "y": 194,
+              "bottom": 234,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Mover · arraste no mapa",
+              "cmd": "showMoves",
+              "w": 208,
+              "h": 43,
+              "x": 618,
+              "y": 378,
+              "bottom": 421,
+              "right": 826,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Coletar $1",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 856,
+              "y": 378,
+              "bottom": 421,
+              "right": 1064,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Concentrar",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 1094,
+              "y": 378,
+              "bottom": 421,
+              "right": 1302,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Defender · Conhecimento",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 618,
+              "y": 490,
+              "bottom": 533,
+              "right": 826,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Analisar · Observação",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 856,
+              "y": 490,
+              "bottom": 533,
+              "right": 1064,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Evadir · Observação",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 1094,
+              "y": 490,
+              "bottom": 533,
+              "right": 1302,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Atacar · Força",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 618,
+              "y": 608,
+              "bottom": 651,
+              "right": 826,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Trocar · entregar",
+              "cmd": "trade",
+              "w": 208,
+              "h": 43,
+              "x": 856,
+              "y": 608,
+              "bottom": 651,
+              "right": 1064,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Componente",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 1094,
+              "y": 608,
+              "bottom": 651,
+              "right": 1302,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "drawerView": {
+          "open": true,
+          "rect": {
+            "x": 11,
+            "y": 129,
+            "w": 200,
+            "h": 223
+          },
+          "overlapsUnstablePx2": 21063
+        },
+        "dice": {
+          "open": true,
+          "title": "Preparar · Teste",
+          "rect": {
+            "x": 580,
+            "y": 327,
+            "w": 760,
+            "h": 425,
+            "right": 1340,
+            "bottom": 753
+          },
+          "scrollH": 423,
+          "clientH": 423,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "",
+              "w": 38,
+              "h": 38,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "Alice Luxley",
+              "w": 49,
+              "h": 64,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 4,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1234,
+              "y": 355,
+              "bottom": 395,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Alice LuxleyOpcional · 0 mão(s",
+              "cmd": "selectBonus",
+              "w": 706,
+              "h": 82,
+              "x": 607,
+              "y": 546,
+              "bottom": 628,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Voltar",
+              "cmd": "cancelPlan",
+              "w": 66,
+              "h": 40,
+              "x": 607,
+              "y": 673,
+              "bottom": 714,
+              "right": 673,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Lançar 2 dado(s)",
+              "cmd": "throw",
+              "w": 632,
+              "h": 40,
+              "x": 681,
+              "y": 673,
+              "bottom": 714,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "config": {
+          "open": true,
+          "title": "Configurações",
+          "rect": {
+            "x": 580,
+            "y": 157,
+            "w": 760,
+            "h": 765,
+            "right": 1340,
+            "bottom": 923
+          },
+          "scrollH": 763,
+          "clientH": 763,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [],
+          "btnCount": 6,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1234,
+              "y": 185,
+              "bottom": 225,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Qualidade alta",
+              "cmd": "quality",
+              "w": 120,
+              "h": 40,
+              "x": 607,
+              "y": 257,
+              "bottom": 297,
+              "right": 727,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Econômica",
+              "cmd": "quality",
+              "w": 96,
+              "h": 40,
+              "x": 735,
+              "y": 257,
+              "bottom": 297,
+              "right": 831,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Tela cheia",
+              "cmd": "full",
+              "w": 90,
+              "h": 40,
+              "x": 839,
+              "y": 257,
+              "bottom": 297,
+              "right": 929,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Atalhos",
+              "cmd": "open",
+              "w": 76,
+              "h": 40,
+              "x": 607,
+              "y": 365,
+              "bottom": 405,
+              "right": 683,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Som ligado",
+              "cmd": "sound",
+              "w": 98,
+              "h": 40,
+              "x": 686,
+              "y": 365,
+              "bottom": 405,
+              "right": 784,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "shortcuts": {
+          "open": true,
+          "title": "Atalhos da mesa",
+          "rect": {
+            "x": 580,
+            "y": 218,
+            "w": 760,
+            "h": 643,
+            "right": 1340,
+            "bottom": 862
+          },
+          "scrollH": 641,
+          "clientH": 641,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [],
+          "btnCount": 1,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1234,
+              "y": 246,
+              "bottom": 286,
+              "right": 1313,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "libraryScroll": {
+          "scrollH": 17382,
+          "clientH": 992,
+          "before": 0,
+          "after": 16390,
+          "reachedEnd": true
+        }
+      },
+      "checks": {
+        "all6FiguresLoaded": true,
+        "cardZoomHasBack": false,
+        "escClosesActionPopover": false,
+        "focusRestoredAfterViewDrawer": true,
+        "focusRestoredAfterModal": true
+      },
+      "env": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1,
+        "innerWidth": 1920,
+        "innerHeight": 1080,
+        "figures": "eco",
+        "quality": "high",
+        "motion": "on",
+        "animationScheduler": "raf30",
+        "webglVendor": "Google Inc. (Intel)",
+        "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "renderStats": {
+          "shadows": true,
+          "pixelRatio": 1,
+          "width": 1610,
+          "height": 751,
+          "calls": 323,
+          "scheduler": "raf30"
+        }
+      }
+    },
+    "2560x1080": {
+      "layout": {
+        "mesa": {
+          "vw": 2560,
+          "vh": 1080,
+          "docOverflowX": 0,
+          "docOverflowY": 0,
+          "rects": {
+            "top": {
+              "x": 0,
+              "y": 0,
+              "w": 2560,
+              "h": 78,
+              "right": 2560,
+              "bottom": 78,
+              "scrollW": 2560,
+              "clientW": 2560,
+              "scrollH": 77,
+              "clientH": 77,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "world": {
+              "x": 0,
+              "y": 78,
+              "w": 2250,
+              "h": 751,
+              "right": 2250,
+              "bottom": 828,
+              "scrollW": 2250,
+              "clientW": 2250,
+              "scrollH": 751,
+              "clientH": 751,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "canvas": {
+              "x": 0,
+              "y": 78,
+              "w": 2250,
+              "h": 751,
+              "right": 2250,
+              "bottom": 828,
+              "scrollW": 2250,
+              "clientW": 2250,
+              "scrollH": 751,
+              "clientH": 751,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "dock": {
+              "x": 2250,
+              "y": 78,
+              "w": 310,
+              "h": 1003,
+              "right": 2560,
+              "bottom": 1080,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 1003,
+              "clientH": 1003,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "side": {
+              "x": 2251,
+              "y": 78,
+              "w": 309,
+              "h": 393,
+              "right": 2560,
+              "bottom": 471,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 393,
+              "clientH": 393,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "journal": {
+              "x": 2251,
+              "y": 471,
+              "w": 309,
+              "h": 504,
+              "right": 2560,
+              "bottom": 975,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 503,
+              "clientH": 503,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "turnBox": {
+              "x": 2251,
+              "y": 975,
+              "w": 309,
+              "h": 105,
+              "right": 2560,
+              "bottom": 1080,
+              "scrollW": 309,
+              "clientW": 309,
+              "scrollH": 104,
+              "clientH": 104,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "static"
+            },
+            "tray": {
+              "x": 0,
+              "y": 828,
+              "w": 2250,
+              "h": 252,
+              "right": 2250,
+              "bottom": 1080,
+              "scrollW": 2250,
+              "clientW": 2250,
+              "scrollH": 251,
+              "clientH": 251,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "relative"
+            },
+            "unstable": {
+              "x": 10,
+              "y": 136,
+              "w": 258,
+              "h": 105,
+              "right": 268,
+              "bottom": 241,
+              "scrollW": 258,
+              "clientW": 258,
+              "scrollH": 105,
+              "clientH": 105,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            },
+            "actionBar": {
+              "x": 638,
+              "y": 778,
+              "w": 975,
+              "h": 42,
+              "right": 1612,
+              "bottom": 820,
+              "scrollW": 973,
+              "clientW": 973,
+              "scrollH": 40,
+              "clientH": 40,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            },
+            "last": {
+              "x": 10,
+              "y": 774,
+              "w": 0,
+              "h": 0,
+              "right": 10,
+              "bottom": 774,
+              "scrollW": 0,
+              "clientW": 0,
+              "scrollH": 0,
+              "clientH": 0,
+              "overflowX": 0,
+              "overflowY": 0,
+              "hidden": false,
+              "position": "absolute"
+            }
+          },
+          "ratios": {
+            "canvasToViewport": 0.611,
+            "worldToViewport": 0.611,
+            "sideToViewport": 0.044,
+            "journalToViewport": 0.056,
+            "trayToViewport": 0.205,
+            "trayEmptyRatio": 0.682
+          },
+          "overlaps": {
+            "unstableVsActionBar": 0,
+            "unstableVsTop": 0,
+            "actionBarVsTray": 0,
+            "unstableVsDock": 0,
+            "lastVsActionBar": 0,
+            "lastVsTray": 0,
+            "cameraVsUnstable": 0
+          },
+          "avatars": [
+            {
+              "text": "Clara ✦",
+              "x": 388,
+              "w": 117,
+              "right": 505,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Bruno",
+              "x": 509,
+              "w": 54,
+              "right": 563,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Helena",
+              "x": 567,
+              "w": 54,
+              "right": 621,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Lucas",
+              "x": 625,
+              "w": 54,
+              "right": 679,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Sofia",
+              "x": 683,
+              "w": 54,
+              "right": 738,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            },
+            {
+              "text": "Mateus",
+              "x": 742,
+              "w": 54,
+              "right": 796,
+              "clippedByPlayers": false,
+              "clippedByViewport": false
+            }
+          ],
+          "topPlayersOverflow": 0,
+          "topButtons": [
+            {
+              "text": "✦   Azathoth se Aproxima",
+              "cmd": "open",
+              "v": "scenario",
+              "x": 12,
+              "right": 283,
+              "w": 271,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "RODADA 1 Ação 00:00:52",
+              "cmd": "open",
+              "v": "timeline",
+              "x": 291,
+              "right": 380,
+              "w": 89,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Perdição|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Perdição|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Pistas|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Pistas|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "−",
+              "cmd": "stat",
+              "v": "board|Terror|-1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "+",
+              "cmd": "stat",
+              "v": "board|Terror|1",
+              "x": 0,
+              "right": 0,
+              "w": 0,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Códice",
+              "cmd": "open",
+              "v": "codex",
+              "x": 1124,
+              "right": 1210,
+              "w": 87,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Mito · 14",
+              "cmd": "open",
+              "v": "myth",
+              "x": 1218,
+              "right": 1315,
+              "w": 96,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "↺ Desfazer (11)",
+              "cmd": "undoTop",
+              "x": 2192,
+              "right": 2299,
+              "w": 108,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Buscar",
+              "cmd": "open",
+              "v": "findCard",
+              "x": 2307,
+              "right": 2390,
+              "w": 82,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "Ferramentas",
+              "cmd": "menu",
+              "v": "tools",
+              "x": 2398,
+              "right": 2507,
+              "w": 109,
+              "clippedViewport": false,
+              "clippedTop": false
+            },
+            {
+              "text": "☰",
+              "cmd": "open",
+              "v": "admin",
+              "x": 2515,
+              "right": 2548,
+              "w": 33,
+              "clippedViewport": false,
+              "clippedTop": false
+            }
+          ],
+          "trayTabs": [
+            {
+              "text": "Minha mão",
+              "x": 12,
+              "right": 123,
+              "clipped": false
+            },
+            {
+              "text": "Mesa",
+              "x": 127,
+              "right": 192,
+              "clipped": false
+            },
+            {
+              "text": "Vitrine",
+              "x": 196,
+              "right": 274,
+              "clipped": false
+            },
+            {
+              "text": "Habilidades e bens",
+              "x": 2081,
+              "right": 2238,
+              "clipped": false
+            }
+          ],
+          "stripCardsCount": 5,
+          "stripCardSample": [
+            {
+              "text": "Herança de Hiperbórea",
+              "w": 131,
+              "h": 189,
+              "x": 18,
+              "right": 149
+            },
+            {
+              "text": "Tempestade de Espíritos",
+              "w": 131,
+              "h": 189,
+              "x": 161,
+              "right": 291
+            },
+            {
+              "text": "Alice Luxley",
+              "w": 131,
+              "h": 189,
+              "x": 303,
+              "right": 434
+            }
+          ],
+          "actionChipsCount": 8,
+          "p0": {
+            "x": 998.3769351707737,
+            "y": 307.4805447860952
+          },
+          "p0HitTag": "CANVAS",
+          "p0CoveredByUnstable": false,
+          "clickChecks": {
+            "brand": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 12,
+                "y": 11,
+                "w": 271,
+                "h": 55
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON.brand"
+            },
+            "tools": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 2398,
+                "y": 21,
+                "w": 109,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "view": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 11,
+                "y": 89,
+                "w": 63,
+                "h": 32
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "admin": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 2515,
+                "y": 21,
+                "w": 33,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "findCard": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 2307,
+                "y": 21,
+                "w": 82,
+                "h": 34
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            },
+            "unstable": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 10,
+                "y": 136,
+                "w": 258,
+                "h": 105
+              },
+              "hitOk": true,
+              "hitBy": "STRONG"
+            },
+            "next": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 2265,
+                "y": 1010,
+                "w": 281,
+                "h": 50
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON.primary"
+            },
+            "resources": {
+              "present": true,
+              "inVp": true,
+              "rect": {
+                "x": 2081,
+                "y": 838,
+                "w": 157,
+                "h": 30
+              },
+              "hitOk": true,
+              "hitBy": "BUTTON"
+            }
+          }
+        }
+      },
+      "panels": {
+        "tab_Minha mão": {
+          "cards": 5,
+          "overflowX": 0,
+          "imgs": [
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 484
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 484
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 954
+            },
+            {
+              "w": 116,
+              "h": 181,
+              "natW": 954
+            }
+          ]
+        },
+        "tab_Mesa": {
+          "cards": 0,
+          "overflowX": 0,
+          "imgs": []
+        },
+        "tab_Vitrine": {
+          "cards": 5,
+          "overflowX": 0,
+          "imgs": [
+            {
+              "w": 118,
+              "h": 182,
+              "natW": 962
+            },
+            {
+              "w": 118,
+              "h": 182,
+              "natW": 962
+            },
+            {
+              "w": 119,
+              "h": 182,
+              "natW": 960
+            },
+            {
+              "w": 119,
+              "h": 183,
+              "natW": 962
+            }
+          ]
+        },
+        "cardModal": {
+          "open": true,
+          "title": "Alice Luxley",
+          "rect": {
+            "x": 795,
+            "y": 104,
+            "w": 970,
+            "h": 872,
+            "right": 1765,
+            "bottom": 976
+          },
+          "scrollH": 870,
+          "clientH": 870,
+          "scrollW": 968,
+          "clientW": 968,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "Alice Luxley",
+              "w": 571,
+              "h": 745,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 9,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1659,
+              "y": 131,
+              "bottom": 172,
+              "right": 1738,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ver recursos",
+              "cmd": "open",
+              "w": 104,
+              "h": 40,
+              "x": 1411,
+              "y": 289,
+              "bottom": 329,
+              "right": 1515,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Virar",
+              "cmd": "use",
+              "w": 58,
+              "h": 40,
+              "x": 1411,
+              "y": 341,
+              "bottom": 381,
+              "right": 1470,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ampliar",
+              "cmd": "zoom",
+              "w": 79,
+              "h": 40,
+              "x": 1478,
+              "y": 341,
+              "bottom": 381,
+              "right": 1557,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Revelar",
+              "cmd": "use",
+              "w": 74,
+              "h": 40,
+              "x": 1411,
+              "y": 393,
+              "bottom": 433,
+              "right": 1486,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Descartar",
+              "cmd": "use",
+              "w": 88,
+              "h": 40,
+              "x": 1494,
+              "y": 393,
+              "bottom": 433,
+              "right": 1582,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ao topo",
+              "cmd": "use",
+              "w": 77,
+              "h": 40,
+              "x": 1590,
+              "y": 393,
+              "bottom": 433,
+              "right": 1666,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ao fundo",
+              "cmd": "use",
+              "w": 85,
+              "h": 40,
+              "x": 1411,
+              "y": 441,
+              "bottom": 482,
+              "right": 1497,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Entregar",
+              "cmd": "use",
+              "w": 82,
+              "h": 40,
+              "x": 1656,
+              "y": 494,
+              "bottom": 534,
+              "right": 1738,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "cardZoom": {
+          "open": true,
+          "title": "Alice Luxley",
+          "rect": {
+            "x": 795,
+            "y": 43,
+            "w": 970,
+            "h": 994,
+            "right": 1765,
+            "bottom": 1037
+          },
+          "scrollH": 1834,
+          "clientH": 992,
+          "scrollW": 968,
+          "clientW": 968,
+          "canScrollY": true,
+          "imgs": [
+            {
+              "alt": "Alice Luxley",
+              "w": 916,
+              "h": 1431,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 9,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1659,
+              "y": 70,
+              "bottom": 111,
+              "right": 1738,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Ver recursos",
+              "cmd": "open",
+              "w": 104,
+              "h": 40,
+              "x": 822,
+              "y": 1644,
+              "bottom": 1684,
+              "right": 926,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Virar",
+              "cmd": "use",
+              "w": 58,
+              "h": 40,
+              "x": 822,
+              "y": 1696,
+              "bottom": 1736,
+              "right": 880,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ampliar",
+              "cmd": "zoom",
+              "w": 79,
+              "h": 40,
+              "x": 888,
+              "y": 1696,
+              "bottom": 1736,
+              "right": 967,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Revelar",
+              "cmd": "use",
+              "w": 74,
+              "h": 40,
+              "x": 822,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 896,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Descartar",
+              "cmd": "use",
+              "w": 88,
+              "h": 40,
+              "x": 904,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 992,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ao topo",
+              "cmd": "use",
+              "w": 77,
+              "h": 40,
+              "x": 1000,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 1077,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Ao fundo",
+              "cmd": "use",
+              "w": 85,
+              "h": 40,
+              "x": 1085,
+              "y": 1748,
+              "bottom": 1788,
+              "right": 1170,
+              "inVp": false,
+              "disabled": false
+            },
+            {
+              "text": "Entregar",
+              "cmd": "use",
+              "w": 82,
+              "h": 40,
+              "x": 1656,
+              "y": 1800,
+              "bottom": 1841,
+              "right": 1738,
+              "inVp": false,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": [
+            {
+              "text": "Ver recursos",
+              "y": 1644,
+              "bottom": 1684
+            },
+            {
+              "text": "Virar",
+              "y": 1696,
+              "bottom": 1736
+            },
+            {
+              "text": "Ampliar",
+              "y": 1696,
+              "bottom": 1736
+            },
+            {
+              "text": "Revelar",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Descartar",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Ao topo",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Ao fundo",
+              "y": 1748,
+              "bottom": 1788
+            },
+            {
+              "text": "Entregar",
+              "y": 1800,
+              "bottom": 1841
+            }
+          ]
+        },
+        "actionPopover": {
+          "present": true,
+          "popoverRect": {
+            "x": 642,
+            "y": 599,
+            "w": 270,
+            "h": 172,
+            "bottom": 771
+          },
+          "barRect": {
+            "x": 635,
+            "y": 778,
+            "w": 980,
+            "h": 42,
+            "bottom": 820
+          },
+          "barOverflowY": "visible",
+          "clipped": false,
+          "hitInsidePopover": true
+        },
+        "actionMoverClick": {
+          "openedModal": false,
+          "noticeText": "Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.",
+          "hintText": ""
+        },
+        "actionMoverModal": {
+          "open": true,
+          "title": "Ações · 0/2",
+          "rect": {
+            "x": 900,
+            "y": 136,
+            "w": 760,
+            "h": 808,
+            "right": 1660,
+            "bottom": 944
+          },
+          "scrollH": 806,
+          "clientH": 806,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "",
+              "w": 18,
+              "h": 18,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            }
+          ],
+          "btnCount": 19,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1554,
+              "y": 164,
+              "bottom": 204,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Mover · arraste no mapa",
+              "cmd": "showMoves",
+              "w": 208,
+              "h": 43,
+              "x": 938,
+              "y": 348,
+              "bottom": 391,
+              "right": 1146,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Coletar $1",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 1176,
+              "y": 348,
+              "bottom": 391,
+              "right": 1384,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Concentrar",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 1414,
+              "y": 348,
+              "bottom": 391,
+              "right": 1622,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Defender · Conhecimento",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 938,
+              "y": 482,
+              "bottom": 525,
+              "right": 1146,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Analisar · Observação",
+              "cmd": "guided",
+              "w": 208,
+              "h": 43,
+              "x": 1176,
+              "y": 482,
+              "bottom": 525,
+              "right": 1384,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Evadir · Observação",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 1414,
+              "y": 482,
+              "bottom": 525,
+              "right": 1622,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Atacar · Força",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 938,
+              "y": 616,
+              "bottom": 659,
+              "right": 1146,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Trocar · entregar",
+              "cmd": "trade",
+              "w": 208,
+              "h": 43,
+              "x": 1176,
+              "y": 616,
+              "bottom": 659,
+              "right": 1384,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Componente",
+              "cmd": "action",
+              "w": 208,
+              "h": 43,
+              "x": 1414,
+              "y": 616,
+              "bottom": 659,
+              "right": 1622,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "drawerView": {
+          "open": true,
+          "rect": {
+            "x": 11,
+            "y": 129,
+            "w": 200,
+            "h": 223
+          },
+          "overlapsUnstablePx2": 21063
+        },
+        "dice": {
+          "open": true,
+          "title": "Preparar · Teste",
+          "rect": {
+            "x": 900,
+            "y": 327,
+            "w": 760,
+            "h": 425,
+            "right": 1660,
+            "bottom": 753
+          },
+          "scrollH": 423,
+          "clientH": 423,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "",
+              "w": 38,
+              "h": 38,
+              "natW": 256,
+              "natH": 256,
+              "complete": true
+            },
+            {
+              "alt": "Alice Luxley",
+              "w": 49,
+              "h": 64,
+              "natW": 954,
+              "natH": 1490,
+              "complete": true
+            }
+          ],
+          "btnCount": 4,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1554,
+              "y": 355,
+              "bottom": 395,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Alice LuxleyOpcional · 0 mão(s",
+              "cmd": "selectBonus",
+              "w": 706,
+              "h": 82,
+              "x": 927,
+              "y": 546,
+              "bottom": 628,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Voltar",
+              "cmd": "cancelPlan",
+              "w": 66,
+              "h": 40,
+              "x": 927,
+              "y": 673,
+              "bottom": 714,
+              "right": 993,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Lançar 2 dado(s)",
+              "cmd": "throw",
+              "w": 632,
+              "h": 40,
+              "x": 1001,
+              "y": 673,
+              "bottom": 714,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "config": {
+          "open": true,
+          "title": "Configurações",
+          "rect": {
+            "x": 900,
+            "y": 157,
+            "w": 760,
+            "h": 765,
+            "right": 1660,
+            "bottom": 923
+          },
+          "scrollH": 763,
+          "clientH": 763,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [],
+          "btnCount": 6,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1554,
+              "y": 185,
+              "bottom": 225,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Qualidade alta",
+              "cmd": "quality",
+              "w": 120,
+              "h": 40,
+              "x": 927,
+              "y": 257,
+              "bottom": 297,
+              "right": 1047,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Econômica",
+              "cmd": "quality",
+              "w": 96,
+              "h": 40,
+              "x": 1055,
+              "y": 257,
+              "bottom": 297,
+              "right": 1151,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Tela cheia",
+              "cmd": "full",
+              "w": 90,
+              "h": 40,
+              "x": 1159,
+              "y": 257,
+              "bottom": 297,
+              "right": 1249,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Atalhos",
+              "cmd": "open",
+              "w": 76,
+              "h": 40,
+              "x": 927,
+              "y": 365,
+              "bottom": 405,
+              "right": 1003,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Som ligado",
+              "cmd": "sound",
+              "w": 98,
+              "h": 40,
+              "x": 1006,
+              "y": 365,
+              "bottom": 405,
+              "right": 1104,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "shortcuts": {
+          "open": true,
+          "title": "Atalhos da mesa",
+          "rect": {
+            "x": 900,
+            "y": 218,
+            "w": 760,
+            "h": 643,
+            "right": 1660,
+            "bottom": 862
+          },
+          "scrollH": 641,
+          "clientH": 641,
+          "scrollW": 758,
+          "clientW": 758,
+          "canScrollY": false,
+          "imgs": [],
+          "btnCount": 1,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1554,
+              "y": 246,
+              "bottom": 286,
+              "right": 1633,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        },
+        "libraryScroll": {
+          "scrollH": 17382,
+          "clientH": 992,
+          "before": 0,
+          "after": 16390,
+          "reachedEnd": true
+        },
+        "encounterShopLong": {
+          "open": true,
+          "title": "Encontro · Praça da Independência",
+          "rect": {
+            "x": 795,
+            "y": 109,
+            "w": 970,
+            "h": 863,
+            "right": 1765,
+            "bottom": 971
+          },
+          "scrollH": 861,
+          "clientH": 861,
+          "scrollW": 968,
+          "clientW": 968,
+          "canScrollY": false,
+          "imgs": [
+            {
+              "alt": "Centro",
+              "w": 469,
+              "h": 736,
+              "natW": 1211,
+              "natH": 1900,
+              "complete": true
+            }
+          ],
+          "btnCount": 4,
+          "clippedBtns": [],
+          "btnsSample": [
+            {
+              "text": "Fechar ×",
+              "cmd": "close",
+              "w": 79,
+              "h": 40,
+              "x": 1659,
+              "y": 136,
+              "bottom": 176,
+              "right": 1738,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Confirmar seleção",
+              "cmd": "storyShop",
+              "w": 144,
+              "h": 40,
+              "x": 1319,
+              "y": 522,
+              "bottom": 562,
+              "right": 1463,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Passar",
+              "cmd": "storyChoice",
+              "w": 68,
+              "h": 40,
+              "x": 1471,
+              "y": 522,
+              "bottom": 562,
+              "right": 1539,
+              "inVp": true,
+              "disabled": false
+            },
+            {
+              "text": "Continuar manualmente",
+              "cmd": "storyManual",
+              "w": 183,
+              "h": 40,
+              "x": 1319,
+              "y": 591,
+              "bottom": 632,
+              "right": 1502,
+              "inVp": true,
+              "disabled": false
+            }
+          ],
+          "outOfModalVpBtns": []
+        }
+      },
+      "checks": {
+        "all6FiguresLoaded": true,
+        "cardZoomHasBack": false,
+        "escClosesActionPopover": false,
+        "focusRestoredAfterViewDrawer": true,
+        "focusRestoredAfterModal": true
+      },
+      "env": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1,
+        "innerWidth": 2560,
+        "innerHeight": 1080,
+        "figures": "eco",
+        "quality": "high",
+        "motion": "on",
+        "animationScheduler": "raf30",
+        "webglVendor": "Google Inc. (Intel)",
+        "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "renderStats": {
+          "shadows": true,
+          "pixelRatio": 1,
+          "width": 2250,
+          "height": 751,
+          "calls": 323,
+          "scheduler": "raf30"
+        }
+      }
+    }
+  },
+  "sync": {
+    "eventDiscardUnstable": {
+      "dbDiscardCount": 2,
+      "clients": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "unstableText": "ESPAÇO INSTÁVEL Lanchonete da Velma Zona Leste · Descarte (2)",
+          "hasEventImg": true
+        }
+      ]
+    },
+    "unstableModal": {
+      "open": true,
+      "title": "Espaço instável",
+      "rect": {
+        "x": 487,
+        "y": 133,
+        "w": 946,
+        "h": 850,
+        "right": 1433,
+        "bottom": 983
+      },
+      "scrollH": 870,
+      "clientH": 870,
+      "scrollW": 968,
+      "clientW": 968,
+      "canScrollY": false,
+      "imgs": [
+        {
+          "alt": "Evento · Zona Leste",
+          "w": 557,
+          "h": 727,
+          "natW": 1211,
+          "natH": 1900,
+          "complete": true
+        }
+      ],
+      "btnCount": 3,
+      "clippedBtns": [],
+      "btnsSample": [
+        {
+          "text": "Fechar ×",
+          "cmd": "close",
+          "w": 77,
+          "h": 39,
+          "x": 1329,
+          "y": 159,
+          "bottom": 199,
+          "right": 1407,
+          "inVp": true,
+          "disabled": false
+        },
+        {
+          "text": "Centralizar",
+          "cmd": "center",
+          "w": 97,
+          "h": 39,
+          "x": 1088,
+          "y": 317,
+          "bottom": 357,
+          "right": 1185,
+          "inVp": true,
+          "disabled": false
+        },
+        {
+          "text": "Ampliar",
+          "cmd": "zoom",
+          "w": 77,
+          "h": 39,
+          "x": 1185,
+          "y": 317,
+          "bottom": 357,
+          "right": 1262,
+          "inVp": true,
+          "disabled": false
+        }
+      ],
+      "outOfModalVpBtns": []
+    },
+    "turnPass": {
+      "requestSeenByHost": true,
+      "requestDeclinedCleared": true,
+      "dbTurn": 1,
+      "clients": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "turnText": "Vez de Bruno · 2 de 2 ações livres"
+        }
+      ]
+    },
+    "encounterLong": {
+      "hasRefuse": true,
+      "encModal": {
+        "open": true,
+        "title": "Encontro · Ilha Não Visitada",
+        "rect": {
+          "x": 475,
+          "y": 109,
+          "w": 970,
+          "h": 863,
+          "right": 1445,
+          "bottom": 971
+        },
+        "scrollH": 861,
+        "clientH": 861,
+        "scrollW": 968,
+        "clientW": 968,
+        "canScrollY": false,
+        "imgs": [
+          {
+            "alt": "Distrito Comercial",
+            "w": 469,
+            "h": 736,
+            "natW": 1211,
+            "natH": 1900,
+            "complete": true
+          }
+        ],
+        "btnCount": 4,
+        "clippedBtns": [],
+        "btnsSample": [
+          {
+            "text": "Fechar ×",
+            "cmd": "close",
+            "w": 79,
+            "h": 40,
+            "x": 1339,
+            "y": 136,
+            "bottom": 176,
+            "right": 1418,
+            "inVp": true,
+            "disabled": false
+          },
+          {
+            "text": "Receber Pacto Obscuro",
+            "cmd": "storyChoice",
+            "w": 419,
+            "h": 40,
+            "x": 999,
+            "y": 282,
+            "bottom": 322,
+            "right": 1418,
+            "inVp": true,
+            "disabled": false
+          },
+          {
+            "text": "Recusar",
+            "cmd": "storyChoice",
+            "w": 419,
+            "h": 40,
+            "x": 999,
+            "y": 332,
+            "bottom": 373,
+            "right": 1418,
+            "inVp": true,
+            "disabled": false
+          },
+          {
+            "text": "Continuar manualmente",
+            "cmd": "storyManual",
+            "w": 183,
+            "h": 40,
+            "x": 999,
+            "y": 407,
+            "bottom": 447,
+            "right": 1182,
+            "inVp": true,
+            "disabled": false
+          }
+        ],
+        "outOfModalVpBtns": []
+      },
+      "beforePeers": [
+        {
+          "seat": 1,
+          "modalOpen": 0,
+          "trayGuide": "Encontro de Clara · Aguardando resolução"
+        },
+        {
+          "seat": 2,
+          "modalOpen": 0,
+          "trayGuide": "Encontro de Clara · Aguardando resolução"
+        },
+        {
+          "seat": 3,
+          "modalOpen": 0,
+          "trayGuide": "Encontro de Clara · Aguardando resolução"
+        },
+        {
+          "seat": 4,
+          "modalOpen": 0,
+          "trayGuide": "Encontro de Clara · Aguardando resolução"
+        },
+        {
+          "seat": 5,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+        }
+      ],
+      "afterClients": [
+        {
+          "seat": 0,
+          "modalOpen": 0,
+          "trayGuide": "Encontro · Ilha Não Visitada · Leia o trecho correspondente ao seu local.",
+          "lastNotice": "Encontro concluído · carta ao fundo"
+        },
+        {
+          "seat": 1,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+          "lastNotice": ""
+        },
+        {
+          "seat": 2,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+          "lastNotice": ""
+        },
+        {
+          "seat": 3,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+          "lastNotice": ""
+        },
+        {
+          "seat": 4,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+          "lastNotice": ""
+        },
+        {
+          "seat": 5,
+          "modalOpen": 0,
+          "trayGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+          "lastNotice": ""
+        }
+      ],
+      "dbStoryAfter": null
+    }
+  },
+  "serverLog": "Arkham Experimental · http://127.0.0.1:4413\n"
+}

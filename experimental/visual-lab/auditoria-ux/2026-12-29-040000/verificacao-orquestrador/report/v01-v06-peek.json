@@ -1,0 +1,1068 @@
+{
+  "meta": {
+    "script": "verify-clean.mjs",
+    "generatedAt": "2026-12-29T09:56:26.090Z",
+    "mode": "clean-room diagnostic-only",
+    "urlMode": "/",
+    "party": [
+      {
+        "name": "Clara",
+        "hero": "agnes-baker"
+      },
+      {
+        "name": "Bruno",
+        "hero": "tommy-muldoon"
+      },
+      {
+        "name": "Helena",
+        "hero": "stella-clark"
+      },
+      {
+        "name": "Lucas",
+        "hero": "mark-harrigan"
+      },
+      {
+        "name": "Sofia",
+        "hero": "diana-stanley"
+      },
+      {
+        "name": "Mateus",
+        "hero": "rex-murphy"
+      }
+    ],
+    "excludedHeroes": [
+      "nathaniel-cho",
+      "bob-jenkins"
+    ],
+    "scenario": "approach_of_azathoth",
+    "dbCreatedBeforeRoom": true,
+    "dbPath": "db/clean-repro.sqlite",
+    "port": 49205,
+    "lobbyParty": {
+      "multiBar": "Seus investigadores (1/5 · sala 6/6)\n1. Agnes Baker\nVocê pode controlar até 5 investigadores nesta mesma aba (ex.: jogar",
+      "avatars": [
+        "Clara ✦",
+        "Bruno",
+        "Helena",
+        "Lucas",
+        "Sofia",
+        "Mateus"
+      ]
+    },
+    "expansionsDefaultChecked": true,
+    "initialHelenaQuestion": {
+      "modalOpen": true,
+      "modalTitle": "A Trabalho"
+    }
+  },
+  "env": {
+    "nodeVersion": "v26.14.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browserVersion": "159.0.8154.113"
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "httpErrors": []
+  },
+  "V01": {
+    "trigger": "host Clara adds Perdição token via Peças e marcadores while Bruno has Mito modal open",
+    "cenaMapaAppeared": false,
+    "cenaMapaDurationMs": 0,
+    "cenaCheiaDurationMs": 0,
+    "tailExtraMs": null,
+    "minModalOpacityDuringCenaMapa": null,
+    "modalPointerEventsNoneDuringCenaMapa": false,
+    "normalClickDuringCenaMapa": null,
+    "sampleCount": 190
+  },
+  "V02": {
+    "found": true,
+    "execFound": true,
+    "popoverText": "Analisar\n×\n\nTesta Observação para enviar pistas da sua ficha para a ficha do cenário.\n\n⚠ Obtenha uma pista antes de analisar.\nModificador\nExecutar Analisar",
+    "warningText": "⚠ Obtenha uma pista antes de analisar.",
+    "execText": "Executar Analisar",
+    "execDisabled": false,
+    "execClassName": "primary grow",
+    "color": "rgb(244, 174, 136)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(rgb(243, 216, 156), rgb(211, 169, 93) 55%, rgb(187, 141, 67))",
+    "borderColor": "rgb(255, 227, 166)",
+    "opacity": "1",
+    "rect": {
+      "x": 678.515625,
+      "y": 725.921875,
+      "width": 244,
+      "height": 34.328125,
+      "top": 725.921875,
+      "right": 922.515625,
+      "bottom": 760.25,
+      "left": 678.515625
+    },
+    "computedContrast": {
+      "action": "Analisar",
+      "fgParsed": {
+        "r": 244,
+        "g": 174,
+        "b": 136,
+        "a": 1
+      },
+      "bgStops": [
+        {
+          "r": 243,
+          "g": 216,
+          "b": 156,
+          "a": 1
+        },
+        {
+          "r": 211,
+          "g": 169,
+          "b": 93,
+          "a": 1
+        },
+        {
+          "r": 187,
+          "g": 141,
+          "b": 67,
+          "a": 1
+        }
+      ],
+      "stopRatios": [
+        1.34,
+        1.17,
+        1.61
+      ],
+      "minRatio": 1.17,
+      "maxRatio": 1.61,
+      "avgBgContrast": 1.1,
+      "midBgColorContrast": null
+    }
+  },
+  "V03": {
+    "hasZoomCard": true,
+    "viewports": {
+      "1366x768": {
+        "isZoomedClass": true,
+        "zoomBtnTextAfterClick": "Ampliar",
+        "modalRect": {
+          "x": 198,
+          "y": 31,
+          "w": 970,
+          "h": 707,
+          "bottom": 737
+        },
+        "modalClientH": 705,
+        "modalScrollH": 1791,
+        "imgNatural": "960x1489",
+        "imgRect": {
+          "x": 225,
+          "y": 131,
+          "w": 916,
+          "h": 1421,
+          "bottom": 1551
+        },
+        "totalButtons": 9,
+        "outsideFoldCount": 8,
+        "completelyBelowCount": 8,
+        "buttons": [
+          {
+            "text": "Fechar ×",
+            "cmd": "close",
+            "y": 58,
+            "bottom": 98,
+            "inView": true,
+            "completelyBelow": false,
+            "outsideFold": false
+          },
+          {
+            "text": "Pagar $1",
+            "cmd": "buy",
+            "y": 1587,
+            "bottom": 1628,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Virar",
+            "cmd": "use",
+            "y": 1640,
+            "bottom": 1680,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ampliar",
+            "cmd": "zoom",
+            "y": 1640,
+            "bottom": 1680,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Minha mão",
+            "cmd": "use",
+            "y": 1692,
+            "bottom": 1732,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Descartar",
+            "cmd": "use",
+            "y": 1692,
+            "bottom": 1732,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao topo",
+            "cmd": "use",
+            "y": 1692,
+            "bottom": 1732,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao fundo",
+            "cmd": "use",
+            "y": 1692,
+            "bottom": 1732,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Entregar",
+            "cmd": "use",
+            "y": 1744,
+            "bottom": 1784,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          }
+        ]
+      },
+      "1920x1080": {
+        "isZoomedClass": true,
+        "zoomBtnTextAfterClick": "Ampliar",
+        "modalRect": {
+          "x": 475,
+          "y": 43,
+          "w": 970,
+          "h": 994,
+          "bottom": 1037
+        },
+        "modalClientH": 992,
+        "modalScrollH": 1791,
+        "imgNatural": "960x1489",
+        "imgRect": {
+          "x": 502,
+          "y": 143,
+          "w": 916,
+          "h": 1421,
+          "bottom": 1564
+        },
+        "totalButtons": 9,
+        "outsideFoldCount": 8,
+        "completelyBelowCount": 8,
+        "buttons": [
+          {
+            "text": "Fechar ×",
+            "cmd": "close",
+            "y": 70,
+            "bottom": 111,
+            "inView": true,
+            "completelyBelow": false,
+            "outsideFold": false
+          },
+          {
+            "text": "Pagar $1",
+            "cmd": "buy",
+            "y": 1600,
+            "bottom": 1640,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Virar",
+            "cmd": "use",
+            "y": 1652,
+            "bottom": 1692,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ampliar",
+            "cmd": "zoom",
+            "y": 1652,
+            "bottom": 1692,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Minha mão",
+            "cmd": "use",
+            "y": 1704,
+            "bottom": 1745,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Descartar",
+            "cmd": "use",
+            "y": 1704,
+            "bottom": 1745,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao topo",
+            "cmd": "use",
+            "y": 1704,
+            "bottom": 1745,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao fundo",
+            "cmd": "use",
+            "y": 1704,
+            "bottom": 1745,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Entregar",
+            "cmd": "use",
+            "y": 1757,
+            "bottom": 1797,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          }
+        ]
+      },
+      "2560x1440": {
+        "isZoomedClass": true,
+        "zoomBtnTextAfterClick": "Ampliar",
+        "modalRect": {
+          "x": 795,
+          "y": 58,
+          "w": 970,
+          "h": 1325,
+          "bottom": 1382
+        },
+        "modalClientH": 1323,
+        "modalScrollH": 1791,
+        "imgNatural": "960x1489",
+        "imgRect": {
+          "x": 822,
+          "y": 157,
+          "w": 916,
+          "h": 1421,
+          "bottom": 1578
+        },
+        "totalButtons": 9,
+        "outsideFoldCount": 8,
+        "completelyBelowCount": 8,
+        "buttons": [
+          {
+            "text": "Fechar ×",
+            "cmd": "close",
+            "y": 85,
+            "bottom": 125,
+            "inView": true,
+            "completelyBelow": false,
+            "outsideFold": false
+          },
+          {
+            "text": "Pagar $1",
+            "cmd": "buy",
+            "y": 1614,
+            "bottom": 1655,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Virar",
+            "cmd": "use",
+            "y": 1667,
+            "bottom": 1707,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ampliar",
+            "cmd": "zoom",
+            "y": 1667,
+            "bottom": 1707,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Minha mão",
+            "cmd": "use",
+            "y": 1719,
+            "bottom": 1759,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Descartar",
+            "cmd": "use",
+            "y": 1719,
+            "bottom": 1759,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao topo",
+            "cmd": "use",
+            "y": 1719,
+            "bottom": 1759,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Ao fundo",
+            "cmd": "use",
+            "y": 1719,
+            "bottom": 1759,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          },
+          {
+            "text": "Entregar",
+            "cmd": "use",
+            "y": 1771,
+            "bottom": 1811,
+            "inView": false,
+            "completelyBelow": true,
+            "outsideFold": true
+          }
+        ]
+      }
+    }
+  },
+  "V04": {
+    "1366x768": {
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      },
+      "startBtn": {
+        "x": 1186,
+        "y": 1015,
+        "w": 59,
+        "h": 62,
+        "bottom": 1077,
+        "text": "Iniciar partida"
+      },
+      "checkboxLabel": {
+        "x": 859,
+        "y": 1035,
+        "w": 320,
+        "h": 22
+      },
+      "row": {
+        "x": 859,
+        "y": 1015,
+        "w": 387,
+        "h": 62
+      },
+      "fullyBelowFold": true,
+      "partiallyBelowFold": true,
+      "docScrollH": 2346,
+      "clientH": 768
+    },
+    "1920x1080": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "startBtn": {
+        "x": 1458,
+        "y": 1065,
+        "w": 42,
+        "h": 62,
+        "bottom": 1127,
+        "text": "Iniciar partida"
+      },
+      "checkboxLabel": {
+        "x": 1130,
+        "y": 1085,
+        "w": 320,
+        "h": 22
+      },
+      "row": {
+        "x": 1130,
+        "y": 1065,
+        "w": 370,
+        "h": 62
+      },
+      "fullyBelowFold": false,
+      "partiallyBelowFold": true,
+      "docScrollH": 2939,
+      "clientH": 1080
+    },
+    "2560x1440": {
+      "viewport": {
+        "w": 2560,
+        "h": 1440
+      },
+      "startBtn": {
+        "x": 1444,
+        "y": 1120,
+        "w": 351,
+        "h": 40,
+        "bottom": 1161,
+        "text": "Iniciar partida"
+      },
+      "checkboxLabel": {
+        "x": 1444,
+        "y": 1076,
+        "w": 320,
+        "h": 22
+      },
+      "row": {
+        "x": 1444,
+        "y": 1061,
+        "w": 351,
+        "h": 100
+      },
+      "fullyBelowFold": false,
+      "partiallyBelowFold": false,
+      "docScrollH": 3097,
+      "clientH": 1440
+    }
+  },
+  "V05": {
+    "configUiBefore": {
+      "figures": "eco",
+      "motion": "off",
+      "stage": "on",
+      "cardFx": "full",
+      "scheduler": "timer"
+    },
+    "configUiAfter": {
+      "figures": "eco",
+      "motion": "off"
+    },
+    "idleMotionOff": {
+      "glClears3500ms": 4828,
+      "glDraws3500ms": 79804
+    },
+    "cssAnimationsWhenOpeningModalWithMotionOff": {
+      "activeAnims": [
+        {
+          "name": "background-color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "border-bottom-color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "border-left-color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "border-right-color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "border-top-color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "color",
+          "target": "BUTTON",
+          "playState": "running",
+          "duration": 160
+        },
+        {
+          "name": "unfold",
+          "target": "modal",
+          "playState": "running",
+          "duration": 260
+        },
+        {
+          "name": "dim",
+          "target": "modal",
+          "playState": "running",
+          "duration": 260
+        }
+      ],
+      "modalAnimationName": "unfold",
+      "modalTransition": "opacity 0.35s"
+    },
+    "glbRequestsTotal": 9,
+    "uniqueGlbs": [
+      "/art/agnes-baker-anim.glb",
+      "/art/tommy-muldoon-r2-eco-anim.glb",
+      "/art/stella-clark-r2-eco-anim.glb",
+      "/art/mark-harrigan-r2-eco-anim.glb",
+      "/art/diana-stanley-r2-eco-anim.glb",
+      "/art/rex-murphy-r2-anim.glb",
+      "/investigadores/agnes.glb",
+      "/monstros/byakhee.glb",
+      "/monstros/tindalos.glb"
+    ],
+    "palcoAgnesFaithful": [
+      "/investigadores/agnes.glb"
+    ],
+    "ecoGlbs": [
+      "/art/tommy-muldoon-r2-eco-anim.glb",
+      "/art/stella-clark-r2-eco-anim.glb",
+      "/art/mark-harrigan-r2-eco-anim.glb",
+      "/art/diana-stanley-r2-eco-anim.glb"
+    ],
+    "nonEcoArtGlbs": [
+      "/art/agnes-baker-anim.glb",
+      "/art/rex-murphy-r2-anim.glb"
+    ],
+    "confirmedPalcoIgnoresFiguresEco": true
+  },
+  "V06": {
+    "before": {
+      "clara": {
+        "who": "Clara",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "visible": true
+        },
+        "mixedTurnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "actionCountText": "Ações",
+        "requestTurnBtn": null,
+        "waitingPillText": "Aguardando Lucas",
+        "noticeText": ""
+      },
+      "bruno": {
+        "who": "Bruno",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "visible": true
+        },
+        "mixedTurnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "actionCountText": "Ações",
+        "requestTurnBtn": null,
+        "waitingPillText": "Aguardando Lucas",
+        "noticeText": ""
+      },
+      "helena": {
+        "who": "Helena",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "visible": true
+        },
+        "mixedTurnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "actionCountText": "Ações",
+        "requestTurnBtn": null,
+        "waitingPillText": "Aguardando Lucas",
+        "noticeText": ""
+      }
+    },
+    "endTurnClickBruno": {
+      "who": "Bruno",
+      "found": true,
+      "disabled": false,
+      "clicked": true,
+      "notice": "Aguarde a decisão em andamento."
+    },
+    "endTurnClickHelena": {
+      "who": "Helena",
+      "found": true,
+      "disabled": false,
+      "clicked": true,
+      "notice": "Aguarde a decisão em andamento."
+    },
+    "simultaneousTurnRequest": {
+      "executed": false
+    }
+  },
+  "V07_peek": {
+    "1920x1080": {
+      "bruno": {
+        "who": "Bruno",
+        "viewport": "1920x1080",
+        "handCardFound": true,
+        "peekOn": true,
+        "peekRect": {
+          "x": 18,
+          "y": 380,
+          "w": 259,
+          "h": 450,
+          "right": 277,
+          "bottom": 830
+        },
+        "unstableRect": {
+          "x": 10,
+          "y": 136,
+          "w": 258,
+          "h": 105,
+          "right": 268,
+          "bottom": 241
+        },
+        "vistaRect": {
+          "x": 11,
+          "y": 89,
+          "w": 63,
+          "h": 32,
+          "right": 74,
+          "bottom": 121
+        },
+        "meuLocalRect": {
+          "x": 74,
+          "y": 89,
+          "w": 90,
+          "h": 32,
+          "right": 164,
+          "bottom": 121
+        },
+        "waitingText": "Aguardando Helena",
+        "waitingRect": {
+          "x": 10,
+          "y": 740,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 774
+        },
+        "waitingBoxRect": {
+          "x": 10,
+          "y": 740,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 774
+        },
+        "intersections": {
+          "unstable": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 27090,
+            "pctOfTarget": 0
+          },
+          "vista": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 2016,
+            "pctOfTarget": 0
+          },
+          "meuLocal": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 2880,
+            "pctOfTarget": 0
+          },
+          "waitingText": {
+            "overlapPx2": 4760,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 94.6
+          },
+          "waitingBox": {
+            "overlapPx2": 4760,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 94.6
+          }
+        }
+      },
+      "clara": {
+        "who": "Clara",
+        "viewport": "1920x1080",
+        "handCardFound": true,
+        "peekOn": true,
+        "peekRect": {
+          "x": 10,
+          "y": 335,
+          "w": 275,
+          "h": 479,
+          "right": 285,
+          "bottom": 814
+        },
+        "unstableRect": {
+          "x": 10,
+          "y": 136,
+          "w": 258,
+          "h": 105,
+          "right": 268,
+          "bottom": 241
+        },
+        "vistaRect": {
+          "x": 11,
+          "y": 89,
+          "w": 63,
+          "h": 32,
+          "right": 74,
+          "bottom": 121
+        },
+        "meuLocalRect": {
+          "x": 74,
+          "y": 89,
+          "w": 90,
+          "h": 32,
+          "right": 164,
+          "bottom": 121
+        },
+        "waitingText": "Aguardando Helena",
+        "waitingRect": {
+          "x": 10,
+          "y": 740,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 774
+        },
+        "waitingBoxRect": {
+          "x": 10,
+          "y": 740,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 774
+        },
+        "intersections": {
+          "unstable": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 27090,
+            "pctOfTarget": 0
+          },
+          "vista": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 2016,
+            "pctOfTarget": 0
+          },
+          "meuLocal": {
+            "overlapPx2": 0,
+            "targetAreaPx2": 2880,
+            "pctOfTarget": 0
+          },
+          "waitingText": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          },
+          "waitingBox": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          }
+        }
+      }
+    },
+    "1366x768": {
+      "bruno": {
+        "who": "Bruno",
+        "viewport": "1366x768",
+        "handCardFound": true,
+        "peekOn": true,
+        "peekRect": {
+          "x": 10,
+          "y": 103,
+          "w": 275,
+          "h": 479,
+          "right": 285,
+          "bottom": 582
+        },
+        "unstableRect": {
+          "x": 10,
+          "y": 128,
+          "w": 258,
+          "h": 105,
+          "right": 268,
+          "bottom": 233
+        },
+        "vistaRect": {
+          "x": 11,
+          "y": 81,
+          "w": 63,
+          "h": 32,
+          "right": 74,
+          "bottom": 113
+        },
+        "meuLocalRect": {
+          "x": 74,
+          "y": 81,
+          "w": 90,
+          "h": 32,
+          "right": 164,
+          "bottom": 113
+        },
+        "waitingText": "Aguardando Helena",
+        "waitingRect": {
+          "x": 10,
+          "y": 508,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 542
+        },
+        "waitingBoxRect": {
+          "x": 10,
+          "y": 508,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 542
+        },
+        "intersections": {
+          "unstable": {
+            "overlapPx2": 27090,
+            "targetAreaPx2": 27090,
+            "pctOfTarget": 100
+          },
+          "vista": {
+            "overlapPx2": 630,
+            "targetAreaPx2": 2016,
+            "pctOfTarget": 31.3
+          },
+          "meuLocal": {
+            "overlapPx2": 900,
+            "targetAreaPx2": 2880,
+            "pctOfTarget": 31.3
+          },
+          "waitingText": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          },
+          "waitingBox": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          }
+        }
+      },
+      "clara": {
+        "who": "Clara",
+        "viewport": "1366x768",
+        "handCardFound": true,
+        "peekOn": true,
+        "peekRect": {
+          "x": 10,
+          "y": 103,
+          "w": 275,
+          "h": 479,
+          "right": 285,
+          "bottom": 582
+        },
+        "unstableRect": {
+          "x": 10,
+          "y": 128,
+          "w": 258,
+          "h": 105,
+          "right": 268,
+          "bottom": 233
+        },
+        "vistaRect": {
+          "x": 11,
+          "y": 81,
+          "w": 63,
+          "h": 32,
+          "right": 74,
+          "bottom": 113
+        },
+        "meuLocalRect": {
+          "x": 74,
+          "y": 81,
+          "w": 90,
+          "h": 32,
+          "right": 164,
+          "bottom": 113
+        },
+        "waitingText": "Aguardando Helena",
+        "waitingRect": {
+          "x": 10,
+          "y": 508,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 542
+        },
+        "waitingBoxRect": {
+          "x": 10,
+          "y": 508,
+          "w": 148,
+          "h": 34,
+          "right": 158,
+          "bottom": 542
+        },
+        "intersections": {
+          "unstable": {
+            "overlapPx2": 27090,
+            "targetAreaPx2": 27090,
+            "pctOfTarget": 100
+          },
+          "vista": {
+            "overlapPx2": 630,
+            "targetAreaPx2": 2016,
+            "pctOfTarget": 31.3
+          },
+          "meuLocal": {
+            "overlapPx2": 900,
+            "targetAreaPx2": 2880,
+            "pctOfTarget": 31.3
+          },
+          "waitingText": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          },
+          "waitingBox": {
+            "overlapPx2": 5032,
+            "targetAreaPx2": 5032,
+            "pctOfTarget": 100
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "server": {
+      "pid": 5916,
+      "port": 49205,
+      "portFree": true
+    },
+    "forbiddenHeroMatchesInDb": {
+      "nathaniel-cho": 0,
+      "bob-jenkins": 0
+    }
+  }
+}

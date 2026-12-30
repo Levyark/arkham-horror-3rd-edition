@@ -1,9 +1,10 @@
+import {press} from './menus.js'
 import {test,expect} from 'playwright/test'
 import {existsSync,readFileSync} from 'node:fs'
 import {store} from '../server/store.js'
 import {apply,view} from '../server/engine.js'
 const button=(p,cmd,value)=>p.locator('[data-cmd="'+cmd+'"]'+(value?'[data-v="'+value+'"]':'')).first()
-const click=(...args)=>button(...args).click()
+const click=(...args)=>press(button(...args))
 async function create(p,hero){
  await p.goto('/?e2e')
  await click(p,'open','create');await p.fill('#name','Aurora');await p.locator('#connect button').click()
@@ -208,7 +209,7 @@ test('Dois contextos · confirmação e desfazer sincronizado',async({browser,ba
   await expect(a.locator('#modal')).toContainText('Práticas Proibidas')
   await expect(b.locator('#last')).toContainText('Aguardando')
   await click(a,'pick','1')
-  await expect(a.locator('#side')).toContainText('0/3')
+  await expect(a.locator('#turnBox')).toContainText('3 de 3')
   await click(a,'close')
   await a.keyboard.press('r');await click(a,'roll');await shot(a,'preparar')
   await click(a,'throw')
@@ -315,7 +316,7 @@ test('Seis miniaturas · troca RAF30, ociosidade e eventos sincronizados',async(
   const m=window.__arkhamTest.figure('p'+i)
   return m?.clip===c&&m.time>.04
  },[seat,clip])
- const stat=(p,seat,key,delta)=>p.locator('#side [data-cmd="stat"][data-v="'+[seat,key,delta].join('|')+'"]').click()
+ const stat=(p,seat,key,delta)=>press(p.locator('#side [data-cmd="stat"][data-v="'+[seat,key,delta].join('|')+'"]'))
  try{
   for(const hero of heroes){
    const c=await browser.newContext({baseURL,viewport:{width:1180,height:760},reducedMotion:'no-preference'})
@@ -468,7 +469,7 @@ test('Violino coletivo e Bonnie na preparação de um teste com a Voz da Autorid
   await expect(b.locator('#modal')).toContainText('Violino de Patrice')
   await b.reload()
   await choose(b,'Concentrar · Conhecimento')
-  await expect(b.locator('#side')).toContainText('Concentrações 1/1')
+  await expect(b.locator('#side')).toContainText('Foco 1/1')
   await b.keyboard.press('r');await click(b,'roll')
   await b.selectOption('#beforeFocus','Força|Conhecimento')
   await click(b,'replaceSkill','base:Voz da Autoridade')
@@ -498,7 +499,7 @@ test('Peter resolve o violão e a Pechincha na ordem escolhida',async({page:p})=
  if((await p.locator('#modal h2').textContent()).includes('próximo efeito'))await choose('Violão do Peter')
  await choose('Convidar Aurora')
  await choose('Concentrar · Observação')
- await expect(p.locator('#side')).toContainText('Concentrações 1/3')
+ await expect(p.locator('#side')).toContainText('Foco 1/3')
  await expect(p.locator('#feed')).toContainText('Concentrar · Observação')
  expect(log).toEqual([])
 })
@@ -596,9 +597,9 @@ test('Veludo Esfumaçado oferece Defender a Patrice engajada sem perdição loca
   await expect(b.locator('#amount')).toHaveValue('0')
   if(await b.locator('.melody input').count())await b.locator('.melody input').first().check()
   await click(b,'resolve')
-  await expect(b.locator('#side')).toContainText('1/3')
+  await expect(b.locator('#turnBox')).toContainText('2 de 3')
   await expect(a.locator('#feed')).toContainText('Convidado 1')
-  await expect(a.locator('#side')).toContainText('1/2')
+  await expect(a.locator('#turnBox')).toContainText('1 de 2')
   expect(log).toEqual([])
  }finally{for(const c of contexts)await c.close()}
 })
@@ -675,7 +676,7 @@ test('Molly mantém as duas cartas após recarregar',async({page:p})=>{
  expect(await cards.evaluateAll(xs=>xs.map(x=>x.alt))).toEqual(names)
  await shot(p,'molly');await click(p,'pick','1')
  await expect(p.locator('.spellChoice')).toHaveCount(0)
- await expect(p.locator('#side')).toContainText('0/2')
+ await expect(p.locator('#turnBox')).toContainText('2 de 2')
 })
 test('Favores testa Influência no início sem gastar ação',async({page:p})=>{
  await create(p,'charlie-kane');await click(p,'choice','1');await click(p,'start')
@@ -683,7 +684,7 @@ test('Favores testa Influência no início sem gastar ação',async({page:p})=>{
  await expect(p.locator('#modal')).toContainText('Influência')
  await shot(p,'favores');await click(p,'resolve')
  await expect(button(p,'resolve')).toHaveCount(0)
- await expect(p.locator('#side')).toContainText('0/2')
+ await expect(p.locator('#turnBox')).toContainText('2 de 2')
 })
 test('Andarilho visita a estação a partir da rua e aplica a penalidade',async({page:p})=>{
  await startEvent(p,1914,'Estação Ferroviária',1,'Rua Arborizada 2')
@@ -762,11 +763,11 @@ test('A ficha vermelha alerta, cancela e registra a exceção só na confirmaç�
  await expect(p.locator('.rulePanel')).toContainText('ficha vermelha')
  await shot(p,'barreira')
  await click(p,'rejectRule')
- await expect(p.locator('#side')).toContainText('0/2')
+ await expect(p.locator('#turnBox')).toContainText('2 de 2')
  await dragPlayer(p,'p0',spot)
  await click(p,'acceptRule')
  await expect(p.locator('#side small').first()).toHaveText(spot)
- await expect(p.locator('#side')).toContainText('1/2')
+ await expect(p.locator('#turnBox')).toContainText('1 de 2')
  await expect(p.locator('#feed')).toContainText('Regra da mesa')
  expect(log).toEqual([])
 })
@@ -1307,8 +1308,8 @@ test('Barreira · dois jogadores recuam para espaços distintos sem pagar ou gas
   await dragPlayer(b,'p1','Botica de Curiosidades')
   await expect(b.locator('#side small').first()).toHaveText('Botica de Curiosidades')
   await expect(a.locator('#last')).not.toContainText('Aguardando')
-  await expect(a.locator('#side')).toContainText('1/2')
-  await expect(b.locator('#side')).toContainText('0/2')
+  await expect(a.locator('#turnBox')).toContainText('1 de 2')
+  await expect(b.locator('#turnBox')).toContainText('2 de 2')
   await expect(a.locator('#feed')).toContainText('Botica de Curiosidades')
   expect(log).toEqual([])
  }finally{for(const c of contexts)await c.close()}
@@ -1326,12 +1327,12 @@ test('Expansões · Bob escolhe uma ação da biblioteca, testa e mantém a sala
  await expect(page.locator('[data-cmd="opportunity"][data-v^="992600:"]')).toHaveCount(1)
  await shot(page,'bob-recursos')
  await click(page,'opportunity')
- await expect(page.locator('#side')).toContainText('Ações · 1/2')
+ await expect(page.locator('#turnBox')).toContainText('1 de 2')
  await page.reload()
  await expect(page.locator('#side')).toContainText('Bob Jenkins')
  await expect(page.locator('dialog[open]')).toContainText('Influência')
  await click(page,'resolve')
- await expect(page.locator('#side')).toContainText('Ações · 1/2')
+ await expect(page.locator('#turnBox')).toContainText('1 de 2')
  expect(errors).toEqual([])
 })
 test('Expansões · Nathaniel inicia como Campeão com seus bens e textura própria',async({page})=>{
@@ -1372,7 +1373,7 @@ test('Cérebro · Luz Ofuscante com o Livro reserva uma mão e persiste o custo 
  await p.reload()
  await expect(button(p,'resolve')).toBeVisible()
  await click(p,'resolve')
- await expect(p.locator('#side')).toContainText('Ações · 1/2')
+ await expect(p.locator('#turnBox')).toContainText('1 de 2')
  expect(log).toEqual([])
 })
 

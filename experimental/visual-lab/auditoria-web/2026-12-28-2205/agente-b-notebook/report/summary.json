@@ -1,0 +1,208 @@
+{
+  "auditId": "2026-12-28-2205",
+  "agent": "agente-b-notebook",
+  "role": "Agente B · Notebook",
+  "executedAt": "2026-12-28T22:06:27-03:00",
+  "finishedAt": "2026-12-28T22:22:00-03:00",
+  "environment": {
+    "os": "Windows (PowerShell 5.1)",
+    "node": "v26.14.0",
+    "browser": "Google Chrome (Playwright channel: 'chrome') 159.0.8154.113",
+    "headless": true,
+    "launchArgs": ["--enable-unsafe-swiftshader"],
+    "graphicsMode": "Hardware/ANGLE D3D11 (auto)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gitState": "Diretório não é repositório Git (fatal: not a git repository)",
+    "server": {
+      "host": "127.0.0.1",
+      "port": 4412,
+      "dbPath": "experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/db/audit.sqlite",
+      "releasedAtEnd": true,
+      "strayProcesses": 0
+    }
+  },
+  "methods": {
+    "zoom": "Emulação fiel de zoom de navegador via viewport CSS dividido pelo fator de zoom + deviceScaleFactor equivalente (SEM injeção de CSS nem ocultação de elementos): 125% em 1366×768 = 1093×614 @ 1.25x; 150% em 1366×768 = 911×512 @ 1.5x; 125% em 1280×720 = 1024×576 @ 1.25x; 150% em 1280×720 = 853×480 @ 1.5x.",
+    "contrast": "WCAG 2.1 relative luminance ratio calculado a partir de getComputedStyle efetivo (composição alfa linear de rgba sobre ancestrais opacos até html; paradas reais de linear-gradient de preenchimento avaliadas separadamente, descartando linhas decorativas de 1px/30px do dialog). Primeira varredura automática sinalizou falsos positivos em gradientes/animação inicial opacity:0; todos os valores reportados foram recalculados e verificados analiticamente a partir das cores efetivas."
+  },
+  "referenceTable": {
+    "scenario": "approach_of_azathoth",
+    "heroes": ["agnes-baker", "tommy-muldoon", "stella-clark", "mark-harrigan", "diana-stanley", "rex-murphy"],
+    "fictionalNames": ["Clara", "Bruno", "Helena", "Lucas", "Sofia", "Mateus"],
+    "excludedHeroes": ["nathaniel-cho", "bob-jenkins"],
+    "multiSeatDistinction": {
+      "soloMultiInvestigatorUI": "Testado pela UI real no lobby até o limite máximo de 5 assentos na mesma aba (5/5 · sala 5/6). O 6º assento não pode ser adicionado na mesma aba pela UI (limitação de regra/produto, separada de defeito de layout).",
+      "sixSeatedOneClientSeeded": "Testado em salas semeadas via server/store.js + server/engine.js com os 6 investigadores válidos visíveis em #top .players e no tabuleiro, vistos a partir de 1 cliente (Clara / Agnes Baker). Os 6 clientes simultâneos pertencem ao Agente C."
+    }
+  },
+  "seeds": [
+    { "prefix": "AB100000..AB500000", "suffix": "01", "purpose": "Mesa 6p principal, engajada com cultista, Alice Luxley e Grace Bechman feridas (1/1), Kit de Primeiros Socorros, Palavras de Cura, evento no descarte, tokens de Perdição/Pista, chat e diário longos" },
+    { "prefix": "AB100000..AB400000", "suffix": "02", "purpose": "Mesa 6p sem engajamento para fluxo normal (Preparar Defender -> Voltar -> Lançar dados), cura com aliado e carta ampliada" },
+    { "prefix": "AB100000..AB400000", "suffix": "03", "purpose": "Encontro com título longo e escolha Pacto Obscuro / Recusar (distrito_comercial-7-17602e @ Ilha Não Visitada)" },
+    { "prefix": "AB100000..AB400000", "suffix": "05", "purpose": "Decisão de distribuição de dano e horror (2 dano / 2 horror) com Alice Luxley e Grace Bechman" },
+    { "prefix": "AB100000..AB400000", "suffix": "06", "purpose": "Pedido de vez pendente (Bruno -> Clara) com botões Ceder a vez / Recusar" },
+    { "prefix": "AB100000..AB400000", "suffix": "07", "purpose": "Encontro com 6 opções de item (distrito_comercial-3-e104b9 @ Ilha Não Visitada)" },
+    { "prefix": "AC100000..AC300000", "suffix": "01/02/03/05", "purpose": "Salas independentes para repetição de falhas (x/y), contraste preciso e verificações de zoom 125%/150% em 1366×768 e 1280×720" }
+  ],
+  "totals": {
+    "casesTotal": 64,
+    "PASS": 44,
+    "FAIL": 18,
+    "BLOCKED": 2,
+    "NOT_RUN": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "http400Plus": 0
+  },
+  "defects": [
+    {
+      "id": "B-01",
+      "severity": "P0/P1",
+      "category": "Bloqueio de interação / layout",
+      "resolutions": ["1366x768@150% (911×512 CSS)", "1280x720@150% (853×480 CSS)", "1280x720@125% (1024×576 CSS)", "1366x768@125% (1093×614 CSS)"],
+      "action": "Abrir mesa 6p e tentar clicar em Buscar, Ferramentas ou ☰ (Sala/Configurações/Atalhos) na barra superior #top.",
+      "expected": "Todos os botões da barra superior visíveis ou alcançáveis sem recorte.",
+      "observed": "Em 1366×768@125%, ☰ sai à direita (r=1112..1128 > vw=1093). Em 1280×720@125%, Ferramentas é cortado (r=1072 > 1024) e ☰ sai completamente (r=1104 > 1024). Em 1366×768@150% e 1280×720@150%, Buscar, Ferramentas e ☰ ficam fora da tela com timeout de clique (2.5s–30s) e .game usa overflow: clip, impedindo rolagem horizontal.",
+      "frequency": "4/4 configurações com zoom (2/2 repetições em 125% e 150%)",
+      "impact": "Usuário de notebook com zoom de navegador 125%–150% perde acesso a Configurações, Atalhos, Convite, Modo Manual, Baralhos, Peças, Monstros e Dano/Horror pela barra superior.",
+      "recommendation": "Permitir quebra de linha (flex-wrap) ou menu compacto de overflow em #top abaixo de 1160px / em @media(max-height:520px), e reduzir paddings/ocultar rótulos textuais secundários antes de empurrar botões de sistema para fora da viewport."
+    },
+    {
+      "id": "B-02",
+      "severity": "P1",
+      "category": "Layout / perda de visibilidade imediata",
+      "resolutions": ["1366x768@150% (911×512 CSS)", "1280x720@150% (853×480 CSS)"],
+      "action": "Entrar na mesa 6p a 150% de zoom.",
+      "expected": "Investigador, barras de vida/sanidade, proficiências, cartas da mão e botão Encerrar turno acessíveis de forma legível sem empurrar tudo para fora da tela.",
+      "observed": "O breakpoint @media(max-height:520px) and (orientation:landscape) empilha .game em coluna única com altura de 1375–1400px: as cartas de 'Minha mão' ficam cortadas na borda inferior da janela e #dock inteiro (#turnBox 'Encerrar turno', #side, #journal) fica abaixo da dobra (y=635..659px > vh=480..512px). Há rolagem vertical na página (maxScrollY=888..895px), mas não há pista visual nem manutenção do tabuleiro/turnBox simultaneamente.",
+      "frequency": "2/2 (1366×768@150% e 1280×720@150%)",
+      "impact": "Dificulta fortemente o jogo em notebook com zoom 150% (especialmente notebooks 1280×720 e 1366×768 com escala do Windows a 125%–150%).",
+      "recommendation": "Reavaliar o breakpoint max-height:520px para manter layout compacto em 2 colunas ou painel recolhível no desktop/notebook, evitando empilhamento estilo celular em 911×512 CSS."
+    },
+    {
+      "id": "B-03",
+      "severity": "P1",
+      "category": "Layout / perda de informação no lobby",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Criar sala no lobby e observar o painel lateral direito do investigador (Diana Stanley).",
+      "expected": "Botão 'Iniciar partida' íntegro e checkbox 'Incluir baralhos das expansões' próximo ao rótulo.",
+      "observed": "Em 1366×768 e 1280×720, o botão 'Iniciar partida' é espremido a 59–62px de largura (quebrando e cortando a borda direita 'Iniciar partid'), porque o <label> do checkbox ocupa width:100% da .row flex ao lado. O mesmo efeito visual de espaçamento amplo (~100px entre checkbox e texto) ocorre no checkbox 'Magia de Sangue · sofrer dano' dentro do modal Recursos.",
+      "frequency": "2/2 no lobby (1366×768 e 1280×720) e 2/2 no modal Recursos",
+      "impact": "Dificulta leitura e acionamento da ação principal para iniciar a partida e desconecta visualmente checkboxes de seus rótulos.",
+      "recommendation": "Ajustar flex/width de label:has(>input[type=checkbox]) e .row no painel lateral do lobby (por exemplo, impedir width:100% no label em .row e aplicar width:auto / align-items:center) e dar flex-wrap ao botão 'Iniciar partida'."
+    },
+    {
+      "id": "B-04",
+      "severity": "P1",
+      "category": "Layout / perda de informação (6 jogadores)",
+      "resolutions": ["1366x768@100%", "1280x720@100%", "1366x768@125%", "1280x720@125%", "1366x768@150%", "1280x720@150%"],
+      "action": "Visualizar mesa com os 6 investigadores válidos em #top .players.",
+      "expected": "Todos os 6 avatares completamente visíveis sem recorte horizontal.",
+      "observed": "#top .players apresenta overflow horizontal em TODAS as 6 configurações: 8px (1366×768), 11px (1280×720), 28–30px (1366@125%), 36px (1280@125%), 35px (1366@150%) e 42px (1280@150%). O 6º avatar (Mateus / Rex Murphy) fica parcialmente ou totalmente cortado.",
+      "frequency": "6/6 resoluções/zooms",
+      "impact": "O jogador não vê o status/vez do 6º investigador sem rolar silenciosamente a lista de avatares.",
+      "recommendation": "Reduzir o padding/tamanho dos avatares ou reservar flex-shrink:0 adequado quando há 6 jogadores em #top (e garantir prioridade de largura sobre o título longo do cenário)."
+    },
+    {
+      "id": "B-05",
+      "severity": "P2",
+      "category": "Sobreposição de interface",
+      "resolutions": ["1366x768@100%", "1280x720@100%", "1366x768@125%"],
+      "action": "Clicar em 'Vista' para abrir a gaveta #menu-view.",
+      "expected": "Gaveta de câmera abre sem encobrir informações persistentes do jogo.",
+      "observed": "#menu-view sobrepõe quase integralmente o card #unstable ('ESPAÇO INSTÁVEL'), gerando colisão de ~20.400–21.000 px².",
+      "frequency": "4/4 (3 viewports + repetição R2 = 20.578 px²)",
+      "impact": "Esconde o nome do local instável e a carta de evento no descarte enquanto a gaveta está aberta.",
+      "recommendation": "Deslocar #menu-view horizontalmente para a direita do trigger ou posicionar #unstable em outro canto quando o menu estiver aberto."
+    },
+    {
+      "id": "B-06",
+      "severity": "P2",
+      "category": "Teclado / acessibilidade",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Clicar em '?' na barra flutuante #actionBar para abrir .actionPopover e pressionar Esc.",
+      "expected": "Esc fecha o popover aberto e devolve o foco ao botão '?'.",
+      "observed": "Pressionar Esc mantém .actionPopover aberto (o listener keydown em client/app.js trata Esc apenas para #menu-tools/#menu-view, não para expandedAction).",
+      "frequency": "3/3 (1366×768, 1280×720, repetição R2)",
+      "impact": "Usuários de teclado não conseguem dispensar o popover de ação com Esc.",
+      "recommendation": "Incluir tratamento de Escape para expandedAction no keydown global (antes ou ao lado do tratamento de menu), restaurando foco no botão chipInfo."
+    },
+    {
+      "id": "B-07",
+      "severity": "P2",
+      "category": "Acessibilidade — controles sem rótulo",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Auditar nome acessível de todos os botões, inputs e selects em Lobby, Mesa, Ações, Recursos, Encontro e Dano/Horror.",
+      "expected": "Todo botão/controle possui texto visível descritivo ou aria-label/title adequado.",
+      "observed": "1) Botão de retrato/ficha button[data-cmd='sheet'] no painel #side e no Lobby envolve <img alt=''> sem texto nem aria-label/title. 2) Botões .removeSeatBtn ('×') no lobby multi-investigador têm apenas símbolo '×' sem aria-label/title. 3) Botão fechar ('×') dentro de .actionPopover tem apenas '×' sem aria-label.",
+      "frequency": "2/2 viewports completos (recorrente em todas as telas com #side/lobby/popover)",
+      "impact": "Leitores de tela anunciam 'botão' ou 'vezes' sem informar que o controle abre a ficha do investigador, remove um assento ou fecha o popover.",
+      "recommendation": "Adicionar aria-label descritivo (ex.: 'Abrir ficha de Agnes Baker', 'Remover investigador 2', 'Fechar explicação')."
+    },
+    {
+      "id": "B-08",
+      "severity": "P2",
+      "category": "Contraste WCAG 2.1",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Medir contraste efetivo (luminância relativa WCAG 2.1) nos controles interativos ativos.",
+      "expected": "Texto e ícones interativos normais >= 4.5:1 (grandes >= 3.0:1).",
+      "observed": "Os botões ativos e clicáveis '−'/'+' de concentração (.skillCtrl button:not(:disabled)) ficam com opacity: 0.28 quando fora de hover/focus-within, gerando contraste real de 1.89:1 (#e2bd78@0.28 sobre #0c1517). Ao focar/passar mouse sobem para 10.38:1. Nota: .actionChip .chipInfo ('?') passa no limite marginal (4.56:1). Controles desabilitados/ocupados (isentos da WCAG 1.4.3): undoTop:disabled = 2.89:1, button:disabled = 3.72:1, .heroes .taken = 3.00:1.",
+      "frequency": "2/2 viewports (verificado em 1366×768 e 1280×720, além de 125% e 150%)",
+      "impact": "Dificulta descobrir e ler os botões de concentração '+'/'−' antes de passar o mouse ou navegar via Tab.",
+      "recommendation": "Elevar opacidade padrão de .skillCtrl button para ao menos ~0.72 (>= 4.5:1) ou usar cor sólida de contraste adequado."
+    },
+    {
+      "id": "B-09",
+      "severity": "P2",
+      "category": "Layout / navegação em modais altos",
+      "resolutions": ["1366x768@100%", "1280x720@100%", "1366x768@125%"],
+      "action": "Abrir carta (Palavras de Cura) e clicar em 'Ampliar'; abrir modal 'Ações' ou 'Configurações'; observar rodapé em 1280×720@125%.",
+      "expected": "Botão 'Reduzir'/controles acessíveis sem exigir grande rolagem cega e valores de proficiência visíveis em #side a 1280×720@125%.",
+      "observed": "1) Ao ampliar carta (.reader.zoomed), a imagem expande para width:100% (~1834px de altura total no modal de 705px), empurrando os botões 'Virar' e 'Ampliar/Reduzir' para y=1723px (invisíveis sem rolar muito). 2) No modal Ações em 1366×768, o botão 'Disponível · Tempestade de Espíritos' fica cortado ao meio na dobra inferior; em 1280×720@125% os botões da linha inferior ficam cortados. 3) Em 1280×720@125% (1024×576), os valores numéricos de Proficiências (4 2 2 2 3) em #side ficam cortados verticalmente atrás da dobra de rolagem.",
+      "frequency": "2/2 (repetido em R2 para zoom de carta: visibleWithoutScroll=false)",
+      "impact": "Exige rolagem não óbvia para desampliar carta ou conferir números de proficiência.",
+      "recommendation": "Fixar (.dialoghead sticky / barra de ações sticky) os botões de carta ampliada e dar max-height/fit-height opcional; compactar espaçamentos verticais de #side e Ações em max-height:640px."
+    },
+    {
+      "id": "B-10",
+      "severity": "P3",
+      "category": "Ordem de foco (teclado)",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Focar 'Ferramentas', pressionar Enter para abrir #menu-tools e pressionar Tab.",
+      "expected": "Tab move o foco para o primeiro item dentro da gaveta #menu-tools ('Rolar dados').",
+      "observed": "Tab salta para o botão '☰' (Sala) fora da gaveta, porque #menu-tools está inserido no DOM após '☰'. (Nota: na gaveta 'Vista', Tab salta para '◎ Meu local' antes de entrar nos itens.)",
+      "frequency": "3/3 (1366×768, 1280×720, repetição R2)",
+      "impact": "Ordem de tabulação pouco intuitiva ao operar gavetas exclusivamente pelo teclado.",
+      "recommendation": "Inserir cada <div class='drawer'> imediatamente após o seu <button aria-expanded> no DOM ou focar o primeiro item ao abrir via teclado."
+    },
+    {
+      "id": "B-11",
+      "severity": "P3",
+      "category": "Acabamento / alinhamento e documentação",
+      "resolutions": ["1366x768@100%", "1280x720@100%"],
+      "action": "Abrir modal 'Teste de proficiência' (Dados) e modal 'Atalhos da mesa'; observar título do cenário em #top.",
+      "expected": "Controles alinhados na mesma linha base; todos os atalhos ativos documentados; nome do cenário legível.",
+      "observed": "1) No modal 'Teste de proficiência', o input 'Modificador' fica desalinhado verticalmente em relação ao <select> e ao botão 'Rolar'. 2) O modal 'Atalhos da mesa' lista 'H' mas omite '?' (que também abre Atalhos em client/effects.js). 3) Título 'Azathoth se Aproxima' trunca para 'Azathoth se A...' (1366), 'Azathoth se...' (1280), 'Az...' (125%) e 'Azath...' (150%).",
+      "frequency": "2/2 viewports completos",
+      "impact": "Acabamento visual reduzido e leve omissão na ajuda de atalhos.",
+      "recommendation": "Alinhar .row de Dados com align-items: flex-end; mencionar 'H / ?' em shortcuts(); ajustar truncamento/prioridade de #top."
+    }
+  ],
+  "transientObservations": [
+    "As 4 cartas semeadas em 'Minha mão' (Alice Luxley, Grace Bechman, Kit de Primeiros Socorros, Palavras de Cura) apareceram inicialmente como versos SVG aos 1400ms (withSrc: 0/4) e carregaram integralmente após alguns segundos via base64 no WebSocket (withSrc: 4/4 aos 4400ms). Trata-se de carregamento transitório, não defeito persistente."
+  ],
+  "ruleLimitationsSeparateFromLayout": [
+    "Solo multi-investigador na UI tem limite explícito de 5 investigadores por aba ('5/5 · sala 5/6'). O 6º assento exige um segundo cliente/aba ou semeadura direta no servidor.",
+    "Os botões 'Zoom' só existem em cartas do baralho ([data-cmd='card']), não em bens base do investigador ([data-cmd='asset']).",
+    "Na grade do lobby aparecem 'Bob Jenkins' e 'Nathaniel Cho' porque fazem parte do catálogo local; ambos foram estritamente excluídos de todas as partidas desta auditoria."
+  ],
+  "reproductionCommand": "Set-Location \"C:\\Users\\levya\\Documents\\Arkham Experimental\"; node \"experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/scripts/run_audit.mjs\"; node \"experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-b-notebook/scripts/verify_and_repeat.mjs\"",
+  "artifactCopies": [
+    "C:\\Users\\levya\\.gemini\\antigravity\\brain\\864fa53c-08cd-4b49-9c1b-7f7d7508476f\\1366x768_150-02-mesa-6p-v2.png",
+    "C:\\Users\\levya\\.gemini\\antigravity\\brain\\864fa53c-08cd-4b49-9c1b-7f7d7508476f\\1366x768_125-02-mesa-6p.png",
+    "C:\\Users\\levya\\.gemini\\antigravity\\brain\\864fa53c-08cd-4b49-9c1b-7f7d7508476f\\1280x720_125-mesa-6p.png",
+    "C:\\Users\\levya\\.gemini\\antigravity\\brain\\864fa53c-08cd-4b49-9c1b-7f7d7508476f\\1366x768_100-07b-gaveta-vista.png"
+  ]
+}

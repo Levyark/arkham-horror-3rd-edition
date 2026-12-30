@@ -1,3 +1,4 @@
+import { press } from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -125,7 +126,7 @@ test("Sob Ondas Tenebrosas · Sonhos de R'lyeh inicia com 11 tiles e expande par
 
   // Somar 4 perdições na ficha do cenário para habilitar #107
   for (let i = 0; i < 4; i++) {
-    await page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]').click()
+    await press(page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]'))
   }
   await page.locator('[data-cmd="open"][data-v="codex"]').click()
   await expect(page.locator('[data-cmd="chapter"][data-v="rlyeh107Flip"]')).toBeVisible()

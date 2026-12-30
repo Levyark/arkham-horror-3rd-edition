@@ -57,7 +57,7 @@ export function changes(prev,g,i,phases,modal){
  if(!minimal())for(const card of prev.table){
   if(g.table.some(c=>c.id===card.id))continue
   const node=document.querySelector('[data-card="'+card.id+'"]')
-  if(!node||!node.src)continue
+  if(!node||!node.src||node.closest('.strip'))continue
   const rect=node.getBoundingClientRect()
   if(!rect.width)continue
   const clone=node.cloneNode();clone.removeAttribute('data-card')

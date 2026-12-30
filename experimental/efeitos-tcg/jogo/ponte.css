@@ -1,0 +1,21 @@
+/* O tabuleiro ocupa a janela toda, por baixo dos painéis. */
+#world.comPalco{background:transparent}
+#world.comPalco>canvas:first-child{position:fixed;inset:0;width:100vw;height:100dvh;z-index:0}
+.game>#top,.game>#dock,.game>#tray{position:relative;z-index:2;transition:transform .7s cubic-bezier(.5,0,.2,1)}
+#world.comPalco>:not(canvas:first-child){transition:opacity .4s}
+/* Durante um feitiço de tela cheia, a interface sai de cena e volta no fim. */
+.cenaCheia .game>#top{transform:translateY(-105%)}
+.cenaCheia .game>#dock{transform:translateX(105%)}
+.cenaCheia .game>#tray{transform:translateY(105%)}
+.cenaCheia #world.comPalco>:not(canvas:first-child){opacity:0;pointer-events:none}
+.cenaCheia #notice{opacity:0}
+/* Durante um efeito do mapa, até as janelas abertas esperam. */
+.cenaMapa #modal,.cenaMapa #modal::backdrop{opacity:0;pointer-events:none}
+#modal,#modal::backdrop{transition:opacity .35s}
+#efeitosDoMapa{position:fixed;left:14px;top:50%;translate:0 -50%;z-index:5;font:600 13px/1.3 inherit;color:#f3e3c0;transition:opacity .4s}
+#efeitosDoMapa summary{cursor:pointer;list-style:none;padding:9px 13px;border:1px solid #b4925988;border-radius:9px;background:#0b1a18e6}
+#efeitosDoMapa[open] summary{border-radius:9px 9px 0 0}
+#efeitosDoMapa div{display:grid;max-height:52dvh;overflow:auto;border:1px solid #b4925988;border-top:0;border-radius:0 0 9px 9px;background:#0b1a18f2}
+#efeitosDoMapa button{all:unset;cursor:pointer;padding:9px 13px;min-height:22px}
+#efeitosDoMapa button:hover,#efeitosDoMapa button:focus-visible{background:#b4925933}
+.cenaCheia #efeitosDoMapa{opacity:0;pointer-events:none}

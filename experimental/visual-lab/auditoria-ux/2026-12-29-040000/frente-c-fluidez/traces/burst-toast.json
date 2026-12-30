@@ -1,0 +1,54 @@
+{
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-c-fluidez\\db\\burst-toast.sqlite",
+  "port": 61464,
+  "forbidden": {
+    "nathaniel-cho": 0,
+    "bob-jenkins": 0
+  },
+  "errors": [],
+  "toast_distinct_overwrite": {
+    "events": [],
+    "firstToastText": null,
+    "secondToastText": null,
+    "firstToastVisibleMs": null,
+    "lastToastVisibleMs": null
+  },
+  "scene_burst_myth4": {
+    "totalWallMs": 7739,
+    "cenaMapaDurationMs": 7050.3,
+    "cenaCheiaDurationMs": 6251.8,
+    "classes": [
+      {
+        "t": 12222.9,
+        "cls": "cenaMapa",
+        "on": true
+      },
+      {
+        "t": 12222.9,
+        "cls": "cenaCheia",
+        "on": true
+      },
+      {
+        "t": 18474.7,
+        "cls": "cenaCheia",
+        "on": false
+      },
+      {
+        "t": 19273.2,
+        "cls": "cenaMapa",
+        "on": false
+      }
+    ],
+    "notices": [
+      {
+        "t": 18474.7,
+        "text": "Explosão de portais · Ribeira"
+      }
+    ]
+  },
+  "cleanup": {
+    "pid": 10312,
+    "port": 61464,
+    "portFree": true
+  }
+}

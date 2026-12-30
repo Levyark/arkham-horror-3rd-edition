@@ -1,0 +1,86 @@
+{
+  "port": 4415,
+  "startSpot": "Gazeta de Arkham",
+  "adj": "Estação Ferroviária",
+  "obstructionCheck": {
+    "p0": {
+      "x": 104,
+      "y": 310
+    },
+    "hitTag": "SPAN",
+    "hitInsideUnstable": true,
+    "unstableRect": {
+      "x": 6,
+      "y": 238,
+      "r": 162,
+      "b": 327
+    },
+    "targetSpot": "Estação Ferroviária",
+    "resourcesBtnText": "Habilidades e bens",
+    "resourcesBtnRight": 401,
+    "vw": 390,
+    "resourcesBtnClipped": true
+  },
+  "dragAfterPan": [
+    {
+      "label": "unobstructed-1",
+      "pts": {
+        "origin": {
+          "x": 271,
+          "y": 421
+        },
+        "finish": {
+          "x": 251,
+          "y": 472
+        },
+        "originHitTag": "CANVAS",
+        "originIsCanvas": true,
+        "finishHitTag": "CANVAS"
+      },
+      "noticeDuringHold": "Solte no espaço de destino para mover.",
+      "beforeSpot": "Gazeta de Arkham",
+      "afterSpot": "Estação Ferroviária",
+      "modalOpen": false,
+      "modalTitle": "",
+      "accepted": false,
+      "movedToTarget": true,
+      "shots": {
+        "duringShot": "shots/touch-unobstructed-1-during.png",
+        "afterShot": "shots/touch-unobstructed-1-after.png"
+      }
+    },
+    {
+      "label": "unobstructed-2",
+      "pts": {
+        "origin": {
+          "x": 271,
+          "y": 421
+        },
+        "finish": {
+          "x": 251,
+          "y": 472
+        },
+        "originHitTag": "CANVAS",
+        "originIsCanvas": true,
+        "finishHitTag": "CANVAS"
+      },
+      "noticeDuringHold": "Solte no espaço de destino para mover.",
+      "beforeSpot": "Gazeta de Arkham",
+      "afterSpot": "Estação Ferroviária",
+      "modalOpen": false,
+      "modalTitle": "",
+      "accepted": false,
+      "movedToTarget": true,
+      "shots": {
+        "duringShot": "shots/touch-unobstructed-2-during.png",
+        "afterShot": "shots/touch-unobstructed-2-after.png"
+      }
+    }
+  ],
+  "errors": [],
+  "cleanup": {
+    "pid": 29176,
+    "port": 4415,
+    "portFreeAfterExit": true
+  }
+}

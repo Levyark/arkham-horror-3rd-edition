@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-29T09:45:04.430Z",
+  "port": 61404,
+  "glbDiskSizes": {
+    "agnes-baker-anim.glb": 4592004,
+    "rex-murphy-r2-anim.glb": 5251416,
+    "tommy-muldoon-r2-anim.glb": 14890132,
+    "tommy-muldoon-r2-eco-anim.glb": 6455076,
+    "stella-clark-r2-anim.glb": 24716568,
+    "stella-clark-r2-eco-anim.glb": 19656188,
+    "diana-stanley-r2-anim.glb": 29896880,
+    "diana-stanley-r2-eco-anim.glb": 4387268,
+    "mark-harrigan-r2-anim.glb": 49990184,
+    "mark-harrigan-r2-eco-anim.glb": 5478576
+  },
+  "errors": [],
+  "run1b_on_steady_idle": {
+    "durationMs": 4015.6,
+    "rafCount": 316,
+    "rafFps": 78.69,
+    "rafMedianMs": 6.9,
+    "rafP95Ms": 7.2,
+    "rafMaxMs": 1382,
+    "pausesOver50ms": 3,
+    "pausesOver100ms": 3,
+    "glClears": 1071,
+    "glFramesEst": 54,
+    "glFramesPerSec": 13.45,
+    "glDraws": 17703
+  },
+  "motion_off_rep2_idle4s": {
+    "durationMs": 4013.1,
+    "rafCount": 578,
+    "rafFps": 144.03,
+    "rafMedianMs": 6.9,
+    "rafP95Ms": 7.1,
+    "rafMaxMs": 7.2,
+    "pausesOver50ms": 0,
+    "pausesOver100ms": 0,
+    "glClears": 5049,
+    "glFramesEst": 292,
+    "glFramesPerSec": 72.76,
+    "glDraws": 84645
+  },
+  "motion_off_rep2_css": {
+    "modalAnim": "unfold",
+    "modalTransition": "0.35s",
+    "topTransition": "0.7s",
+    "btnTransition": "0.16s, 0.16s, 0.16s, 0.16s, 0.16s",
+    "animsCount": 2,
+    "anims": [
+      "unfold",
+      "dim"
+    ]
+  },
+  "scene_burst": {
+    "totalWallMs": 1754,
+    "cenaMapaDurationMs": null,
+    "cenaCheiaDurationMs": null,
+    "classes": [],
+    "notices": []
+  },
+  "dice_waapi": {
+    "peakAnimations": 0,
+    "durationMs": 222,
+    "names": []
+  },
+  "toast_overwrite_real": {
+    "events": [
+      {
+        "t": 8431.4,
+        "text": "Aguarde a decisão em andamento."
+      },
+      {
+        "t": 8841.9,
+        "text": "Aguarde a decisão em andamento."
+      },
+      {
+        "t": 13450.4,
+        "text": ""
+      }
+    ],
+    "firstToastVisibleMs": 410.5,
+    "lastToastVisibleMs": 4608.5
+  },
+  "cleanup": {
+    "pid": 12124,
+    "port": 61404,
+    "portFree": true
+  }
+}

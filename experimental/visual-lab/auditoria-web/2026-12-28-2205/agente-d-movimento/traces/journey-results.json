@@ -1,0 +1,678 @@
+{
+  "generatedAt": "2026-12-29T01:51:35.680Z",
+  "browserVersion": "159.0.8154.113",
+  "serverPort": 4414,
+  "desktop": [
+    {
+      "id": "01_cards_draw_discard",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "hadCard": true,
+        "duringDraw": {
+          "airOpen": true,
+          "flyingCount": 1,
+          "runningCount": 11
+        },
+        "duringDiscard": null,
+        "animLog": {
+          "airSeen": 3,
+          "flyingMax": 1,
+          "burningSeen": 0,
+          "diceAnimsMax": 0,
+          "previewSeen": 0,
+          "cssInfiniteAnims": []
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_01_cards_before.png",
+        "shots/desk_1920_01_cards_draw_during.png",
+        "shots/desk_1920_01_cards_draw_after.png"
+      ]
+    },
+    {
+      "id": "02_dice_roll_reroll_end",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "duringRollRunning": 5,
+        "afterRollRunning": 0,
+        "duringRerollRunning": 2,
+        "afterEndRunning": 0,
+        "afterRollInfinite": 0,
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_02_dice_before.png",
+        "shots/desk_1920_02_dice_during.png",
+        "shots/desk_1920_02_dice_after_roll.png",
+        "shots/desk_1920_02_dice_reroll_during.png",
+        "shots/desk_1920_02_dice_after_end.png"
+      ]
+    },
+    {
+      "id": "03_miniatures_views_clips",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "clipVisible": true,
+        "clipOptions": [
+          {
+            "value": "Respiracao_local",
+            "text": "Respiração local"
+          },
+          {
+            "value": "idle",
+            "text": "Repouso"
+          },
+          {
+            "value": "insanity",
+            "text": "Insanidade"
+          },
+          {
+            "value": "delayed",
+            "text": "Atraso"
+          },
+          {
+            "value": "trigger",
+            "text": "Ativação"
+          },
+          {
+            "value": "death",
+            "text": "Derrota"
+          }
+        ],
+        "beforeClip": {
+          "clip": "idle",
+          "clipTime": "1.462",
+          "model": "mark-harrigan"
+        },
+        "switchedTo": "Respiracao_local",
+        "duringClip": {
+          "clip": "Respiracao_local",
+          "clipTime": "0.163"
+        },
+        "afterClip": {
+          "clip": "Respiracao_local",
+          "clipTime": "1.561"
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_03_mini_iso.png",
+        "shots/desk_1920_03_mini_top.png",
+        "shots/desk_1920_03_mini_inspect_before.png",
+        "shots/desk_1920_03_mini_clip_during.png",
+        "shots/desk_1920_03_mini_clip_after.png"
+      ]
+    },
+    {
+      "id": "04_clue_and_doom_tokens",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "duringClue": {
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "duringDoom": {
+          "previewPresent": true,
+          "previewSpot": "Praça da Independência"
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_04_tokens_before.png",
+        "shots/desk_1920_04_clue_during.png",
+        "shots/desk_1920_04_doom_during.png",
+        "shots/desk_1920_04_tokens_after.png"
+      ]
+    },
+    {
+      "id": "05_anomaly_trigger",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "hasAnomaly": true,
+        "during": {
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "noticeText": "Anomalia · Zona Norte",
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_05_anomaly_before.png",
+        "shots/desk_1920_05_anomaly_during.png",
+        "shots/desk_1920_05_anomaly_after.png"
+      ]
+    },
+    {
+      "id": "06_portal_burst_mythos",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "beforeUnstable": "ESPAÇO INSTÁVELGazeta de ArkhamZona Norte · Descarte (1)",
+        "afterUnstable": "ESPAÇO INSTÁVELGazeta de ArkhamZona Norte · Descarte (1)",
+        "during": {
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "burstTextPresent": true,
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_06_burst_before.png",
+        "shots/desk_1920_06_burst_during.png",
+        "shots/desk_1920_06_burst_after.png",
+        "shots/desk_1920_06_unstable_modal.png"
+      ]
+    },
+    {
+      "id": "07_rapid_two_panels",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "checks": [
+          {
+            "pair": "codex->admin->config->shortcuts",
+            "viaKey": true,
+            "duringTitle": "Configurações",
+            "afterTitle": "Atalhos da mesa",
+            "openModals": 1
+          },
+          {
+            "pair": "actions/dice->codex",
+            "finalTitle": "Azathoth se Aproxima",
+            "openModals": 1,
+            "focusTag": "BODY",
+            "focusInModal": false
+          }
+        ],
+        "afterClose": {
+          "modalOpen": false,
+          "focusTag": "BUTTON",
+          "focusText": "Ações"
+        },
+        "hasOrphan": false,
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_07_rapid_before.png",
+        "shots/desk_1920_07_rapid_during.png",
+        "shots/desk_1920_07_rapid_after.png"
+      ]
+    },
+    {
+      "id": "08_visibility_change",
+      "viewport": "desk_1920",
+      "status": "PASS",
+      "obs": {
+        "idleAfter": {
+          "glLost": false,
+          "canvasSize": {
+            "w": 1920,
+            "h": 1080
+          }
+        },
+        "modalAfter": {
+          "glLost": false,
+          "modalOpen": true,
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/desk_1920_08_vis_idle_before.png",
+        "shots/desk_1920_08_vis_idle_after.png",
+        "shots/desk_1920_08_vis_modal_before.png",
+        "shots/desk_1920_08_vis_modal_after.png"
+      ]
+    },
+    {
+      "id": "09_motion_preferences",
+      "viewport": "desk_1920",
+      "status": "FAIL",
+      "obs": {
+        "checks": [
+          {
+            "mode": "settings.motion=reduced",
+            "runningAnims": 7,
+            "sample": [
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "Animation",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.die",
+                "duration": 170,
+                "iterations": 1
+              }
+            ],
+            "shot": "shots/desk_1920_09_motion_reduced_dice.png",
+            "errors": 0
+          },
+          {
+            "mode": "settings.motion=off",
+            "cssCheck": {
+              "dlgAnimationName": "unfold",
+              "btnTransitionDuration": "0.16s, 0.16s, 0.16s, 0.16s, 0.16s",
+              "activeAnimations": [
+                {
+                  "name": "unfold",
+                  "playState": "running",
+                  "target": "DIALOG.",
+                  "iterations": 1
+                },
+                {
+                  "name": "dim",
+                  "playState": "running",
+                  "target": "DIALOG.",
+                  "iterations": 1
+                }
+              ]
+            },
+            "shot": "shots/desk_1920_09_motion_off_modal.png",
+            "errors": 0
+          },
+          {
+            "mode": "prefers-reduced-motion:reduce",
+            "cssCheck": {
+              "mediaMatches": true,
+              "dlgAnimationName": "none",
+              "btnTransitionDuration": "0s",
+              "activeAnimationsCount": 0
+            },
+            "shot": "shots/desk_1920_09_os_reduced_motion.png",
+            "errors": 0
+          }
+        ],
+        "note": "settings.motion=off não desativa animações/transições CSS (unfold/breathe/transition)."
+      },
+      "shots": [
+        "shots/desk_1920_09_motion_reduced_dice.png",
+        "shots/desk_1920_09_motion_off_modal.png",
+        "shots/desk_1920_09_os_reduced_motion.png"
+      ]
+    }
+  ],
+  "mobile": [
+    {
+      "id": "01_cards_draw_discard",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "hadCard": true,
+        "duringDraw": {
+          "airOpen": true,
+          "flyingCount": 1,
+          "runningCount": 7
+        },
+        "duringDiscard": null,
+        "animLog": {
+          "airSeen": 2,
+          "flyingMax": 1,
+          "burningSeen": 0,
+          "diceAnimsMax": 0,
+          "previewSeen": 0,
+          "cssInfiniteAnims": []
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_01_cards_before.png",
+        "shots/mob_390_01_cards_draw_during.png",
+        "shots/mob_390_01_cards_draw_after.png"
+      ]
+    },
+    {
+      "id": "02_dice_roll_reroll_end",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "duringRollRunning": 9,
+        "afterRollRunning": 0,
+        "duringRerollRunning": 2,
+        "afterEndRunning": 0,
+        "afterRollInfinite": 0,
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_02_dice_before.png",
+        "shots/mob_390_02_dice_during.png",
+        "shots/mob_390_02_dice_after_roll.png",
+        "shots/mob_390_02_dice_reroll_during.png",
+        "shots/mob_390_02_dice_after_end.png"
+      ]
+    },
+    {
+      "id": "03_miniatures_views_clips",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "clipVisible": true,
+        "clipOptions": [
+          {
+            "value": "Respiracao_local",
+            "text": "Respiração local"
+          },
+          {
+            "value": "idle",
+            "text": "Repouso"
+          },
+          {
+            "value": "insanity",
+            "text": "Insanidade"
+          },
+          {
+            "value": "delayed",
+            "text": "Atraso"
+          },
+          {
+            "value": "trigger",
+            "text": "Ativação"
+          },
+          {
+            "value": "death",
+            "text": "Derrota"
+          }
+        ],
+        "beforeClip": {
+          "clip": "idle",
+          "clipTime": "1.426",
+          "model": "mark-harrigan"
+        },
+        "switchedTo": "Respiracao_local",
+        "duringClip": {
+          "clip": "Respiracao_local",
+          "clipTime": "0.181"
+        },
+        "afterClip": {
+          "clip": "Respiracao_local",
+          "clipTime": "1.453"
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_03_mini_iso.png",
+        "shots/mob_390_03_mini_top.png",
+        "shots/mob_390_03_mini_inspect_before.png",
+        "shots/mob_390_03_mini_clip_during.png",
+        "shots/mob_390_03_mini_clip_after.png"
+      ]
+    },
+    {
+      "id": "04_clue_and_doom_tokens",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "duringClue": {
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "duringDoom": {
+          "previewPresent": true,
+          "previewSpot": "Praça da Independência"
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_04_tokens_before.png",
+        "shots/mob_390_04_clue_during.png",
+        "shots/mob_390_04_doom_during.png",
+        "shots/mob_390_04_tokens_after.png"
+      ]
+    },
+    {
+      "id": "05_anomaly_trigger",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "hasAnomaly": true,
+        "during": {
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "noticeText": "",
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_05_anomaly_before.png",
+        "shots/mob_390_05_anomaly_during.png",
+        "shots/mob_390_05_anomaly_after.png"
+      ]
+    },
+    {
+      "id": "06_portal_burst_mythos",
+      "viewport": "mob_390",
+      "status": "FAIL",
+      "obs": {
+        "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#top [data-cmd=\"open\"][data-v=\"myth\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"ready\" data-v=\"myth\" data-cmd=\"open\">Mito · 3</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"modal\" data-story=\"\" data-nonce=\"c1f98e26-fa7d-4ee0-83e3-b749349b714b\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <dialog open=\"\" id=\"modal\" data-story=\"\" data-nonce=\"c1f98e26-fa7d-4ee0-83e3-b749349b714b\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    54 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <dialog open=\"\" id=\"modal\" data-story=\"\" data-nonce=\"c1f98e26-fa7d-4ee0-83e3-b749349b714b\">…</dialog> intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+        "errors": []
+      },
+      "shots": []
+    },
+    {
+      "id": "07_rapid_two_panels",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "checks": [
+          {
+            "pair": "codex->admin->config->shortcuts",
+            "viaKey": true,
+            "duringTitle": "Configurações",
+            "afterTitle": "Atalhos da mesa",
+            "openModals": 1
+          },
+          {
+            "pair": "actions/dice->codex",
+            "finalTitle": "Azathoth se Aproxima",
+            "openModals": 1,
+            "focusTag": "BODY",
+            "focusInModal": false
+          }
+        ],
+        "afterClose": {
+          "modalOpen": false,
+          "focusTag": "BUTTON",
+          "focusText": "Ações"
+        },
+        "hasOrphan": false,
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_07_rapid_before.png",
+        "shots/mob_390_07_rapid_during.png",
+        "shots/mob_390_07_rapid_after.png"
+      ]
+    },
+    {
+      "id": "08_visibility_change",
+      "viewport": "mob_390",
+      "status": "PASS",
+      "obs": {
+        "idleAfter": {
+          "glLost": false,
+          "canvasSize": {
+            "w": 487,
+            "h": 1055
+          }
+        },
+        "modalAfter": {
+          "glLost": false,
+          "modalOpen": true,
+          "previewPresent": false,
+          "previewSpot": null
+        },
+        "errors": 0
+      },
+      "shots": [
+        "shots/mob_390_08_vis_idle_before.png",
+        "shots/mob_390_08_vis_idle_after.png",
+        "shots/mob_390_08_vis_modal_before.png",
+        "shots/mob_390_08_vis_modal_after.png"
+      ]
+    },
+    {
+      "id": "09_motion_preferences",
+      "viewport": "mob_390",
+      "status": "FAIL",
+      "obs": {
+        "checks": [
+          {
+            "mode": "settings.motion=reduced",
+            "runningAnims": 7,
+            "sample": [
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "CSSTransition",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.primary",
+                "duration": 180,
+                "iterations": 1
+              },
+              {
+                "type": "Animation",
+                "name": "waapi",
+                "state": "running",
+                "target": "BUTTON.die",
+                "duration": 170,
+                "iterations": 1
+              }
+            ],
+            "shot": "shots/mob_390_09_motion_reduced_dice.png",
+            "errors": 0
+          },
+          {
+            "mode": "settings.motion=off",
+            "cssCheck": {
+              "dlgAnimationName": "unfold",
+              "btnTransitionDuration": "0.16s, 0.16s, 0.16s, 0.16s, 0.16s",
+              "activeAnimations": [
+                {
+                  "name": "waapi",
+                  "playState": "running",
+                  "target": "BUTTON.",
+                  "iterations": 1
+                },
+                {
+                  "name": "waapi",
+                  "playState": "running",
+                  "target": "BUTTON.",
+                  "iterations": 1
+                },
+                {
+                  "name": "waapi",
+                  "playState": "running",
+                  "target": "BUTTON.",
+                  "iterations": 1
+                },
+                {
+                  "name": "waapi",
+                  "playState": "running",
+                  "target": "BUTTON.",
+                  "iterations": 1
+                },
+                {
+                  "name": "waapi",
+                  "playState": "running",
+                  "target": "BUTTON.",
+                  "iterations": 1
+                },
+                {
+                  "name": "unfold",
+                  "playState": "running",
+                  "target": "DIALOG.",
+                  "iterations": 1
+                },
+                {
+                  "name": "dim",
+                  "playState": "running",
+                  "target": "DIALOG.",
+                  "iterations": 1
+                }
+              ]
+            },
+            "shot": "shots/mob_390_09_motion_off_modal.png",
+            "errors": 0
+          },
+          {
+            "mode": "prefers-reduced-motion:reduce",
+            "cssCheck": {
+              "mediaMatches": true,
+              "dlgAnimationName": "none",
+              "btnTransitionDuration": "0s",
+              "activeAnimationsCount": 0
+            },
+            "shot": "shots/mob_390_09_os_reduced_motion.png",
+            "errors": 0
+          }
+        ],
+        "note": "settings.motion=off não desativa animações/transições CSS (unfold/breathe/transition)."
+      },
+      "shots": [
+        "shots/mob_390_09_motion_reduced_dice.png",
+        "shots/mob_390_09_motion_off_modal.png",
+        "shots/mob_390_09_os_reduced_motion.png"
+      ]
+    }
+  ]
+}

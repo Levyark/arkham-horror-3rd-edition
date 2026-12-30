@@ -1,0 +1,1008 @@
+{
+  "startedAt": "2026-12-29T08:37:52.471Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-a-multiplayer\\db\\partida-6p.sqlite",
+  "dbExistsBeforeRoom": true,
+  "serverPort": 58527,
+  "browserVersion": "159.0.8154.113",
+  "webglInfo": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 1
+  },
+  "devicePixelRatio": 1,
+  "scenario": "approach_of_azathoth",
+  "expansionsCheckboxDefault": true,
+  "expansionsUsed": true,
+  "players": [
+    {
+      "seat": 0,
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "seat": 1,
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "seat": 2,
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "seat": 3,
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "seat": 4,
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "seat": 5,
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": [],
+    "wsErrors": []
+  },
+  "serverLog": [
+    {
+      "ts": "2026-12-29T08:37:52.931Z",
+      "stream": "stdout",
+      "line": "Arkham Experimental · http://127.0.0.1:58527"
+    }
+  ],
+  "dialogs": [],
+  "findingsRaw": [],
+  "timeline": [
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 0,
+      "name": "Clara",
+      "used": [
+        "Defender",
+        "Coletar recursos"
+      ],
+      "rev": 21
+    },
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 1,
+      "name": "Bruno",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 24
+    },
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 2,
+      "name": "Helena",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 27
+    },
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 3,
+      "name": "Lucas",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 30
+    },
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 4,
+      "name": "Sofia",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 33
+    },
+    {
+      "round": 1,
+      "phase": "Ação",
+      "seat": 5,
+      "name": "Mateus",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 36
+    },
+    {
+      "round": 1,
+      "phase": "Monstros",
+      "report": "Indivíduo de Túnica → Manicômio de Arkham · Indivíduo de Túnica → Rua Arborizada 2 · Indivíduo de Túnica → Rua Residencial 3 · Indivíduo de Túnica → Ilha Não Visitada",
+      "rev": 39
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 0,
+      "name": "Clara",
+      "encounter": false,
+      "blocked": false,
+      "rev": 43
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 1,
+      "name": "Bruno",
+      "encounter": false,
+      "blocked": false,
+      "rev": 47
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 2,
+      "name": "Helena",
+      "encounter": false,
+      "blocked": false,
+      "rev": 52
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 3,
+      "name": "Lucas",
+      "encounter": false,
+      "blocked": false,
+      "rev": 56
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 4,
+      "name": "Sofia",
+      "encounter": false,
+      "blocked": false,
+      "rev": 60
+    },
+    {
+      "round": 1,
+      "phase": "Encontros",
+      "seat": 5,
+      "name": "Mateus",
+      "encounter": false,
+      "blocked": false,
+      "rev": 64
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 0,
+      "name": "Clara",
+      "doom": 0,
+      "clues": 0,
+      "rev": 67
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 1,
+      "name": "Bruno",
+      "doom": 0,
+      "clues": 0,
+      "rev": 71
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 2,
+      "name": "Helena",
+      "doom": 0,
+      "clues": 0,
+      "rev": 75
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 3,
+      "name": "Lucas",
+      "doom": 1,
+      "clues": 0,
+      "rev": 79
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 4,
+      "name": "Sofia",
+      "doom": 1,
+      "clues": 0,
+      "rev": 82
+    },
+    {
+      "round": 1,
+      "phase": "Mito",
+      "seat": 5,
+      "name": "Mateus",
+      "doom": 1,
+      "clues": 0,
+      "rev": 85
+    },
+    {
+      "round": 2,
+      "phase": "Ação",
+      "seat": 0,
+      "name": "Clara",
+      "used": [
+        "Coletar recursos",
+        "Concentrar"
+      ],
+      "rev": 88
+    }
+  ],
+  "syncChecks": [
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 6,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:00:20",
+        "RODADA 1 Ação 00:00:20",
+        "RODADA 1 Ação 00:00:19",
+        "RODADA 1 Ação 00:00:25",
+        "RODADA 1 Ação 00:00:25",
+        "RODADA 1 Ação 00:00:20"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 7,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 1397,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:00:32",
+        "RODADA 1 Ação 00:00:32",
+        "RODADA 1 Ação 00:00:29",
+        "RODADA 1 Ação 00:00:27",
+        "RODADA 1 Ação 00:00:32",
+        "RODADA 1 Ação 00:00:32"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 8,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:00:40",
+        "RODADA 1 Ação 00:00:40",
+        "RODADA 1 Ação 00:00:40",
+        "RODADA 1 Ação 00:00:40",
+        "RODADA 1 Ação 00:00:40",
+        "RODADA 1 Ação 00:00:40"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 9,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:00:58",
+        "RODADA 1 Ação 00:00:58",
+        "RODADA 1 Ação 00:00:59",
+        "RODADA 1 Ação 00:00:59",
+        "RODADA 1 Ação 00:00:58",
+        "RODADA 1 Ação 00:00:58"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 10,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:01:00",
+        "RODADA 1 Ação 00:01:00",
+        "RODADA 1 Ação 00:01:00",
+        "RODADA 1 Ação 00:01:00",
+        "RODADA 1 Ação 00:01:00",
+        "RODADA 1 Ação 00:01:00"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "rev": 11,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:01:02",
+        "RODADA 1 Ação 00:01:02",
+        "RODADA 1 Ação 00:01:02",
+        "RODADA 1 Ação 00:01:02",
+        "RODADA 1 Ação 00:01:02",
+        "RODADA 1 Ação 00:01:02"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-after-turn-mechanics",
+      "rev": 17,
+      "round": 1,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 39,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Ação 00:01:07",
+        "RODADA 1 Ação 00:01:07",
+        "RODADA 1 Ação 00:01:07",
+        "RODADA 1 Ação 00:01:07",
+        "RODADA 1 Ação 00:01:07",
+        "RODADA 1 Ação 00:01:07"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-end-acao",
+      "rev": 36,
+      "round": 1,
+      "phase": 1,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Monstros 00:01:44",
+        "RODADA 1 Monstros 00:01:44",
+        "RODADA 1 Monstros 00:01:44",
+        "RODADA 1 Monstros 00:01:44",
+        "RODADA 1 Monstros 00:01:44",
+        "RODADA 1 Monstros 00:01:44"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p1-monsters-decision-pick",
+      "rev": 37,
+      "round": 1,
+      "phase": 1,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-monstros",
+      "rev": 38,
+      "round": 1,
+      "phase": 1,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45",
+        "RODADA 1 Monstros 00:01:45"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-encounter-private-check",
+      "rev": 41,
+      "round": 1,
+      "phase": 2,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Encontros 00:02:20",
+        "RODADA 1 Encontros 00:02:20",
+        "RODADA 1 Encontros 00:02:21",
+        "RODADA 1 Encontros 00:02:20",
+        "RODADA 1 Encontros 00:02:20",
+        "RODADA 1 Encontros 00:02:20"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-encontros",
+      "rev": 64,
+      "round": 1,
+      "phase": 3,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Mito 00:05:09",
+        "RODADA 1 Mito 00:05:09",
+        "RODADA 1 Mito 00:05:09",
+        "RODADA 1 Mito 00:05:09",
+        "RODADA 1 Mito 00:05:09",
+        "RODADA 1 Mito 00:05:09"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p3-s2-after-myth-decision-pick",
+      "rev": 73,
+      "round": 1,
+      "phase": 3,
+      "turn": 2,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Mito 00:06:23",
+        "RODADA 1 Mito 00:06:23",
+        "RODADA 1 Mito 00:06:24",
+        "RODADA 1 Mito 00:06:24",
+        "RODADA 1 Mito 00:06:23",
+        "RODADA 1 Mito 00:06:23"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-p3-s3-after-myth-decision-pick",
+      "rev": 76,
+      "round": 1,
+      "phase": 3,
+      "turn": 3,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 1 Mito 00:06:47",
+        "RODADA 1 Mito 00:06:47",
+        "RODADA 1 Mito 00:06:48",
+        "RODADA 1 Mito 00:06:48",
+        "RODADA 1 Mito 00:06:47",
+        "RODADA 1 Mito 00:06:47"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "label": "r1-mito-fim",
+      "rev": 85,
+      "round": 2,
+      "phase": 0,
+      "turn": 0,
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "diffs": null,
+      "domRoundsSample": [
+        "RODADA 2 Ação 00:08:33",
+        "RODADA 2 Ação 00:08:33",
+        "RODADA 2 Ação 00:08:33",
+        "RODADA 2 Ação 00:08:33",
+        "RODADA 2 Ação 00:08:33",
+        "RODADA 2 Ação 00:08:33"
+      ],
+      "leaks": [],
+      "online": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "privacyChecks": [
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p0-decision-pick",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-after-turn-mechanics",
+      "round": 1,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-end-acao",
+      "round": 1,
+      "phase": 1,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p1-monsters-decision-pick",
+      "round": 1,
+      "phase": 1,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-monstros",
+      "round": 1,
+      "phase": 1,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-encounter-private-check",
+      "round": 1,
+      "phase": 2,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-encontros",
+      "round": 1,
+      "phase": 3,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p3-s2-after-myth-decision-pick",
+      "round": 1,
+      "phase": 3,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-p3-s3-after-myth-decision-pick",
+      "round": 1,
+      "phase": 3,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-mito-fim",
+      "round": 2,
+      "phase": 0,
+      "leakCount": 0,
+      "leaks": []
+    }
+  ],
+  "reconnectTests": [
+    {
+      "kind": "active_decision_owner",
+      "seat": 2,
+      "name": "Helena",
+      "round": 1,
+      "phase": 0,
+      "questionType": "pick",
+      "questionTitle": "A Trabalho",
+      "beforeRev": 6,
+      "afterRev": 6,
+      "sameNonce": true,
+      "decisionAutoReopened": true,
+      "statsUnchangedBeforeAnswer": true,
+      "decisionStillAccessible": true
+    },
+    {
+      "kind": "waiting_player_during_decision",
+      "seat": 3,
+      "name": "Lucas",
+      "ownerName": "Helena",
+      "round": 1,
+      "phase": 0,
+      "beforeRev": 6,
+      "afterRev": 6,
+      "ownerQuestionIntact": true,
+      "waitingIndicatorText": "Aguardando Helena"
+    }
+  ],
+  "turnMechanics": {
+    "requestBoxText": "⏳ Bruno pediu a vezCeder a vezRecusar",
+    "refuseKeptTurn": true,
+    "acceptTransferredTurn": true,
+    "yieldModalOpened": true,
+    "yieldReturnedTurnTo": 0
+  },
+  "modalReopenTest": {
+    "round": 1,
+    "phase": 2,
+    "seat": 0,
+    "name": "Clara",
+    "openTitle": "Encontro · Gazeta de Arkham",
+    "reopenBtnVisible": true,
+    "reopenBtnText": "Retomar encontro",
+    "reopenedTitle": "Encontro · Gazeta de Arkham",
+    "success": true,
+    "privacyLeaks": 0
+  },
+  "defC04Check": [
+    {
+      "seat": 0,
+      "name": "Clara",
+      "isTurn": true,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    },
+    {
+      "seat": 1,
+      "name": "Bruno",
+      "isTurn": false,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    },
+    {
+      "seat": 2,
+      "name": "Helena",
+      "isTurn": false,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · A Trabalho",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    },
+    {
+      "seat": 3,
+      "name": "Lucas",
+      "isTurn": false,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    },
+    {
+      "seat": 4,
+      "name": "Sofia",
+      "isTurn": false,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    },
+    {
+      "seat": 5,
+      "name": "Mateus",
+      "isTurn": false,
+      "btnText": "Encerrar turno",
+      "btnDisabled": false,
+      "btnClass": "primary wide",
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "turnBoxSmall": "Vez de Clara · 2 de 2 ações livres"
+    }
+  ],
+  "turnJsSkipCheck": {
+    "seat": 0,
+    "name": "Clara",
+    "pEncounter": true,
+    "guideText": "Encontro · Gazeta de Arkham · Conclua o texto e devolva a carta.",
+    "hasActiveEncCard": true
+  },
+  "ending": null,
+  "roundsCompleted": 0,
+  "totalRevisions": 0,
+  "stageLocks": [
+    {
+      "label": "r1-mito-shot",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 15913
+    },
+    {
+      "label": "closeModal",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 19061
+    },
+    {
+      "label": "closeModal",
+      "seat": 1,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 10745
+    },
+    {
+      "label": "closeModal",
+      "seat": 1,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 8660
+    },
+    {
+      "label": "closeModal",
+      "seat": 2,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 8003
+    },
+    {
+      "label": "closeModal",
+      "seat": 2,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 6725
+    },
+    {
+      "label": "closeModal",
+      "seat": 2,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 15045
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 16912
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 20347
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 13389
+    },
+    {
+      "label": "closeModal",
+      "seat": 4,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 22228
+    },
+    {
+      "label": "closeModal",
+      "seat": 4,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 13749
+    },
+    {
+      "label": "closeModal",
+      "seat": 5,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 4944
+    },
+    {
+      "label": "closeModal",
+      "seat": 5,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 8383
+    }
+  ],
+  "fatalError": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#side button[data-cmd=\"skillFocus\"][data-v=\"Conhecimento|1\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button disabled data-cmd=\"skillFocus\" data-v=\"Conhecimento|1\" aria-label=\"Aumentar Conhecimento\">+</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    50 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+  "finishedAt": "2026-12-29T08:47:05.136Z"
+}

@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "script": "verify-review-engajado.mjs",
+    "generatedAt": "2026-12-29T10:01:01.621Z",
+    "mode": "clean-room auxiliary seed diagnostic-only",
+    "dbPath": "db/aux-review.sqlite",
+    "scenario": "approach_of_azathoth",
+    "party": [
+      {
+        "name": "Clara",
+        "hero": "agnes-baker"
+      },
+      {
+        "name": "Bruno",
+        "hero": "tommy-muldoon"
+      },
+      {
+        "name": "Helena",
+        "hero": "stella-clark"
+      },
+      {
+        "name": "Lucas",
+        "hero": "mark-harrigan"
+      },
+      {
+        "name": "Sofia",
+        "hero": "diana-stanley"
+      },
+      {
+        "name": "Mateus",
+        "hero": "rex-murphy"
+      }
+    ],
+    "excludedHeroes": [
+      "nathaniel-cho",
+      "bob-jenkins"
+    ]
+  },
+  "seedDetails": {
+    "initialClaraSpot": "Estação Ferroviária",
+    "adjacentSpots": [
+      "Gazeta de Arkham",
+      "Botica de Curiosidades",
+      "Rua Arborizada 1",
+      "Rua Arborizada 2"
+    ],
+    "monsterKey": "monstros-1-fb6d66",
+    "monsterName": "Predador Voraz - Cão de Tíndalos",
+    "monsterEngagedToSeat": 0,
+    "phase": 0,
+    "turn": 0,
+    "revisionAfterSeed": 8
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "httpErrors": []
+  },
+  "result": {
+    "readBefore": {
+      "sideText": "Agnes Baker\nEstação Ferroviária\nVida\n6\nSanidade\n6\nDinheiro\n3\nEspólios\n0\nPistas\n0\nProficiências · Foco 0/2\nConcentrar ativo\nConh.\n−\n4\n+\nInfl.\n−\n2\n+\nObs.\n−\n2\n+\nForça\n−\n2\n+\nDet.\n−\n3\n+\nFicha e habilidades",
+      "actionCount": "Ações",
+      "moverClass": "actionChip restricted ",
+      "moverTitle": "Engajado com um monstro que restringe esta ação.",
+      "lastText": ""
+    },
+    "noticeAfterMover": "Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.",
+    "destinationsWhileEngaged": null,
+    "pieceFoundViaHint": {
+      "x": 768,
+      "y": 216,
+      "hint": "Agnes Baker"
+    },
+    "clickOnlyOpenedReview": false,
+    "dragHintSeen": "Gazeta de Arkham · revisar",
+    "clickedTarget": {
+      "x": 670,
+      "y": 173,
+      "hint": "Gazeta de Arkham",
+      "spot": "Gazeta de Arkham",
+      "matchedPreferred": true
+    },
+    "reviewModal": {
+      "title": "Jogada fora das regras",
+      "bodyText": "Jogada fora das regras\nFechar ×\nMover · Gazeta de Arkham\n\nGazeta de Arkham\n\nEngajado com um monstro que restringe esta ação.\n\nA exceção ficará no histórico e valerá apenas para esta jogada.\n\nCancelar\nExecutar mesmo assim",
+      "buttons": [
+        {
+          "text": "Fechar ×",
+          "cmd": "close"
+        },
+        {
+          "text": "Cancelar",
+          "cmd": "rejectRule"
+        },
+        {
+          "text": "Executar mesmo assim",
+          "cmd": "acceptRule"
+        }
+      ]
+    },
+    "cancelCheck": {
+      "modalClosed": true,
+      "spotUnchanged": true,
+      "usedUnchanged": true,
+      "spotAfterCancel": "Estação Ferroviária",
+      "usedAfterCancel": []
+    },
+    "proceedCheck": {
+      "reopenedReview": true,
+      "spotChanged": true,
+      "spotAfterProceed": "Gazeta de Arkham",
+      "usedAfterProceed": [
+        "Mover"
+      ],
+      "houseFlag": null,
+      "logTail": [
+        {
+          "i": 3,
+          "text": "Escolheu Mark Harrigan"
+        },
+        {
+          "i": 4,
+          "text": "Escolheu Diana Stanley"
+        },
+        {
+          "i": 5,
+          "text": "Escolheu Rex Murphy"
+        },
+        {
+          "i": 0,
+          "text": "Preparação concluída (Azathoth se Aproxima). Perdição em Caverna Negra"
+        },
+        {
+          "i": 0,
+          "text": "Regra da mesa · Moveu · Gazeta de Arkham · Engajado com um monstro que restringe esta ação."
+        }
+      ],
+      "uiNotice": "",
+      "timelineHasException": true,
+      "timelineSnippet": [
+        "Regra da mesa · Moveu · Gazeta de Arkham · Engajado com um monstro que restringe esta ação.",
+        "Clara Regra da mesa · Moveu · Gazeta de Arkham · Engajado com um monstro que restringe esta ação."
+      ]
+    }
+  },
+  "cleanup": {
+    "server": {
+      "pid": 10752,
+      "port": 60753,
+      "portFree": true
+    },
+    "forbiddenHeroMatchesInDb": {
+      "nathaniel-cho": 0,
+      "bob-jenkins": 0
+    }
+  }
+}

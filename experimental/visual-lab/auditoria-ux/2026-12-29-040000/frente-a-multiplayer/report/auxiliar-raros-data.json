@@ -1,0 +1,385 @@
+{
+  "startedAt": "2026-12-29T08:33:33.717Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-a-multiplayer\\db\\auxiliar-raros.sqlite",
+  "dbExistsBeforeRoom": true,
+  "note": "SALAS AUXILIARES — NÃO CONTAM COMO PARTIDA COMPLETA",
+  "tests": {
+    "defC04Repeat": {
+      "clients": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "isTurn": true,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "isTurn": false,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "isTurn": false,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "isTurn": false,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "isTurn": false,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "isTurn": false,
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "clickedNonTurnSeat": 1,
+      "turnUnchanged": true,
+      "notice": {
+        "text": "",
+        "opacity": "1"
+      },
+      "wsError": null
+    },
+    "simultaneousTurnRequest": {
+      "turnRequestWinner": {
+        "from": 2,
+        "to": 0
+      },
+      "winnerName": "Helena",
+      "claraReqBox": "⏳ Helena pediu a vezCeder a vezRecusar",
+      "claraLast": "⏳ Helena pediu a vez · Ceder",
+      "brunoOrderRow": "Pedir a vez",
+      "helenaOrderRow": "Cancelar pedido de vez",
+      "brunoNotice": "",
+      "helenaNotice": "",
+      "loserNotified": false,
+      "logTail": [
+        {
+          "i": 5,
+          "text": "Escolheu Rex Murphy"
+        },
+        {
+          "i": 0,
+          "text": "Preparação concluída (Azathoth se Aproxima). Perdição em La Bella Luna"
+        },
+        {
+          "i": 1,
+          "text": "Bruno pediu a vez para Clara"
+        },
+        {
+          "i": 2,
+          "text": "Helena pediu a vez para Clara"
+        }
+      ],
+      "repeatWinner": {
+        "from": 3,
+        "to": 0
+      },
+      "repeatLogTail": [
+        {
+          "i": 2,
+          "text": "Helena pediu a vez para Clara"
+        },
+        {
+          "i": 0,
+          "text": "Clara recusou o pedido de vez"
+        },
+        {
+          "i": 2,
+          "text": "Helena pediu a vez para Clara"
+        },
+        {
+          "i": 3,
+          "text": "Lucas pediu a vez para Clara"
+        }
+      ],
+      "overwritesSilently": true
+    },
+    "room1Errors": {
+      "console": [],
+      "page": [],
+      "http": [],
+      "ws": [
+        {
+          "seat": 1,
+          "error": "Aguarde a sua vez"
+        }
+      ]
+    },
+    "reckoningMultiPlayer": {
+      "reckonOrderViews": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "qKeys": [
+            "nonce",
+            "type",
+            "title",
+            "seat",
+            "options"
+          ],
+          "qType": "pick",
+          "qSeat": 0,
+          "lastText": "Decisão pendente"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "qKeys": [
+            "seat",
+            "type"
+          ],
+          "qType": "waiting",
+          "qSeat": 0,
+          "lastText": "Aguardando Clara"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "qKeys": [
+            "seat",
+            "type"
+          ],
+          "qType": "waiting",
+          "qSeat": 0,
+          "lastText": "Aguardando Clara"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "qKeys": [
+            "seat",
+            "type"
+          ],
+          "qType": "waiting",
+          "qSeat": 0,
+          "lastText": "Aguardando Clara"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "qKeys": [
+            "seat",
+            "type"
+          ],
+          "qType": "waiting",
+          "qSeat": 0,
+          "lastText": "Aguardando Clara"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "qKeys": [
+            "seat",
+            "type"
+          ],
+          "qType": "waiting",
+          "qSeat": 0,
+          "lastText": "Aguardando Clara"
+        }
+      ],
+      "brunoPactPrivacy": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hasNonce": false,
+          "hasPactObj": false,
+          "hasOptions": false,
+          "qType": "waiting",
+          "seesForeignPactCard": false,
+          "lastText": "Aguardando Bruno"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hasNonce": true,
+          "hasPactObj": true,
+          "hasOptions": true,
+          "qType": "pick",
+          "seesForeignPactCard": false,
+          "lastText": "Decisão pendente"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hasNonce": false,
+          "hasPactObj": false,
+          "hasOptions": false,
+          "qType": "waiting",
+          "seesForeignPactCard": false,
+          "lastText": "Aguardando Bruno"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hasNonce": false,
+          "hasPactObj": false,
+          "hasOptions": false,
+          "qType": "waiting",
+          "seesForeignPactCard": false,
+          "lastText": "Aguardando Bruno"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hasNonce": false,
+          "hasPactObj": false,
+          "hasOptions": false,
+          "qType": "waiting",
+          "seesForeignPactCard": false,
+          "lastText": "Aguardando Bruno"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hasNonce": false,
+          "hasPactObj": false,
+          "hasOptions": false,
+          "qType": "waiting",
+          "seesForeignPactCard": false,
+          "lastText": "Aguardando Bruno"
+        }
+      ],
+      "hostLeakDuringPersonalPact": false,
+      "otherLeakDuringPersonalPact": false,
+      "helenaReconnectedWhileBrunoActive": {
+        "beforeRev": 8,
+        "afterRev": 8,
+        "brunoStillHasDecision": true
+      },
+      "afterFirstResolved": {
+        "nextStepHostTitle": "Acerto de Contas · qual efeito resolver primeiro?",
+        "remainingOptions": 3,
+        "queueMovedToLeader": true
+      },
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": [],
+        "ws": []
+      }
+    },
+    "turnJsPostSkip": {
+      "hadGuidedStory": false,
+      "storyOp": null,
+      "pEncounter": true,
+      "hasActiveEncCard": true,
+      "guideText": "Encontro · Estação Ferroviária · Conclua o texto e devolva a carta.",
+      "staleTextPresent": false
+    },
+    "room3Errors": {
+      "console": [],
+      "page": [],
+      "http": [],
+      "ws": []
+    },
+    "simultaneousHarmQueue": {
+      "firstSeat": 1,
+      "firstName": "Bruno",
+      "harmDmg": 1,
+      "harmHor": 1,
+      "hpBefore": 7,
+      "sanBefore": 5,
+      "hpAfterReload": 7,
+      "sanAfterReload": 5,
+      "hpAfterApply": 7,
+      "sanAfterApply": 5,
+      "appliedExactlyOnce": false,
+      "harmPrivacy": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hasNonce": false,
+          "hasDamageField": false,
+          "hasHorrorField": false,
+          "qType": "waiting",
+          "pending": 6
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hasNonce": true,
+          "hasDamageField": true,
+          "hasHorrorField": true,
+          "qType": "harm",
+          "pending": 6
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hasNonce": false,
+          "hasDamageField": false,
+          "hasHorrorField": false,
+          "qType": "waiting",
+          "pending": 6
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hasNonce": false,
+          "hasDamageField": false,
+          "hasHorrorField": false,
+          "qType": "waiting",
+          "pending": 6
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hasNonce": false,
+          "hasDamageField": false,
+          "hasHorrorField": false,
+          "qType": "waiting",
+          "pending": 6
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hasNonce": false,
+          "hasDamageField": false,
+          "hasHorrorField": false,
+          "qType": "waiting",
+          "pending": 6
+        }
+      ],
+      "nonOwnerLeak": false,
+      "nextQuestionSeat": 0,
+      "waitingTextOnHost": "Aguardando Bruno",
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": [],
+        "ws": []
+      }
+    }
+  },
+  "finishedAt": "2026-12-29T08:35:57.167Z"
+}

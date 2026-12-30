@@ -1,0 +1,318 @@
+{
+  "generatedAt": "2026-12-29T09:20:59.650Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-b-fidelidade\\db\\auxiliar-efeitos.sqlite",
+  "scenario": "approach_of_azathoth",
+  "heroes": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "page": [],
+    "http4xx5xx": []
+  },
+  "clarezaDecisoes": {
+    "initialSpotP0": "Estação Ferroviária",
+    "initialMoneyP0": 3,
+    "initialUsedP0": [],
+    "seededA2": {
+      "realMonsterKey": "monstros-4-0566b1",
+      "realAllyKey": "aliados-6-ebfdc0",
+      "realSpellKey": "feiticos-9-0c13ce",
+      "spot": "Estação Ferroviária"
+    },
+    "outOfTurn": {
+      "guide": "Decisão · Helena · Aguarde a escolha do investigador.",
+      "endTurnPresent": true,
+      "endTurnText": "Encerrar turno",
+      "endTurnDisabled": false,
+      "endTurnClass": "primary wide",
+      "chipsCount": 8,
+      "chipsSample": [
+        {
+          "text": "Mover ?",
+          "restricted": true
+        },
+        {
+          "text": "Coletar $1 ?",
+          "restricted": true
+        },
+        {
+          "text": "Defender ?",
+          "restricted": true
+        },
+        {
+          "text": "Analisar ?",
+          "restricted": true
+        },
+        {
+          "text": "Atacar ?",
+          "restricted": true
+        },
+        {
+          "text": "Evadir ?",
+          "restricted": true
+        }
+      ]
+    },
+    "normalActionBar": [
+      {
+        "label": "Mover",
+        "restricted": false,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Coletar $1",
+        "restricted": false,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Defender",
+        "restricted": true,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Analisar",
+        "restricted": true,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Atacar",
+        "restricted": true,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Evadir",
+        "restricted": true,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Trocar",
+        "restricted": false,
+        "hasPopBtn": true
+      },
+      {
+        "label": "Componente",
+        "restricted": false,
+        "hasPopBtn": true
+      }
+    ],
+    "restrictedNoTargetPopover": {
+      "text": "Defender × Testa Conhecimento para remover perdições do seu espaço (2+ perdições concedem 1 espólio). ⚠ Não há perdição no seu espaço. Modificador Executar Defender",
+      "hasWarn": true,
+      "execDisabled": false,
+      "btnStyle": {
+        "color": "rgb(244, 174, 136)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgb(243, 216, 156), rgb(211, 169, 93) 55%, rgb(187, 141, 67))",
+        "opacity": "1"
+      }
+    },
+    "actionsModalText": "Ações · 0/2 Fechar × Conhecimento · 4 Influência · 2 Observação · 2 Força · 2 Determinação · 3 Estação Ferroviária · Nenhuma ação registrada Modificador Mover · arraste no mapa 2 grátis · até +2 por $1 cada Coletar $1 Concentrar Conhecimento · 4 Influência · 2 Observação · 2 Força · 2 Determinação · 3 Defender · Conhecimento ⚠ Não há perdição no seu espaço. Analisar · Observação ⚠ Obtenha uma pista antes de analisar. Evadir · Observação ⚠ Não há monstros engajados dos quais seja possível evadir. Atacar · Força ⚠ Não há monstro no seu espaço. Trocar · entregar Bruno Helena Lucas Sofia Mateus Dinheiro Pistas Espólios Componente Decisão pendente Recursos Códice Teste livre Limpar ações Ajustar concentrações · limite 2 Conhecimento Influência Observação Força Determinação",
+    "engagedActionBar": [
+      {
+        "text": "Mover",
+        "restricted": true
+      },
+      {
+        "text": "Coletar $1",
+        "restricted": true
+      },
+      {
+        "text": "Defender",
+        "restricted": true
+      },
+      {
+        "text": "Analisar",
+        "restricted": true
+      },
+      {
+        "text": "Atacar",
+        "restricted": false
+      },
+      {
+        "text": "Evadir",
+        "restricted": false
+      },
+      {
+        "text": "Trocar",
+        "restricted": true
+      },
+      {
+        "text": "Componente",
+        "restricted": true
+      }
+    ],
+    "moverEngajadoPop": "Mover × Move até 2 espaço(s) grátis (+2 por $1 cada). Arraste sua miniatura ou clique em um destino iluminado. ⚠ Engajado com um monstro que restringe esta ação. Executar Mover",
+    "repeatedActionPop": "Coletar recursos × Recebe $1 do estoque e ativa efeitos ligados à coleta (como Pechincha ou Violino). ⚠ Ação repetida nesta rodada. Engajado com um monstro que restringe esta ação. Executar Coletar $1"
+  },
+  "invalidMoves": {
+    "buscarManual": {
+      "warningShownBeforeConfirm": true,
+      "warningExcerpt": "⚠ Movimento fora das regras (ajuste manual)\n\nPegar uma carta ou condição diretamente por aqui ignora as regras normais da partida. Use apenas para recuperar uma carta descartada por engano ou corrigir eventuais falhas (e",
+      "cancelUnchanged": {
+        "tableLenBefore": 10,
+        "tableLenAfterCancel": 10,
+        "logLenBefore": 7,
+        "logLenAfterCancel": 7
+      },
+      "proceedAppliedAndLogged": {
+        "tableLenAfterProceed": 10,
+        "logLenAfterProceed": 7,
+        "lastLogEntry": "Escolheu Agnes Baker"
+      }
+    },
+    "engagedMoveReview": {
+      "reviewShown": false,
+      "modalText": ""
+    }
+  },
+  "costActions": {
+    "vitrine": {
+      "textExcerpt": "Derringer .41 Fechar × Itens Pagar $2 Virar Ampliar Minha mão Descartar Ao topo Ao fundo Clara Bruno Helena Lucas Sofia Mateus Entregar",
+      "buyBtnCount": 1,
+      "costMentioned": true
+    },
+    "zoomRegression": [
+      {
+        "res": "1920x1080",
+        "attempt": 1,
+        "labelBefore": "Ampliar",
+        "hasZoomedClass": true,
+        "zoomLabelAfter": "Ampliar",
+        "modalClientH": 992,
+        "modalScrollH": 1791,
+        "modalTop": 43,
+        "modalBottom": 1037,
+        "imgNatural": {
+          "w": 962,
+          "h": 1492
+        },
+        "imgRender": {
+          "w": 916,
+          "h": 1421,
+          "bottom": 1564
+        },
+        "totalBtns": 9,
+        "btnsOutOfView": 8
+      },
+      {
+        "res": "1920x1080",
+        "attempt": 2,
+        "labelBefore": "Ampliar",
+        "hasZoomedClass": true,
+        "zoomLabelAfter": "Ampliar",
+        "modalClientH": 992,
+        "modalScrollH": 1791,
+        "modalTop": 43,
+        "modalBottom": 1037,
+        "imgNatural": {
+          "w": 962,
+          "h": 1492
+        },
+        "imgRender": {
+          "w": 916,
+          "h": 1421,
+          "bottom": 1564
+        },
+        "totalBtns": 9,
+        "btnsOutOfView": 8
+      }
+    ],
+    "focusSwapModal": "Trocar concentração · Influência Fechar × Você já atingiu o limite de concentração (2). Escolha qual concentração substituir por Influência: Conhecimento → Influência Observação → Influência"
+  },
+  "dynamicFeedback": {
+    "pista": {
+      "obstructionCheck": {
+        "cenaMapa": false,
+        "modalOpen": false,
+        "modalOpacity": "1",
+        "modalPointerEvents": "auto"
+      },
+      "cenaTiming": {
+        "seen": true,
+        "durationMs": 2548
+      }
+    },
+    "perdicao": {
+      "obstructionCheck": {
+        "cenaMapa": true,
+        "modalOpen": false,
+        "modalOpacity": "0",
+        "modalPointerEvents": "none"
+      },
+      "cenaTiming": {
+        "seen": true,
+        "durationMs": 1305
+      },
+      "unstableBeforeDoom": "ESPAÇO INSTÁVEL\nEstação Ferroviária\nZona Norte · Descarte (1)",
+      "unstableAfterDoom": "ESPAÇO INSTÁVEL\nCaverna Negra\nRibeira · Descarte (2)"
+    },
+    "anomalia": {
+      "obstructionCheck": {
+        "cenaMapa": true,
+        "modalOpen": true,
+        "modalOpacity": "0.97615"
+      },
+      "cenaTiming": {
+        "seen": true,
+        "durationMs": 3658
+      }
+    },
+    "explosaoPortais": {
+      "cenaTiming": {
+        "seen": true,
+        "durationMs": 3302
+      },
+      "unstableBeforeBurst": "ESPAÇO INSTÁVEL\nCaverna Negra\nRibeira · Descarte (2)",
+      "unstableAfterBurst": "✧\nESPAÇO INSTÁVEL\nEstação Ferroviária\nZona Norte · Início",
+      "unstableModalAfterBurst": "Espaço instável Fechar × Sem eventos descartados. O espaço instável volta ao local inicial. Zona Norte Estação Ferroviária 0 evento(s) no descarte Centralizar"
+    }
+  },
+  "modalObstruction": {
+    "repeat1_clue": {
+      "cenaMapa": false,
+      "modalOpen": false,
+      "modalOpacity": "1",
+      "modalPointerEvents": "auto"
+    },
+    "repeat2_doom": {
+      "cenaMapa": true,
+      "modalOpen": false,
+      "modalOpacity": "0",
+      "modalPointerEvents": "none"
+    },
+    "repeat3_anomaly": {
+      "cenaMapa": true,
+      "modalOpen": true,
+      "modalOpacity": "0.97615"
+    }
+  },
+  "videos": [
+    "videos/efeitos-dinamicos-pista-perdicao-anomalia-explosao.webm"
+  ],
+  "serverStopped": true,
+  "serverStderr": ""
+}

@@ -1,3 +1,4 @@
+import {press} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { DatabaseSync } from 'node:sqlite'
 import { apply, view, catalog } from '../server/engine.js'
@@ -118,7 +119,7 @@ const expectClean = errs => {
 }
 
 async function startEnc(page, expectOpen = true) {
-  await btn(page.locator('#side'), 'encounter').click()
+  await press(btn(page.locator('.game'), 'encounter'))
   await btn(modal(page), 'story').first().click()
   if (expectOpen) await expect(modal(page).locator('.storyReader')).toBeVisible()
 }
@@ -369,19 +370,19 @@ test.describe('Lote 3 · Painéis e controles de UI', () => {
     try {
       const errsA = await openRoom(a, entries[0])
       const errsB = await openRoom(b, entries[1])
-      await btn(a.locator('#side'), 'open', 'codex').click()
+      await btn(a.locator('#top'), 'open', 'codex').click()
       await btn(modal(a), 'open', 'notes').click()
       await a.fill('#notes', 'Decisão da mesa: vigiar a Estação.')
       await btn(modal(a), 'notes').click()
       await expect.poll(() => saved(code).notes).toBe('Decisão da mesa: vigiar a Estação.')
 
-      await btn(b.locator('#side'), 'open', 'codex').click()
+      await btn(b.locator('#top'), 'open', 'codex').click()
       await btn(modal(b), 'open', 'notes').click()
       await expect(b.locator('#notes')).toHaveValue('Decisão da mesa: vigiar a Estação.')
 
       await a.reload()
       await expect(a.locator('#world canvas')).toBeVisible({ timeout: 15000 })
-      await btn(a.locator('#side'), 'open', 'codex').click()
+      await btn(a.locator('#top'), 'open', 'codex').click()
       await btn(modal(a), 'open', 'notes').click()
       await expect(a.locator('#notes')).toHaveValue('Decisão da mesa: vigiar a Estação.')
       expectClean(errsA); expectClean(errsB)
@@ -393,7 +394,8 @@ test.describe('Lote 3 · Painéis e controles de UI', () => {
   test('library (Compêndio), shortcuts (Atalhos) e credits (Créditos) funcionam sem erros', async ({ page }) => {
     const { entries } = seed('approach_of_azathoth', ['agnes-baker'])
     const errors = await openRoom(page, entries[0])
-    await btn(page.locator('#top'), 'open', 'library').click()
+    await btn(page.locator('#top'), 'open', 'findCard').click()
+    await btn(modal(page), 'open', 'library').click()
     await expect(modal(page).locator('h2')).toHaveText('Compêndio')
     await page.fill('#query', 'Agnes')
     await expect(modal(page).locator('#results')).toContainText('Agnes Baker')
@@ -438,7 +440,7 @@ test.describe('Lote 3 · Painéis e controles de UI', () => {
     const { code, entries } = seed('approach_of_azathoth', ['agnes-baker'])
     const errors = await openRoom(page, entries[0])
     const before = saved(code).tokens.length
-    await btn(page.locator('#side'), 'open', 'tokens').click()
+    await press(btn(page.locator('#top'), 'open', 'tokens'))
     await page.selectOption('#type', 'Pista')
     await btn(modal(page), 'token').click()
     await expect.poll(() => saved(code).tokens.length).toBe(before + 1)
@@ -458,13 +460,13 @@ test.describe('Lote 3 · Painéis e controles de UI', () => {
       g.discards.itens.push(k)
     })
     const errors = await openRoom(page, entries[0])
-    await btn(page.locator('#side'), 'open', 'decks').click()
+    await press(btn(page.locator('#top'), 'open', 'decks'))
     await page.selectOption('#deck', 'itens')
     await btn(modal(page), 'shuffle').click()
     await btn(modal(page), 'recover').click()
     await expect.poll(() => saved(code).discards.itens.length).toBe(0)
     await btn(modal(page), 'close').click()
-    await btn(page.locator('#side'), 'open', 'codex').click()
+    await btn(page.locator('#top'), 'open', 'codex').click()
     await btn(modal(page), 'archive').click()
     await expect(page.locator('#deck')).toHaveValue('arquivo')
     expectClean(errors)

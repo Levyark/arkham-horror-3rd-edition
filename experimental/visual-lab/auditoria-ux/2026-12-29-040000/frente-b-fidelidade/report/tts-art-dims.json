@@ -1,0 +1,404 @@
+{
+  "cartas_vizinhancas": [
+    {
+      "file": "viz_d17_s12_frente.jpg",
+      "bytes": 1046546,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s13_frente.jpg",
+      "bytes": 1008139,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s14_frente.jpg",
+      "bytes": 859596,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s15_frente.jpg",
+      "bytes": 977049,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s16_frente.jpg",
+      "bytes": 1030204,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s17_frente.jpg",
+      "bytes": 960836,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s18_frente.jpg",
+      "bytes": 767233,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_s19_frente.jpg",
+      "bytes": 991924,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d17_verso.jpg",
+      "bytes": 892276,
+      "dim": {
+        "h": 2068,
+        "w": 1310
+      }
+    },
+    {
+      "file": "viz_d18_s10_frente.jpg",
+      "bytes": 823580,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d18_s11_frente.jpg",
+      "bytes": 963736,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    },
+    {
+      "file": "viz_d18_s12_frente.jpg",
+      "bytes": 840452,
+      "dim": {
+        "h": 2080,
+        "w": 1326
+      }
+    }
+  ],
+  "cartas_monstros": [
+    {
+      "file": "monstro_511_00_sonambulo_maldito_frente.jpg",
+      "bytes": 120321,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_00_sonambulo_maldito_verso.jpg",
+      "bytes": 109777,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    },
+    {
+      "file": "monstro_511_01_orador_de_r_lyeh_frente.jpg",
+      "bytes": 124450,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_01_orador_de_r_lyeh_verso.jpg",
+      "bytes": 111864,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    },
+    {
+      "file": "monstro_511_02_salivante_cruel_frente.jpg",
+      "bytes": 127069,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_02_salivante_cruel_verso.jpg",
+      "bytes": 118919,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    },
+    {
+      "file": "monstro_511_03_declan_pearce_frente.jpg",
+      "bytes": 119461,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_03_declan_pearce_verso.jpg",
+      "bytes": 123700,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    },
+    {
+      "file": "monstro_511_04_sombra_do_temor_frente.jpg",
+      "bytes": 126079,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_04_sombra_do_temor_verso.jpg",
+      "bytes": 123465,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    },
+    {
+      "file": "monstro_511_05_sonhador_furioso_frente.jpg",
+      "bytes": 110104,
+      "dim": {
+        "h": 585,
+        "w": 373
+      }
+    },
+    {
+      "file": "monstro_511_05_sonhador_furioso_verso.jpg",
+      "bytes": 103511,
+      "dim": {
+        "h": 585,
+        "w": 376
+      }
+    }
+  ],
+  "cartas_investigadores": [
+    {
+      "file": "bem_003d2c_principio_esoterico_frente.jpg",
+      "bytes": 346918,
+      "dim": {
+        "h": 1491,
+        "w": 964
+      }
+    },
+    {
+      "file": "bem_003d2c_principio_esoterico_verso.jpg",
+      "bytes": 406073,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_004304_em_fuga_frente.jpg",
+      "bytes": 339275,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_004304_em_fuga_verso.jpg",
+      "bytes": 568067,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_008c88_esquadrao_acrobatico_frente.jpg",
+      "bytes": 563781,
+      "dim": {
+        "h": 1491,
+        "w": 964
+      }
+    },
+    {
+      "file": "bem_008c88_esquadrao_acrobatico_verso.jpg",
+      "bytes": 738972,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_02fe5a_camisa_de_flanela_frente.jpg",
+      "bytes": 105865,
+      "dim": {
+        "h": 585,
+        "w": 397
+      }
+    },
+    {
+      "file": "bem_02fe5a_camisa_de_flanela_verso.jpg",
+      "bytes": 91118,
+      "dim": {
+        "h": 585,
+        "w": 397
+      }
+    },
+    {
+      "file": "bem_0a5691_andarilho_frente.jpg",
+      "bytes": 367842,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_0a5691_andarilho_verso.jpg",
+      "bytes": 507870,
+      "dim": {
+        "h": 1492,
+        "w": 954
+      }
+    },
+    {
+      "file": "bem_115d3e_em_busca_do_furo_frente.jpg",
+      "bytes": 134574,
+      "dim": {
+        "h": 756,
+        "w": 484
+      }
+    },
+    {
+      "file": "bem_115d3e_em_busca_do_furo_verso.jpg",
+      "bytes": 212899,
+      "dim": {
+        "h": 756,
+        "w": 484
+      }
+    }
+  ],
+  "cartas_individuais": [
+    {
+      "file": "carta_93_frente.png",
+      "bytes": 568822,
+      "dim": {
+        "w": 372,
+        "h": 585
+      }
+    },
+    {
+      "file": "carta_93_verso.png",
+      "bytes": 582393,
+      "dim": {
+        "w": 372,
+        "h": 585
+      }
+    },
+    {
+      "file": "carta_94_frente.png",
+      "bytes": 595239,
+      "dim": {
+        "w": 372,
+        "h": 585
+      }
+    },
+    {
+      "file": "carta_94_verso.png",
+      "bytes": 584896,
+      "dim": {
+        "w": 372,
+        "h": 585
+      }
+    }
+  ],
+  "web_private_art_sample": [
+    {
+      "file": "bem-chame-a-tempestade.webp",
+      "bytes": 97544,
+      "dim": {
+        "w": 484,
+        "h": 756
+      }
+    },
+    {
+      "file": "agnes-baker-back.webp",
+      "bytes": 379278,
+      "dim": {
+        "w": 1500,
+        "h": 1200
+      }
+    },
+    {
+      "file": "bem-siga-as-pistas.webp",
+      "bytes": 64302,
+      "dim": {
+        "w": 484,
+        "h": 756
+      }
+    },
+    {
+      "file": "1861ac.webp",
+      "bytes": 167680,
+      "dim": {
+        "w": 909,
+        "h": 740
+      }
+    },
+    {
+      "file": "1f5a84.webp",
+      "bytes": 412990,
+      "dim": {
+        "w": 1536,
+        "h": 1536
+      }
+    },
+    {
+      "file": "28df57.webp",
+      "bytes": 179022,
+      "dim": {
+        "w": 819,
+        "h": 819
+      }
+    },
+    {
+      "file": "343887.webp",
+      "bytes": 179022,
+      "dim": {
+        "w": 819,
+        "h": 819
+      }
+    },
+    {
+      "file": "40baaa.webp",
+      "bytes": 249504,
+      "dim": {
+        "w": 1536,
+        "h": 1536
+      }
+    },
+    {
+      "file": "41028f.webp",
+      "bytes": 553148,
+      "dim": {
+        "w": 1411,
+        "h": 1536
+      }
+    }
+  ]
+}

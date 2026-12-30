@@ -1,0 +1,1403 @@
+{
+  "generatedAt": "2026-12-29T09:39:27.100Z",
+  "url": "http://127.0.0.1:61173",
+  "port": 61173,
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-c-fluidez\\db\\fluidez-bench.sqlite",
+  "scenario": "approach_of_azathoth",
+  "expandedDefault": true,
+  "party": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "methodology": "1 página com 6 peças (sem abas concorrentes; cache HTTP desativado via CDP em cada execução para carga comparável)",
+  "gpu": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "alternatingRuns": [
+    {
+      "label": "run1_on",
+      "mode": "on",
+      "width": 1920,
+      "height": 1080,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 2542,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [],
+      "totalArtBytes": 0,
+      "ecoCount": 0,
+      "fallbackCount": 6,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 2326.3,
+          "rafCount": 26,
+          "rafFps": 11.18,
+          "rafMedianMs": 7.1,
+          "rafP95Ms": 298.8,
+          "rafMaxMs": 389.2,
+          "pausesOver50ms": 4,
+          "pausesOver100ms": 3,
+          "glClears": 12,
+          "glClearsPerSec": 5.16,
+          "glFramesEst": 11,
+          "glFramesPerSec": 4.73,
+          "glDraws": 954,
+          "glDrawsPerSec": 410.09
+        },
+        "idle_motion_on": {
+          "durationMs": 4013.5,
+          "rafCount": 389,
+          "rafFps": 96.92,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 20.8,
+          "rafMaxMs": 277.9,
+          "pausesOver50ms": 6,
+          "pausesOver100ms": 3,
+          "glClears": 90,
+          "glClearsPerSec": 22.42,
+          "glFramesEst": 27,
+          "glFramesPerSec": 6.73,
+          "glDraws": 5841,
+          "glDrawsPerSec": 1455.34
+        },
+        "move": {
+          "durationMs": 5759,
+          "rafCount": 482,
+          "rafFps": 83.7,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 1687.7,
+          "pausesOver50ms": 6,
+          "pausesOver100ms": 4,
+          "glClears": 6717,
+          "glClearsPerSec": 1166.35,
+          "glFramesEst": 311,
+          "glFramesPerSec": 54,
+          "glDraws": 120307,
+          "glDrawsPerSec": 20890.26
+        },
+        "fx_simultaneous": {
+          "durationMs": 16341.2,
+          "rafCount": 2293,
+          "rafFps": 140.32,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 83.5,
+          "pausesOver50ms": 2,
+          "pausesOver100ms": 0,
+          "glClears": 46549,
+          "glClearsPerSec": 2848.57,
+          "glFramesEst": 410,
+          "glFramesPerSec": 25.09,
+          "glDraws": 764208,
+          "glDrawsPerSec": 46765.72
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "on",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "label": "run2_eco",
+      "mode": "eco",
+      "width": 1920,
+      "height": 1080,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 1833,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-eco-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [
+        {
+          "path": "/investigadores/agnes.glb",
+          "bytes": 0
+        }
+      ],
+      "totalArtBytes": 0,
+      "ecoCount": 4,
+      "fallbackCount": 2,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 1793.2,
+          "rafCount": 41,
+          "rafFps": 22.86,
+          "rafMedianMs": 7.3,
+          "rafP95Ms": 270.7,
+          "rafMaxMs": 333.3,
+          "pausesOver50ms": 6,
+          "pausesOver100ms": 5,
+          "glClears": 16,
+          "glClearsPerSec": 8.92,
+          "glFramesEst": 13,
+          "glFramesPerSec": 7.25,
+          "glDraws": 1640,
+          "glDrawsPerSec": 914.57
+        },
+        "idle_motion_on": {
+          "durationMs": 4005.6,
+          "rafCount": 404,
+          "rafFps": 100.86,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 777.6,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 3,
+          "glClears": 4862,
+          "glClearsPerSec": 1213.8,
+          "glFramesEst": 236,
+          "glFramesPerSec": 58.92,
+          "glDraws": 94952,
+          "glDrawsPerSec": 23704.81
+        },
+        "move": {
+          "durationMs": 4544.8,
+          "rafCount": 601,
+          "rafFps": 132.24,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 90.3,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 0,
+          "glClears": 9554,
+          "glClearsPerSec": 2102.18,
+          "glFramesEst": 421,
+          "glFramesPerSec": 92.63,
+          "glDraws": 178534,
+          "glDrawsPerSec": 39283.14
+        },
+        "fx_simultaneous": {
+          "durationMs": 16374.1,
+          "rafCount": 2314,
+          "rafFps": 141.32,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 20.9,
+          "pausesOver50ms": 0,
+          "pausesOver100ms": 0,
+          "glClears": 46923,
+          "glClearsPerSec": 2865.68,
+          "glFramesEst": 414,
+          "glFramesPerSec": 25.28,
+          "glDraws": 802125,
+          "glDrawsPerSec": 48987.43
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "eco",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "label": "run3_eco",
+      "mode": "eco",
+      "width": 1920,
+      "height": 1080,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 1895,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-eco-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [
+        {
+          "path": "/investigadores/agnes.glb",
+          "bytes": 0
+        }
+      ],
+      "totalArtBytes": 0,
+      "ecoCount": 4,
+      "fallbackCount": 2,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 1796.1,
+          "rafCount": 33,
+          "rafFps": 18.37,
+          "rafMedianMs": 21,
+          "rafP95Ms": 298.6,
+          "rafMaxMs": 319.6,
+          "pausesOver50ms": 8,
+          "pausesOver100ms": 4,
+          "glClears": 28,
+          "glClearsPerSec": 15.59,
+          "glFramesEst": 21,
+          "glFramesPerSec": 11.69,
+          "glDraws": 2602,
+          "glDrawsPerSec": 1448.69
+        },
+        "idle_motion_on": {
+          "durationMs": 4002.7,
+          "rafCount": 463,
+          "rafFps": 115.67,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 444.2,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 2,
+          "glClears": 5525,
+          "glClearsPerSec": 1380.32,
+          "glFramesEst": 273,
+          "glFramesPerSec": 68.2,
+          "glDraws": 107900,
+          "glDrawsPerSec": 26956.8
+        },
+        "move": {
+          "durationMs": 4485.6,
+          "rafCount": 594,
+          "rafFps": 132.42,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 90.3,
+          "pausesOver50ms": 2,
+          "pausesOver100ms": 0,
+          "glClears": 9435,
+          "glClearsPerSec": 2103.4,
+          "glFramesEst": 415,
+          "glFramesPerSec": 92.52,
+          "glDraws": 173670,
+          "glDrawsPerSec": 38717.23
+        },
+        "fx_simultaneous": {
+          "durationMs": 16290,
+          "rafCount": 2309,
+          "rafFps": 141.74,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 20.8,
+          "pausesOver50ms": 0,
+          "pausesOver100ms": 0,
+          "glClears": 46736,
+          "glClearsPerSec": 2869,
+          "glFramesEst": 427,
+          "glFramesPerSec": 26.21,
+          "glDraws": 771679,
+          "glDrawsPerSec": 47371.33
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "eco",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    {
+      "label": "run4_on",
+      "mode": "on",
+      "width": 1920,
+      "height": 1080,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 1846,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [
+        {
+          "path": "/investigadores/agnes.glb",
+          "bytes": 0
+        }
+      ],
+      "totalArtBytes": 0,
+      "ecoCount": 0,
+      "fallbackCount": 6,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 1807.9,
+          "rafCount": 35,
+          "rafFps": 19.36,
+          "rafMedianMs": 28,
+          "rafP95Ms": 228.9,
+          "rafMaxMs": 340.8,
+          "pausesOver50ms": 9,
+          "pausesOver100ms": 4,
+          "glClears": 38,
+          "glClearsPerSec": 21.02,
+          "glFramesEst": 30,
+          "glFramesPerSec": 16.59,
+          "glDraws": 3167,
+          "glDrawsPerSec": 1751.76
+        },
+        "idle_motion_on": {
+          "durationMs": 4007.1,
+          "rafCount": 459,
+          "rafFps": 114.55,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 367.9,
+          "pausesOver50ms": 4,
+          "pausesOver100ms": 3,
+          "glClears": 4607,
+          "glClearsPerSec": 1149.71,
+          "glFramesEst": 227,
+          "glFramesPerSec": 56.65,
+          "glDraws": 88888,
+          "glDrawsPerSec": 22182.63
+        },
+        "move": {
+          "durationMs": 4534.8,
+          "rafCount": 599,
+          "rafFps": 132.09,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 90.3,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 0,
+          "glClears": 9503,
+          "glClearsPerSec": 2095.57,
+          "glFramesEst": 412,
+          "glFramesPerSec": 90.85,
+          "glDraws": 175276,
+          "glDrawsPerSec": 38651.32
+        },
+        "fx_simultaneous": {
+          "durationMs": 16274.6,
+          "rafCount": 2290,
+          "rafFps": 140.71,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 20.9,
+          "pausesOver50ms": 0,
+          "pausesOver100ms": 0,
+          "glClears": 46192,
+          "glClearsPerSec": 2838.29,
+          "glFramesEst": 431,
+          "glFramesPerSec": 26.48,
+          "glDraws": 785868,
+          "glDrawsPerSec": 48288.01
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "on",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    }
+  ],
+  "aggregatedByMode": {
+    "on": {
+      "runs": 2,
+      "loadWallMs": {
+        "n": 2,
+        "min": 1846,
+        "mean": 2194,
+        "median": 2542,
+        "p95": 2542,
+        "max": 2542
+      },
+      "totalArtMiB": {
+        "n": 2,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "idle_rafFps": {
+        "n": 2,
+        "min": 96.92,
+        "mean": 105.73,
+        "median": 114.55,
+        "p95": 114.55,
+        "max": 114.55
+      },
+      "idle_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "idle_rafP95Ms": {
+        "n": 2,
+        "min": 7.1,
+        "mean": 13.95,
+        "median": 20.8,
+        "p95": 20.8,
+        "max": 20.8
+      },
+      "idle_glClears": {
+        "n": 2,
+        "min": 90,
+        "mean": 2348.5,
+        "median": 4607,
+        "p95": 4607,
+        "max": 4607
+      },
+      "idle_glFramesEst": {
+        "n": 2,
+        "min": 27,
+        "mean": 127,
+        "median": 227,
+        "p95": 227,
+        "max": 227
+      },
+      "move_rafFps": {
+        "n": 2,
+        "min": 83.7,
+        "mean": 107.9,
+        "median": 132.09,
+        "p95": 132.09,
+        "max": 132.09
+      },
+      "move_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "move_rafP95Ms": {
+        "n": 2,
+        "min": 7.1,
+        "mean": 7.1,
+        "median": 7.1,
+        "p95": 7.1,
+        "max": 7.1
+      },
+      "move_glClears": {
+        "n": 2,
+        "min": 6717,
+        "mean": 8110,
+        "median": 9503,
+        "p95": 9503,
+        "max": 9503
+      },
+      "fx_rafFps": {
+        "n": 2,
+        "min": 140.32,
+        "mean": 140.51,
+        "median": 140.71,
+        "p95": 140.71,
+        "max": 140.71
+      },
+      "fx_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "fx_rafP95Ms": {
+        "n": 2,
+        "min": 7,
+        "mean": 7,
+        "median": 7,
+        "p95": 7,
+        "max": 7
+      },
+      "fx_pauses50": {
+        "n": 2,
+        "min": 0,
+        "mean": 1,
+        "median": 2,
+        "p95": 2,
+        "max": 2
+      },
+      "fx_pauses100": {
+        "n": 2,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    "eco": {
+      "runs": 2,
+      "loadWallMs": {
+        "n": 2,
+        "min": 1833,
+        "mean": 1864,
+        "median": 1895,
+        "p95": 1895,
+        "max": 1895
+      },
+      "totalArtMiB": {
+        "n": 2,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "idle_rafFps": {
+        "n": 2,
+        "min": 100.86,
+        "mean": 108.27,
+        "median": 115.67,
+        "p95": 115.67,
+        "max": 115.67
+      },
+      "idle_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "idle_rafP95Ms": {
+        "n": 2,
+        "min": 7.1,
+        "mean": 7.1,
+        "median": 7.1,
+        "p95": 7.1,
+        "max": 7.1
+      },
+      "idle_glClears": {
+        "n": 2,
+        "min": 4862,
+        "mean": 5193.5,
+        "median": 5525,
+        "p95": 5525,
+        "max": 5525
+      },
+      "idle_glFramesEst": {
+        "n": 2,
+        "min": 236,
+        "mean": 254.5,
+        "median": 273,
+        "p95": 273,
+        "max": 273
+      },
+      "move_rafFps": {
+        "n": 2,
+        "min": 132.24,
+        "mean": 132.33,
+        "median": 132.42,
+        "p95": 132.42,
+        "max": 132.42
+      },
+      "move_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "move_rafP95Ms": {
+        "n": 2,
+        "min": 7.1,
+        "mean": 7.1,
+        "median": 7.1,
+        "p95": 7.1,
+        "max": 7.1
+      },
+      "move_glClears": {
+        "n": 2,
+        "min": 9435,
+        "mean": 9494.5,
+        "median": 9554,
+        "p95": 9554,
+        "max": 9554
+      },
+      "fx_rafFps": {
+        "n": 2,
+        "min": 141.32,
+        "mean": 141.53,
+        "median": 141.74,
+        "p95": 141.74,
+        "max": 141.74
+      },
+      "fx_rafMedianMs": {
+        "n": 2,
+        "min": 6.9,
+        "mean": 6.9,
+        "median": 6.9,
+        "p95": 6.9,
+        "max": 6.9
+      },
+      "fx_rafP95Ms": {
+        "n": 2,
+        "min": 7,
+        "mean": 7,
+        "median": 7,
+        "p95": 7,
+        "max": 7
+      },
+      "fx_pauses50": {
+        "n": 2,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "fx_pauses100": {
+        "n": 2,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    }
+  },
+  "motionOffRegression": {
+    "surface": "/",
+    "motion": "off",
+    "idle4s": {
+      "durationMs": 4017.1,
+      "rafCount": 476,
+      "rafFps": 118.49,
+      "rafMedianMs": 6.9,
+      "rafP95Ms": 7.1,
+      "rafMaxMs": 340.2,
+      "pausesOver50ms": 3,
+      "pausesOver100ms": 2,
+      "glClears": 5338,
+      "glClearsPerSec": 1328.82,
+      "glFramesEst": 266,
+      "glFramesPerSec": 66.22,
+      "glDraws": 104248,
+      "glDrawsPerSec": 25951.06
+    },
+    "cssCheck": {
+      "motionSetting": "off",
+      "comPalco": true,
+      "modalAnimationName": "unfold",
+      "modalTransitionDuration": "0.35s",
+      "topTransitionDuration": "0.7s",
+      "btnTransitionDuration": "0.16s, 0.16s, 0.16s, 0.16s, 0.16s",
+      "runningAnimationsCount": 2,
+      "runningAnimations": [
+        {
+          "name": "unfold",
+          "playState": "running",
+          "duration": 260,
+          "target": "DIALOG#modal."
+        },
+        {
+          "name": "dim",
+          "playState": "running",
+          "duration": 260,
+          "target": "DIALOG#modal."
+        }
+      ]
+    },
+    "errors": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "resolutionCompare2560": {
+    "on": {
+      "label": "res_2560_on",
+      "mode": "on",
+      "width": 2560,
+      "height": 1440,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 1707,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [],
+      "totalArtBytes": 0,
+      "ecoCount": 0,
+      "fallbackCount": 6,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 1656.5,
+          "rafCount": 38,
+          "rafFps": 22.94,
+          "rafMedianMs": 13.9,
+          "rafP95Ms": 173.7,
+          "rafMaxMs": 319.6,
+          "pausesOver50ms": 6,
+          "pausesOver100ms": 5,
+          "glClears": 14,
+          "glClearsPerSec": 8.45,
+          "glFramesEst": 12,
+          "glFramesPerSec": 7.24,
+          "glDraws": 1173,
+          "glDrawsPerSec": 708.12
+        },
+        "idle_motion_on": {
+          "durationMs": 4013.6,
+          "rafCount": 436,
+          "rafFps": 108.63,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 374.8,
+          "pausesOver50ms": 5,
+          "pausesOver100ms": 3,
+          "glClears": 4381,
+          "glClearsPerSec": 1091.54,
+          "glFramesEst": 216,
+          "glFramesPerSec": 53.82,
+          "glDraws": 87286,
+          "glDrawsPerSec": 21747.56
+        },
+        "move": {
+          "durationMs": 4575.7,
+          "rafCount": 604,
+          "rafFps": 132,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 90.5,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 0,
+          "glClears": 9588,
+          "glClearsPerSec": 2095.42,
+          "glFramesEst": 417,
+          "glFramesPerSec": 91.13,
+          "glDraws": 174785,
+          "glDrawsPerSec": 38198.53
+        },
+        "fx_simultaneous": {
+          "durationMs": 16229,
+          "rafCount": 2270,
+          "rafFps": 139.87,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 20.9,
+          "pausesOver50ms": 0,
+          "pausesOver100ms": 0,
+          "glClears": 45444,
+          "glClearsPerSec": 2800.17,
+          "glFramesEst": 418,
+          "glFramesPerSec": 25.76,
+          "glDraws": 743238,
+          "glDrawsPerSec": 45796.91
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "on",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "eco": {
+      "label": "res_2560_eco",
+      "mode": "eco",
+      "width": 2560,
+      "height": 1440,
+      "methodology": "1 página com 6 peças",
+      "surface": "/",
+      "shadows": "on (quality=high)",
+      "scheduler": "timer",
+      "loadWallMs": 1879,
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-eco-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "palcoGlbs": [
+        {
+          "path": "/investigadores/agnes.glb",
+          "bytes": 0
+        }
+      ],
+      "totalArtBytes": 0,
+      "ecoCount": 4,
+      "fallbackCount": 2,
+      "movedInvestigator": false,
+      "stages": {
+        "load": {
+          "durationMs": 1840,
+          "rafCount": 39,
+          "rafFps": 21.2,
+          "rafMedianMs": 7.2,
+          "rafP95Ms": 243.1,
+          "rafMaxMs": 340.3,
+          "pausesOver50ms": 10,
+          "pausesOver100ms": 5,
+          "glClears": 24,
+          "glClearsPerSec": 13.04,
+          "glFramesEst": 19,
+          "glFramesPerSec": 10.33,
+          "glDraws": 2308,
+          "glDrawsPerSec": 1254.35
+        },
+        "idle_motion_on": {
+          "durationMs": 4010.9,
+          "rafCount": 470,
+          "rafFps": 117.18,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 333.1,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 3,
+          "glClears": 4913,
+          "glClearsPerSec": 1224.91,
+          "glFramesEst": 243,
+          "glFramesPerSec": 60.58,
+          "glDraws": 95948,
+          "glDrawsPerSec": 23921.81
+        },
+        "move": {
+          "durationMs": 4563,
+          "rafCount": 602,
+          "rafFps": 131.93,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7.1,
+          "rafMaxMs": 97.3,
+          "pausesOver50ms": 3,
+          "pausesOver100ms": 0,
+          "glClears": 9554,
+          "glClearsPerSec": 2093.8,
+          "glFramesEst": 419,
+          "glFramesPerSec": 91.83,
+          "glDraws": 174293,
+          "glDrawsPerSec": 38197.02
+        },
+        "fx_simultaneous": {
+          "durationMs": 16640.2,
+          "rafCount": 2338,
+          "rafFps": 140.5,
+          "rafMedianMs": 6.9,
+          "rafP95Ms": 7,
+          "rafMaxMs": 27.7,
+          "pausesOver50ms": 0,
+          "pausesOver100ms": 0,
+          "glClears": 46277,
+          "glClearsPerSec": 2781.04,
+          "glFramesEst": 416,
+          "glFramesPerSec": 25,
+          "glDraws": 756582,
+          "glDrawsPerSec": 45467.12
+        }
+      },
+      "diag": {
+        "comPalco": true,
+        "settings": {
+          "figures": "eco",
+          "quality": "high",
+          "motion": "on",
+          "scheduler": "timer"
+        }
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    }
+  },
+  "e2eRenderStats": {
+    "on": {
+      "surface": "/?e2e&shadows=on",
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 323,
+        "scheduler": "timer"
+      },
+      "idle_motion_on_3_5s": {
+        "durationMs": 3505.6,
+        "rafCount": 505,
+        "rafFps": 144.06,
+        "rafMedianMs": 6.9,
+        "rafP95Ms": 7.1,
+        "rafMaxMs": 7.2,
+        "pausesOver50ms": 0,
+        "pausesOver100ms": 0,
+        "glClears": 0,
+        "glClearsPerSec": 0,
+        "glFramesEst": 0,
+        "glFramesPerSec": 0,
+        "glDraws": 0,
+        "glDrawsPerSec": 0
+      },
+      "idle_motion_off_3_5s": {
+        "durationMs": 3513.1,
+        "rafCount": 506,
+        "rafFps": 144.03,
+        "rafMedianMs": 6.9,
+        "rafP95Ms": 7.2,
+        "rafMaxMs": 7.3,
+        "pausesOver50ms": 0,
+        "pausesOver100ms": 0,
+        "glClears": 0,
+        "glClearsPerSec": 0,
+        "glFramesEst": 0,
+        "glFramesPerSec": 0,
+        "glDraws": 0,
+        "glDrawsPerSec": 0
+      },
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "eco": {
+      "surface": "/?e2e&shadows=on",
+      "renderStats": {
+        "shadows": true,
+        "pixelRatio": 1,
+        "width": 1610,
+        "height": 751,
+        "calls": 323,
+        "scheduler": "timer"
+      },
+      "idle_motion_on_3_5s": {
+        "durationMs": 3509.3,
+        "rafCount": 506,
+        "rafFps": 144.19,
+        "rafMedianMs": 6.9,
+        "rafP95Ms": 7.1,
+        "rafMaxMs": 7.3,
+        "pausesOver50ms": 0,
+        "pausesOver100ms": 0,
+        "glClears": 0,
+        "glClearsPerSec": 0,
+        "glFramesEst": 0,
+        "glFramesPerSec": 0,
+        "glDraws": 0,
+        "glDrawsPerSec": 0
+      },
+      "idle_motion_off_3_5s": {
+        "durationMs": 3502.2,
+        "rafCount": 504,
+        "rafFps": 143.91,
+        "rafMedianMs": 6.9,
+        "rafP95Ms": 7.2,
+        "rafMaxMs": 7.2,
+        "pausesOver50ms": 0,
+        "pausesOver100ms": 0,
+        "glClears": 0,
+        "glClearsPerSec": 0,
+        "glFramesEst": 0,
+        "glFramesPerSec": 0,
+        "glDraws": 0,
+        "glDrawsPerSec": 0
+      },
+      "artGlbs": [
+        {
+          "path": "/art/agnes-baker-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/diana-stanley-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/mark-harrigan-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/tommy-muldoon-r2-eco-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/rex-murphy-r2-anim.glb",
+          "bytes": 0
+        },
+        {
+          "path": "/art/stella-clark-r2-eco-anim.glb",
+          "bytes": 0
+        }
+      ],
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    }
+  },
+  "animationsAndToasts": {
+    "measurements": {
+      "drawer_vista": {
+        "openTransition": "0s",
+        "openAnim": "lower",
+        "sampleMs": 363
+      },
+      "drawer_tools": {
+        "transition": "0s",
+        "animName": "lower"
+      },
+      "modal_codex": {
+        "animName": "unfold",
+        "animDuration": "0.26s",
+        "transition": "0.35s"
+      },
+      "card_draw": {
+        "flyingMax": 1,
+        "flyingDurationMs": 1362,
+        "wallFromClickMs": 2069
+      },
+      "card_discard": {
+        "burnSeen": true,
+        "burnDurationMs": 1059
+      },
+      "dice_roll": {
+        "peakAnimations": 0,
+        "durationMs": 308
+      },
+      "scene_clue": {
+        "label": "clue",
+        "totalWallMs": 5164,
+        "cenaMapaDurationMs": 4313.2,
+        "cenaCheiaDurationMs": 3514.8,
+        "classEvents": [
+          {
+            "t": 13031.200000001118,
+            "cls": "cenaMapa",
+            "on": true
+          },
+          {
+            "t": 13031.200000001118,
+            "cls": "cenaCheia",
+            "on": true
+          },
+          {
+            "t": 16546,
+            "cls": "cenaCheia",
+            "on": false
+          },
+          {
+            "t": 17344.400000000373,
+            "cls": "cenaMapa",
+            "on": false
+          }
+        ],
+        "noticeEvents": [
+          {
+            "t": 16545.900000000373,
+            "text": "Pista · Estação Ferroviária"
+          }
+        ]
+      },
+      "scene_doom_anomaly": {
+        "label": "doom_and_anomaly",
+        "totalWallMs": 8197,
+        "cenaMapaDurationMs": 7801.9,
+        "cenaCheiaDurationMs": 7007,
+        "classEvents": [
+          {
+            "t": 18007.300000000745,
+            "cls": "cenaMapa",
+            "on": true
+          },
+          {
+            "t": 18007.300000000745,
+            "cls": "cenaCheia",
+            "on": true
+          },
+          {
+            "t": 25014.300000000745,
+            "cls": "cenaCheia",
+            "on": false
+          },
+          {
+            "t": 25809.200000001118,
+            "cls": "cenaMapa",
+            "on": false
+          }
+        ],
+        "noticeEvents": [
+          {
+            "t": 21154.900000000373,
+            "text": ""
+          },
+          {
+            "t": 25014.300000000745,
+            "text": "Anomalia · Zona Norte"
+          }
+        ]
+      },
+      "scene_burst": {
+        "label": "burst",
+        "totalWallMs": 1770,
+        "cenaMapaDurationMs": null,
+        "cenaCheiaDurationMs": null,
+        "classEvents": [],
+        "noticeEvents": []
+      },
+      "toast_overwrite": {
+        "events": [
+          {
+            "t": 29617.6,
+            "text": ""
+          },
+          {
+            "t": 32336,
+            "text": "Pista · Gazeta de Arkham"
+          },
+          {
+            "t": 36937.1,
+            "text": ""
+          }
+        ],
+        "firstToastVisibleMs": null,
+        "lastToastVisibleMs": 4601.1
+      },
+      "turn_change": {
+        "wallMs": 699,
+        "afterText": "Vez de Bruno · 2 de 2 ações livres"
+      }
+    },
+    "errors": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "cleanup": {
+    "pid": 2112,
+    "port": 61173,
+    "portFree": true
+  }
+}

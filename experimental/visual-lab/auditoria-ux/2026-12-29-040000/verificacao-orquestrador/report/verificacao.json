@@ -1,0 +1,212 @@
+{
+  "role": "verificacao-orquestrador",
+  "mode": "clean-room diagnostic-only",
+  "generatedAt": "2026-12-29T10:02:00Z",
+  "scopeDir": "experimental/visual-lab/auditoria-ux/2026-12-29-040000/verificacao-orquestrador/",
+  "gameFilesModified": false,
+  "environment": {
+    "os": "win32 x64 (Windows PowerShell 5.1)",
+    "nodeVersion": "v26.14.0",
+    "browser": "HeadlessChrome 159.0.8154.113 (Playwright channel: 'chrome')",
+    "urlMode": "/ (real palco-jogo.js, mapa-jogo.js, hand.js; no forced clicks, no injected CSS)",
+    "devicePixelRatio": 1,
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "party": [
+    { "name": "Clara", "hero": "agnes-baker", "role": "host" },
+    { "name": "Bruno", "hero": "tommy-muldoon", "role": "guest-browser" },
+    { "name": "Helena", "hero": "stella-clark", "role": "guest-browser" },
+    { "name": "Lucas", "hero": "mark-harrigan", "role": "guest-ws" },
+    { "name": "Sofia", "hero": "diana-stanley", "role": "guest-ws" },
+    { "name": "Mateus", "hero": "rex-murphy", "role": "guest-ws" }
+  ],
+  "scenario": "approach_of_azathoth",
+  "expansionsDefaultChecked": true,
+  "excludedHeroes": ["nathaniel-cho", "bob-jenkins"],
+  "errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "http4xx5xx": 0,
+    "serverStderrLines": 0
+  },
+  "checks": {
+    "V-01": {
+      "status": "CONFIRMED",
+      "crossRefs": ["A-01", "B-06", "C-10"],
+      "viewport": "1920x1080",
+      "trigger": "Clara (host) adiciona Perdição via Ferramentas > Peças enquanto Bruno mantém modal Mito aberto (sem question pendente)",
+      "cenaMapaDurationMs": 3656,
+      "cenaCheiaDurationMs": 2855,
+      "tailExtraMs": 801,
+      "modalOpen": true,
+      "modalOpacityDuringCenaMapa": 0,
+      "modalPointerEventsDuringCenaMapa": "none",
+      "normalClickResult": "TIMEOUT (1208 ms, botão Fechar × inalcançável)",
+      "evidence": "shots/v01-cenamapa-modal.png"
+    },
+    "V-02": {
+      "status": "CONFIRMED",
+      "crossRefs": ["B-02"],
+      "viewport": "1920x1080",
+      "actionTested": "Analisar (sem pista na ficha)",
+      "execBtnText": "Executar Analisar",
+      "execBtnDisabled": false,
+      "color": "rgb(244, 174, 136)",
+      "backgroundImage": "linear-gradient(rgb(243, 216, 156), rgb(211, 169, 93) 55%, rgb(187, 141, 67))",
+      "contrastRatios": {
+        "topStop": 1.34,
+        "midStop": 1.17,
+        "bottomStop": 1.61,
+        "averageRgb": 1.1
+      },
+      "crossCheckFirstRunDefender": {
+        "action": "Defender (sem perdição no espaço)",
+        "execBtnDisabled": false,
+        "stopRatios": [1.34, 1.17, 1.61]
+      },
+      "evidence": "shots/v02-popover-contraste.png"
+    },
+    "V-03": {
+      "status": "CONFIRMED",
+      "crossRefs": ["B-01", "C-01", "DEF-C06"],
+      "cardTested": "Pimenta-do-reino (Vitrine, 960x1489 px)",
+      "zoomBtnLabelAfterClick": "Ampliar",
+      "toggledToReduzir": false,
+      "discrepancyResolved": "8/9 botões fora da dobra (1 visível no header: Fechar ×; 8 botões de ação/rodapé totalmente abaixo da dobra). A Frente C contou 8/8 provavelmente excluindo o Fechar × do header.",
+      "viewports": {
+        "1366x768": { "imgRect": "916x1421", "modalClientH": 705, "modalScrollH": 1791, "outsideFoldButtons": "8/9", "evidence": "shots/v03-zoom-1366.png" },
+        "1920x1080": { "imgRect": "916x1421", "modalClientH": 992, "modalScrollH": 1791, "outsideFoldButtons": "8/9", "evidence": "shots/v03-zoom-1920.png" },
+        "2560x1440": { "imgRect": "916x1421", "modalClientH": 1323, "modalScrollH": 1791, "outsideFoldButtons": "8/9", "evidence": "shots/v03-zoom-2560.png" }
+      }
+    },
+    "V-04": {
+      "status": "CONFIRMED",
+      "crossRefs": ["A-03", "B-05", "C-02", "DEF-C05"],
+      "playersInLobby": 6,
+      "viewports": {
+        "1366x768": { "startBtn": { "x": 1186, "y": 1015, "w": 59, "h": 62, "bottom": 1077 }, "fullyBelowFold": true, "docScrollH": 2346, "evidence": "shots/v04-lobby-1366.png" },
+        "1920x1080": { "startBtn": { "x": 1458, "y": 1065, "w": 42, "h": 62, "bottom": 1127 }, "partiallyBelowFold": true, "docScrollH": 2939, "evidence": "shots/v04-lobby-1920.png" },
+        "2560x1440": { "startBtn": { "x": 1444, "y": 1120, "w": 351, "h": 40, "bottom": 1161 }, "belowFold": false, "wrapsBelowCheckbox": true, "docScrollH": 3097, "evidence": "shots/v04-lobby-2560.png" }
+      }
+    },
+    "V-05": {
+      "status": "CONFIRMED",
+      "crossRefs": ["C-04", "C-06", "C-09"],
+      "viewport": "1920x1080",
+      "settingsUiVerified": { "figures": "eco", "motion": "off", "quality": "high" },
+      "idleMotionOff3500ms": { "glClears": 4828, "glDraws": 79804 },
+      "cssAnimationsWithMotionOff": {
+        "modalAnimationName": "unfold",
+        "modalTransition": "opacity 0.35s",
+        "activeAnims": ["unfold (260ms)", "dim (260ms)", "button color/bg/border transitions (160ms)"]
+      },
+      "glbRequests": {
+        "total": 9,
+        "palcoFaithfulAgnes": ["/investigadores/agnes.glb"],
+        "ecoArtGlbs": [
+          "/art/tommy-muldoon-r2-eco-anim.glb",
+          "/art/stella-clark-r2-eco-anim.glb",
+          "/art/mark-harrigan-r2-eco-anim.glb",
+          "/art/diana-stanley-r2-eco-anim.glb"
+        ],
+        "nonEcoArtGlbs": [
+          "/art/agnes-baker-anim.glb",
+          "/art/rex-murphy-r2-anim.glb"
+        ],
+        "monsters": ["/monstros/byakhee.glb", "/monstros/tindalos.glb"]
+      },
+      "confirmedPalcoIgnoresFiguresEco": true,
+      "sourceRef": "client/efeitos/jogo/palco-jogo.js:123,211,314 (usa settings.quality==='low' e ignora settings.figures==='eco')"
+    },
+    "V-06": {
+      "status": "CONFIRMED",
+      "crossRefs": ["A-04", "A-05", "A-06", "A-09", "DEF-C04"],
+      "clients": ["Clara (host, ativa)", "Bruno (browser, fora da vez)", "Helena (browser, fora da vez)"],
+      "endTurnNonTurn": {
+        "bruno": { "disabled": false, "className": "primary wide", "clickNotice": "Aguarde a sua vez" },
+        "helena": { "disabled": false, "className": "primary wide", "clickNotice": "Aguarde a sua vez" }
+      },
+      "mixedTurnLabelAll3Clients": "Vez de Clara · 2 de 2 ações livres",
+      "simultaneousTurnRequest": {
+        "winnerShownToClara": "Bruno pediu a vez (Ceder a vez / Recusar)",
+        "loserHelenaSilentlyOverwritten": true,
+        "helenaButtonRevertedTo": "Pedir a vez",
+        "helenaNoticeAfterLoss": "Aguarde a sua vez (stale from prior click; no preemption notice)",
+        "timelineLines": [
+          "Bruno pediu a vez para Clara",
+          "Bruno Bruno pediu a vez para Clara",
+          "Helena Helena pediu a vez para Clara"
+        ],
+        "authorNameDuplicatedInLog": true
+      }
+    },
+    "V-07": {
+      "peekGeometry": {
+        "status": "CONFIRMED_WITH_RESOLUTION_CORRECTION",
+        "crossRefs": ["B-09"],
+        "correctionNote": "A Frente B reportou sobreposição de #peek com #unstable e Vista/Meu local em 1920x1080. Em sala limpa ficou provado que em 1920x1080 a sobreposição com #unstable, Vista e Meu local é EXATAMENTE 0 px² (0%); apenas a pílula Aguardando Helena é coberta (94.6% Bruno / 100% Clara). A sobreposição quádrupla ocorre em 1366x768.",
+        "1920x1080": {
+          "bruno": {
+            "peekRect": { "x": 18, "y": 380, "w": 259, "h": 450 },
+            "unstable": { "overlapPx2": 0, "targetAreaPx2": 27090, "pct": 0 },
+            "vista": { "overlapPx2": 0, "targetAreaPx2": 2016, "pct": 0 },
+            "meuLocal": { "overlapPx2": 0, "targetAreaPx2": 2880, "pct": 0 },
+            "aguardandoPill": { "overlapPx2": 4760, "targetAreaPx2": 5032, "pct": 94.6 }
+          },
+          "clara": {
+            "peekRect": { "x": 10, "y": 335, "w": 275, "h": 479 },
+            "unstable": { "overlapPx2": 0, "targetAreaPx2": 27090, "pct": 0 },
+            "vista": { "overlapPx2": 0, "targetAreaPx2": 2016, "pct": 0 },
+            "meuLocal": { "overlapPx2": 0, "targetAreaPx2": 2880, "pct": 0 },
+            "aguardandoPill": { "overlapPx2": 5032, "targetAreaPx2": 5032, "pct": 100 }
+          },
+          "evidence": "shots/v07-peek-1920.png"
+        },
+        "1366x768": {
+          "brunoAndClara": {
+            "peekRect": { "x": 10, "y": 103, "w": 275, "h": 479 },
+            "unstable": { "overlapPx2": 27090, "targetAreaPx2": 27090, "pct": 100 },
+            "vista": { "overlapPx2": 630, "targetAreaPx2": 2016, "pct": 31.3 },
+            "meuLocal": { "overlapPx2": 900, "targetAreaPx2": 2880, "pct": 31.3 },
+            "aguardandoPill": { "overlapPx2": 5032, "targetAreaPx2": 5032, "pct": 100 }
+          },
+          "evidence": "shots/v07-peek-1366.png"
+        }
+      },
+      "engagedReviewFlow": {
+        "status": "CONFIRMED",
+        "auxDb": "db/aux-review.sqlite",
+        "seedDetails": "Byakhee/Predador Voraz - Cão de Tíndalos (monstros-1-fb6d66) engajado ao assento 0 (Clara) em Estação Ferroviária; g.question inicial removida apenas no banco auxiliar isolado para testar fase de ação limpa.",
+        "moverButtonClass": "actionChip restricted",
+        "moverTooltip": "Engajado com um monstro que restringe esta ação.",
+        "noticeAfterClickingMover": "Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.",
+        "clickOnlyOnAdjacentSpaceOpenedReview": false,
+        "dragMiniaturesHint": "Gazeta de Arkham · revisar",
+        "reviewDialogTitle": "Jogada fora das regras",
+        "reviewDialogIssue": "Engajado com um monstro que restringe esta ação.",
+        "cancelResult": { "modalClosed": true, "spotAfterCancel": "Estação Ferroviária", "usedAfterCancel": [] },
+        "proceedResult": {
+          "spotAfterProceed": "Gazeta de Arkham",
+          "usedAfterProceed": ["Mover"],
+          "logEntry": "Regra da mesa · Moveu · Gazeta de Arkham · Engajado com um monstro que restringe esta ação.",
+          "timelineHasException": true
+        },
+        "uxObservation": "Quando engajado, o toast de Mover ainda sugere 'Toque em um destino iluminado', mas não ilumina destinos (click-only não aciona review); somente arrastar a miniatura até o espaço destino dispara o diálogo review.",
+        "evidence": "shots/v07-review-engajado.png"
+      }
+    }
+  },
+  "databases": [
+    { "path": "db/clean-repro.sqlite", "bytes": 73728, "forbiddenHeroMatches": { "nathaniel-cho": 0, "bob-jenkins": 0 } },
+    { "path": "db/clean-v01-v06.sqlite", "bytes": 188416, "forbiddenHeroMatches": { "nathaniel-cho": 0, "bob-jenkins": 0 } },
+    { "path": "db/aux-review.sqlite", "bytes": 45056, "forbiddenHeroMatches": { "nathaniel-cho": 0, "bob-jenkins": 0 } }
+  ],
+  "cleanup": {
+    "strayNodeServerProcesses": 0,
+    "portsChecked": [49205, 55825, 60639, 60660, 60720, 60753, 65240],
+    "portsStillListening": [],
+    "gameTreeModified": false
+  }
+}

@@ -1,0 +1,6214 @@
+{
+  "meta": {
+    "runId": "2026-12-28-2205",
+    "agent": "agente-a-celular",
+    "startedAt": "2026-12-29T01:14:22.175Z",
+    "host": "127.0.0.1",
+    "port": 4411,
+    "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-web\\2026-12-28-2205\\agente-a-celular\\db\\audit.sqlite",
+    "dbExistsAtStart": true,
+    "nodeVersion": "v26.14.0",
+    "os": "win32 x64",
+    "heroes6": [
+      "agnes-baker",
+      "tommy-muldoon",
+      "stella-clark",
+      "mark-harrigan",
+      "diana-stanley",
+      "rex-murphy"
+    ],
+    "excludedHeroes": [
+      "nathaniel-cho",
+      "bob-jenkins"
+    ],
+    "fictitiousNames": [
+      "Clara",
+      "Bruno",
+      "Helena",
+      "Lucas",
+      "Sofia",
+      "Mateus"
+    ],
+    "modeConfig": {
+      "figures": "eco",
+      "quality": "low",
+      "motion": "on",
+      "animationScheduler": "timer",
+      "deviceScaleFactor": 2,
+      "hasTouch": true,
+      "isMobile": true
+    },
+    "serverPid": 31564,
+    "finishedAt": "2026-12-29T01:17:11.736Z"
+  },
+  "seeds": [
+    {
+      "code": "A000000001",
+      "note": "Mesa 6 assentos semeados (vista de 1 cliente): 5 cartas extra na mão/aliados, $6, pistas, para mesa/mão/carta/ações/dados/config/atalhos/arrasto/pinça",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 0,
+      "round": 1,
+      "question": null,
+      "story": null
+    },
+    {
+      "code": "A000000002",
+      "note": "Encontro guiado longo (eventos-6-61b1b5 / 39605 em Praça da Independência): Vitrine Curiosidade com múltiplos itens, detalhes de descarte e escolha",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 2,
+      "round": 1,
+      "question": null,
+      "story": "enc-long-1"
+    },
+    {
+      "code": "A000000003",
+      "note": "Encontro guiado com escolha (eventos-18-9e0dac / 1710 em Clube do Tique-Taque): pagar/passar/continuar manualmente",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 2,
+      "round": 1,
+      "question": null,
+      "story": "enc-pay-1"
+    },
+    {
+      "code": "A000000004",
+      "note": "Decisão pendente de distribuição de dano e horror (2 dano / 2 horror) com Amuleto da Mamãe, Patavinas, Zora Larson, Grace Bechman e Arthur Johnson",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 0,
+      "round": 1,
+      "question": "harm",
+      "story": null
+    },
+    {
+      "code": "A000000005",
+      "note": "Fase do Mito com Explosão de Portais (4) para verificar prévia WebGL/Canvas antes e depois de visibilitychange",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 3,
+      "round": 1,
+      "question": null,
+      "story": null
+    },
+    {
+      "code": "A000000006",
+      "note": "Cura com aliado (Zora Larson + Contos de Fadas + Grace Bechman ferida + Agnes Baker ferida)",
+      "heroes": [
+        "agnes-baker",
+        "tommy-muldoon",
+        "stella-clark",
+        "mark-harrigan",
+        "diana-stanley",
+        "rex-murphy"
+      ],
+      "phase": 0,
+      "round": 1,
+      "question": null,
+      "story": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "HOME-360x800",
+      "viewport": "360x800",
+      "area": "home",
+      "title": "Tela inicial",
+      "status": "PASS",
+      "layout": {
+        "label": "home-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 800,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/360x800-01-home.png"
+    },
+    {
+      "id": "LOBBY-360x800",
+      "viewport": "360x800",
+      "area": "lobby",
+      "title": "Lobby solo multi-investigador (approach_of_azathoth)",
+      "status": "PASS",
+      "note": "Diferenciação: solo multi-investigador no lobby (Seus investigadores (2/5 · sala 2/6) + Adicionar investigador 1. Agnes Baker 2. Tommy Muldoon × Você pode controlar até 5 investigadores nesta mesma aba (ex.: jogar solo com 2+ ou em grupo com duplas).). Mesa completa de 6 investigadores é testada via 6 assentos semeados vistos de 1 cliente.",
+      "layout": {
+        "label": "lobby-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 5098,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 2,
+        "smallTargetsSample": [
+          {
+            "text": "×",
+            "w": 27,
+            "h": 35
+          },
+          {
+            "text": "sheet",
+            "w": 2,
+            "h": 7
+          }
+        ]
+      },
+      "shot": "shots/360x800-02-lobby.png"
+    },
+    {
+      "id": "MESA-360x800",
+      "viewport": "360x800",
+      "area": "mesa",
+      "title": "Mesa 6 assentos semeados (vista de 1 cliente)",
+      "status": "PASS",
+      "avatarsElements": 12,
+      "layout": {
+        "label": "mesa-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1526,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 360,
+          "b": 572,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 308,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 527,
+            "r": 354,
+            "b": 566,
+            "w": 348,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [
+          {
+            "text": "Usar agora · 2",
+            "x": 256,
+            "r": 371,
+            "vw": 360
+          }
+        ],
+        "smallTargetsCount": 18,
+        "smallTargetsSample": [
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "−",
+            "w": 13,
+            "h": 16
+          },
+          {
+            "text": "+",
+            "w": 13,
+            "h": 16
+          }
+        ]
+      },
+      "shot": "shots/360x800-03-mesa.png",
+      "fullShot": "shots/360x800-03b-mesa-full.png"
+    },
+    {
+      "id": "REACH-360x800",
+      "viewport": "360x800",
+      "area": "rodape",
+      "title": "Alcance e toque de botões principais/rodapé",
+      "status": "PASS",
+      "reach": {
+        "#actionBar button.actionCount": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 7,
+            "y": 382,
+            "r": 93,
+            "b": 419,
+            "w": 86,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.actionCount"
+        },
+        "#actionBar [data-cmd=\"quickAction\"][data-v=\"Mover\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 93,
+            "y": 382,
+            "r": 162,
+            "b": 419,
+            "w": 69,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.chipMain"
+        },
+        "#tray .tabs button[data-v=\"Minha mão\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 12,
+            "y": 383,
+            "r": 115,
+            "b": 417,
+            "w": 103,
+            "h": 34
+          },
+          "hitTag": "BUTTON#.active"
+        },
+        "#turnBox [data-cmd=\"next\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 14,
+            "y": 375,
+            "r": 346,
+            "b": 425,
+            "w": 332,
+            "h": 50
+          },
+          "hitTag": "BUTTON#.primary"
+        }
+      }
+    },
+    {
+      "id": "HAND-360x800",
+      "viewport": "360x800",
+      "area": "mao",
+      "title": "Aba Minha mão e rolagem horizontal de cartas",
+      "status": "PASS",
+      "stripInfo": {
+        "exists": true,
+        "count": 9,
+        "clientW": 336,
+        "scrollW": 936,
+        "canScroll": true,
+        "before": 0,
+        "after": 600
+      },
+      "shot": "shots/360x800-04-mao.png"
+    },
+    {
+      "id": "CARD-360x800",
+      "viewport": "360x800",
+      "area": "carta",
+      "title": "Leitor de carta e Carta ampliada",
+      "status": "PASS",
+      "cardLayout": {
+        "label": "carta-reader-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1526,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -257,
+          "r": 360,
+          "b": 127,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -251,
+            "r": 142,
+            "b": -220,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -207,
+            "r": 158,
+            "b": -137,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 82,
+            "r": 354,
+            "b": 121,
+            "w": 348,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 878,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "zoomLayout": {
+        "label": "carta-ampliada-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1526,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -257,
+          "r": 360,
+          "b": 127,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -251,
+            "r": 142,
+            "b": -220,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -207,
+            "r": 158,
+            "b": -137,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 82,
+            "r": 354,
+            "b": 121,
+            "w": 348,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 914,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/360x800-05-carta-reader.png",
+      "zoomShot": "shots/360x800-05b-carta-ampliada.png"
+    },
+    {
+      "id": "ACTION-POP-360x800",
+      "viewport": "360x800",
+      "area": "acoes-barra",
+      "title": "Popover da barra flutuante (?)",
+      "status": "FAIL",
+      "popRect": {
+        "x": 12,
+        "y": 318,
+        "r": 348,
+        "b": 482,
+        "w": 336,
+        "h": 163,
+        "vw": 360,
+        "vh": 800,
+        "outViewport": false,
+        "clippedBy": {
+          "tag": "DIV#actionBar.",
+          "overflowX": "auto",
+          "overflowY": "hidden",
+          "ancRect": {
+            "x": 6,
+            "y": 82,
+            "r": 354,
+            "b": 121
+          }
+        },
+        "execCheck": {
+          "rect": {
+            "x": 25,
+            "y": 439,
+            "r": 335,
+            "b": 471
+          },
+          "inViewport": true,
+          "isHit": false,
+          "hitTag": "BUTTON#.grow"
+        }
+      },
+      "shot": "shots/360x800-06-action-popover.png"
+    },
+    {
+      "id": "HEADER-TABS-CLIP-360x800",
+      "viewport": "360x800",
+      "area": "cabecalho-abas",
+      "title": "Limites do cabeçalho #top e abas #tray .tabs",
+      "status": "FAIL",
+      "headerTabsClip": {
+        "top": {
+          "sel": "#top",
+          "scrollW": 360,
+          "clientW": 360,
+          "overflowX": "visible",
+          "overflows": false,
+          "clippedItems": []
+        },
+        "tabs": {
+          "sel": "#tray .tabs",
+          "scrollW": 359,
+          "clientW": 336,
+          "overflowX": "auto",
+          "overflows": true,
+          "clippedItems": [
+            {
+              "text": "Usar agora · 2",
+              "cmd": "open",
+              "v": "resources",
+              "x": 256,
+              "r": 371,
+              "vw": 360,
+              "containerR": 348
+            }
+          ]
+        },
+        "turnBox": {
+          "sel": "#turnBox",
+          "scrollW": 360,
+          "clientW": 360,
+          "overflowX": "visible",
+          "overflows": false,
+          "clippedItems": []
+        }
+      }
+    },
+    {
+      "id": "ACTIONS-MODAL-360x800",
+      "viewport": "360x800",
+      "area": "acoes-modal",
+      "title": "Modal completo de ações",
+      "status": "PASS",
+      "layout": {
+        "label": "actions-modal-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1526,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -257,
+          "r": 360,
+          "b": 127,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -251,
+            "r": 142,
+            "b": -220,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -207,
+            "r": 158,
+            "b": -137,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 82,
+            "r": 354,
+            "b": 121,
+            "w": 348,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Ações · 0/2",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1367,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/360x800-06b-actions-modal.png"
+    },
+    {
+      "id": "ACTIONS-BACK-REJECT-360x800",
+      "viewport": "360x800",
+      "area": "acoes-fluxo",
+      "title": "Ações: Recusar exceção e Voltar do plano",
+      "status": "PASS",
+      "rejectedRule": false,
+      "cancelledPlan": true,
+      "shot": "shots/360x800-06c-preparar-defender.png"
+    },
+    {
+      "id": "DICE-360x800",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "area": "dados",
+      "title": "Gaveta Ferramentas e modal de Dados",
+      "status": "FAIL",
+      "reason": "Botão Ferramentas no #top está fora da viewport e inacessível por toque.",
+      "toolsBox": {
+        "x": 187.296875,
+        "y": -294.15625,
+        "width": 101.765625,
+        "height": 30.84375
+      }
+    },
+    {
+      "id": "CONFIG-360x800",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "area": "configuracoes",
+      "title": "Configurações e rolagem até o fim",
+      "status": "FAIL",
+      "reason": "Botão Sala (☰) no #top está fora da viewport e inacessível por toque.",
+      "adminBox": {
+        "x": 317.828125,
+        "y": -433.546875,
+        "width": 34.171875,
+        "height": 38.09375
+      }
+    },
+    {
+      "id": "SHORTCUTS-360x800",
+      "viewport": "360x800",
+      "area": "atalhos",
+      "title": "Atalhos",
+      "status": "BLOCKED",
+      "reason": "Bloqueado porque o botão Sala (☰) está fora da viewport em 360x800.",
+      "adminBox": {
+        "x": 317.828125,
+        "y": -433.546875,
+        "width": 34.171875,
+        "height": 38.09375
+      }
+    },
+    {
+      "id": "ENCOUNTER-LONG-360x800",
+      "viewport": "360x800",
+      "area": "encontro",
+      "title": "Decisão de encontro com texto longo (Vitrine Curiosidade)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-vitrine-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1536,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 360,
+          "b": 572,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Praça da Independência",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 858,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "scrollCheck": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 124,
+        "maxScroll": 124,
+        "hitTag": "BUTTON.#",
+        "targetText": "Continuar manualmente",
+        "targetRect": {
+          "x": 37,
+          "y": 709,
+          "r": 220,
+          "b": 749,
+          "w": 183,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768
+        }
+      },
+      "shot": "shots/360x800-10-encontro-longo.png"
+    },
+    {
+      "id": "ENCOUNTER-CHOICE-360x800",
+      "viewport": "360x800",
+      "area": "encontro",
+      "title": "Decisão de encontro (escolha pagar/recusar/passar)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-escolha-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1536,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 360,
+          "b": 572,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 324,
+            "w": 152,
+            "h": 86
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Clube do Tique-Taque",
+          "rect": {
+            "x": 18,
+            "y": 89,
+            "r": 342,
+            "b": 711,
+            "w": 324,
+            "h": 623
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 621,
+            "clientHeight": 621,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": false,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/360x800-10b-encontro-escolha.png"
+    },
+    {
+      "id": "HEAL-ALLY-360x800",
+      "viewport": "360x800",
+      "area": "cura-aliado",
+      "title": "Cura com aliado (Zora Larson + Contos de Fadas)",
+      "status": "PASS",
+      "healSelectVisible": 2,
+      "layout": {
+        "label": "cura-aliado-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1526,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 360,
+          "b": 572,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 527,
+            "r": 354,
+            "b": 566,
+            "w": 348,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Recursos · rodada 1",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1367,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "healScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 633,
+        "maxScroll": 633,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Ativar",
+        "targetRect": {
+          "x": 103,
+          "y": 160,
+          "r": 170,
+          "b": 200,
+          "w": 67,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768
+        }
+      },
+      "shot": "shots/360x800-11-cura-aliado.png"
+    },
+    {
+      "id": "HARM-360x800",
+      "viewport": "360x800",
+      "area": "dano-horror",
+      "title": "Distribuição de dano e horror com aliados e Amuleto",
+      "status": "PASS",
+      "layout": {
+        "label": "dano-horror-360x800",
+        "vw": 360,
+        "vh": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 1487,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 360,
+          "b": 572,
+          "w": 360,
+          "h": 384
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 527,
+            "r": 354,
+            "b": 566,
+            "w": 348,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 6,
+            "y": 497,
+            "r": 354,
+            "b": 524,
+            "w": 348,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 18,
+            "y": 32,
+            "r": 342,
+            "b": 768,
+            "w": 324,
+            "h": 736
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 749,
+            "clientHeight": 734,
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "harmScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 15,
+        "maxScroll": 15,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Confirmar distribuição",
+        "targetRect": {
+          "x": 37,
+          "y": 703,
+          "r": 323,
+          "b": 743,
+          "w": 286,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768
+        }
+      },
+      "shot": "shots/360x800-12-dano-horror.png"
+    },
+    {
+      "id": "HOME-390x844",
+      "viewport": "390x844",
+      "area": "home",
+      "title": "Tela inicial",
+      "status": "PASS",
+      "layout": {
+        "label": "home-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/390x844-01-home.png"
+    },
+    {
+      "id": "LOBBY-390x844",
+      "viewport": "390x844",
+      "area": "lobby",
+      "title": "Lobby solo multi-investigador (approach_of_azathoth)",
+      "status": "PASS",
+      "note": "Diferenciação: solo multi-investigador no lobby (Seus investigadores (2/5 · sala 2/6) + Adicionar investigador 1. Agnes Baker 2. Tommy Muldoon × Você pode controlar até 5 investigadores nesta mesma aba (ex.: jogar solo com 2+ ou em grupo com duplas).). Mesa completa de 6 investigadores é testada via 6 assentos semeados vistos de 1 cliente.",
+      "layout": {
+        "label": "lobby-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 5240,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 1,
+        "smallTargetsSample": [
+          {
+            "text": "×",
+            "w": 27,
+            "h": 35
+          }
+        ]
+      },
+      "shot": "shots/390x844-02-lobby.png"
+    },
+    {
+      "id": "MESA-390x844",
+      "viewport": "390x844",
+      "area": "mesa",
+      "title": "Mesa 6 assentos semeados (vista de 1 cliente)",
+      "status": "PASS",
+      "avatarsElements": 12,
+      "layout": {
+        "label": "mesa-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1570,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 308,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 548,
+            "r": 384,
+            "b": 587,
+            "w": 378,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 18,
+        "smallTargetsSample": [
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "−",
+            "w": 16,
+            "h": 18
+          },
+          {
+            "text": "+",
+            "w": 16,
+            "h": 18
+          }
+        ]
+      },
+      "shot": "shots/390x844-03-mesa.png",
+      "fullShot": "shots/390x844-03b-mesa-full.png"
+    },
+    {
+      "id": "REACH-390x844",
+      "viewport": "390x844",
+      "area": "rodape",
+      "title": "Alcance e toque de botões principais/rodapé",
+      "status": "PASS",
+      "reach": {
+        "#actionBar button.actionCount": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 7,
+            "y": 404,
+            "r": 93,
+            "b": 441,
+            "w": 86,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.actionCount"
+        },
+        "#actionBar [data-cmd=\"quickAction\"][data-v=\"Mover\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 93,
+            "y": 404,
+            "r": 162,
+            "b": 441,
+            "w": 69,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.chipMain"
+        },
+        "#tray .tabs button[data-v=\"Minha mão\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 12,
+            "y": 405,
+            "r": 115,
+            "b": 439,
+            "w": 103,
+            "h": 34
+          },
+          "hitTag": "BUTTON#.active"
+        },
+        "#turnBox [data-cmd=\"next\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 14,
+            "y": 397,
+            "r": 376,
+            "b": 447,
+            "w": 362,
+            "h": 50
+          },
+          "hitTag": "BUTTON#.primary"
+        }
+      }
+    },
+    {
+      "id": "HAND-390x844",
+      "viewport": "390x844",
+      "area": "mao",
+      "title": "Aba Minha mão e rolagem horizontal de cartas",
+      "status": "PASS",
+      "stripInfo": {
+        "exists": true,
+        "count": 9,
+        "clientW": 366,
+        "scrollW": 936,
+        "canScroll": true,
+        "before": 0,
+        "after": 570
+      },
+      "shot": "shots/390x844-04-mao.png"
+    },
+    {
+      "id": "CARD-390x844",
+      "viewport": "390x844",
+      "area": "carta",
+      "title": "Leitor de carta e Carta ampliada",
+      "status": "PASS",
+      "cardLayout": {
+        "label": "carta-reader-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1570,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -256,
+          "r": 390,
+          "b": 149,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -250,
+            "r": 142,
+            "b": -219,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -206,
+            "r": 158,
+            "b": -136,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 104,
+            "r": 384,
+            "b": 143,
+            "w": 378,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 34,
+            "r": 372,
+            "b": 810,
+            "w": 354,
+            "h": 776
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 900,
+            "clientHeight": 774,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "zoomLayout": {
+        "label": "carta-ampliada-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1570,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -256,
+          "r": 390,
+          "b": 149,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -250,
+            "r": 142,
+            "b": -219,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -206,
+            "r": 158,
+            "b": -136,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 104,
+            "r": 384,
+            "b": 143,
+            "w": 378,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 34,
+            "r": 372,
+            "b": 810,
+            "w": 354,
+            "h": 776
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 961,
+            "clientHeight": 774,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/390x844-05-carta-reader.png",
+      "zoomShot": "shots/390x844-05b-carta-ampliada.png"
+    },
+    {
+      "id": "ACTION-POP-390x844",
+      "viewport": "390x844",
+      "area": "acoes-barra",
+      "title": "Popover da barra flutuante (?)",
+      "status": "FAIL",
+      "popRect": {
+        "x": 25,
+        "y": 340,
+        "r": 365,
+        "b": 504,
+        "w": 340,
+        "h": 163,
+        "vw": 390,
+        "vh": 844,
+        "outViewport": false,
+        "clippedBy": {
+          "tag": "DIV#actionBar.",
+          "overflowX": "auto",
+          "overflowY": "hidden",
+          "ancRect": {
+            "x": 6,
+            "y": 104,
+            "r": 384,
+            "b": 143
+          }
+        },
+        "execCheck": {
+          "rect": {
+            "x": 38,
+            "y": 461,
+            "r": 352,
+            "b": 493
+          },
+          "inViewport": true,
+          "isHit": false,
+          "hitTag": "BUTTON#.grow"
+        }
+      },
+      "shot": "shots/390x844-06-action-popover.png"
+    },
+    {
+      "id": "HEADER-TABS-CLIP-390x844",
+      "viewport": "390x844",
+      "area": "cabecalho-abas",
+      "title": "Limites do cabeçalho #top e abas #tray .tabs",
+      "status": "PASS",
+      "headerTabsClip": {
+        "top": {
+          "sel": "#top",
+          "scrollW": 390,
+          "clientW": 390,
+          "overflowX": "visible",
+          "overflows": false,
+          "clippedItems": []
+        },
+        "tabs": {
+          "sel": "#tray .tabs",
+          "scrollW": 366,
+          "clientW": 366,
+          "overflowX": "auto",
+          "overflows": false,
+          "clippedItems": []
+        },
+        "turnBox": {
+          "sel": "#turnBox",
+          "scrollW": 390,
+          "clientW": 390,
+          "overflowX": "visible",
+          "overflows": false,
+          "clippedItems": []
+        }
+      }
+    },
+    {
+      "id": "ACTIONS-MODAL-390x844",
+      "viewport": "390x844",
+      "area": "acoes-modal",
+      "title": "Modal completo de ações",
+      "status": "PASS",
+      "layout": {
+        "label": "actions-modal-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1570,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -256,
+          "r": 390,
+          "b": 149,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": -250,
+            "r": 142,
+            "b": -219,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": -206,
+            "r": 158,
+            "b": -136,
+            "w": 152,
+            "h": 70
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 104,
+            "r": 384,
+            "b": 143,
+            "w": 378,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Ações · 0/2",
+          "rect": {
+            "x": 18,
+            "y": 34,
+            "r": 372,
+            "b": 810,
+            "w": 354,
+            "h": 776
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1322,
+            "clientHeight": 774,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/390x844-06b-actions-modal.png"
+    },
+    {
+      "id": "ACTIONS-BACK-REJECT-390x844",
+      "viewport": "390x844",
+      "area": "acoes-fluxo",
+      "title": "Ações: Recusar exceção e Voltar do plano",
+      "status": "PASS",
+      "rejectedRule": false,
+      "cancelledPlan": true,
+      "shot": "shots/390x844-06c-preparar-defender.png"
+    },
+    {
+      "id": "DICE-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "area": "dados",
+      "title": "Gaveta Ferramentas e modal de Dados",
+      "status": "FAIL",
+      "reason": "Botão Ferramentas no #top está fora da viewport e inacessível por toque.",
+      "toolsBox": {
+        "x": 187.296875,
+        "y": -293.15625,
+        "width": 101.765625,
+        "height": 30.84375
+      }
+    },
+    {
+      "id": "CONFIG-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "area": "configuracoes",
+      "title": "Configurações e rolagem até o fim",
+      "status": "FAIL",
+      "reason": "Botão Sala (☰) no #top está fora da viewport e inacessível por toque.",
+      "adminBox": {
+        "x": 347.828125,
+        "y": -432.546875,
+        "width": 34.171875,
+        "height": 38.09375
+      }
+    },
+    {
+      "id": "SHORTCUTS-390x844",
+      "viewport": "390x844",
+      "area": "atalhos",
+      "title": "Atalhos",
+      "status": "BLOCKED",
+      "reason": "Bloqueado porque o botão Sala (☰) está fora da viewport em 390x844.",
+      "adminBox": {
+        "x": 347.828125,
+        "y": -432.546875,
+        "width": 34.171875,
+        "height": 38.09375
+      }
+    },
+    {
+      "id": "ENCOUNTER-LONG-390x844",
+      "viewport": "390x844",
+      "area": "encontro",
+      "title": "Decisão de encontro com texto longo (Vitrine Curiosidade)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-vitrine-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1580,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Praça da Independência",
+          "rect": {
+            "x": 18,
+            "y": 34,
+            "r": 372,
+            "b": 810,
+            "w": 354,
+            "h": 776
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 861,
+            "clientHeight": 774,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "scrollCheck": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 87,
+        "maxScroll": 87,
+        "hitTag": "BUTTON.#",
+        "targetText": "Continuar manualmente",
+        "targetRect": {
+          "x": 37,
+          "y": 750,
+          "r": 220,
+          "b": 790,
+          "w": 183,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810
+        }
+      },
+      "shot": "shots/390x844-10-encontro-longo.png"
+    },
+    {
+      "id": "ENCOUNTER-CHOICE-390x844",
+      "viewport": "390x844",
+      "area": "encontro",
+      "title": "Decisão de encontro (escolha pagar/recusar/passar)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-escolha-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1580,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 324,
+            "w": 152,
+            "h": 86
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Clube do Tique-Taque",
+          "rect": {
+            "x": 18,
+            "y": 96,
+            "r": 372,
+            "b": 748,
+            "w": 354,
+            "h": 651
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 649,
+            "clientHeight": 649,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": false,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/390x844-10b-encontro-escolha.png"
+    },
+    {
+      "id": "HEAL-ALLY-390x844",
+      "viewport": "390x844",
+      "area": "cura-aliado",
+      "title": "Cura com aliado (Zora Larson + Contos de Fadas)",
+      "status": "PASS",
+      "healSelectVisible": 2,
+      "layout": {
+        "label": "cura-aliado-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1570,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 548,
+            "r": 384,
+            "b": 587,
+            "w": 378,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Recursos · rodada 1",
+          "rect": {
+            "x": 18,
+            "y": 34,
+            "r": 372,
+            "b": 810,
+            "w": 354,
+            "h": 776
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1238,
+            "clientHeight": 774,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "healScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 464,
+        "maxScroll": 464,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Ativar",
+        "targetRect": {
+          "x": 103,
+          "y": 293,
+          "r": 170,
+          "b": 333,
+          "w": 67,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810
+        }
+      },
+      "shot": "shots/390x844-11-cura-aliado.png"
+    },
+    {
+      "id": "HARM-390x844",
+      "viewport": "390x844",
+      "area": "dano-horror",
+      "title": "Distribuição de dano e horror com aliados e Amuleto",
+      "status": "PASS",
+      "layout": {
+        "label": "dano-horror-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1531,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 548,
+            "r": 384,
+            "b": 587,
+            "w": 378,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 6,
+            "y": 518,
+            "r": 384,
+            "b": 545,
+            "w": 378,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 18,
+            "y": 55,
+            "r": 372,
+            "b": 789,
+            "w": 354,
+            "h": 734
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 732,
+            "clientHeight": 732,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": false,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "harmScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 0,
+        "maxScroll": 0,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Confirmar distribuição",
+        "targetRect": {
+          "x": 37,
+          "y": 724,
+          "r": 353,
+          "b": 764,
+          "w": 316,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 55,
+          "r": 372,
+          "b": 789
+        }
+      },
+      "shot": "shots/390x844-12-dano-horror.png"
+    },
+    {
+      "id": "HOME-844x390",
+      "viewport": "844x390",
+      "area": "home",
+      "title": "Tela inicial",
+      "status": "PASS",
+      "layout": {
+        "label": "home-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 533,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/844x390-01-home.png"
+    },
+    {
+      "id": "LOBBY-844x390",
+      "viewport": "844x390",
+      "area": "lobby",
+      "title": "Lobby solo multi-investigador (approach_of_azathoth)",
+      "status": "PASS",
+      "note": "Diferenciação: solo multi-investigador no lobby (Seus investigadores (2/5 · sala 2/6) + Adicionar investigador 1. Agnes Baker 2. Tommy Muldoon × Você pode controlar até 5 investigadores nesta mesma aba (ex.: jogar solo com 2+ ou em grupo com duplas).). Mesa completa de 6 investigadores é testada via 6 assentos semeados vistos de 1 cliente.",
+      "layout": {
+        "label": "lobby-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 2904,
+        "overflowX": 0,
+        "worldBox": null,
+        "worldItems": [],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 1,
+        "smallTargetsSample": [
+          {
+            "text": "×",
+            "w": 27,
+            "h": 35
+          }
+        ]
+      },
+      "shot": "shots/844x390-02-lobby.png"
+    },
+    {
+      "id": "MESA-844x390",
+      "viewport": "844x390",
+      "area": "mesa",
+      "title": "Mesa 6 assentos semeados (vista de 1 cliente)",
+      "status": "PASS",
+      "avatarsElements": 12,
+      "layout": {
+        "label": "mesa-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1312,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 61,
+          "r": 844,
+          "b": 357,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 67,
+            "r": 144,
+            "b": 94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 107,
+            "r": 218,
+            "b": 198,
+            "w": 210,
+            "h": 91
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 312,
+            "r": 836,
+            "b": 351,
+            "w": 828,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": null,
+        "clippedControls": [],
+        "smallTargetsCount": 26,
+        "smallTargetsSample": [
+          {
+            "text": "Códice",
+            "w": 52,
+            "h": 27
+          },
+          {
+            "text": "Mito · 14",
+            "w": 60,
+            "h": 27
+          },
+          {
+            "text": "↺ Desfazer (6)",
+            "w": 87,
+            "h": 27
+          },
+          {
+            "text": "Buscar",
+            "w": 69,
+            "h": 27
+          },
+          {
+            "text": "Ferramentas ",
+            "w": 94,
+            "h": 27
+          },
+          {
+            "text": "☰",
+            "w": 27,
+            "h": 27
+          },
+          {
+            "text": "Vista ",
+            "w": 57,
+            "h": 25
+          },
+          {
+            "text": "◎ Meu local",
+            "w": 77,
+            "h": 25
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          },
+          {
+            "text": "?",
+            "w": 17,
+            "h": 37
+          }
+        ]
+      },
+      "shot": "shots/844x390-03-mesa.png",
+      "fullShot": "shots/844x390-03b-mesa-full.png"
+    },
+    {
+      "id": "REACH-844x390",
+      "viewport": "844x390",
+      "area": "rodape",
+      "title": "Alcance e toque de botões principais/rodapé",
+      "status": "PASS",
+      "reach": {
+        "#actionBar button.actionCount": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 9,
+            "y": 176,
+            "r": 95,
+            "b": 213,
+            "w": 86,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.actionCount"
+        },
+        "#actionBar [data-cmd=\"quickAction\"][data-v=\"Mover\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 95,
+            "y": 176,
+            "r": 143,
+            "b": 213,
+            "w": 48,
+            "h": 37
+          },
+          "hitTag": "BUTTON#.chipMain"
+        },
+        "#tray .tabs button[data-v=\"Minha mão\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 12,
+            "y": 178,
+            "r": 115,
+            "b": 213,
+            "w": 103,
+            "h": 34
+          },
+          "hitTag": "BUTTON#.active"
+        },
+        "#turnBox [data-cmd=\"next\"]": {
+          "visible": true,
+          "inVp": true,
+          "isHit": true,
+          "rect": {
+            "x": 14,
+            "y": 169,
+            "r": 830,
+            "b": 220,
+            "w": 816,
+            "h": 50
+          },
+          "hitTag": "BUTTON#.primary"
+        }
+      }
+    },
+    {
+      "id": "HAND-844x390",
+      "viewport": "844x390",
+      "area": "mao",
+      "title": "Aba Minha mão e rolagem horizontal de cartas",
+      "status": "PASS",
+      "stripInfo": {
+        "exists": true,
+        "count": 9,
+        "clientW": 820,
+        "scrollW": 936,
+        "canScroll": true,
+        "before": 0,
+        "after": 116
+      },
+      "shot": "shots/844x390-04-mao.png"
+    },
+    {
+      "id": "CARD-844x390",
+      "viewport": "844x390",
+      "area": "carta",
+      "title": "Leitor de carta e Carta ampliada",
+      "status": "PASS",
+      "cardLayout": {
+        "label": "carta-reader-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1312,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -127,
+          "r": 844,
+          "b": 169,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": -121,
+            "r": 144,
+            "b": -94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": -81,
+            "r": 218,
+            "b": 10,
+            "w": 210,
+            "h": 91
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 124,
+            "r": 836,
+            "b": 163,
+            "w": 828,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 16,
+            "r": 826,
+            "b": 374,
+            "w": 808,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 466,
+            "clientHeight": 357,
+            "scrollWidth": 806,
+            "clientWidth": 806,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "zoomLayout": {
+        "label": "carta-ampliada-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1312,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -127,
+          "r": 844,
+          "b": 169,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": -121,
+            "r": 144,
+            "b": -94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": -81,
+            "r": 218,
+            "b": 10,
+            "w": 210,
+            "h": 91
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 124,
+            "r": 836,
+            "b": 163,
+            "w": 828,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Tetsuo Mori",
+          "rect": {
+            "x": 18,
+            "y": 16,
+            "r": 826,
+            "b": 374,
+            "w": 808,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1581,
+            "clientHeight": 357,
+            "scrollWidth": 806,
+            "clientWidth": 806,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/844x390-05-carta-reader.png",
+      "zoomShot": "shots/844x390-05b-carta-ampliada.png"
+    },
+    {
+      "id": "ACTION-POP-844x390",
+      "viewport": "844x390",
+      "area": "acoes-barra",
+      "title": "Popover da barra flutuante (?)",
+      "status": "FAIL",
+      "popRect": {
+        "x": 242,
+        "y": 113,
+        "r": 602,
+        "b": 277,
+        "w": 360,
+        "h": 163,
+        "vw": 844,
+        "vh": 390,
+        "outViewport": false,
+        "clippedBy": {
+          "tag": "DIV#actionBar.",
+          "overflowX": "auto",
+          "overflowY": "hidden",
+          "ancRect": {
+            "x": 8,
+            "y": 124,
+            "r": 836,
+            "b": 163
+          }
+        },
+        "execCheck": {
+          "rect": {
+            "x": 255,
+            "y": 234,
+            "r": 589,
+            "b": 266
+          },
+          "inViewport": true,
+          "isHit": false,
+          "hitTag": "BUTTON#.handFlag"
+        }
+      },
+      "shot": "shots/844x390-06-action-popover.png"
+    },
+    {
+      "id": "HEADER-TABS-CLIP-844x390",
+      "viewport": "844x390",
+      "area": "cabecalho-abas",
+      "title": "Limites do cabeçalho #top e abas #tray .tabs",
+      "status": "FAIL",
+      "headerTabsClip": {
+        "top": {
+          "sel": "#top",
+          "scrollW": 1054,
+          "clientW": 844,
+          "overflowX": "visible",
+          "overflows": true,
+          "clippedItems": [
+            {
+              "text": "↺ Desfazer (6)",
+              "cmd": "undoTop",
+              "v": "",
+              "x": 764,
+              "r": 851,
+              "vw": 844,
+              "containerR": 844
+            },
+            {
+              "text": "Buscar",
+              "cmd": "open",
+              "v": "findCard",
+              "x": 855,
+              "r": 925,
+              "vw": 844,
+              "containerR": 844
+            },
+            {
+              "text": "Ferramentas",
+              "cmd": "menu",
+              "v": "tools",
+              "x": 929,
+              "r": 1023,
+              "vw": 844,
+              "containerR": 844
+            },
+            {
+              "text": "☰",
+              "cmd": "open",
+              "v": "admin",
+              "x": 1027,
+              "r": 1054,
+              "vw": 844,
+              "containerR": 844
+            }
+          ]
+        },
+        "tabs": {
+          "sel": "#tray .tabs",
+          "scrollW": 820,
+          "clientW": 820,
+          "overflowX": "auto",
+          "overflows": false,
+          "clippedItems": []
+        },
+        "turnBox": {
+          "sel": "#turnBox",
+          "scrollW": 844,
+          "clientW": 844,
+          "overflowX": "visible",
+          "overflows": false,
+          "clippedItems": []
+        }
+      }
+    },
+    {
+      "id": "ACTIONS-MODAL-844x390",
+      "viewport": "844x390",
+      "area": "acoes-modal",
+      "title": "Modal completo de ações",
+      "status": "PASS",
+      "layout": {
+        "label": "actions-modal-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1312,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": -127,
+          "r": 844,
+          "b": 169,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": -121,
+            "r": 144,
+            "b": -94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": -81,
+            "r": 218,
+            "b": 10,
+            "w": 210,
+            "h": 91
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 124,
+            "r": 836,
+            "b": 163,
+            "w": 828,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Ações · 0/2",
+          "rect": {
+            "x": 42,
+            "y": 16,
+            "r": 802,
+            "b": 374,
+            "w": 760,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 797,
+            "clientHeight": 357,
+            "scrollWidth": 758,
+            "clientWidth": 758,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 2,
+        "smallTargetsSample": [
+          {
+            "text": "Conhecimento · 4\nInfluência ",
+            "w": 208,
+            "h": 28
+          },
+          {
+            "text": "Bruno\nHelena\nLucas\nSofia\nMat",
+            "w": 208,
+            "h": 28
+          }
+        ]
+      },
+      "shot": "shots/844x390-06b-actions-modal.png"
+    },
+    {
+      "id": "ACTIONS-BACK-REJECT-844x390",
+      "viewport": "844x390",
+      "area": "acoes-fluxo",
+      "title": "Ações: Recusar exceção e Voltar do plano",
+      "status": "PASS",
+      "rejectedRule": false,
+      "cancelledPlan": true,
+      "shot": "shots/844x390-06c-preparar-defender.png"
+    },
+    {
+      "id": "DICE-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "area": "dados",
+      "title": "Gaveta Ferramentas e modal de Dados",
+      "status": "FAIL",
+      "reason": "Botão Ferramentas no #top está fora da viewport e inacessível por toque.",
+      "toolsBox": {
+        "x": 928.78125,
+        "y": -171.828125,
+        "width": 94.328125,
+        "height": 27.390625
+      }
+    },
+    {
+      "id": "CONFIG-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "area": "configuracoes",
+      "title": "Configurações e rolagem até o fim",
+      "status": "FAIL",
+      "reason": "Botão Sala (☰) no #top está fora da viewport e inacessível por toque.",
+      "adminBox": {
+        "x": 1027.109375,
+        "y": -171.828125,
+        "width": 26.78125,
+        "height": 27.390625
+      }
+    },
+    {
+      "id": "SHORTCUTS-844x390",
+      "viewport": "844x390",
+      "area": "atalhos",
+      "title": "Atalhos",
+      "status": "BLOCKED",
+      "reason": "Bloqueado porque o botão Sala (☰) está fora da viewport em 844x390.",
+      "adminBox": {
+        "x": 1027.109375,
+        "y": -171.828125,
+        "width": 26.78125,
+        "height": 27.390625
+      }
+    },
+    {
+      "id": "ENCOUNTER-LONG-844x390",
+      "viewport": "844x390",
+      "area": "encontro",
+      "title": "Decisão de encontro com texto longo (Vitrine Curiosidade)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-vitrine-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1321,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 61,
+          "r": 844,
+          "b": 357,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 67,
+            "r": 144,
+            "b": 94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 107,
+            "r": 218,
+            "b": 203,
+            "w": 210,
+            "h": 96
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Praça da Independência",
+          "rect": {
+            "x": 18,
+            "y": 16,
+            "r": 826,
+            "b": 374,
+            "w": 808,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 539,
+            "clientHeight": 357,
+            "scrollWidth": 806,
+            "clientWidth": 806,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "scrollCheck": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 182,
+        "maxScroll": 182,
+        "hitTag": "BUTTON.#",
+        "targetText": "Continuar manualmente",
+        "targetRect": {
+          "x": 457,
+          "y": 307,
+          "r": 639,
+          "b": 347,
+          "w": 183,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 18,
+          "y": 16,
+          "r": 826,
+          "b": 374
+        }
+      },
+      "shot": "shots/844x390-10-encontro-longo.png"
+    },
+    {
+      "id": "ENCOUNTER-CHOICE-844x390",
+      "viewport": "844x390",
+      "area": "encontro",
+      "title": "Decisão de encontro (escolha pagar/recusar/passar)",
+      "status": "PASS",
+      "layout": {
+        "label": "encontro-escolha-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1321,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 61,
+          "r": 844,
+          "b": 357,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 67,
+            "r": 144,
+            "b": 94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 107,
+            "r": 218,
+            "b": 203,
+            "w": 210,
+            "h": 96
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Encontro · Clube do Tique-Taque",
+          "rect": {
+            "x": 18,
+            "y": 16,
+            "r": 826,
+            "b": 374,
+            "w": 808,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 393,
+            "clientHeight": 357,
+            "scrollWidth": 806,
+            "clientWidth": 806,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "shot": "shots/844x390-10b-encontro-escolha.png"
+    },
+    {
+      "id": "HEAL-ALLY-844x390",
+      "viewport": "844x390",
+      "area": "cura-aliado",
+      "title": "Cura com aliado (Zora Larson + Contos de Fadas)",
+      "status": "PASS",
+      "healSelectVisible": 2,
+      "layout": {
+        "label": "cura-aliado-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1312,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 53,
+          "r": 844,
+          "b": 349,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 59,
+            "r": 144,
+            "b": 86,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 99,
+            "r": 218,
+            "b": 195,
+            "w": 210,
+            "h": 96
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 304,
+            "r": 836,
+            "b": 343,
+            "w": 828,
+            "h": 39
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Recursos · rodada 1",
+          "rect": {
+            "x": 42,
+            "y": 16,
+            "r": 802,
+            "b": 374,
+            "w": 760,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 1122,
+            "clientHeight": 357,
+            "scrollWidth": 758,
+            "clientWidth": 758,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "healScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 570,
+        "maxScroll": 765,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Ativar",
+        "targetRect": {
+          "x": 403,
+          "y": 16,
+          "r": 470,
+          "b": 56,
+          "w": 67,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374
+        }
+      },
+      "shot": "shots/844x390-11-cura-aliado.png"
+    },
+    {
+      "id": "HARM-844x390",
+      "viewport": "844x390",
+      "area": "dano-horror",
+      "title": "Distribuição de dano e horror com aliados e Amuleto",
+      "status": "PASS",
+      "layout": {
+        "label": "dano-horror-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1273,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 61,
+          "r": 844,
+          "b": 357,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 67,
+            "r": 144,
+            "b": 94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 107,
+            "r": 218,
+            "b": 203,
+            "w": 210,
+            "h": 96
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 312,
+            "r": 836,
+            "b": 351,
+            "w": 828,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 8,
+            "y": 282,
+            "r": 836,
+            "b": 309,
+            "w": 828,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 42,
+            "y": 16,
+            "r": 802,
+            "b": 374,
+            "w": 760,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 700,
+            "clientHeight": 357,
+            "scrollWidth": 758,
+            "clientWidth": 758,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "harmScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 343,
+        "maxScroll": 343,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Confirmar distribuição",
+        "targetRect": {
+          "x": 69,
+          "y": 301,
+          "r": 775,
+          "b": 342,
+          "w": 706,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374
+        }
+      },
+      "shot": "shots/844x390-12-dano-horror.png"
+    },
+    {
+      "id": "FLOW-ROTATE-HARM",
+      "viewport": "390x844↔844x390",
+      "area": "rotacao",
+      "title": "Rotação com modal de dano/horror aberto",
+      "status": "PASS",
+      "beforeRot": {
+        "label": "rotate-harm-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1531,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 548,
+            "r": 384,
+            "b": 587,
+            "w": 378,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 6,
+            "y": 518,
+            "r": 384,
+            "b": 545,
+            "w": 378,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 18,
+            "y": 55,
+            "r": 372,
+            "b": 789,
+            "w": 354,
+            "h": 734
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 732,
+            "clientHeight": 732,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": false,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "afterRotLand": {
+        "label": "rotate-harm-844x390",
+        "vw": 844,
+        "vh": 390,
+        "scrollWidth": 844,
+        "scrollHeight": 1273,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 61,
+          "r": 844,
+          "b": 357,
+          "w": 844,
+          "h": 296
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 8,
+            "y": 67,
+            "r": 144,
+            "b": 94,
+            "w": 136,
+            "h": 27
+          },
+          {
+            "sel": "#unstable",
+            "x": 8,
+            "y": 107,
+            "r": 218,
+            "b": 203,
+            "w": 210,
+            "h": 96
+          },
+          {
+            "sel": "#actionBar",
+            "x": 8,
+            "y": 312,
+            "r": 836,
+            "b": 351,
+            "w": 828,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 8,
+            "y": 282,
+            "r": 836,
+            "b": 309,
+            "w": 828,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 42,
+            "y": 16,
+            "r": 802,
+            "b": 374,
+            "w": 760,
+            "h": 359
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 700,
+            "clientHeight": 357,
+            "scrollWidth": 758,
+            "clientWidth": 758,
+            "canScrollY": true,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "rotLandScroll": {
+        "ok": true,
+        "isHit": true,
+        "insideModal": true,
+        "insideViewport": true,
+        "scrolledTo": 343,
+        "maxScroll": 343,
+        "hitTag": "BUTTON.primary#",
+        "targetText": "Confirmar distribuição",
+        "targetRect": {
+          "x": 69,
+          "y": 301,
+          "r": 775,
+          "b": 342,
+          "w": 706,
+          "h": 40
+        },
+        "containerRect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374
+        }
+      },
+      "afterRotPort": {
+        "label": "rotate-harm-back-390x844",
+        "vw": 390,
+        "vh": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 1531,
+        "overflowX": 0,
+        "worldBox": {
+          "sel": "#world",
+          "x": 0,
+          "y": 188,
+          "r": 390,
+          "b": 593,
+          "w": 390,
+          "h": 405
+        },
+        "worldItems": [
+          {
+            "sel": ".camera",
+            "x": 6,
+            "y": 194,
+            "r": 142,
+            "b": 225,
+            "w": 136,
+            "h": 31
+          },
+          {
+            "sel": "#unstable",
+            "x": 6,
+            "y": 238,
+            "r": 158,
+            "b": 309,
+            "w": 152,
+            "h": 71
+          },
+          {
+            "sel": "#actionBar",
+            "x": 6,
+            "y": 548,
+            "r": 384,
+            "b": 587,
+            "w": 378,
+            "h": 39
+          },
+          {
+            "sel": "#last",
+            "x": 6,
+            "y": 518,
+            "r": 384,
+            "b": 545,
+            "w": 378,
+            "h": 27
+          }
+        ],
+        "collisions": [],
+        "modalInfo": {
+          "title": "Distribuir perdas",
+          "rect": {
+            "x": 18,
+            "y": 55,
+            "r": 372,
+            "b": 789,
+            "w": 354,
+            "h": 734
+          },
+          "overflowOut": {
+            "left": false,
+            "right": false,
+            "top": false,
+            "bottom": false
+          },
+          "scrollCheck": {
+            "scrollHeight": 732,
+            "clientHeight": 732,
+            "scrollWidth": 352,
+            "clientWidth": 352,
+            "canScrollY": false,
+            "overflowX": false
+          },
+          "clippedButtonsX": []
+        },
+        "clippedControls": [],
+        "smallTargetsCount": 0,
+        "smallTargetsSample": []
+      },
+      "rotLandShot": "shots/flow-rotacao-dano-844x390.png",
+      "rotPortShot": "shots/flow-rotacao-dano-volta-390x844.png"
+    },
+    {
+      "id": "FLOW-VISIBILITY-RELOAD-DECISION",
+      "viewport": "390x844",
+      "area": "retorno-aba",
+      "title": "Retorno da aba (visibilitychange + reload) com decisão pendente",
+      "status": "PASS",
+      "afterVisOpen": 1,
+      "afterReloadDecisionBtn": 2,
+      "shot": "shots/flow-retorno-aba-decisao-pendente.png"
+    },
+    {
+      "id": "FLOW-MYTH-PREVIEW-VIS",
+      "viewport": "390x844",
+      "area": "retorno-aba",
+      "title": "Prévia de Explosão no Mito antes/depois de visibilitychange",
+      "status": "PASS",
+      "pxBefore": {
+        "exists": true,
+        "nonZero": 103121
+      },
+      "pxAfter": {
+        "exists": true,
+        "nonZero": 103121
+      },
+      "shot": "shots/flow-myth-preview-pos-visibility.png"
+    },
+    {
+      "id": "FLOW-TOUCH-DRAG-MINI",
+      "viewport": "390x844",
+      "area": "toque-mapa",
+      "title": "Toque longo (≥380 ms) e arrasto de miniatura no mapa",
+      "status": "BLOCKED",
+      "note": "Centro do canvas pode não ter coincidido diretamente com a miniatura sob o dedo; requer alvo exato da miniatura em 3D (canvas WebGL).",
+      "noticeDuringHold": "",
+      "beforeDragShot": "shots/flow-touch-before-drag.png",
+      "duringDragShot": "shots/flow-touch-during-drag.png",
+      "afterDragShot": "shots/flow-touch-after-drag.png"
+    },
+    {
+      "id": "FLOW-TOUCH-PINCH-ZOOM",
+      "viewport": "390x844",
+      "area": "toque-mapa",
+      "title": "Zoom por pinça (2 dedos) no mapa",
+      "status": "PASS",
+      "pinchChanged": true,
+      "shot": "shots/flow-touch-after-pinch.png"
+    }
+  ],
+  "layouts": [
+    {
+      "label": "home-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 800,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "lobby-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 5098,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 2,
+      "smallTargetsSample": [
+        {
+          "text": "×",
+          "w": 27,
+          "h": 35
+        },
+        {
+          "text": "sheet",
+          "w": 2,
+          "h": 7
+        }
+      ]
+    },
+    {
+      "label": "mesa-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 360,
+        "b": 572,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 308,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 527,
+          "r": 354,
+          "b": 566,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [
+        {
+          "text": "Usar agora · 2",
+          "x": 256,
+          "r": 371,
+          "vw": 360
+        }
+      ],
+      "smallTargetsCount": 18,
+      "smallTargetsSample": [
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "−",
+          "w": 13,
+          "h": 16
+        },
+        {
+          "text": "+",
+          "w": 13,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "label": "carta-reader-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -257,
+        "r": 360,
+        "b": 127,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -251,
+          "r": 142,
+          "b": -220,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -207,
+          "r": 158,
+          "b": -137,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 82,
+          "r": 354,
+          "b": 121,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 878,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "carta-ampliada-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -257,
+        "r": 360,
+        "b": 127,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -251,
+          "r": 142,
+          "b": -220,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -207,
+          "r": 158,
+          "b": -137,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 82,
+          "r": 354,
+          "b": 121,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 914,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "action-popover-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -257,
+        "r": 360,
+        "b": 127,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -251,
+          "r": 142,
+          "b": -220,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -207,
+          "r": 158,
+          "b": -137,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 82,
+          "r": 354,
+          "b": 121,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [
+        {
+          "text": "Usar agora · 2",
+          "x": 256,
+          "r": 371,
+          "vw": 360
+        }
+      ],
+      "smallTargetsCount": 19,
+      "smallTargetsSample": [
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "×",
+          "w": 22,
+          "h": 21
+        },
+        {
+          "text": "▾",
+          "w": 22,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "−",
+          "w": 13,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "label": "actions-modal-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -257,
+        "r": 360,
+        "b": 127,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -251,
+          "r": 142,
+          "b": -220,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -207,
+          "r": 158,
+          "b": -137,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 82,
+          "r": 354,
+          "b": 121,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Ações · 0/2",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1367,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "encontro-vitrine-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1536,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 360,
+        "b": 572,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Praça da Independência",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 858,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "encontro-escolha-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1536,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 360,
+        "b": 572,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 324,
+          "w": 152,
+          "h": 86
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Clube do Tique-Taque",
+        "rect": {
+          "x": 18,
+          "y": 89,
+          "r": 342,
+          "b": 711,
+          "w": 324,
+          "h": 623
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 621,
+          "clientHeight": 621,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": false,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "cura-aliado-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1526,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 360,
+        "b": 572,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 527,
+          "r": 354,
+          "b": 566,
+          "w": 348,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Recursos · rodada 1",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1367,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "dano-horror-360x800",
+      "vw": 360,
+      "vh": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 1487,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 360,
+        "b": 572,
+        "w": 360,
+        "h": 384
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 527,
+          "r": 354,
+          "b": 566,
+          "w": 348,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 6,
+          "y": 497,
+          "r": 354,
+          "b": 524,
+          "w": 348,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 18,
+          "y": 32,
+          "r": 342,
+          "b": 768,
+          "w": 324,
+          "h": 736
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 749,
+          "clientHeight": 734,
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "home-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "lobby-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 5240,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 1,
+      "smallTargetsSample": [
+        {
+          "text": "×",
+          "w": 27,
+          "h": 35
+        }
+      ]
+    },
+    {
+      "label": "mesa-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 308,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 548,
+          "r": 384,
+          "b": 587,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 18,
+      "smallTargetsSample": [
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "−",
+          "w": 16,
+          "h": 18
+        },
+        {
+          "text": "+",
+          "w": 16,
+          "h": 18
+        }
+      ]
+    },
+    {
+      "label": "carta-reader-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -256,
+        "r": 390,
+        "b": 149,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -250,
+          "r": 142,
+          "b": -219,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -206,
+          "r": 158,
+          "b": -136,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 104,
+          "r": 384,
+          "b": 143,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810,
+          "w": 354,
+          "h": 776
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 900,
+          "clientHeight": 774,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "carta-ampliada-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -256,
+        "r": 390,
+        "b": 149,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -250,
+          "r": 142,
+          "b": -219,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -206,
+          "r": 158,
+          "b": -136,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 104,
+          "r": 384,
+          "b": 143,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810,
+          "w": 354,
+          "h": 776
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 961,
+          "clientHeight": 774,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "action-popover-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -256,
+        "r": 390,
+        "b": 149,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -250,
+          "r": 142,
+          "b": -219,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -206,
+          "r": 158,
+          "b": -136,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 104,
+          "r": 384,
+          "b": 143,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 19,
+      "smallTargetsSample": [
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "×",
+          "w": 22,
+          "h": 21
+        },
+        {
+          "text": "▾",
+          "w": 22,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "−",
+          "w": 16,
+          "h": 18
+        }
+      ]
+    },
+    {
+      "label": "actions-modal-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -256,
+        "r": 390,
+        "b": 149,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": -250,
+          "r": 142,
+          "b": -219,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": -206,
+          "r": 158,
+          "b": -136,
+          "w": 152,
+          "h": 70
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 104,
+          "r": 384,
+          "b": 143,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Ações · 0/2",
+        "rect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810,
+          "w": 354,
+          "h": 776
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1322,
+          "clientHeight": 774,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "encontro-vitrine-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1580,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Praça da Independência",
+        "rect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810,
+          "w": 354,
+          "h": 776
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 861,
+          "clientHeight": 774,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "encontro-escolha-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1580,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 324,
+          "w": 152,
+          "h": 86
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Clube do Tique-Taque",
+        "rect": {
+          "x": 18,
+          "y": 96,
+          "r": 372,
+          "b": 748,
+          "w": 354,
+          "h": 651
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 649,
+          "clientHeight": 649,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": false,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "cura-aliado-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1570,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 548,
+          "r": 384,
+          "b": 587,
+          "w": 378,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Recursos · rodada 1",
+        "rect": {
+          "x": 18,
+          "y": 34,
+          "r": 372,
+          "b": 810,
+          "w": 354,
+          "h": 776
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1238,
+          "clientHeight": 774,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "dano-horror-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1531,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 548,
+          "r": 384,
+          "b": 587,
+          "w": 378,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 6,
+          "y": 518,
+          "r": 384,
+          "b": 545,
+          "w": 378,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 18,
+          "y": 55,
+          "r": 372,
+          "b": 789,
+          "w": 354,
+          "h": 734
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 732,
+          "clientHeight": 732,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": false,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "home-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 533,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "lobby-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 2904,
+      "overflowX": 0,
+      "worldBox": null,
+      "worldItems": [],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 1,
+      "smallTargetsSample": [
+        {
+          "text": "×",
+          "w": 27,
+          "h": 35
+        }
+      ]
+    },
+    {
+      "label": "mesa-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 61,
+        "r": 844,
+        "b": 357,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 67,
+          "r": 144,
+          "b": 94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 107,
+          "r": 218,
+          "b": 198,
+          "w": 210,
+          "h": 91
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 312,
+          "r": 836,
+          "b": 351,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 26,
+      "smallTargetsSample": [
+        {
+          "text": "Códice",
+          "w": 52,
+          "h": 27
+        },
+        {
+          "text": "Mito · 14",
+          "w": 60,
+          "h": 27
+        },
+        {
+          "text": "↺ Desfazer (6)",
+          "w": 87,
+          "h": 27
+        },
+        {
+          "text": "Buscar",
+          "w": 69,
+          "h": 27
+        },
+        {
+          "text": "Ferramentas ",
+          "w": 94,
+          "h": 27
+        },
+        {
+          "text": "☰",
+          "w": 27,
+          "h": 27
+        },
+        {
+          "text": "Vista ",
+          "w": 57,
+          "h": 25
+        },
+        {
+          "text": "◎ Meu local",
+          "w": 77,
+          "h": 25
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        }
+      ]
+    },
+    {
+      "label": "carta-reader-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -127,
+        "r": 844,
+        "b": 169,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": -121,
+          "r": 144,
+          "b": -94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": -81,
+          "r": 218,
+          "b": 10,
+          "w": 210,
+          "h": 91
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 124,
+          "r": 836,
+          "b": 163,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 16,
+          "r": 826,
+          "b": 374,
+          "w": 808,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 466,
+          "clientHeight": 357,
+          "scrollWidth": 806,
+          "clientWidth": 806,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "carta-ampliada-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -127,
+        "r": 844,
+        "b": 169,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": -121,
+          "r": 144,
+          "b": -94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": -81,
+          "r": 218,
+          "b": 10,
+          "w": 210,
+          "h": 91
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 124,
+          "r": 836,
+          "b": 163,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Tetsuo Mori",
+        "rect": {
+          "x": 18,
+          "y": 16,
+          "r": 826,
+          "b": 374,
+          "w": 808,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1581,
+          "clientHeight": 357,
+          "scrollWidth": 806,
+          "clientWidth": 806,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "action-popover-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -127,
+        "r": 844,
+        "b": 169,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": -121,
+          "r": 144,
+          "b": -94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": -81,
+          "r": 218,
+          "b": 10,
+          "w": 210,
+          "h": 91
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 124,
+          "r": 836,
+          "b": 163,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": null,
+      "clippedControls": [],
+      "smallTargetsCount": 27,
+      "smallTargetsSample": [
+        {
+          "text": "Códice",
+          "w": 52,
+          "h": 27
+        },
+        {
+          "text": "Mito · 14",
+          "w": 60,
+          "h": 27
+        },
+        {
+          "text": "↺ Desfazer (6)",
+          "w": 87,
+          "h": 27
+        },
+        {
+          "text": "Buscar",
+          "w": 69,
+          "h": 27
+        },
+        {
+          "text": "Ferramentas ",
+          "w": 94,
+          "h": 27
+        },
+        {
+          "text": "☰",
+          "w": 27,
+          "h": 27
+        },
+        {
+          "text": "Vista ",
+          "w": 57,
+          "h": 25
+        },
+        {
+          "text": "◎ Meu local",
+          "w": 77,
+          "h": 25
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        },
+        {
+          "text": "?",
+          "w": 17,
+          "h": 37
+        }
+      ]
+    },
+    {
+      "label": "actions-modal-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": -127,
+        "r": 844,
+        "b": 169,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": -121,
+          "r": 144,
+          "b": -94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": -81,
+          "r": 218,
+          "b": 10,
+          "w": 210,
+          "h": 91
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 124,
+          "r": 836,
+          "b": 163,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Ações · 0/2",
+        "rect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374,
+          "w": 760,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 797,
+          "clientHeight": 357,
+          "scrollWidth": 758,
+          "clientWidth": 758,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 2,
+      "smallTargetsSample": [
+        {
+          "text": "Conhecimento · 4\nInfluência ",
+          "w": 208,
+          "h": 28
+        },
+        {
+          "text": "Bruno\nHelena\nLucas\nSofia\nMat",
+          "w": 208,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "label": "encontro-vitrine-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1321,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 61,
+        "r": 844,
+        "b": 357,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 67,
+          "r": 144,
+          "b": 94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 107,
+          "r": 218,
+          "b": 203,
+          "w": 210,
+          "h": 96
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Praça da Independência",
+        "rect": {
+          "x": 18,
+          "y": 16,
+          "r": 826,
+          "b": 374,
+          "w": 808,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 539,
+          "clientHeight": 357,
+          "scrollWidth": 806,
+          "clientWidth": 806,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "encontro-escolha-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1321,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 61,
+        "r": 844,
+        "b": 357,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 67,
+          "r": 144,
+          "b": 94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 107,
+          "r": 218,
+          "b": 203,
+          "w": 210,
+          "h": 96
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Encontro · Clube do Tique-Taque",
+        "rect": {
+          "x": 18,
+          "y": 16,
+          "r": 826,
+          "b": 374,
+          "w": 808,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 393,
+          "clientHeight": 357,
+          "scrollWidth": 806,
+          "clientWidth": 806,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "cura-aliado-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1312,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 53,
+        "r": 844,
+        "b": 349,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 59,
+          "r": 144,
+          "b": 86,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 99,
+          "r": 218,
+          "b": 195,
+          "w": 210,
+          "h": 96
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 304,
+          "r": 836,
+          "b": 343,
+          "w": 828,
+          "h": 39
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Recursos · rodada 1",
+        "rect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374,
+          "w": 760,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 1122,
+          "clientHeight": 357,
+          "scrollWidth": 758,
+          "clientWidth": 758,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "dano-horror-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1273,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 61,
+        "r": 844,
+        "b": 357,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 67,
+          "r": 144,
+          "b": 94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 107,
+          "r": 218,
+          "b": 203,
+          "w": 210,
+          "h": 96
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 312,
+          "r": 836,
+          "b": 351,
+          "w": 828,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 8,
+          "y": 282,
+          "r": 836,
+          "b": 309,
+          "w": 828,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374,
+          "w": 760,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 700,
+          "clientHeight": 357,
+          "scrollWidth": 758,
+          "clientWidth": 758,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "rotate-harm-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1531,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 548,
+          "r": 384,
+          "b": 587,
+          "w": 378,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 6,
+          "y": 518,
+          "r": 384,
+          "b": 545,
+          "w": 378,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 18,
+          "y": 55,
+          "r": 372,
+          "b": 789,
+          "w": 354,
+          "h": 734
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 732,
+          "clientHeight": 732,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": false,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "rotate-harm-844x390",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "scrollHeight": 1273,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 61,
+        "r": 844,
+        "b": 357,
+        "w": 844,
+        "h": 296
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 8,
+          "y": 67,
+          "r": 144,
+          "b": 94,
+          "w": 136,
+          "h": 27
+        },
+        {
+          "sel": "#unstable",
+          "x": 8,
+          "y": 107,
+          "r": 218,
+          "b": 203,
+          "w": 210,
+          "h": 96
+        },
+        {
+          "sel": "#actionBar",
+          "x": 8,
+          "y": 312,
+          "r": 836,
+          "b": 351,
+          "w": 828,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 8,
+          "y": 282,
+          "r": 836,
+          "b": 309,
+          "w": 828,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 42,
+          "y": 16,
+          "r": 802,
+          "b": 374,
+          "w": 760,
+          "h": 359
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 700,
+          "clientHeight": 357,
+          "scrollWidth": 758,
+          "clientWidth": 758,
+          "canScrollY": true,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "label": "rotate-harm-back-390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1531,
+      "overflowX": 0,
+      "worldBox": {
+        "sel": "#world",
+        "x": 0,
+        "y": 188,
+        "r": 390,
+        "b": 593,
+        "w": 390,
+        "h": 405
+      },
+      "worldItems": [
+        {
+          "sel": ".camera",
+          "x": 6,
+          "y": 194,
+          "r": 142,
+          "b": 225,
+          "w": 136,
+          "h": 31
+        },
+        {
+          "sel": "#unstable",
+          "x": 6,
+          "y": 238,
+          "r": 158,
+          "b": 309,
+          "w": 152,
+          "h": 71
+        },
+        {
+          "sel": "#actionBar",
+          "x": 6,
+          "y": 548,
+          "r": 384,
+          "b": 587,
+          "w": 378,
+          "h": 39
+        },
+        {
+          "sel": "#last",
+          "x": 6,
+          "y": 518,
+          "r": 384,
+          "b": 545,
+          "w": 378,
+          "h": 27
+        }
+      ],
+      "collisions": [],
+      "modalInfo": {
+        "title": "Distribuir perdas",
+        "rect": {
+          "x": 18,
+          "y": 55,
+          "r": 372,
+          "b": 789,
+          "w": 354,
+          "h": 734
+        },
+        "overflowOut": {
+          "left": false,
+          "right": false,
+          "top": false,
+          "bottom": false
+        },
+        "scrollCheck": {
+          "scrollHeight": 732,
+          "clientHeight": 732,
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "canScrollY": false,
+          "overflowX": false
+        },
+        "clippedButtonsX": []
+      },
+      "clippedControls": [],
+      "smallTargetsCount": 0,
+      "smallTargetsSample": []
+    }
+  ],
+  "errors": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "webgl": {
+    "ok": true,
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "browserVersion": "159.0.8154.113",
+  "serverCleanup": {
+    "pid": 31564,
+    "port": 4411,
+    "portFreeAfterExit": true
+  }
+}

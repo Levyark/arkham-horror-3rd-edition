@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-12-29T01:48:36.485Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-web\\2026-12-28-2205\\agente-d-movimento\\db\\audit.sqlite",
+  "scenario": "approach_of_azathoth",
+  "party": [
+    {
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "note": "6 assentos semeados vistos de 1 cliente (assento 0 = Clara/host); não é solo multi-investigador nem 6 clientes simultâneos.",
+  "rooms": {
+    "ref6": {
+      "label": "ref6",
+      "code": "C16EFB5A13",
+      "scenario": "approach_of_azathoth",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "pendingQuestion": null,
+      "seat0Token": "76d512efd917c8cd58b9542eab0b592066e43014ac5d0d63642f8499d2ac0bf4",
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Estação Ferroviária"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "centro"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "La Bella Luna"
+        }
+      ],
+      "bagTop": 0,
+      "unstable": null
+    },
+    "events6": {
+      "label": "events6",
+      "code": "ACB5A3C69D",
+      "scenario": "approach_of_azathoth",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "pendingQuestion": null,
+      "seat0Token": "816d3c48857782eafbc31036539ab55259cae922afd491aa4b0464f43ac86b4b",
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Estação Ferroviária"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "zona_norte"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "La Bella Luna"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "bagTop": 5,
+      "unstable": null
+    },
+    "myth6": {
+      "label": "myth6",
+      "code": "4E0870E6A2",
+      "scenario": "approach_of_azathoth",
+      "round": 1,
+      "phase": 3,
+      "initialQuestion": "A Trabalho",
+      "pendingQuestion": null,
+      "seat0Token": "9f27d7afc8855f655920b975c646063dc28f5ce16b8a3c5af32349d9914c5ab9",
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Estação Ferroviária"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "zona_leste"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "bagTop": 4,
+      "unstable": null
+    },
+    "bench6": {
+      "label": "bench6",
+      "code": "8B7F4BB701",
+      "scenario": "approach_of_azathoth",
+      "round": 1,
+      "phase": 0,
+      "initialQuestion": "A Trabalho",
+      "pendingQuestion": null,
+      "seat0Token": "cee1b079aacb6a87c92382215cfb8e2fa6086685a030499e2b4e016b7de46c55",
+      "players": [
+        {
+          "seat": 0,
+          "name": "Clara",
+          "hero": "agnes-baker",
+          "spot": "Estação Ferroviária"
+        },
+        {
+          "seat": 1,
+          "name": "Bruno",
+          "hero": "tommy-muldoon",
+          "spot": "Praça da Independência"
+        },
+        {
+          "seat": 2,
+          "name": "Helena",
+          "hero": "stella-clark",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "seat": 3,
+          "name": "Lucas",
+          "hero": "mark-harrigan",
+          "spot": "Docas do Rio"
+        },
+        {
+          "seat": 4,
+          "name": "Sofia",
+          "hero": "diana-stanley",
+          "spot": "Cemitério"
+        },
+        {
+          "seat": 5,
+          "name": "Mateus",
+          "hero": "rex-murphy",
+          "spot": "Gazeta de Arkham"
+        }
+      ],
+      "tokens": [
+        {
+          "type": "Pista",
+          "spot": "ribeira"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Pista",
+          "spot": "distrito_comercial"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Gazeta de Arkham"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Lanchonete da Velma"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Ilha Não Visitada"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Caverna Negra"
+        },
+        {
+          "type": "Perdição",
+          "spot": "Praça da Independência"
+        }
+      ],
+      "bagTop": 2,
+      "unstable": null
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "script": "verify-v01-v06-rest.mjs",
+    "generatedAt": "2026-12-29T09:58:41.398Z",
+    "mode": "clean-room diagnostic-only",
+    "dbPath": "db/clean-v01-v06.sqlite",
+    "party": [
+      {
+        "name": "Clara",
+        "hero": "agnes-baker"
+      },
+      {
+        "name": "Bruno",
+        "hero": "tommy-muldoon"
+      },
+      {
+        "name": "Helena",
+        "hero": "stella-clark"
+      },
+      {
+        "name": "Lucas",
+        "hero": "mark-harrigan"
+      },
+      {
+        "name": "Sofia",
+        "hero": "diana-stanley"
+      },
+      {
+        "name": "Mateus",
+        "hero": "rex-murphy"
+      }
+    ],
+    "excludedHeroes": [
+      "nathaniel-cho",
+      "bob-jenkins"
+    ]
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "httpErrors": []
+  },
+  "questionsResolvedAtStart": [
+    {
+      "who": "Helena",
+      "title": "A Trabalho"
+    },
+    {
+      "who": "Helena",
+      "title": "A Trabalho"
+    },
+    {
+      "who": "Clara",
+      "title": "Caminhão de Entrega"
+    },
+    {
+      "who": "Bruno",
+      "title": "Caminhão de Entrega"
+    },
+    {
+      "who": "Lucas",
+      "answered": true,
+      "title": "Caminhão de Entrega",
+      "choice": "yes"
+    },
+    {
+      "who": "Sofia",
+      "answered": true,
+      "title": "Caminhão de Entrega",
+      "choice": "yes"
+    },
+    {
+      "who": "Mateus",
+      "answered": true,
+      "title": "Caminhão de Entrega",
+      "choice": "yes"
+    }
+  ],
+  "V06": {
+    "before": {
+      "clara": {
+        "who": "Clara",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide"
+        },
+        "turnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "requestTurnVisible": false,
+        "requestTurnDisabled": null,
+        "lastText": ""
+      },
+      "bruno": {
+        "who": "Bruno",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide"
+        },
+        "turnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "requestTurnVisible": true,
+        "requestTurnDisabled": false,
+        "lastText": ""
+      },
+      "helena": {
+        "who": "Helena",
+        "endBtn": {
+          "text": "Encerrar turno",
+          "disabled": false,
+          "className": "primary wide"
+        },
+        "turnLabel": "Vez de Clara · 2 de 2 ações livres",
+        "requestTurnVisible": true,
+        "requestTurnDisabled": false,
+        "lastText": ""
+      }
+    },
+    "endNoticeBruno": "Aguarde a sua vez",
+    "endNoticeHelena": "Aguarde a sua vez",
+    "simultaneousTurnRequest": {
+      "executed": true,
+      "claraAfter": {
+        "turnReqBox": "⏳ Bruno pediu a vez\nCeder a vez\nRecusar",
+        "turnOrderRow": "Passar a vez",
+        "lastText": "⏳ Bruno pediu a vez · Ceder",
+        "notice": ""
+      },
+      "brunoAfter": {
+        "turnReqBox": null,
+        "turnOrderRow": "Cancelar pedido de vez",
+        "lastText": "",
+        "notice": "Aguarde a sua vez"
+      },
+      "helenaAfter": {
+        "turnReqBox": null,
+        "turnOrderRow": "Pedir a vez",
+        "lastText": "",
+        "notice": "Aguarde a sua vez"
+      },
+      "timelinePediuLines": [
+        "Bruno pediu a vez para Clara",
+        "Bruno Bruno pediu a vez para Clara",
+        "Helena Helena pediu a vez para Clara"
+      ],
+      "winnerShownToClara": "⏳ Bruno pediu a vez\nCeder a vez\nRecusar",
+      "loserHasCancelBtn": {
+        "bruno": true,
+        "helena": false
+      },
+      "loserGotNotice": {
+        "bruno": "Aguarde a sua vez",
+        "helena": "Aguarde a sua vez"
+      }
+    }
+  },
+  "V01": {
+    "trigger": "Clara adds Perdição via Ferramentas > Peças while Bruno has Mito modal open (no pending question)",
+    "cenaMapaAppeared": true,
+    "cenaMapaDurationMs": 3656,
+    "cenaCheiaDurationMs": 2855,
+    "tailExtraMs": 801,
+    "minModalOpacityDuringCenaMapa": 0,
+    "modalPointerEventsNoneDuringCenaMapa": true,
+    "normalClickDuringCenaMapa": {
+      "midState": {
+        "cenaMapa": true,
+        "cenaCheia": true,
+        "modalOpen": true,
+        "opacity": "0",
+        "pointerEvents": "none"
+      },
+      "clickOk": false,
+      "elapsedMs": 1208,
+      "errMsg": "locator.click: Timeout 1200ms exceeded. | Call log: | \u001b[2m  - waiting for locator('#modal button').first()\u001b[22m | \u001b[2m    - locator resolved to <button class=\"\" data-v=\"\" data-cmd=\"close\">Fechar ×</button>\u001b[22m | \u001b[2m  - attempting click action\u001b[22m"
+    },
+    "sampleCount": 184
+  },
+  "cleanup": {
+    "server": {
+      "pid": 1892,
+      "port": 60660,
+      "portFree": true
+    },
+    "forbiddenHeroMatchesInDb": {
+      "nathaniel-cho": 0,
+      "bob-jenkins": 0
+    }
+  }
+}

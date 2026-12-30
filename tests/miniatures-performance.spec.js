@@ -1,3 +1,4 @@
+import {press} from './menus.js'
 import {expect,test} from 'playwright/test'
 import {statSync,writeFileSync} from 'node:fs'
 import {performance} from 'node:perf_hooks'
@@ -18,7 +19,7 @@ const rollsPerSeat=constrained?1:3
 if(software)test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}})
 const heroes=['daniela-reyes','winifred-habbamock','peter-chamine','patrice-hathaway','zoey-samaras','agatha-crane']
 const command=(page,cmd,value)=>page.locator('[data-cmd="'+cmd+'"]'+(value?'[data-v="'+value+'"]':'')).first()
-const click=(page,cmd,value)=>command(page,cmd,value).click()
+const click=(page,cmd,value)=>press(command(page,cmd,value))
 const percentile=(values,p)=>[...values].sort((a,b)=>a-b)[Math.max(0,Math.ceil(values.length*p)-1)]
 
 async function startFrameTimings(page){

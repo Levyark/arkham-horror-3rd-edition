@@ -1,0 +1,520 @@
+{
+  "startedAt": "2026-12-29T08:55:48.430Z",
+  "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-ux\\2026-12-29-040000\\frente-a-multiplayer\\db\\partida-6p-completa.sqlite",
+  "dbExistsBeforeRoom": true,
+  "serverPort": 56195,
+  "browserVersion": "159.0.8154.113",
+  "webglInfo": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 1
+  },
+  "devicePixelRatio": 1,
+  "scenario": "approach_of_azathoth",
+  "expansionsCheckboxDefault": true,
+  "expansionsUsed": true,
+  "players": [
+    {
+      "seat": 0,
+      "name": "Clara",
+      "hero": "agnes-baker"
+    },
+    {
+      "seat": 1,
+      "name": "Bruno",
+      "hero": "tommy-muldoon"
+    },
+    {
+      "seat": 2,
+      "name": "Helena",
+      "hero": "stella-clark"
+    },
+    {
+      "seat": 3,
+      "name": "Lucas",
+      "hero": "mark-harrigan"
+    },
+    {
+      "seat": 4,
+      "name": "Sofia",
+      "hero": "diana-stanley"
+    },
+    {
+      "seat": 5,
+      "name": "Mateus",
+      "hero": "rex-murphy"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": [],
+    "wsErrors": []
+  },
+  "dialogs": [],
+  "stageLocks": [
+    {
+      "label": "story-r1-p3-s0-post",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 14830
+    },
+    {
+      "label": "dec-r1-p3-s0-post",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 15852
+    },
+    {
+      "label": "closeModal",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 9208
+    },
+    {
+      "label": "story-r1-p3-s1-post",
+      "seat": 1,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 13427
+    },
+    {
+      "label": "dec-r1-p3-s1-post",
+      "seat": 0,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 6710
+    },
+    {
+      "label": "closeModal",
+      "seat": 1,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 23384
+    },
+    {
+      "label": "myth-r1-s2",
+      "seat": 2,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 20670
+    },
+    {
+      "label": "closeModal",
+      "seat": 2,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 8015
+    },
+    {
+      "label": "myth-r1-s3",
+      "seat": 3,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 7991
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 21077
+    },
+    {
+      "label": "myth-r1-s4",
+      "seat": 4,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 12607
+    },
+    {
+      "label": "closeModal",
+      "seat": 4,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 14348
+    },
+    {
+      "label": "c3-shot",
+      "seat": 4,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 17673
+    },
+    {
+      "label": "myth-r1-s5",
+      "seat": 5,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 21505
+    },
+    {
+      "label": "closeModal",
+      "seat": 5,
+      "round": 1,
+      "phase": 3,
+      "durationMs": 14931
+    },
+    {
+      "label": "closeModal",
+      "seat": 0,
+      "round": 2,
+      "phase": 1,
+      "durationMs": 12228
+    },
+    {
+      "label": "myth-r2-s0",
+      "seat": 0,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 23659
+    },
+    {
+      "label": "closeModal",
+      "seat": 0,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 10457
+    },
+    {
+      "label": "myth-r2-s1",
+      "seat": 1,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 10083
+    },
+    {
+      "label": "closeModal",
+      "seat": 1,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 27119
+    },
+    {
+      "label": "myth-r2-s2",
+      "seat": 2,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 10554
+    },
+    {
+      "label": "closeModal",
+      "seat": 2,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 20382
+    },
+    {
+      "label": "dec-r2-p3-s3-post",
+      "seat": 0,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 20193
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 24369
+    },
+    {
+      "label": "closeModal",
+      "seat": 3,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 24444
+    },
+    {
+      "label": "myth-r2-s4",
+      "seat": 4,
+      "round": 2,
+      "phase": 3,
+      "durationMs": 14696
+    }
+  ],
+  "roundSummaries": [
+    {
+      "round": 1,
+      "doom": 4,
+      "clues": 0,
+      "doomOnMap": 10,
+      "anomalies": 1,
+      "monsters": 4,
+      "codex": [
+        "2:front",
+        "5:front"
+      ],
+      "status": "game",
+      "rev": 93
+    }
+  ],
+  "codexEvents": [
+    {
+      "round": 1,
+      "event": "Carta #3 (early)",
+      "doom": 3,
+      "rev": 89
+    },
+    {
+      "round": 2,
+      "event": "Carta #5 (future -> Cartas #8 e #9)",
+      "doom": 9,
+      "rev": 155
+    }
+  ],
+  "defeatedEvents": [],
+  "syncChecks": [
+    {
+      "label": "r1-acao-fim",
+      "rev": 35,
+      "round": 1,
+      "phase": 1,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-monstros",
+      "rev": 37,
+      "round": 1,
+      "phase": 1,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-encontros-fim",
+      "rev": 65,
+      "round": 1,
+      "phase": 3,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r1-mito-fim",
+      "rev": 93,
+      "round": 2,
+      "phase": 0,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r2-acao-fim",
+      "rev": 110,
+      "round": 2,
+      "phase": 1,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r2-monstros",
+      "rev": 115,
+      "round": 2,
+      "phase": 1,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "r2-encontros-fim",
+      "rev": 142,
+      "round": 2,
+      "phase": 3,
+      "status": "game",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    },
+    {
+      "label": "desfecho-final",
+      "rev": 159,
+      "round": 2,
+      "phase": 3,
+      "status": "Derrota",
+      "synced": true,
+      "syncLatencyMs": 0,
+      "publicMatch": true,
+      "leakCount": 0,
+      "leaks": []
+    }
+  ],
+  "privacyChecks": [
+    {
+      "label": "r1-acao-fim",
+      "round": 1,
+      "phase": 1,
+      "leakCount": 0
+    },
+    {
+      "label": "r1-monstros",
+      "round": 1,
+      "phase": 1,
+      "leakCount": 0
+    },
+    {
+      "label": "r1-encontros-fim",
+      "round": 1,
+      "phase": 3,
+      "leakCount": 0
+    },
+    {
+      "label": "r1-mito-fim",
+      "round": 2,
+      "phase": 0,
+      "leakCount": 0
+    },
+    {
+      "label": "r2-acao-fim",
+      "round": 2,
+      "phase": 1,
+      "leakCount": 0
+    },
+    {
+      "label": "r2-monstros",
+      "round": 2,
+      "phase": 1,
+      "leakCount": 0
+    },
+    {
+      "label": "r2-encontros-fim",
+      "round": 2,
+      "phase": 3,
+      "leakCount": 0
+    },
+    {
+      "label": "desfecho-final",
+      "round": 2,
+      "phase": 3,
+      "leakCount": 0
+    }
+  ],
+  "reconnectTests": [
+    {
+      "kind": "active_decision_owner",
+      "seat": 2,
+      "name": "Helena",
+      "round": 1,
+      "beforeRev": 6,
+      "afterRev": 6,
+      "sameNonce": true,
+      "autoOpened": true,
+      "statsUnchanged": true
+    },
+    {
+      "kind": "waiting_player",
+      "seat": 3,
+      "name": "Lucas",
+      "round": 1,
+      "beforeRev": 6,
+      "afterRev": 6,
+      "ownerIntact": true
+    }
+  ],
+  "turnMechanics": {
+    "refuseKeptTurn": true,
+    "acceptTransferredTurn": true,
+    "yieldReturnedTurnTo": 0
+  },
+  "modalReopenTest": {
+    "round": 1,
+    "seat": 0,
+    "openTitle": "Encontro · Gazeta de Arkham",
+    "reopenedTitle": "Encontro · Gazeta de Arkham",
+    "success": true
+  },
+  "defC04Check": [
+    {
+      "seat": 0,
+      "name": "Clara",
+      "isTurn": true,
+      "disabled": false
+    },
+    {
+      "seat": 1,
+      "name": "Bruno",
+      "isTurn": false,
+      "disabled": false
+    },
+    {
+      "seat": 2,
+      "name": "Helena",
+      "isTurn": false,
+      "disabled": false
+    },
+    {
+      "seat": 3,
+      "name": "Lucas",
+      "isTurn": false,
+      "disabled": false
+    },
+    {
+      "seat": 4,
+      "name": "Sofia",
+      "isTurn": false,
+      "disabled": false
+    },
+    {
+      "seat": 5,
+      "name": "Mateus",
+      "isTurn": false,
+      "disabled": false
+    }
+  ],
+  "ending": {
+    "status": "Derrota",
+    "ending": "Caos Cego",
+    "round": 2,
+    "track": {
+      "Perdição": 13,
+      "Pistas": 0,
+      "Terror": 0
+    },
+    "codex": [
+      {
+        "name": "2",
+        "side": "front"
+      },
+      {
+        "name": "8",
+        "side": "back"
+      },
+      {
+        "name": "9",
+        "side": "back"
+      }
+    ],
+    "doomOnMap": 12,
+    "playersAlive": 6
+  },
+  "roundsCompleted": 2,
+  "totalRevisions": 159,
+  "finishedAt": "2026-12-29T09:06:15.144Z"
+}

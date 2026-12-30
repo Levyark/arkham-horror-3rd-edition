@@ -1,0 +1,61 @@
+{
+  "agent": "agente-d-movimento",
+  "runId": "2026-12-28-2205",
+  "wave": 3,
+  "isolated": true,
+  "generatedAt": "2026-12-29T02:00:00Z",
+  "environment": {
+    "node": "v26.14.0",
+    "os": "win32 x64 (PowerShell 5.1)",
+    "browser": "Google Chrome 159.0.8154.113 (headless, channel='chrome')",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hasDisjointTimerQueryExt": true,
+    "gpuTimingSampled": false,
+    "timingNote": "renderCallCpuMs reporta tempo CPU/driver de renderer.render(), NAO tempo de GPU.",
+    "gitRepo": false,
+    "port": 4414,
+    "portFreedAtEnd": true,
+    "consoleOrPageOrHttpErrors": 0
+  },
+  "partyMode": "6 assentos semeados vistos de 1 cliente (assento 0 = Clara/host); nao e solo multi-investigador nem 6 clientes simultaneos.",
+  "scenario": "approach_of_azathoth",
+  "heroes": ["agnes-baker", "tommy-muldoon", "stella-clark", "mark-harrigan", "diana-stanley", "rex-murphy"],
+  "excludedHeroesConfirmed": ["nathaniel-cho", "bob-jenkins"],
+  "ecoFallbackHeroes": ["agnes-baker", "rex-murphy"],
+  "totals": {
+    "desktop_1920x1080": { "PASS": 8, "FAIL": 1, "BLOCKED": 0, "NOT_RUN": 0 },
+    "mobile_390x844": { "PASS": 8, "FAIL": 1, "BLOCKED": 0, "NOT_RUN": 0 },
+    "idleness_checks": { "e2e_pass": 5, "stage_motion_off_fail": 1 }
+  },
+  "comparativeBenchmarkRef": "traces/bench-results.json",
+  "journeyRef": "traces/journey-results.json",
+  "verifyRef": "traces/verify-results.json",
+  "keyMetrics": {
+    "desktop_1920_on_timer": { "browserRafFps": 19.75, "renderFps": 18.42, "renderMedianMs": 56.0, "renderP95Ms": 57.8, "renderCpuMedianMs": 4.3, "animToFrameP95Ms": 37.7, "updates": 211 },
+    "desktop_1920_on_raf30": { "browserRafFps": 18.55, "renderFps": 17.89, "renderMedianMs": 57.0, "renderP95Ms": 58.0, "renderCpuMedianMs": 4.0, "animToFrameP95Ms": 0.1, "updates": 161 },
+    "desktop_1920_eco_timer": { "browserRafFps": 21.0, "renderFps": 18.11, "renderMedianMs": 56.3, "renderP95Ms": 57.3, "renderCpuMedianMs": 4.0, "animToFrameP95Ms": 37.7, "updates": 209 },
+    "desktop_1920_eco_raf30": { "browserRafFps": 18.43, "renderFps": 18.21, "renderMedianMs": 55.3, "renderP95Ms": 56.2, "renderCpuMedianMs": 3.9, "animToFrameP95Ms": 0.1, "updates": 164 },
+    "mobile_390_eco_timer": { "browserRafFps": 44.73, "renderFps": 21.12, "renderMedianMs": 50.4, "renderP95Ms": 55.4, "renderCpuMedianMs": 4.6, "animToFrameP95Ms": 36.4, "updates": 191 },
+    "mobile_390_eco_raf30": { "browserRafFps": 89.61, "renderFps": 28.0, "renderMedianMs": 33.6, "renderP95Ms": 53.4, "renderCpuMedianMs": 5.5, "animToFrameP95Ms": 0.1, "updates": 224 }
+  },
+  "idleness": {
+    "e2e_iso_idle_renders": 0,
+    "e2e_inspect_motion_off_renders": 0,
+    "e2e_post_dice_4_5_to_8s_renders": 0,
+    "stage_normal_iso_motion_off_attempt1": { "clears": 1105, "frames": 65, "medianMs": 52.6 },
+    "stage_normal_iso_motion_off_attempt2": { "clears": 1037, "frames": 61, "medianMs": 56.4 }
+  },
+  "defects": [
+    { "id": "D-01", "severity": "Alta", "resolution": "1920x1080 (palco-jogo.js)", "frequency": "2/2", "title": "settings.motion='off' nao interrompe loop de renderizacao continua em palco-jogo.js" },
+    { "id": "D-02", "severity": "Media", "resolution": "1920x1080 e 390x844", "frequency": "3/3", "title": "settings.motion='off' nao desativa animacoes/transicoes CSS (unfold/dim/button/palco.css)" },
+    { "id": "D-03", "severity": "Media", "resolution": "1920x1080 (palco-jogo.js)", "frequency": "3/3", "title": ".cenaCheia/.cenaMapa oculta modal aberto durante colocacao manual sequencial de fichas (UX intencional de palco.css)" },
+    { "id": "D-04", "severity": "Baixa", "resolution": "1920x1080 e 390x844", "frequency": "2/2", "title": "Toast #notice sobrepoe titulo/conteudo de modais durante compra e explosao de portais" },
+    { "id": "D-05", "severity": "Baixa", "resolution": "390x844 e 1920x1080", "frequency": "2/2", "title": "Enquadramento inspect mobile corta cabeca, clipe Respiracao_local em A-pose, e truncamento de rotulos mobile" }
+  ],
+  "reportPath": "experimental/visual-lab/auditoria-web/2026-12-28-2205/agente-d-movimento/report/matriz.md",
+  "processesClosed": [
+    { "script": "run-bench.mjs", "pid": 11436, "port": 4414, "freed": true },
+    { "script": "run-journey.mjs", "pid": 8272, "port": 4414, "freed": true },
+    { "script": "run-verify.mjs", "pid": 26756, "port": 4414, "freed": true }
+  ]
+}

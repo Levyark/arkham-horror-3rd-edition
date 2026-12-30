@@ -1,3 +1,4 @@
+import { reveal } from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -102,7 +103,7 @@ test('Noites em Arkham · O Silêncio de Tsathoggua carrega mapa 3D e remove Pon
   await page.locator('[data-cmd="open"][data-v="codex"]').click()
   await expect(page.locator('#modal h2')).toContainText('O Silêncio de Tsathoggua')
   await page.locator('[data-cmd="close"]').click()
-  const plusDoom = page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]')
+  const plusDoom = await reveal(page.locator('[data-cmd="stat"][data-v="board|Perdição|1"]'))
   await expect(plusDoom).toBeVisible()
   for (let k = 0; k < 5; k++) {
     await plusDoom.click()

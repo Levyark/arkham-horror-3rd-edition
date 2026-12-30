@@ -1,0 +1,119 @@
+{
+  "front": "B - Clareza Visual, Usabilidade e Fidelidade ao Mod TTS",
+  "generatedAt": "2026-12-29T09:26:00Z",
+  "mode": "diagnostic-only",
+  "scenario": "approach_of_azathoth",
+  "environment": {
+    "os": "win32 x64",
+    "shell": "Windows PowerShell 5.1",
+    "nodeVersion": "v26.14.0",
+    "playwrightVersion": "1.66.0",
+    "playwrightMcpConfigured": false,
+    "browser": "HeadlessChrome 159.0.8154.113 (channel: chrome)",
+    "devicePixelRatio": 1,
+    "resolutions": ["1920x1080", "1366x768"],
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) B580 Graphics (0x0000E20B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "party": {
+    "heroes": ["agnes-baker", "tommy-muldoon", "stella-clark", "mark-harrigan", "diana-stanley", "rex-murphy"],
+    "names": ["Clara", "Bruno", "Helena", "Lucas", "Sofia", "Mateus"],
+    "excludedAbsentConfirmed": ["nathaniel-cho", "bob-jenkins"],
+    "expansionsDefaultInUi": true
+  },
+  "errors": {
+    "console": 0,
+    "page": 0,
+    "http4xx5xx": 0
+  },
+  "ttsReferencesAudited": [
+    { "file": "Release 1.3 Experimental (Versão 5).json", "bytes": 15262125, "rootObjects": 716, "luaLen": 2134334, "mtime": "2026-12-26" },
+    { "file": "Release 1.3 Experimental (Versão 5).png", "bytes": 124361, "inspectedWithReadFile": true },
+    { "file": "ícones corrigidos.json", "bytes": 10231451, "rootObjects": 698, "luaLen": 947469, "mtime": "2026-12-16" },
+    { "file": "ícones corrigidos.png", "bytes": 156459, "inspectedWithReadFile": true },
+    { "file": "Versão Beta 60 - Versão 1.0.json", "bytes": 9973946, "rootObjects": 698, "luaLen": 960659, "mtime": "2026-12-17" }
+  ],
+  "localArtCounts": {
+    "cartas_vizinhancas": 277,
+    "cartas_investigadores": 262,
+    "cartas_monstros": 118,
+    "cartas_individuais": 4,
+    "Correcoes_imagens": 216
+  },
+  "fidelitySummary": {
+    "azathothFiveTilesAndStreets": "fiel",
+    "scenarioSheetZone": "fiel_adaptada",
+    "codexCards": "fiel_adaptada",
+    "mythosCupAndTokenPools": "abstracao_ui_funcional",
+    "vitrineDisplay": "fiel_adaptada",
+    "deckPiles": "abstracao_ui_funcional",
+    "unstableSpaceAndLastEventDiscard": "fiel_estrutura_baixa_saliencia_mapa",
+    "playerArea": "fiel_adaptada",
+    "miniatureVsTileProportion": "fiel",
+    "portalBurstAndActiveAnomalyVfxVsTts": "nao_verificada"
+  },
+  "cardLegibility": {
+    "vitrineNaturalPx": "962x1492",
+    "unstableEventNaturalPx": "1211x1900",
+    "scenarioSheetNaturalPx": "1500x1200",
+    "archiveCodexNaturalPx": "661x1040",
+    "baseHeroAssetsNaturalPx": "484x756",
+    "ttsInvestigatorSourceSamplePx": "964x1491",
+    "zoomRegression": {
+      "confirmedFrequency": "3/3",
+      "res1920x1080": { "attempts": 2, "modalClientH": 992, "modalScrollH": 1791, "imgRender": "916x1421", "btnsOutOfView": "8/9", "labelToggledToReduzir": false },
+      "res1366x768": { "attempts": 1, "modalClientH": 705, "modalScrollH": 1791, "imgRender": "916x1421", "btnsOutOfView": "8/9", "labelToggledToReduzir": false }
+    }
+  },
+  "keyMetrics": {
+    "vistaOverUnstablePct": 83.9,
+    "vistaOverUnstableAreaPx2": "19800/23607",
+    "skillCtrlContrastRest": 1.89,
+    "skillCtrlContrastHover": 15.54,
+    "restrictedPopoverExecContrastMid": 1.17,
+    "restrictedPopoverExecDisabled": false,
+    "lobbyStartBtn1920": { "w": 42, "h": 62, "y": 1065, "belowFold": true },
+    "topPlayersOverflow1366": { "scrollW": 284, "clientW": 277 },
+    "actionPopoverEscCloses": false,
+    "tabInToolsEntersDrawerFirst": false,
+    "cameraDragChanged": true,
+    "buscarManualCancelUnchanged": true,
+    "buscarManualProceedLogged": "Busca manual (fora das regras) · condição Abençoado",
+    "cenaMapaDurationsMs": {
+      "clue": 2548,
+      "doom": 1305,
+      "anomaly": 3658,
+      "portalBurst": 3302
+    }
+  },
+  "videos": [
+    "videos/efeitos-dinamicos-pista-perdicao-anomalia-explosao.webm"
+  ],
+  "findings": [
+    { "id": "B-01", "severity": "P1", "category": "falha confirmada", "frequency": "3/3", "resolution": "1920x1080, 1366x768", "title": ".reader.zoomed img.read corta texto e empurra 8/9 botões para fora sem alternar Ampliar/Reduzir", "regressionOf": "DEF-C06/B-09" },
+    { "id": "B-02", "severity": "P1", "category": "falha confirmada", "frequency": "3/3", "resolution": "1920x1080", "title": "Botão Executar restrito em .actionPopover mantém gradiente dourado com texto #f4ae88 (contraste 1.17:1) e disabled:false", "regressionOf": null },
+    { "id": "B-03", "severity": "P1", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080, 1366x768", "title": "Gaveta Vista cobre 83.9% de #unstable", "regressionOf": "B-05/DEF-C07" },
+    { "id": "B-04", "severity": "P1", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080", "title": "Encerrar turno aparece primary wide e habilitado fora da vez", "regressionOf": "DEF-C04" },
+    { "id": "B-05", "severity": "P1", "category": "falha confirmada", "frequency": "1/1", "resolution": "1920x1080", "title": "Lobby espreme Iniciar partida em 42x62 px abaixo da dobra", "regressionOf": "DEF-C05/A-03" },
+    { "id": "B-06", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080", "title": ".cenaMapa oculta e trava <dialog> aberto durante pista/perdição/anomalia/explosão (1.3-3.7s)", "regressionOf": "A-01" },
+    { "id": "B-07", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080, 1366x768", "title": ".skillCtrl button tem contraste 1.89:1 em repouso", "regressionOf": "B-08" },
+    { "id": "B-08", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080", "title": "Ativos base bem-*.webp em 484x756 (metade do TTS 964x1491) com upscale 1.18x no modal e sem botão Ampliar", "regressionOf": null },
+    { "id": "B-09", "severity": "P2", "category": "falha confirmada", "frequency": "1/1", "resolution": "1920x1080", "title": "Hover peek (#peek) sobrepõe #unstable, Vista/Meu local e pílula Aguardando", "regressionOf": null },
+    { "id": "B-10", "severity": "P2", "category": "falha confirmada", "frequency": "1/1", "resolution": "1920x1080", "title": "Sinais conflitantes (Aguardando Helena vs Vez de Clara) e bloqueio até de Virar ficha do cenário", "regressionOf": null },
+    { "id": "B-11", "severity": "P2", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080", "title": "Esc não fecha .actionPopover e Tab em Ferramentas pula para ☰ antes dos itens da gaveta", "regressionOf": "B-07" },
+    { "id": "B-12", "severity": "P2", "category": "falha confirmada", "frequency": "1/1", "resolution": "1366x768", "title": "#top trunca título, oculta rótulos Perdição/Pistas/Terror e transborda .players (284/277 px)", "regressionOf": "B-04" },
+    { "id": "B-13", "severity": "P3", "category": "falha confirmada", "frequency": "2/2", "resolution": "1920x1080, 1366x768", "title": "aria-label faltantes em button[data-cmd=sheet] e botão × de .actionPopover", "regressionOf": "B-06" },
+    { "id": "B-14", "severity": "P3", "category": "suspeita", "frequency": "1/1", "resolution": "1920x1080", "title": "Anel de espaço instável pouco saliente no mapa, ação Minha mão na Vitrine sem aviso de bypass de pagamento e pluralização evento(s)", "regressionOf": null },
+    { "id": "B-15", "severity": "P3", "category": "preferência estética", "frequency": "1/1", "resolution": "1920x1080", "title": "Excesso de feltro verde/bandeja vazia e ausência de legenda textual durante câmera aproximada de pista/perdição", "regressionOf": null }
+  ],
+  "databases": [
+    { "path": "db/clareza-ui.sqlite", "rooms": 1, "expanded": true, "excludedHeroMatches": 0 },
+    { "path": "db/auxiliar-efeitos.sqlite", "rooms": 4, "expanded": false, "excludedHeroMatches": 0 }
+  ],
+  "cleanup": {
+    "leftoverNodeServers": 0,
+    "portsReleased": true,
+    "gameTreeModified": false
+  }
+}

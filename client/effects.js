@@ -43,9 +43,9 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    if(op==='focus'&&p.focus.length>=g.focusLimit)fields+=select('drop',p.focus.map(k=>[k,k]),'Substituir')
   }
   if(op==='repeat')fields+=select('action',p.used.map(k=>[k,k]),'Repetir')
-  if(['life','mind'].includes(op))fields+=patient(g,i,r.name!=='Contos de Fadas dos Irmãos Grimm')
+  if(['life','mind'].includes(op))fields+=patient(g,i)
   if(r.when==='dice'&&!['blast','cat','extraDie','reckless','rain','shirt'].includes(op)){
-   const single=['plus','one','watcher','dream','carson'].includes(op)
+   const single=['plus','one','watcher','dream','carson','grit'].includes(op)
    fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
   }
   return `<div class="activation" data-id="${esc(r.id)}">${r.review?'<p class="ruleHelp">⚠ '+esc(r.review)+'</p>':''}${fields}${btn('activate',r.review?'Revisar ação':op==='plus'?'+1 ao dado':r.cost?'Lançar':'Ativar',r.id,'primary')}</div>`
@@ -162,8 +162,20 @@ function initAudio(){
  if(audio.state==='suspended')audio.resume().catch(()=>{})
 }
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,initAudio,{passive:true})
+// Gravações para o que acontece a toda hora. As notas sintéticas cobrem o resto e a falta do arquivo.
+const takes={card:[['desliza1','desliza2','desliza3'],.5],place:[['pousa1','pousa2'],.42],pick:[['pega1','pega2','pega3'],.4],burn:[['queima'],.5],shine:[['brilho'],.55],dice:[['dados-rola'],.6]},samples=new Map(),heard={}
+function take(kind){
+ const [names,level]=takes[kind]||[];if(!names)return false
+ const now=performance.now();if(now-(heard[kind]||0)<70)return true
+ heard[kind]=now
+ for(const name of names)if(!samples.has(name)){samples.set(name,null);fetch('/sons/'+name+'.ogg').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(data=>audio.decodeAudioData(data)).then(buffer=>samples.set(name,buffer),()=>{})}
+ const ready=names.map(name=>samples.get(name)).filter(Boolean);if(!ready.length)return false
+ const source=audio.createBufferSource(),gain=audio.createGain()
+ source.buffer=ready[Math.floor(Math.random()*ready.length)];source.playbackRate.value=.94+Math.random()*.12;gain.gain.value=level
+ source.connect(gain).connect(audio.destination);source.start();return true
+}
 export function sound(kind){
- if(!audio||!soundOn()||audio.state!=='running')return
+ if(!audio||!soundOn()||audio.state!=='running'||take(kind))return
  const notes={Perdição:[[142,45,.62]],Pista:[[659,662,.31],[988,990,.42]],Anomalia:[[105,302,.92],[159,301,1.2]],burst:[[64,228,.73],[257,46,1.2],[127,48,1.3]],card:[[380,94,.095],[540,160,.065]],dice:[[760,260,.05],[520,240,.07],[650,212,.08]]}
  notes[kind]?.forEach(([from,to,duration],i)=>{
   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*(kind==='card'?.035:.085)

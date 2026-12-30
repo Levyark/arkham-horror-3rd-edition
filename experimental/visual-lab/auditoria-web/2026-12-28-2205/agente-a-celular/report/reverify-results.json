@@ -1,0 +1,243 @@
+{
+  "reverify": {
+    "360x800": {
+      "viewport": "360x800",
+      "topTabs": {
+        "vw": 360,
+        "topScrollW": 360,
+        "topClientW": 360,
+        "topOverflowX": "visible",
+        "topButtonsClipped": [],
+        "avatarsTotal": 6,
+        "avatarsClipped": 0,
+        "tabsScrollW": 359,
+        "tabsClientW": 336,
+        "tabsButtonsClipped": [
+          {
+            "text": "Usar agora · 2",
+            "x": 256,
+            "r": 371,
+            "y": 581,
+            "h": 33,
+            "clippedRight": true
+          }
+        ],
+        "bodyOverflowX": 0
+      },
+      "popover": {
+        "popRect": {
+          "y": 318,
+          "b": 482,
+          "h": 163
+        },
+        "barRect": {
+          "y": 527,
+          "b": 566,
+          "h": 39
+        },
+        "barOverflowX": "auto",
+        "barOverflowY": "hidden",
+        "clippedVertically": true
+      },
+      "diceOk": {
+        "open": true,
+        "h2": "Preparar · Teste",
+        "overflowX": false,
+        "inVp": true
+      },
+      "configOk": {
+        "open": true,
+        "h2": "Configurações",
+        "overflowX": false,
+        "speedInModal": true
+      },
+      "shortcutsOk": {
+        "open": true,
+        "h2": "Atalhos da mesa",
+        "overflowX": false
+      },
+      "defenderConfirmFlow": {
+        "h2a": "Preparar · Defender",
+        "acceptedRule": false,
+        "h2b": "Preparar · Defender",
+        "h2c": "Teste · Defender",
+        "modalAfterResolve": 1
+      }
+    },
+    "390x844": {
+      "viewport": "390x844",
+      "topTabs": {
+        "vw": 390,
+        "topScrollW": 390,
+        "topClientW": 390,
+        "topOverflowX": "visible",
+        "topButtonsClipped": [],
+        "avatarsTotal": 6,
+        "avatarsClipped": 0,
+        "tabsScrollW": 366,
+        "tabsClientW": 366,
+        "tabsButtonsClipped": [],
+        "bodyOverflowX": 0
+      },
+      "popover": {
+        "popRect": {
+          "y": 320,
+          "b": 524,
+          "h": 204
+        },
+        "barRect": {
+          "y": 548,
+          "b": 587,
+          "h": 39
+        },
+        "barOverflowX": "auto",
+        "barOverflowY": "hidden",
+        "clippedVertically": true
+      },
+      "diceOk": {
+        "open": true,
+        "h2": "Preparar · Teste",
+        "overflowX": false,
+        "inVp": true
+      },
+      "configOk": {
+        "open": true,
+        "h2": "Configurações",
+        "overflowX": false,
+        "speedInModal": true
+      },
+      "shortcutsOk": {
+        "open": true,
+        "h2": "Atalhos da mesa",
+        "overflowX": false
+      },
+      "zoomCheck": {
+        "modalClass": "",
+        "bodyClass": "",
+        "imgClass": "read",
+        "imgRect": {
+          "w": 316,
+          "h": 490
+        },
+        "hasZoomedEl": false
+      },
+      "noticeOverlap": {
+        "noticeText": "Perdição · Botica de Curiosidades",
+        "overlapsH2": true,
+        "overlapsClose": true,
+        "noticeRect": {
+          "y": 84,
+          "b": 129,
+          "x": 63,
+          "r": 327
+        },
+        "closeRect": {
+          "y": 79,
+          "b": 119,
+          "x": 274,
+          "r": 353
+        }
+      }
+    },
+    "844x390": {
+      "viewport": "844x390",
+      "topTabs": {
+        "vw": 844,
+        "topScrollW": 1058,
+        "topClientW": 844,
+        "topOverflowX": "visible",
+        "topButtonsClipped": [
+          {
+            "text": "↺ Desfazer (8)",
+            "x": 768,
+            "r": 856,
+            "y": 16,
+            "h": 27,
+            "clippedRight": true
+          },
+          {
+            "text": "Buscar",
+            "x": 860,
+            "r": 929,
+            "y": 16,
+            "h": 27,
+            "clippedRight": true
+          },
+          {
+            "text": "Ferramentas",
+            "x": 933,
+            "r": 1027,
+            "y": 16,
+            "h": 27,
+            "clippedRight": true
+          },
+          {
+            "text": "☰",
+            "x": 1031,
+            "r": 1058,
+            "y": 16,
+            "h": 27,
+            "clippedRight": true
+          }
+        ],
+        "avatarsTotal": 6,
+        "avatarsClipped": 0,
+        "tabsScrollW": 820,
+        "tabsClientW": 820,
+        "tabsButtonsClipped": [],
+        "bodyOverflowX": 0
+      },
+      "popover": {
+        "popRect": {
+          "y": 101,
+          "b": 289,
+          "h": 188
+        },
+        "barRect": {
+          "y": 312,
+          "b": 351,
+          "h": 39
+        },
+        "barOverflowX": "auto",
+        "barOverflowY": "hidden",
+        "clippedVertically": true
+      },
+      "landscapeTopScrollTest": {
+        "canScrollTop": false,
+        "adminRect": {
+          "x": 1031.484375,
+          "y": 16.171875,
+          "width": 26.78125,
+          "height": 27.390625,
+          "top": 16.171875,
+          "right": 1058.265625,
+          "bottom": 43.5625,
+          "left": 1031.484375
+        },
+        "toolsRect": {
+          "x": 933.15625,
+          "y": 16.171875,
+          "width": 94.328125,
+          "height": 27.390625,
+          "top": 16.171875,
+          "right": 1027.484375,
+          "bottom": 43.5625,
+          "left": 933.15625
+        },
+        "vw": 844
+      },
+      "toolsTappableNormal": false,
+      "adminTappableNormal": false
+    }
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "cleanup": {
+    "pid": 33004,
+    "port": 4412,
+    "portFreeAfterExit": true
+  }
+}

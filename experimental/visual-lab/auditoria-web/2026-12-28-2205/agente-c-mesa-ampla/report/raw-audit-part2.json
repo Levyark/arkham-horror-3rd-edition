@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "startedAt": "2026-12-29T01:38:42.914Z",
+    "port": 4413,
+    "serverPid": 28964,
+    "dbPath": "C:\\Users\\levya\\Documents\\Arkham Experimental\\experimental\\visual-lab\\auditoria-web\\2026-12-28-2205\\agente-c-mesa-ampla\\db\\audit.sqlite",
+    "browserVersion": "159.0.8154.113",
+    "finishedAt": "2026-12-29T01:40:41.918Z"
+  },
+  "seeds": {
+    "HEAL_1920": "AD00000001",
+    "HEAL_2560": "AD00000002",
+    "HARM_1920": "AD00000003",
+    "HARM_2560": "AD00000004",
+    "SHARED_2560": "AD00000005",
+    "ENC_RECHECK": "AD00000006"
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "http": []
+  },
+  "heal": {
+    "1920x1080": {
+      "opened": {
+        "autoOpened": true
+      },
+      "modalInfo": {
+        "open": true,
+        "title": "Recuperar 2 de vida",
+        "rect": {
+          "x": 580,
+          "y": 381,
+          "w": 760,
+          "h": 317
+        },
+        "scrollH": 315,
+        "clientH": 315,
+        "canScrollY": false,
+        "imgs": [],
+        "btnCount": 4,
+        "clippedBtns": [],
+        "outOfModalVpBtns": []
+      },
+      "peerBeforeGuide": "Decisão · Clara · Aguarde a escolha do investigador.",
+      "peerBeforeModal": 0,
+      "graceDamageAfter": 0,
+      "questionAfter": null,
+      "claraModalAfter": 0,
+      "peerAfterGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+    },
+    "2560x1080": {
+      "opened": {
+        "autoOpened": true
+      },
+      "modalInfo": {
+        "open": true,
+        "title": "Recuperar 2 de vida",
+        "rect": {
+          "x": 900,
+          "y": 381,
+          "w": 760,
+          "h": 317
+        },
+        "scrollH": 315,
+        "clientH": 315,
+        "canScrollY": false,
+        "imgs": [],
+        "btnCount": 4,
+        "clippedBtns": [],
+        "outOfModalVpBtns": []
+      },
+      "peerBeforeGuide": "Decisão · Clara · Aguarde a escolha do investigador.",
+      "peerBeforeModal": 0,
+      "graceDamageAfter": 0,
+      "questionAfter": null,
+      "claraModalAfter": 0,
+      "peerAfterGuide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+    }
+  },
+  "harmReconnect": {
+    "openedBefore": {
+      "autoOpened": true
+    },
+    "modalBefore": {
+      "open": true,
+      "title": "Distribuir perdas",
+      "rect": {
+        "x": 580,
+        "y": 272,
+        "w": 760,
+        "h": 535
+      },
+      "scrollH": 533,
+      "clientH": 533,
+      "canScrollY": false,
+      "imgs": [],
+      "btnCount": 2,
+      "clippedBtns": [],
+      "outOfModalVpBtns": []
+    },
+    "peerBeforeLast": "Aguardando Clara",
+    "peerBeforeGuide": "Decisão · Clara · Aguarde a escolha do investigador.",
+    "openedAfterReload": {
+      "autoOpened": true
+    },
+    "nonceAfterReload": "harm-p2-1920",
+    "peerAfterReloadLast": "Aguardando Clara",
+    "remainingText": "Agnes Baker · 1 dano / 1 horror",
+    "revBefore": 7,
+    "revAfter": 8,
+    "claraVidaBefore": 5,
+    "claraVidaAfter": 4,
+    "claraSanBefore": 6,
+    "claraSanAfter": 5,
+    "aliceDamageAfter": 1,
+    "questionAfter": null,
+    "appliedOnce": true,
+    "logDelta": [
+      {
+        "i": 0,
+        "text": "Alocação concluída · Encontro em Arkham"
+      }
+    ],
+    "clientsAfter": [
+      {
+        "seat": 0,
+        "name": "Clara",
+        "modalOpen": 0,
+        "lastText": "",
+        "guide": "Ações · 0/2 · Analise pistas para avançar · 0/3 no cenário",
+        "claraHp": "4",
+        "claraSan": "5"
+      },
+      {
+        "seat": 1,
+        "name": "Bruno",
+        "modalOpen": 0,
+        "lastText": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "claraHp": null,
+        "claraSan": null
+      },
+      {
+        "seat": 2,
+        "name": "Helena",
+        "modalOpen": 0,
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "claraHp": null,
+        "claraSan": null
+      },
+      {
+        "seat": 3,
+        "name": "Lucas",
+        "modalOpen": 0,
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "claraHp": null,
+        "claraSan": null
+      },
+      {
+        "seat": 4,
+        "name": "Sofia",
+        "modalOpen": 0,
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "claraHp": null,
+        "claraSan": null
+      },
+      {
+        "seat": 5,
+        "name": "Mateus",
+        "modalOpen": 0,
+        "lastText": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "claraHp": null,
+        "claraSan": null
+      }
+    ]
+  },
+  "harm2560": {
+    "open": true,
+    "title": "Distribuir perdas",
+    "rect": {
+      "x": 900,
+      "y": 315,
+      "w": 760,
+      "h": 450
+    },
+    "scrollH": 448,
+    "clientH": 448,
+    "canScrollY": false,
+    "imgs": [],
+    "btnCount": 2,
+    "clippedBtns": [],
+    "outOfModalVpBtns": []
+  },
+  "shared2560": {
+    "peersBefore": [
+      {
+        "seat": 1,
+        "last": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "modalOpen": 0
+      },
+      {
+        "seat": 2,
+        "last": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "modalOpen": 0
+      },
+      {
+        "seat": 3,
+        "last": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "modalOpen": 0
+      },
+      {
+        "seat": 4,
+        "last": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "modalOpen": 0
+      },
+      {
+        "seat": 5,
+        "last": "Aguardando Clara",
+        "guide": "Decisão · Clara · Aguarde a escolha do investigador.",
+        "modalOpen": 0
+      }
+    ],
+    "peersAfter": [
+      {
+        "seat": 0,
+        "last": "",
+        "guide": "Ações · 0/2 · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      },
+      {
+        "seat": 1,
+        "last": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      },
+      {
+        "seat": 2,
+        "last": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      },
+      {
+        "seat": 3,
+        "last": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      },
+      {
+        "seat": 4,
+        "last": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      },
+      {
+        "seat": 5,
+        "last": "",
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "modalOpen": 0
+      }
+    ],
+    "questionAfter": null,
+    "scarTokens": [
+      {
+        "spot": "Estação Ferroviária",
+        "healed": false
+      }
+    ]
+  },
+  "encounterRecheck": {
+    "beforeAll": [
+      {
+        "seat": 0,
+        "modalOpen": 1,
+        "guide": "Encontro de Clara · Ilha Não Visitada"
+      },
+      {
+        "seat": 1,
+        "modalOpen": 0,
+        "guide": "Encontro de Clara · Aguardando resolução"
+      },
+      {
+        "seat": 2,
+        "modalOpen": 0,
+        "guide": "Encontro de Clara · Aguardando resolução"
+      },
+      {
+        "seat": 3,
+        "modalOpen": 0,
+        "guide": "Encontro de Clara · Aguardando resolução"
+      },
+      {
+        "seat": 4,
+        "modalOpen": 0,
+        "guide": "Encontro de Clara · Aguardando resolução"
+      },
+      {
+        "seat": 5,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário"
+      }
+    ],
+    "afterAll": [
+      {
+        "seat": 0,
+        "modalOpen": 0,
+        "guide": "Encontro · Ilha Não Visitada · Leia o trecho correspondente ao seu local.",
+        "turnBoxSmall": "Vez de Clara"
+      },
+      {
+        "seat": 1,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBoxSmall": "Vez de Clara"
+      },
+      {
+        "seat": 2,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBoxSmall": "Vez de Clara"
+      },
+      {
+        "seat": 3,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBoxSmall": "Vez de Clara"
+      },
+      {
+        "seat": 4,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBoxSmall": "Vez de Clara"
+      },
+      {
+        "seat": 5,
+        "modalOpen": 0,
+        "guide": "Vez de Clara · Analise pistas para avançar · 0/3 no cenário",
+        "turnBoxSmall": "Vez de Clara"
+      }
+    ],
+    "dbEncounterFlagSeat0": false,
+    "dbStoryAfter": null,
+    "dbPhaseAfter": 2,
+    "dbTurnAfter": 0
+  }
+}

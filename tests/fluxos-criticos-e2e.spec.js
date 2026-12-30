@@ -1,3 +1,4 @@
+import {press} from './menus.js'
 import {test,expect} from 'playwright/test'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
@@ -10,7 +11,7 @@ const {cards}=JSON.parse(readFileSync('private/game.json','utf8'))
 const names=['Aurora','Breno','Cris']
 const allowed=['agnes-baker','daniela-reyes','calvin-wright','jenny-barnes','patrice-hathaway']
 const button=(p,cmd,value)=>p.locator('[data-cmd="'+cmd+'"]'+(value===undefined?'':'[data-v="'+value+'"]')).first()
-const click=(...args)=>button(...args).click()
+const click=(...args)=>press(button(...args))
 const modal=p=>p.locator('#modal')
 const command=(g,a,data={},seat=0)=>apply(g,seat,{a,...data})
 const chapter=(g,step,options={})=>command(g,'chapter',{step,...options})
@@ -413,10 +414,10 @@ test('Turno com três jogadores · recusa, cede e recupera a vez',async({page:p,
   await click(third,'requestTurn')
   await expect(p.locator('.turnReqBox')).toContainText('Cris pediu a vez')
   await click(p,'answerTurnRequest','yes')
-  await expect(second.locator('#side')).toContainText('Vez de Cris')
+  await expect(second.locator('#turnBox')).toContainText('Vez de Cris')
   await click(third,'yieldTurn','pick')
   await click(third,'yieldTurn','0')
-  for(const page of [p,second,third])await expect(page.locator('#side')).toContainText('Vez de Aurora')
+  for(const page of [p,second,third])await expect(page.locator('#turnBox')).toContainText('Vez de Aurora')
   expect(saved(s).players[0].used).toContain('Coletar recursos')
  }finally{await Promise.all(guests.map(g=>g.context.close()))}
 })
