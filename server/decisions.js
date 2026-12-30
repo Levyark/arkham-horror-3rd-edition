@@ -169,7 +169,10 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    }
    if(t.type==='afterEngageAttack'||t.type==='defeatOnReveal'){
     const enemy=creatures.engaged(g,t.i).find(c=>c.id===t.id)
-    if(!enemy||g.players[t.i].defeated)continue
+    if(!enemy||g.players[t.i].defeated){
+     if(t.type==='afterEngageAttack'&&!g.players[t.i].defeated)(g.log??=[]).push({i:t.i,text:'Atacar · alvo não está mais disponível após reação; ataque pai encerrado'})
+     continue
+    }
     if(t.type==='defeatOnReveal'){creatures.events.defeat(g,t.i,enemy);continue}
     g.test={i:t.i,name:'Atacar',spot:enemy.spot,id:t.id,...(t.extra||{})}
     roll(g,t.i,t.skill,t.mod,'Atacar',t.options)

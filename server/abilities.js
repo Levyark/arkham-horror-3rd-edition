@@ -297,7 +297,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  function score(g){
   const r=g.roll,l=g.liveRoll
   const bump=l?.adjust??0
-  r.hits=r.dice.reduce((n,x)=>n+Number(r.faces?r.faces.includes(x+bump):x+bump>=(r.threshold??5))+Number(!!l?.double&&x===6),r.extra||0)
+  r.hits=r.dice.reduce((n,x)=>{const eff=x+bump;return n+Number(r.faces?r.faces.includes(eff):eff>=(r.threshold??5))+Number(!!l?.double&&eff===6)},r.extra||0)
+  if(l?.double&&r.dice.some(x=>x+bump>6))r.ruleAlerts=['face_acima_6_gatilho_exato']
+  else delete r.ruleAlerts
  }
  function prepare(g,i,skill,context,m={},spell=null){
   const p=g.players[i],inventory=list(g,i),selected=[],names=[],options=[]
@@ -358,6 +360,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     if(r.tts===993400||r.tts===88500)replacements.push({id:r.id,name:r.name,skill:r.tts===993400?'Força':'Determinação',cost:'Sem custo'})
    }
    if(m.replaceSkill){
+    check(!Array.isArray(m.replaceSkill),'Conflito de substituição: escolha apenas uma fonte por teste.','unsupported_rule')
     const effect=replacements.find(r=>r.id===m.replaceSkill)
     check(effect,'A substituição não está mais disponível.')
     const source=get(g,i,effect.id)
@@ -464,7 +467,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
   }
   const eligiblePlus=r?.op==='doomPlus'?a.dice.filter(n=>n<6).length:0
-  check(r?.op==='doomPlus'&&eligiblePlus>=max?ids.length===max:ids.length<=max,'Escolha a quantidade de dados indicada na carta.')
+  if(r?.op==='doomPlus'){check(eligiblePlus>=max,'Menos dados elegíveis (< 6) do que perdições no espaço · resolva pela mesa.','unsupported_rule');check(ids.length===max,'Escolha a quantidade de dados indicada na carta.','invalid_target')}else check(ids.length<=max,'Escolha a quantidade de dados indicada na carta.','invalid_target')
   const changed=m.research||['plus','doomPlus','districtPlus'].includes(r?.op)
   const cost=Number(!changed&&p.mood==='Fatigado')+Number(r?.tts===88600)
   if(cost){
@@ -475,13 +478,14 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   const research=list(g,i).find(r=>r.op==='research'&&!r.spent)
   if(m.research){
+   check(!Array.isArray(m.research),'Conflito de substituição: escolha apenas uma fonte por rerrolagem.','unsupported_rule')
    const validSource=r?!['plus','doomPlus','districtPlus'].includes(r.op):Boolean(m.cost&&m.cost!=='manual')
-   check(validSource&&ids.length===1&&research,'Anotações indisponíveis.')
+   check(validSource&&ids.length===1&&research,'Anotações indisponíveis.','invalid_window')
    use(g,i,research)
   }
   for(const j of ids){
    if(m.research||['plus','doomPlus','districtPlus'].includes(r?.op)){check(a.dice[j]<6,'Escolha um dado menor que seis.');a.dice[j]++}
-   else a.dice[j]=Math.min(6,randomInt(1,7)+Number(l.selected.includes('base:Faca de Chefe de Cozinha')))
+   else a.dice[j]=randomInt(1,7)+Number(l.selected.includes('base:Faca de Chefe de Cozinha'))
   }
   if(!changed)l.rerolled=true
   a.sequence=g.revision+1;a.changed=ids;l.one||=a.dice.includes(1)
@@ -591,7 +595,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else if(op==='flash'&&!cancel){
    const enemy=creatures.monsters(g).find(c=>c.id===t.id)
    const name=t.ability.action
-   check(enemy,'Alvo removido.')
+   if(!enemy){g.log.push({i,text:t.name+' · alvo não está mais disponível; ação pai encerrada'});return t.name+' · alvo removido · ação pai encerrada'}
    if(hits){
     if(!creatures.info(g,enemy).locked)creatures.setState(enemy,null,true)
     damageMonster(g,i,enemy,1)
@@ -601,7 +605,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     const info=creatures.info(g,enemy)
     g.test={i,name,id:t.id,spot:t.spot}
     roll(g,i,info.attackSkill||'Força',info.attack,name,{internalCarry:carried})
-   }else if(name==='Evadir'){
+   }else if(name==='Atacar'){g.log.push({i,text:t.name+' · alvo derrotado antes do ataque; ação pai encerrada'})}else if(name==='Evadir'){
     const remaining=creatures.engaged(g,i).filter(c=>!creatures.info(g,c).locked)
     if(remaining.length){
      g.test={i,name,spot:t.spot}
@@ -610,7 +614,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
   }else if(op==='beast'&&!cancel){
    const enemy=creatures.monsters(g).find(c=>c.id===t.id)
-   check(enemy,'Alvo removido.')
+   if(!enemy){g.log.push({i,text:t.name+' · alvo não está mais disponível; ação pai encerrada'});return t.name+' · alvo removido · ação pai encerrada'}
    if(!enemy.exhausted)creatures.setState(enemy,i)
    g.test={i,name:'Atacar',id:t.id,spot:t.spot}
    if(!hits)roll(g,i,creatures.info(g,enemy).attackSkill||'Força',creatures.info(g,enemy).attack,'Atacar',{internalCarry:carried},s.spell)
@@ -622,7 +626,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    }
   }else if(op==='boost'&&!cancel){
    const enemy=creatures.monsters(g).find(c=>c.id===t.id)
-   check(enemy,'Alvo removido. Finalize manualmente.')
+   if(!enemy){g.log.push({i,text:t.name+' · alvo não está mais disponível; ataque pai encerrado'});return t.name+' · alvo removido · ataque pai encerrado'}
    if(!enemy.exhausted)creatures.setState(enemy,i)
    roll(g,i,creatures.info(g,enemy).attackSkill||'Força',creatures.info(g,enemy).attack,'Atacar',{skip:s.skip,internalCarry:carried},s.spell)
    g.roll.extra=hits;score(g)

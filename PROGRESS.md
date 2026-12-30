@@ -6077,3 +6077,55 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Modelo/esforço recomendado.** Esforço médio para decisão/atualização documental em [ACEITACAO.md](revisao/contrato/ACEITACAO.md); esforço alto para validação no Tabletop Simulator físico ou camada de bot leitor.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Fechamento das 4 decisões de borda em `ACEITACAO.md`, paridade Web/JS/Lua e auditoria lógica geral
+
+**Estado.** Concluída (aguardando revisão e commit local desta etapa; nenhum `git push` executado). Foram fechadas em código, testes e documentação as 4 decisões de borda anteriormente pendentes em [ACEITACAO.md](revisao/contrato/ACEITACAO.md) (*Diana com menos dados elegíveis que perdições*, *face efetiva acima de 6*, *conflitos de substituição ou repetição* e *teste filho que elimina o alvo*), atualizada a coluna `Evidência` da matriz do [contrato 0.1.0](CONTRATO_TESTES.md) com os resultados verificados e concluída a auditoria do que resta na parte lógica geral do projeto.
+
+### Escopo e alterações (sem commit)
+
+- **Blindagem das 4 decisões de borda com paridade Web = JS = Lua:**
+  - [server/abilities.js](server/abilities.js):
+    1. **Diana (`708500 Conhecimento Obscuro` / `doomPlus`) com menos dados elegíveis (`< 6`) que perdições:** passou a recusar com `reasonCode: 'unsupported_rule'` (`Menos dados elegíveis (< 6) do que perdições no espaço · resolva pela mesa.`), eliminando a aceitação parcial silenciosa que antes divergia de JS/Lua (`decisao_assistida: true`), mantendo `'Escolha a quantidade de dados indicada na carta.'` (`invalid_target`) para F13 quando há dados suficientes.
+    2. **Face efetiva acima de 6 (`6 + 1 = 7`):** `score(g)` passou a testar o gatilho exato `6` (`Espingarda` / `Mágica Verdadeira`) sobre `eff = x + bump` (`eff === 6`) e emitir `roll.ruleAlerts = ['face_acima_6_gatilho_exato']` quando `l?.double && eff > 6`, preservando `eff >= threshold` (Rex `Tudo Faz Sentido` em `[6, 4]` → `7 >= 6` = 1 sucesso); removida a saturação silenciosa `Math.min(6, ...)` na rerrolagem da `Faca de Chefe de Cozinha`.
+    3. **Conflitos de substituição (`em vez de`):** recusa explícita `unsupported_rule` para múltiplas fontes concorrentes em `replaceSkill` e `research`, e `invalid_window` para `research` sobre operações que não são rerrolagem.
+    4. **Teste filho que elimina o alvo (`resumeTest`):** `flash` (`Luz Ofuscante`), `beast` (`A Fera Interior`) e `boost` (`Perda de Vigor`) agora revalidam o alvo e encerram o ataque pai de forma limpa sem lançar exceção nem travar `g.suspended`, registrando o encerramento em `g.log` e preservando a ação e os custos já pagos (§401/§403).
+  - [server/decisions.js](server/decisions.js): `afterEngageAttack` (`Crucifixo da Zoey` / reações ao engajar) passou a registrar explicitamente no `g.log` o encerramento limpo do ataque pai quando o alvo deixa de estar engajado após a reação.
+  - [server/orchestrator.js](server/orchestrator.js) e [tools/orquestrador.lua](tools/orquestrador.lua): adicionada guarda simétrica em `substituir_rerrolagem` recusando com `unsupported_rule` (`conflito_substituicao`, `inalterado: true`) quando houver múltiplas substituições concorrentes ou `evento_ja_substituido: true`.
+  - Regeneração determinística oficial via `python tools/gerar_base.py --trocar` (`CONTENT_VERSION`: `ahb3-lib-d497343d833f`), atualizando [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) e [private/biblioteca/manifesto.json](private/biblioteca/manifesto.json).
+- **Documentação e matriz de evidências ([ACEITACAO.md](revisao/contrato/ACEITACAO.md)):**
+  - Atualizada toda a coluna `Evidência` (`A01–A05`, `F01–F15`, `R01–R08`, `M01–M08`, mantendo `M02` honestamente como `Parcial` enquanto falta a validação no anfitrião Tabletop Simulator físico).
+  - Substituída a seção *Decisões pendentes* por *Decisões de borda consolidadas (30/12/2026)* com fontes, critérios e provas de teste.
+- **Testes adicionados:**
+  - [tests/logica-base-e-motor.test.js](tests/logica-base-e-motor.test.js): novo ensaio cobrindo as 4 decisões no motor Web (`Diana < perdições → unsupported_rule`, Rex `[6, 4]` com `Tudo Faz Sentido`, `Espingarda + Faca de Chefe` gerando `7` com `ruleAlerts = ['face_acima_6_gatilho_exato']`, conflito de substituição em `research`/`replaceSkill` e `Perda de Vigor` com alvo removido antes da retomada).
+  - [revisao/contrato/validar_manipulacao_isolada.mjs](revisao/contrato/validar_manipulacao_isolada.mjs): novos controles JS ↔ Lua cobrindo `Espingarda` com face efetiva `7` (`face_acima_6_gatilho_exato`) e recusa `conflito_substituicao` (`unsupported_rule`) em `substituir_rerrolagem`.
+- **Partes preservadas intactas:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js` e bloco não commitado do lote 7 em [PROGRESS.md](PROGRESS.md)); `Nathaniel Cho` e `Bob Jenkins` mantidos fora de novos casos.
+
+### Validação
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `python tools/gerar_base.py --trocar` | Determinística byte a byte (`CONTENT_VERSION=ahb3-lib-d497343d833f`) | 0 |
+| `node --test tests/logica-base-e-motor.test.js` | **5/5** aprovados | 0 |
+| `npm.cmd test` | **375/375** aprovados (0 falhas) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **38/38** aprovados | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21** aprovados | 0 |
+| `node revisao/faq/piloto.mjs` | **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | **0 divergências**, **61/61** paridade JS/Lua, determinístico (`SHA256: 6A7F7790399AB8002FA511F705E9E39313A5979A2C218323F395032FA54F1061`) | 2 (apenas `parcial` honesto nos cérebros stateless) |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"` | **43/43** aprovados | 0 |
+| `lua tools/test_tabletop.lua` | **OK** (`1352 cartas`, `13 cenários`, `306 habilidades`, `696 cartas / 2088 seções`, `Orquestrador v10`) | 0 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico (`M02`), regressão Playwright de navegador e revisão de `Nathaniel Cho` / `Bob Jenkins`.
+
+### Retomada
+
+- **Último passo concluído.** Fechamento em código/testes/documentação das 4 decisões de borda de [ACEITACAO.md](revisao/contrato/ACEITACAO.md) e atualização completa da matriz de evidências (`375/375` `npm.cmd test`, `21/21` isolados JS/Lua, `38/38` FAQ, `235/235` `reserva-sol`, `75/75` piloto, `43/43` Python, `9/9` índice bilíngue, Lua OK).
+- **Operações pendentes.** Revisão e commit local desta etapa ([revisao/contrato/ACEITACAO.md](revisao/contrato/ACEITACAO.md), [revisao/contrato/validar_manipulacao_isolada.mjs](revisao/contrato/validar_manipulacao_isolada.mjs), [server/abilities.js](server/abilities.js), [server/decisions.js](server/decisions.js), [server/orchestrator.js](server/orchestrator.js), [tools/orquestrador.lua](tools/orquestrador.lua), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua), [private/biblioteca/manifesto.json](private/biblioteca/manifesto.json), [tests/logica-base-e-motor.test.js](tests/logica-base-e-motor.test.js) e esta entrada de [PROGRESS.md](PROGRESS.md)), além do diagnóstico do restante da parte lógica geral (TTS físico `M02`, cobertura das 24 regras da FAQ comum ainda sem ensaio dedicado em `validacao.mjs`, `Nathaniel Cho` / `Bob Jenkins` quando autorizados, reconciliação bilíngue de `ALMAS_PERDIDAS` / 14 CardIDs EN ambíguos e camada consumidora de bot leitor sobre `server/simulate.js`).
+- **Próximo passo seguro.** Consolidar esta etapa em commit local (e push somente se autorizado) e escolher a próxima frente lógica pendente entre: (a) expandir [validacao.mjs](revisao/faq/validacao.mjs) para cobrir os 24 tópicos restantes de [regras.tsv](revisao/faq/regras.tsv) + controles dos 64 lotes de [lotes.tsv](revisao/faq/lotes.tsv), (b) validar o adaptador físico no Tabletop Simulator real (`M02`), (c) liberar a revisão de `Nathaniel Cho` e `Bob Jenkins` ou (d) conectar um cliente bot leitor real sobre [simulate.js](server/simulate.js).
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até orientação expressa; nunca editar arquivos gerados em `private/biblioteca/` à mão (sempre `python tools/gerar_base.py --trocar`); preservar arquivos paralelos de efeitos 3D/áudio fora de commits lógicos; não executar `git push` sem autorização explícita.
+- **Modelo/esforço recomendado.** Esforço médio para expandir cobertura de [validacao.mjs](revisao/faq/validacao.mjs) / consolidação local; esforço alto para TTS físico (`M02`), `Nathaniel Cho`/`Bob Jenkins` ou bot leitor completo.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

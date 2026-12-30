@@ -3705,6 +3705,11 @@ end
         end
 
         if tipo == "substituir_rerrolagem" then
+            if acao.evento_ja_substituido == true
+                or (type(acao.substituicoes) == "table" and #acao.substituicoes > 1)
+                or (type(acao.replaceWith) == "table" and #acao.replaceWith > 1) then
+                return fail("unsupported_rule", {"conflito_substituicao"})
+            end
             local origem = acao.origem_rerrolagem ~= nil and acao.origem_rerrolagem or acao.rerollSource
             local pistas_gastas = 0
             local conc_gastas = 0

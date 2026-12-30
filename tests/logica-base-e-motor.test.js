@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {apply, join, lobby, view, catalog} from '../server/engine.js'
+import {withHypotheses} from '../server/random.js'
 import {abrirEncontro, resolverEncontro} from '../server/encounters_engine.js'
 import {canonicalJSON} from '../server/canonical.js'
 import {mesa, play, EST} from '../revisao/faq/mesa.mjs'
@@ -342,4 +343,82 @@ test('Base compilada (encontros.json) e paridade JS↔Lua nas correções sistê
   const progSrc = readFileSync('server/programs.js', 'utf8')
   assert.ok(!progSrc.includes('const OVERRIDES='), 'server/programs.js deve compilar diretamente da base sem tabela OVERRIDES')
   assert.ok(!progSrc.includes('FALSE_DROP_CONDITIONS'), 'FALSE_DROP_CONDITIONS deve permanecer removido')
+})
+
+test('Decisões de borda ACEITACAO.md no motor Web: Diana (< perdições), face > 6, conflito de substituição e teste filho sem alvo', () => {
+  // 1. Diana com menos dados elegíveis (< 6) do que perdições no espaço -> unsupported_rule (sem extrapolar §491.4c)
+  let gd = mesa('diana-stanley')
+  gd.players[0].assets = ['Conhecimento Obscuro']
+  gd.tokens.push(
+    {id: 'dm1', type: 'Perdição', spot: EST, angle: 0},
+    {id: 'dm2', type: 'Perdição', spot: EST, angle: 0},
+  )
+  gd = play(gd, 'guided', {name: 'Defender'}, 0)
+  gd.roll.dice = [6, 6, 4] // apenas 1 dado elegível (< 6) para 2 perdições no espaço
+  const darkId = view(gd, 0).resources.find(r => r.name === 'Conhecimento Obscuro').id
+  const revBefore = gd.revision
+  assert.throws(
+    () => apply(gd, 0, {a: 'reroll', resource: darkId, indices: [2]}),
+    err => err.reasonCode === 'unsupported_rule',
+  )
+  assert.equal(gd.revision, revBefore)
+
+  // 2. Face efetiva acima de 6 (sem saturação silenciosa):
+  //    (a) Rex com Tudo Faz Sentido (adjust=+1) rolando [6, 4] -> eff [7, 5], 1 sucesso (7 >= 6)
+  let gr = mesa('rex-murphy')
+  gr.players[0].assets = ['Tudo Faz Sentido']
+  gr.players[0].stats.Pistas = 1
+  gr = withHypotheses({dice: [6, 4, 2, 2]}, () => play(gr, 'guided', {name: 'Analisar'}, 0)).result
+  assert.equal(gr.roll.adjust, 1)
+  assert.equal(gr.roll.hits, 1, 'Rex rolando 6 com Tudo Faz Sentido (+1 -> 7) deve contar como 1 sucesso')
+
+  //    (b) Espingarda (6 duplo) + Faca de Chefe (+1 na rerrolagem) rolando 6 -> face 7 (sem saturar para 6!),
+  //        conta 1 sucesso pelo limiar e emite ruleAlerts = ['face_acima_6_gatilho_exato']
+  let gf = mesa('jenny-barnes')
+  const shotKey = Object.keys(cards).find(k => cards[k].tts === 565000)
+  const monKey = Object.keys(cards).find(k => cards[k].deck === 'monstros')
+  gf.players[0].assets = ['Faca de Chefe de Cozinha']
+  gf.players[0].stats.Pistas = 2
+  gf.table.push(
+    {id: 'shot-1', key: shotKey, zone: 'Mão', owner: 0, spot: null, side: 'front', angle: 0, damage: 0},
+    {id: 'mon-f', key: monKey, zone: 'Mapa', owner: null, spot: EST, side: 'front', angle: 0, damage: 0, engaged: 0},
+  )
+  gf = withHypotheses({dice: [2, 2, 2, 2, 2, 2, 2, 2]}, () => play(gf, 'guided', {name: 'Atacar', id: 'mon-f', selected: ['shot-1']}, 0)).result
+  gf.liveRoll.selected.push('base:Faca de Chefe de Cozinha')
+  gf = withHypotheses({dice: [6]}, () => play(gf, 'reroll', {index: 0, cost: 'Pistas'}, 0)).result
+  assert.equal(gf.roll.dice[0], 7, '6 + 1 na Faca de Chefe deve preservar 7 sem saturação silenciosa para 6')
+  assert.equal(gf.roll.hits, 1, 'Face efetiva 7 conta 1 sucesso pelo limiar, sem disparar gatilho exato de 6')
+  assert.deepEqual(gf.roll.ruleAlerts, ['face_acima_6_gatilho_exato'])
+
+  //    (c) Conflito de substituição concorrente em Anotações de Pesquisa / replaceSkill -> unsupported_rule
+  assert.throws(
+    () => apply(gf, 0, {a: 'reroll', index: 1, cost: 'Pistas', research: ['a', 'b']}),
+    err => err.reasonCode === 'unsupported_rule',
+  )
+  assert.throws(
+    () => apply(mesa('dexter-drake-re'), 0, {a: 'roll', skill: 'Força', mod: 0, replaceSkill: ['a', 'b']}),
+    err => err.reasonCode === 'unsupported_rule',
+  )
+
+  // 3. Teste filho que elimina o alvo (Perda de Vigor / boost com alvo removido antes da retomada):
+  //    encerra sem lançar erro, preserva histórico no log e não deixa g.suspended travado
+  let gb = mesa('agnes-baker')
+  const boostKey = Object.keys(cards).find(k => cards[k].name === 'Perda de Vigor')
+  gb.table.push(
+    {id: 'spl-boost', key: boostKey, zone: 'Mão', owner: 0, spot: null, side: 'front', angle: 0, damage: 0},
+    {id: 'mon-b', key: monKey, zone: 'Mapa', owner: null, spot: EST, side: 'front', angle: 0, damage: 0, engaged: 0},
+  )
+  gb = play(gb, 'activate', {id: 'spl-boost', target: 'mon-b'}, 0)
+  while (gb.question) {
+    gb = play(gb, 'answer', {nonce: gb.question.nonce, rows: []}, gb.question.seat)
+  }
+  assert.ok(gb.suspended, 'Perda de Vigor deve suspender o ataque pai enquanto resolve o teste filho')
+  // Simular eliminação do alvo antes de concluir o teste filho
+  gb.table = gb.table.filter(c => c.id !== 'mon-b')
+  gb.roll.dice = [5]
+  gb.roll.hits = 1
+  gb = play(gb, 'resolve', {}, 0)
+  assert.equal(gb.suspended, null, 'Suspensão deve encerrar limpo sem travar a mesa')
+  assert.equal(gb.test, null, 'Ataque pai não deve rolar contra alvo eliminado')
+  assert.ok(gb.log.some(e => /alvo não está mais disponível; ataque pai encerrado/.test(e.text)))
 })

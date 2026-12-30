@@ -350,4 +350,39 @@ test('R07 e aritmética acima de 6: sucessos avulsos sem criar dado e 6+1=7 sem 
   assert.deepEqual(rex6.depois.faces_efetivas, [7, 5])
   assert.deepEqual(rex6.depois.contribuicoes, [1, 0])
   assert.equal(rex6.depois.passou, true)
+
+  // Gatilho exato em 6 (Espingarda) com face efetiva 7: conta 1 sucesso pelo limiar e emite face_acima_6_gatilho_exato
+  const invShot7 = {investigador: 701700, cartas: [565000], recursos: {maos_livres: 2}}
+  const stShot7 = {
+    tipo_acao: 'atacar',
+    proficiencia: 'Força',
+    dados: [{dieId: 'd1', generation: 1, rolledFace: 6, adjustments: [{fonte: '708100:bonus_pos_rerrolagem', valor: 1, geracao: 1}], ativo: true}],
+  }
+  const postShot7 = runBoth('post', invShot7, stShot7)
+  assert.deepEqual(postShot7.faces_efetivas, [7])
+  assert.deepEqual(postShot7.contribuicoes, [1])
+  assert.ok(postShot7.alertas_regra.includes('face_acima_6_gatilho_exato'))
+
+  // Conflito de substituição concorrente ou evento já substituído: recusado com unsupported_rule sem mutação
+  const invRep = {investigador: 708800, cartas: [708900, 565006], recursos: {pistas: 2, maos_livres: 2}}
+  const stRep = {tipo_acao: 'analisar', proficiencia: 'Observação', faces: [4, 2]}
+  const confDup = runBoth('manip', {
+    estado_inv: invRep,
+    estado_teste: stRep,
+    acao: {tipo: 'substituir_rerrolagem', origem_rerrolagem: 'token.clue', substituicoes: [708900, 708900], dieIds: ['d1']},
+  })
+  assert.equal(confDup.ok, false)
+  assert.equal(confDup.recusa, 'unsupported_rule')
+  assert.equal(confDup.inalterado, true)
+  assert.ok(confDup.motivos.includes('conflito_substituicao'))
+
+  const confAlready = runBoth('manip', {
+    estado_inv: invRep,
+    estado_teste: stRep,
+    acao: {tipo: 'substituir_rerrolagem', origem_rerrolagem: 'token.clue', evento_ja_substituido: true, carta_tts: 708900, dieIds: ['d1']},
+  })
+  assert.equal(confAlready.ok, false)
+  assert.equal(confAlready.recusa, 'unsupported_rule')
+  assert.equal(confAlready.inalterado, true)
+  assert.ok(confAlready.motivos.includes('conflito_substituicao'))
 })

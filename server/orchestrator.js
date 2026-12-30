@@ -3482,6 +3482,13 @@ export function aplicarManipulacaoTeste(estadoInv, estadoTeste, acao) {
   }
 
   if (tipo === 'substituir_rerrolagem') {
+    if (
+      acao.evento_ja_substituido === true ||
+      (Array.isArray(acao.substituicoes) && acao.substituicoes.length > 1) ||
+      (Array.isArray(acao.replaceWith) && acao.replaceWith.length > 1)
+    ) {
+      return fail('unsupported_rule', ['conflito_substituicao'])
+    }
     const origem = acao.origem_rerrolagem ?? acao.rerollSource
     let pistasGastas = 0
     let concGastas = 0
