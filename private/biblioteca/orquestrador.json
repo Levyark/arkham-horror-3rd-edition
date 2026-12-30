@@ -1,11 +1,14 @@
 {
  "versao": 3,
+ "projecao_acervo_versao": 1,
  "resumo": {
   "versao_orquestrador": 3,
+  "projecao_acervo_versao": 1,
   "total_cenarios": 13,
   "total_cartas_vitais": 78,
   "total_investigadores_stats": 36,
   "total_cartas_ativaveis": 306,
+  "total_clausulas_teste": 123,
   "total_codice_por_tts": 165,
   "total_codice_lados": 330,
   "total_operacoes_canonicas": 62,
@@ -3597,7 +3600,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "36800": {
    "tts": 36800,
@@ -3621,7 +3625,8 @@
     "ignora_monstro_mov": true,
     "bonus_dados": [],
     "ignorar_engajamento": true
-   }
+   },
+   "clausulas_teste": []
   },
   "36900": {
    "tts": 36900,
@@ -3631,7 +3636,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "37000": {
    "tts": 37000,
@@ -3652,7 +3658,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "37100": {
    "tts": 37100,
@@ -3662,7 +3669,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42200": {
    "tts": 42200,
@@ -3672,7 +3680,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42300": {
    "tts": 42300,
@@ -3682,7 +3691,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42400": {
    "tts": 42400,
@@ -3692,7 +3702,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42500": {
    "tts": 42500,
@@ -3714,7 +3725,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "42500:rerrolar_fonte",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "vizinhanca_pistas_min": 1,
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "42600": {
    "tts": 42600,
@@ -3724,7 +3768,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42700": {
    "tts": 42700,
@@ -3734,7 +3779,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42800": {
    "tts": 42800,
@@ -3755,7 +3801,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "42900": {
    "tts": 42900,
@@ -3776,7 +3823,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43000": {
    "tts": 43000,
@@ -3797,7 +3845,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43100": {
    "tts": 43100,
@@ -3820,7 +3869,8 @@
    "modificadores": {
     "bonus_dados": [],
     "mao_extra": 1
-   }
+   },
+   "clausulas_teste": []
   },
   "43200": {
    "tts": 43200,
@@ -3830,7 +3880,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43300": {
    "tts": 43300,
@@ -3851,7 +3902,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43400": {
    "tts": 43400,
@@ -3872,7 +3924,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43500": {
    "tts": 43500,
@@ -3882,7 +3935,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43600": {
    "tts": 43600,
@@ -3892,7 +3946,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43700": {
    "tts": 43700,
@@ -3914,7 +3969,8 @@
    "modificadores": {
     "acoes_extra": 1,
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43800": {
    "tts": 43800,
@@ -3924,7 +3980,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "43900": {
    "tts": 43900,
@@ -3935,7 +3992,8 @@
    "modificadores": {
     "bonus_dados": [],
     "aumentar_vitrine": 1
-   }
+   },
+   "clausulas_teste": []
   },
   "44000": {
    "tts": 44000,
@@ -3945,7 +4003,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44100": {
    "tts": 44100,
@@ -3966,7 +4025,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44200": {
    "tts": 44200,
@@ -3988,7 +4048,46 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "44200:seis_terra_de_cova",
+     "efeito_indice": 0,
+     "efeito_tipo": "mudar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "horror_direto",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "sem_condicao": "Amaldiçoado",
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "por_evento",
+      "maximo": 1,
+      "escopo": "evento"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor": 6
+    }
+   ]
   },
   "44300": {
    "tts": 44300,
@@ -3998,7 +4097,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44400": {
    "tts": 44400,
@@ -4008,7 +4108,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44500": {
    "tts": 44500,
@@ -4044,12 +4145,82 @@
      {
       "id": "44500:ataque_donohue",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "44500:ataque_donohue",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "44500:rerrolar_donohue",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "44600": {
    "tts": 44600,
@@ -4059,7 +4230,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44700": {
    "tts": 44700,
@@ -4069,7 +4241,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44800": {
    "tts": 44800,
@@ -4090,7 +4263,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "44900": {
    "tts": 44900,
@@ -4100,7 +4274,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "45000": {
    "tts": 45000,
@@ -4122,7 +4297,49 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "45000:rerrolar_defesa",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      },
+      {
+       "tipo": "espolio",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "defender",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "45100": {
    "tts": 45100,
@@ -4158,13 +4375,85 @@
      {
       "id": "45100:bonus_feitico",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ],
     "seis_vale_dois_sucessos": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "45100:bonus_feitico",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "45100:seis_duplo_feitico",
+     "efeito_indice": 0,
+     "efeito_tipo": "seis_vale_dois_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "apos_rolar_dados"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": false,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "45200": {
    "tts": 45200,
@@ -4176,7 +4465,8 @@
     "ignora_monstro_rua": true,
     "bonus_dados": [],
     "ignorar_engajamento": true
-   }
+   },
+   "clausulas_teste": []
   },
   "45300": {
    "tts": 45300,
@@ -4186,7 +4476,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "45400": {
    "tts": 45400,
@@ -4207,7 +4498,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "45500": {
    "tts": 45500,
@@ -4217,7 +4509,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "45600": {
    "tts": 45600,
@@ -4238,7 +4531,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "51300": {
    "tts": 51300,
@@ -4248,7 +4542,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "51400": {
    "tts": 51400,
@@ -4273,12 +4568,52 @@
      {
       "id": "51400:golpe_taco",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "51400:golpe_taco",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "51500": {
    "tts": 51500,
@@ -4298,16 +4633,41 @@
     }
    ],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "51500:estudar_enciclopedia",
-      "proficiencia": "qualquer",
-      "acao": "qualquer",
-      "quantidade": 2,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "51500:estudar_enciclopedia",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "suporte_acao",
+     "janelas": [
+      "acao"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "acao",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "51600": {
    "tts": 51600,
@@ -4329,7 +4689,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "51700": {
    "tts": 51700,
@@ -4350,7 +4711,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "60000": {
    "tts": 60000,
@@ -4371,7 +4733,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "60100": {
    "tts": 60100,
@@ -4381,7 +4744,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62300": {
    "tts": 62300,
@@ -4391,7 +4755,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62301": {
    "tts": 62301,
@@ -4416,12 +4781,52 @@
      {
       "id": "62301:feitico_diario_eben",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "62301:feitico_diario_eben",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "62302": {
    "tts": 62302,
@@ -4431,7 +4836,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62303": {
    "tts": 62303,
@@ -4453,7 +4859,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "62303:rerrolar_sozinho",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "unico_na_vizinhanca": true,
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "62304": {
    "tts": 62304,
@@ -4463,7 +4902,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62305": {
    "tts": 62305,
@@ -4488,12 +4928,47 @@
      {
       "id": "62305:feitico_coroa",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "62305:feitico_coroa",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "62306": {
    "tts": 62306,
@@ -4529,12 +5004,52 @@
      {
       "id": "62306:ataque_arpao_especial",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "62306:ataque_arpao_especial",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "62307": {
    "tts": 62307,
@@ -4544,7 +5059,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62308": {
    "tts": 62308,
@@ -4554,7 +5070,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62309": {
    "tts": 62309,
@@ -4564,7 +5081,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62310": {
    "tts": 62310,
@@ -4585,7 +5103,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62311": {
    "tts": 62311,
@@ -4607,7 +5126,45 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "62311:mudar_qualquer_dado",
+     "efeito_indice": 0,
+     "efeito_tipo": "mudar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "descartar_esta",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "descartar_carta",
+      "maximo": 1,
+      "escopo": "carta"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor_simbolico": "qualquer"
+    }
+   ]
   },
   "62312": {
    "tts": 62312,
@@ -4628,7 +5185,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "62313": {
    "tts": 62313,
@@ -4638,7 +5196,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "64200": {
    "tts": 64200,
@@ -4648,7 +5207,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "88400": {
    "tts": 88400,
@@ -4670,7 +5230,43 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "88400:modificador_ataque_positivo",
+     "efeito_indice": 0,
+     "efeito_tipo": "tratar_modificador_monstro",
+     "papel": "regra_especial_teste",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "espaco_monstros_min": 1
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "valor": 1
+    }
+   ]
   },
   "88500": {
    "tts": 88500,
@@ -4693,7 +5289,37 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "88500:evadir_determinacao",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Determinação"
+    }
+   ]
   },
   "88600": {
    "tts": 88600,
@@ -4715,7 +5341,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "88600:rerrolar_removendo_dado",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "remover_dado",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 2
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "88700": {
    "tts": 88700,
@@ -4737,7 +5400,43 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "88700:lancar_fera_interior",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_acervo_dados",
+     "papel": "regra_especial_teste",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 5,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "88800": {
    "tts": 88800,
@@ -4758,7 +5457,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "88900": {
    "tts": 88900,
@@ -4780,7 +5480,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "88900:rerrolar_olive",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "89000": {
    "tts": 89000,
@@ -4790,7 +5522,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "89300": {
    "tts": 89300,
@@ -4800,7 +5533,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "89400": {
    "tts": 89400,
@@ -4822,7 +5556,49 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "89400:rerrolar_punhal_escurecido",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      },
+      {
+       "tipo": "dano",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "feitico",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "89500": {
    "tts": 89500,
@@ -4843,7 +5619,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "89600": {
    "tts": 89600,
@@ -4853,7 +5630,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "89700": {
    "tts": 89700,
@@ -4875,7 +5653,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "89700:rerrolar_chthoniana",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "89800": {
    "tts": 89800,
@@ -4885,7 +5695,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "89900": {
    "tts": 89900,
@@ -4921,13 +5732,87 @@
      {
       "id": "89900:ataque_martelo",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 4,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "89900:ataque_martelo",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 4,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "89900:forcar_forca_martelo",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "proficiencia_diferente": "Força"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Força"
+    }
+   ]
   },
   "90000": {
    "tts": 90000,
@@ -4937,7 +5822,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90100": {
    "tts": 90100,
@@ -4958,7 +5844,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90200": {
    "tts": 90200,
@@ -4979,7 +5866,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90300": {
    "tts": 90300,
@@ -4989,7 +5877,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90400": {
    "tts": 90400,
@@ -4999,7 +5888,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90500": {
    "tts": 90500,
@@ -5009,7 +5899,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90600": {
    "tts": 90600,
@@ -5030,7 +5921,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90700": {
    "tts": 90700,
@@ -5039,16 +5931,39 @@
    "tem_botao_topo": false,
    "acoes_manuais": [],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "90700:dado_extra_nove_paus",
-      "proficiencia": "qualquer",
-      "acao": "qualquer",
-      "quantidade": 1,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "90700:dado_extra_nove_paus",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "dado_extra_posterior",
+     "janelas": [
+      "ao_gastar_concentracao"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "sem_concentracao_restante": true
+     },
+     "limite": {
+      "tipo": "por_evento",
+      "maximo": 1,
+      "escopo": "evento"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "90800": {
    "tts": 90800,
@@ -5058,7 +5973,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "90900": {
    "tts": 90900,
@@ -5068,7 +5984,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "91000": {
    "tts": 91000,
@@ -5089,7 +6006,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564900": {
    "tts": 564900,
@@ -5112,7 +6030,42 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "564900:lancar_nevoas",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Conhecimento"
+    }
+   ]
   },
   "564901": {
    "tts": 564901,
@@ -5133,7 +6086,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564902": {
    "tts": 564902,
@@ -5155,7 +6109,47 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "564902:lancar_perda_vigor",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      },
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "sucessos_teste_conhecimento",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "564903": {
    "tts": 564903,
@@ -5176,7 +6170,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564904": {
    "tts": 564904,
@@ -5198,7 +6193,47 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "564904:lancar_intervencao",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      },
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "outro"
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "sucessos_teste_conhecimento",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "564905": {
    "tts": 564905,
@@ -5219,7 +6254,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564906": {
    "tts": 564906,
@@ -5241,7 +6277,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564907": {
    "tts": 564907,
@@ -5262,7 +6299,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564908": {
    "tts": 564908,
@@ -5283,7 +6321,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "564909": {
    "tts": 564909,
@@ -5304,7 +6343,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565000": {
    "tts": 565000,
@@ -5340,13 +6380,85 @@
      {
       "id": "565000:tiro_espingarda",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 5,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ],
     "seis_vale_dois_sucessos": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565000:seis_duplo_espingarda",
+     "efeito_indice": 0,
+     "efeito_tipo": "seis_vale_dois_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_atacar",
+      "apos_rolar_dados"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": false,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    },
+    {
+     "id": "565000:tiro_espingarda",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 5,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565002": {
    "tts": 565002,
@@ -5358,7 +6470,8 @@
     "nao_engaja": true,
     "bonus_dados": [],
     "ignorar_engajamento": true
-   }
+   },
+   "clausulas_teste": []
   },
   "565003": {
    "tts": 565003,
@@ -5368,7 +6481,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565004": {
    "tts": 565004,
@@ -5389,7 +6503,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565005": {
    "tts": 565005,
@@ -5411,7 +6526,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565006": {
    "tts": 565006,
@@ -5433,7 +6549,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565006:rerrolar_um_dado",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565007": {
    "tts": 565007,
@@ -5458,12 +6606,52 @@
      {
       "id": "565007:bonus_defesa_pagina",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "defender",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565007:bonus_defesa_pagina",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_defender",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "defender"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565008": {
    "tts": 565008,
@@ -5488,12 +6676,47 @@
      {
       "id": "565008:bonus_feitico_pergaminho",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565008:bonus_feitico_pergaminho",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565009": {
    "tts": 565009,
@@ -5518,12 +6741,52 @@
      {
       "id": "565009:bonus_feitico_tomo",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565009:bonus_feitico_tomo",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565010": {
    "tts": 565010,
@@ -5548,12 +6811,52 @@
      {
       "id": "565010:bonus_analise_escritura",
       "proficiencia": "Observação",
+      "proficiencias": [
+       "Observação"
+      ],
       "acao": "analisar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565010:bonus_analise_escritura",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_analisar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Observação"
+     ],
+     "acao": "analisar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "analisar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565011": {
    "tts": 565011,
@@ -5578,12 +6881,52 @@
      {
       "id": "565011:bonus_defesa_codice",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "defender",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565011:bonus_defesa_codice",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_defender",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "defender"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565012": {
    "tts": 565012,
@@ -5608,12 +6951,47 @@
      {
       "id": "565012:bonus_evasao_casaco",
       "proficiencia": "Observação",
+      "proficiencias": [
+       "Observação"
+      ],
       "acao": "evadir",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565012:bonus_evasao_casaco",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Observação"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565013": {
    "tts": 565013,
@@ -5634,16 +7012,41 @@
     }
    ],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "565013:somar_um_dado",
-      "proficiencia": "qualquer",
-      "acao": "qualquer",
-      "quantidade": 1,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "565013:somar_um_dado",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor": 1
+    }
+   ]
   },
   "565014": {
    "tts": 565014,
@@ -5664,7 +7067,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565015": {
    "tts": 565015,
@@ -5689,12 +7093,52 @@
      {
       "id": "565015:bonus_analise_lupa",
       "proficiencia": "Observação",
+      "proficiencias": [
+       "Observação"
+      ],
       "acao": "analisar",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565015:bonus_analise_lupa",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_analisar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Observação"
+     ],
+     "acao": "analisar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "analisar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565017": {
    "tts": 565017,
@@ -5715,7 +7159,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565019": {
    "tts": 565019,
@@ -5740,12 +7185,52 @@
      {
       "id": "565019:ataque_faca",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565019:ataque_faca",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565021": {
    "tts": 565021,
@@ -5766,7 +7251,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565022": {
    "tts": 565022,
@@ -5789,7 +7275,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565023": {
    "tts": 565023,
@@ -5799,7 +7286,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565024": {
    "tts": 565024,
@@ -5824,12 +7312,52 @@
      {
       "id": "565024:ataque_revolver_38",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565024:ataque_revolver_38",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565025": {
    "tts": 565025,
@@ -5854,12 +7382,52 @@
      {
       "id": "565025:ataque_pistola_45",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565025:ataque_pistola_45",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565026": {
    "tts": 565026,
@@ -5880,16 +7448,47 @@
     }
    ],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "565026:somar_um_derringer",
-      "proficiencia": "qualquer",
-      "acao": "atacar",
-      "quantidade": 1,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "565026:somar_um_derringer",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar",
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor": 1
+    }
+   ]
   },
   "565120": {
    "tts": 565120,
@@ -5910,7 +7509,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565216": {
    "tts": 565216,
@@ -5931,7 +7531,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565327": {
    "tts": 565327,
@@ -5956,12 +7557,52 @@
      {
       "id": "565327:ataque_thompson",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 5,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565327:ataque_thompson",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 5,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565401": {
    "tts": 565401,
@@ -5983,7 +7624,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565401:rerrolar_chave_prateada",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento",
+      "Observação"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "proficiencia": [
+       "Conhecimento",
+       "Observação"
+      ],
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565518": {
    "tts": 565518,
@@ -5993,7 +7671,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565600": {
    "tts": 565600,
@@ -6003,7 +7682,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565601": {
    "tts": 565601,
@@ -6026,7 +7706,45 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565601:evadir_gato_rua",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_evadir",
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "descartar_esta",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "descartar_carta",
+      "maximo": 1,
+      "escopo": "carta"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565602": {
    "tts": 565602,
@@ -6036,7 +7754,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565603": {
    "tts": 565603,
@@ -6058,7 +7777,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565603:rerrolar_homunculo",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565604": {
    "tts": 565604,
@@ -6068,7 +7820,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565605": {
    "tts": 565605,
@@ -6093,12 +7846,52 @@
      {
       "id": "565605:ataque_revolver_trabalho",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565605:ataque_revolver_trabalho",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565606": {
    "tts": 565606,
@@ -6123,12 +7916,47 @@
      {
       "id": "565606:analisar_reporter",
       "proficiencia": "Observação",
+      "proficiencias": [
+       "Observação"
+      ],
       "acao": "analisar",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565606:analisar_reporter",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_analisar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Observação"
+     ],
+     "acao": "analisar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "analisar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565607": {
    "tts": 565607,
@@ -6138,7 +7966,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565608": {
    "tts": 565608,
@@ -6148,7 +7977,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565609": {
    "tts": 565609,
@@ -6158,7 +7988,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565610": {
    "tts": 565610,
@@ -6168,7 +7999,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565611": {
    "tts": 565611,
@@ -6189,7 +8021,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565612": {
    "tts": 565612,
@@ -6210,7 +8043,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565613": {
    "tts": 565613,
@@ -6220,7 +8054,37 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565613:rerrolar_innsmouth",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "ao_gastar_concentracao"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_horror_sofrido",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565614": {
    "tts": 565614,
@@ -6230,7 +8094,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565615": {
    "tts": 565615,
@@ -6252,7 +8117,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565615:rerrolar_cao_caca",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "vizinhanca_pistas_min": 1,
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_pistas_vizinhanca",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565616": {
    "tts": 565616,
@@ -6277,7 +8175,36 @@
    "modificadores": {
     "bonus_dados": [],
     "regra_sucesso_especial": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565616:sucesso_bencao_sombria",
+     "efeito_indice": 0,
+     "efeito_tipo": "regra_sucesso_especial",
+     "papel": "pontuacao",
+     "janelas": [
+      "antes_teste",
+      "ao_receber_condicao",
+      "acerto_de_contas",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "565617": {
    "tts": 565617,
@@ -6299,7 +8226,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565617:rerrolar_dayana",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "feitico",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565618": {
    "tts": 565618,
@@ -6325,12 +8285,46 @@
      {
       "id": "565618:bonus_policial",
       "proficiencia": "Observação",
+      "proficiencias": [
+       "Observação"
+      ],
       "acao": "qualquer",
       "quantidade": 1,
-      "passivo": true
+      "passivo": true,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565618:bonus_policial",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "fase_encontros",
+      "antes_teste",
+      "passivo"
+     ],
+     "proficiencias": [
+      "Observação"
+     ],
+     "acao": "qualquer",
+     "passivo": true,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": true,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565619": {
    "tts": 565619,
@@ -6340,7 +8334,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565620": {
    "tts": 565620,
@@ -6362,7 +8357,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565620:rerrolar_daniel",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565621": {
    "tts": 565621,
@@ -6372,7 +8399,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565622": {
    "tts": 565622,
@@ -6393,7 +8421,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565623": {
    "tts": 565623,
@@ -6403,7 +8432,37 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565623:concentracao_rerrola_todos_as_paus",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "ao_gastar_concentracao"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565624": {
    "tts": 565624,
@@ -6425,7 +8484,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565624:dados_extras_astrolabio",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "preparacao_dinamica",
+     "janelas": [
+      "ao_defender",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "defender",
+      "pistas_ou_vizinhanca_min": 1
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "pistas_proprias_mais_vizinhanca",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "565625": {
    "tts": 565625,
@@ -6447,7 +8543,41 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565625:sucesso_gato_preto",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "apos_sofrer_horror"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "alvo_esta_carta": true,
+      "tipo_acao": "feitico",
+      "horror_min": 1
+     },
+     "limite": {
+      "tipo": "por_evento",
+      "maximo": 1,
+      "escopo": "evento"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565700": {
    "tts": 565700,
@@ -6472,12 +8602,47 @@
      {
       "id": "565700:ataque_sachiko",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565700:ataque_sachiko",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565701": {
    "tts": 565701,
@@ -6487,7 +8652,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565702": {
    "tts": 565702,
@@ -6508,7 +8674,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565703": {
    "tts": 565703,
@@ -6533,12 +8700,47 @@
      {
       "id": "565703:feitico_lewis",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565703:feitico_lewis",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565704": {
    "tts": 565704,
@@ -6548,7 +8750,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565705": {
    "tts": 565705,
@@ -6558,7 +8761,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565706": {
    "tts": 565706,
@@ -6568,7 +8772,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565707": {
    "tts": 565707,
@@ -6593,12 +8798,47 @@
      {
       "id": "565707:defesa_grace",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "defender",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565707:defesa_grace",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_defender",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "defender"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565708": {
    "tts": 565708,
@@ -6621,7 +8861,8 @@
    "modificadores": {
     "acoes_extra": 1,
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565709": {
    "tts": 565709,
@@ -6642,7 +8883,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "565710": {
    "tts": 565710,
@@ -6664,7 +8906,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565710:rerrolar_arthur",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "565711": {
    "tts": 565711,
@@ -6685,7 +8959,38 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "565711:dados_extras_alice",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "preparacao_dinamica",
+     "janelas": [
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "pistas_ou_vizinhanca_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "pistas_proprias_mais_vizinhanca",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "700100": {
    "tts": 700100,
@@ -6720,12 +9025,48 @@
      {
       "id": "700100:sangue_e_poder",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "700100:sangue_e_poder",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "feitico",
+      "dano_ou_espolio_no_feitico": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "700200": {
    "tts": 700200,
@@ -6735,7 +9076,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "700300": {
    "tts": 700300,
@@ -6756,7 +9098,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "700400": {
    "tts": 700400,
@@ -6779,7 +9122,42 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "700400:atacar_conhecimento",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Conhecimento"
+    }
+   ]
   },
   "700500": {
    "tts": 700500,
@@ -6800,7 +9178,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "700600": {
    "tts": 700600,
@@ -6836,19 +9215,97 @@
      {
       "id": "700600:ataque_punhal",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      },
      {
       "id": "700600:defesa_punhal",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "defender",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "700600:ataque_punhal",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "700600:defesa_punhal",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_defender",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "defender",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "defender"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "700700": {
    "tts": 700700,
@@ -6858,7 +9315,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "700800": {
    "tts": 700800,
@@ -6880,7 +9338,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "700800:rerrolar_voz",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "horror",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "700900": {
    "tts": 700900,
@@ -6890,7 +9385,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "701000": {
    "tts": 701000,
@@ -6913,7 +9409,8 @@
    "modificadores": {
     "mov_gratis": 3,
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "701100": {
    "tts": 701100,
@@ -6923,7 +9420,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "701200": {
    "tts": 701200,
@@ -6959,19 +9457,103 @@
      {
       "id": "701200:ataque_chave_inglesa",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 1,
+      "grupo_alternativa": "701200:atacar:mao_livre"
      },
      {
       "id": "701200:ataque_chave_inglesa_livre",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1,
+      "grupo_alternativa": "701200:atacar:mao_livre"
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701200:ataque_chave_inglesa",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "mao_livre": false
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "grupo_alternativa": "701200:atacar:mao_livre"
+    },
+    {
+     "id": "701200:ataque_chave_inglesa_livre",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "mao_livre": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro",
+     "grupo_alternativa": "701200:atacar:mao_livre"
+    }
+   ]
   },
   "701300": {
    "tts": 701300,
@@ -6993,7 +9575,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701300:dom_da_magia",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "proficiencia": "Conhecimento",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "701400": {
    "tts": 701400,
@@ -7016,7 +9631,42 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701400:evadir_nevoas",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Conhecimento"
+    }
+   ]
   },
   "701500": {
    "tts": 701500,
@@ -7041,12 +9691,52 @@
      {
       "id": "701500:bonus_bengala",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701500:bonus_bengala",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "701600": {
    "tts": 701600,
@@ -7068,7 +9758,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "701700": {
    "tts": 701700,
@@ -7089,7 +9780,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "701800": {
    "tts": 701800,
@@ -7111,7 +9803,48 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701800:rerrolar_isabelle",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "dano",
+       "quantidade": 1
+      },
+      {
+       "tipo": "horror",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "701900": {
    "tts": 701900,
@@ -7121,7 +9854,37 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "701900:concentracao_rerrola_todos",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "ao_gastar_concentracao"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "702000": {
    "tts": 702000,
@@ -7157,19 +9920,89 @@
      {
       "id": "702000:ataque_gemeas",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
-     },
-     {
-      "id": "702000:somar_um_gemeas",
-      "proficiencia": "qualquer",
-      "acao": "atacar",
-      "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "702000:ataque_gemeas",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "702000:somar_um_gemeas",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar",
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor": 1
+    }
+   ]
   },
   "702100": {
    "tts": 702100,
@@ -7179,7 +10012,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "702200": {
    "tts": 702200,
@@ -7201,7 +10035,47 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "702200:ajudar_intervencao",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      },
+      {
+       "tipo": "custo_horror_feitico",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "outro"
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "sucessos_teste_conhecimento",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "702300": {
    "tts": 702300,
@@ -7222,7 +10096,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "702400": {
    "tts": 702400,
@@ -7258,19 +10133,97 @@
      {
       "id": "702400:ataque_grand_mere",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      },
      {
       "id": "702400:feitico_grand_mere",
       "proficiencia": "Conhecimento",
+      "proficiencias": [
+       "Conhecimento"
+      ],
       "acao": "feitico",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "702400:ataque_grand_mere",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "702400:feitico_grand_mere",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_lancar_feitico",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "feitico",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "feitico"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "702500": {
    "tts": 702500,
@@ -7280,7 +10233,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "702600": {
    "tts": 702600,
@@ -7305,12 +10259,52 @@
      {
       "id": "702600:ataque_datilografa",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 4,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "702600:ataque_datilografa",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 4,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "702700": {
    "tts": 702700,
@@ -7320,7 +10314,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "702800": {
    "tts": 702800,
@@ -7330,7 +10325,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "702900": {
    "tts": 702900,
@@ -7352,7 +10348,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "702900:tudo_ao_seu_redor",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio_ou_espaco",
+      "vizinhanca_pistas_min": 1,
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_pistas_vizinhanca",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "703000": {
    "tts": 703000,
@@ -7362,7 +10391,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "703100": {
    "tts": 703100,
@@ -7386,12 +10416,52 @@
      {
       "id": "703100:dado_extra_limite",
       "proficiencia": "qualquer",
+      "proficiencias": [
+       "Conhecimento",
+       "Observação"
+      ],
       "acao": "qualquer",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "703100:dado_extra_limite",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "preparacao",
+     "janelas": [
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento",
+      "Observação"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "proficiencia": [
+       "Conhecimento",
+       "Observação"
+      ],
+      "no_limite_concentracao": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "703200": {
    "tts": 703200,
@@ -7416,12 +10486,48 @@
      {
       "id": "703200:aura_sinergia",
       "proficiencia": "qualquer",
+      "proficiencias": [
+       "qualquer"
+      ],
       "acao": "qualquer",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "703200:aura_sinergia",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "antes_teste",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "outro_espaco",
+      "proficiencia_concentrada": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "703300": {
    "tts": 703300,
@@ -7431,7 +10537,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "703400": {
    "tts": 703400,
@@ -7452,7 +10559,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "703500": {
    "tts": 703500,
@@ -7474,7 +10582,45 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "703500:rerrolar_por_perdicao",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "espaco_perdicao_min": 1,
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_perdicao_espaco",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "703600": {
    "tts": 703600,
@@ -7484,7 +10630,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "703700": {
    "tts": 703700,
@@ -7508,7 +10655,35 @@
    "modificadores": {
     "bonus_dados": [],
     "regra_sucesso_especial": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "703700:maldicao_de_familia",
+     "efeito_indice": 0,
+     "efeito_tipo": "regra_sucesso_especial",
+     "papel": "pontuacao",
+     "janelas": [
+      "antes_teste",
+      "ao_receber_condicao",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "703800": {
    "tts": 703800,
@@ -7530,7 +10705,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "703800:rerrolar_torre",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "703900": {
    "tts": 703900,
@@ -7540,7 +10747,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704000": {
    "tts": 704000,
@@ -7563,7 +10771,40 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "704000:somar_um_analise",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "ao_analisar",
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "analisar",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "analisar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico",
+     "valor": 1
+    }
+   ]
   },
   "704100": {
    "tts": 704100,
@@ -7573,7 +10814,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704200": {
    "tts": 704200,
@@ -7583,7 +10825,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704300": {
    "tts": 704300,
@@ -7608,12 +10851,52 @@
      {
       "id": "704300:ataque_becky",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 4,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "704300:ataque_becky",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 4,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "704400": {
    "tts": 704400,
@@ -7636,7 +10919,8 @@
    "modificadores": {
     "mov_gratis": 3,
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704500": {
    "tts": 704500,
@@ -7646,7 +10930,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704600": {
    "tts": 704600,
@@ -7668,7 +10953,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704700": {
    "tts": 704700,
@@ -7690,7 +10976,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704800": {
    "tts": 704800,
@@ -7700,7 +10987,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "704900": {
    "tts": 704900,
@@ -7710,7 +10998,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705000": {
    "tts": 705000,
@@ -7720,7 +11009,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705100": {
    "tts": 705100,
@@ -7756,12 +11046,47 @@
      {
       "id": "705100:ataque_duque",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 1,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "705100:ataque_duque",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "705200": {
    "tts": 705200,
@@ -7771,7 +11096,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705300": {
    "tts": 705300,
@@ -7781,7 +11107,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705400": {
    "tts": 705400,
@@ -7791,7 +11118,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705500": {
    "tts": 705500,
@@ -7813,7 +11141,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "705500:discretamente_indispensavel",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "concentracao",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "qualquer_mapa",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "705600": {
    "tts": 705600,
@@ -7823,7 +11188,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705700": {
    "tts": 705700,
@@ -7833,7 +11199,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705800": {
    "tts": 705800,
@@ -7855,7 +11222,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "705900": {
    "tts": 705900,
@@ -7876,7 +11244,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706000": {
    "tts": 706000,
@@ -7898,7 +11267,38 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "706000:substituir_por_influencia",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "proficiencia_concentrada": true,
+      "proficiencia_diferente": "Influência"
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Influência"
+    }
+   ]
   },
   "706100": {
    "tts": 706100,
@@ -7919,7 +11319,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706200": {
    "tts": 706200,
@@ -7929,7 +11330,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706300": {
    "tts": 706300,
@@ -7951,7 +11353,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "706300:memento_mori",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "espolio",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "706400": {
    "tts": 706400,
@@ -7961,7 +11400,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706500": {
    "tts": 706500,
@@ -7972,7 +11412,8 @@
    "modificadores": {
     "bonus_dados": [],
     "impedir_acerto_contas": true
-   }
+   },
+   "clausulas_teste": []
   },
   "706600": {
    "tts": 706600,
@@ -7995,7 +11436,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "706600:modificador_nao_humano",
+     "efeito_indice": 0,
+     "efeito_tipo": "tratar_modificador_monstro",
+     "papel": "regra_especial_teste",
+     "janelas": [
+      "ao_atacar",
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "monstro_humano": false,
+      "espaco_monstros_min": 1
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "valor": 1
+    }
+   ]
   },
   "706700": {
    "tts": 706700,
@@ -8005,7 +11483,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706800": {
    "tts": 706800,
@@ -8015,7 +11494,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "706900": {
    "tts": 706900,
@@ -8039,7 +11519,8 @@
     "melodia_cativante": true,
     "defender_engajado": true,
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "707000": {
    "tts": 707000,
@@ -8060,7 +11541,41 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "707000:rerrolar_sucesso_pista",
+     "efeito_indice": 0,
+     "efeito_tipo": "custo_rerrolar_sucesso",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "rerrolar_sucesso",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "sucessos_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "707100": {
    "tts": 707100,
@@ -8081,7 +11596,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "707100:obrigado_rerrolar_sucesso",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "lado_ativo": "Face",
+      "ator_evento": "proprio",
+      "sucessos_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "707200": {
    "tts": 707200,
@@ -8091,7 +11638,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "707300": {
    "tts": 707300,
@@ -8113,7 +11661,8 @@
    "modificadores": {
     "bonus_dados": [],
     "bloquear_ativacao_monstro": true
-   }
+   },
+   "clausulas_teste": []
   },
   "707400": {
    "tts": 707400,
@@ -8138,12 +11687,45 @@
      {
       "id": "707400:bonus_encontros",
       "proficiencia": "qualquer",
+      "proficiencias": [
+       "qualquer"
+      ],
       "acao": "qualquer",
       "quantidade": 1,
-      "passivo": true
+      "passivo": true,
+      "maos": 0
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "707400:bonus_encontros",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "fase_encontros",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": true,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": true,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "707500": {
    "tts": 707500,
@@ -8165,7 +11747,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "707500:dois_sucessos_camisa",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "dano_carta",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio_ou_espaco",
+      "capacidade_dano_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_turno",
+      "maximo": 1,
+      "escopo": "turno"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "707600": {
    "tts": 707600,
@@ -8175,7 +11794,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "707700": {
    "tts": 707700,
@@ -8206,7 +11826,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "707800": {
    "tts": 707800,
@@ -8227,7 +11848,45 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "707800:garantir_sucesso_determinacao",
+     "efeito_indice": 0,
+     "efeito_tipo": "adicionar_sucessos",
+     "papel": "pontuacao",
+     "janelas": [
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "concentracao",
+       "quantidade": 1,
+       "proficiencia": "Determinação"
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "teste_falhou": true,
+      "possui_concentracao_proficiencia": "Determinação"
+     },
+     "limite": {
+      "tipo": "vez_por_turno",
+      "maximo": 1,
+      "escopo": "turno"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "707900": {
    "tts": 707900,
@@ -8237,7 +11896,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708000": {
    "tts": 708000,
@@ -8247,7 +11907,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708100": {
    "tts": 708100,
@@ -8272,12 +11933,86 @@
      {
       "id": "708100:ataque_faca_chefe",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "708100:ataque_faca_chefe",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "708100:bonus_pos_rerrolagem",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rerrolar_dado"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "dados_rerrolados",
+     "quantidade_tipo": "simbolico",
+     "valor": 1
+    }
+   ]
   },
   "708200": {
    "tts": 708200,
@@ -8287,7 +12022,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708300": {
    "tts": 708300,
@@ -8309,7 +12045,41 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "708300:rerrolar_arma_enfeiticada",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "associada": true,
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "708400": {
    "tts": 708400,
@@ -8330,7 +12100,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708500": {
    "tts": 708500,
@@ -8352,7 +12123,41 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "708500:somar_por_perdicao",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "espaco_perdicao_min": 1,
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_perdicao_espaco",
+     "quantidade_tipo": "simbolico",
+     "valor": 1
+    }
+   ]
   },
   "708600": {
    "tts": 708600,
@@ -8373,7 +12178,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708700": {
    "tts": 708700,
@@ -8395,7 +12201,8 @@
    "modificadores": {
     "bonus_dados": [],
     "acoes_extra": 1
-   }
+   },
+   "clausulas_teste": []
   },
   "708800": {
    "tts": 708800,
@@ -8405,7 +12212,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "708900": {
    "tts": 708900,
@@ -8414,16 +12222,41 @@
    "tem_botao_topo": false,
    "acoes_manuais": [],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "708900:substituir_rerrolagem",
-      "proficiencia": "qualquer",
-      "acao": "qualquer",
-      "quantidade": 1,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "708900:substituir_rerrolagem",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "substituicao_rerrolagem",
+     "janelas": [
+      "ao_rerrolar_dado"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro",
+     "valor": 1,
+     "substitui_rerrolagem": true
+    }
+   ]
   },
   "709000": {
    "tts": 709000,
@@ -8433,7 +12266,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709100": {
    "tts": 709100,
@@ -8443,7 +12277,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709200": {
    "tts": 709200,
@@ -8465,7 +12300,42 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "709200:lute_pela_verdade",
+     "efeito_indice": 0,
+     "efeito_tipo": "somar_dado",
+     "papel": "ajuste_face",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar",
+      "vizinhanca_pistas_min": 1,
+      "dado_menor_que_6": true
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_pistas_vizinhanca",
+     "quantidade_tipo": "simbolico",
+     "valor": 1
+    }
+   ]
   },
   "709300": {
    "tts": 709300,
@@ -8501,19 +12371,103 @@
      {
       "id": "709300:ataque_38_especial",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 1,
+      "grupo_alternativa": "709300:atacar:monstro_espolio"
      },
      {
       "id": "709300:ataque_38_especial_espolio",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1,
+      "grupo_alternativa": "709300:atacar:monstro_espolio"
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "709300:ataque_38_especial",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "monstro_espolio": false
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro",
+     "grupo_alternativa": "709300:atacar:monstro_espolio"
+    },
+    {
+     "id": "709300:ataque_38_especial_espolio",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "monstro_espolio": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro",
+     "grupo_alternativa": "709300:atacar:monstro_espolio"
+    }
+   ]
   },
   "709400": {
    "tts": 709400,
@@ -8523,7 +12477,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709500": {
    "tts": 709500,
@@ -8533,7 +12488,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709600": {
    "tts": 709600,
@@ -8543,7 +12499,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709700": {
    "tts": 709700,
@@ -8565,7 +12522,8 @@
    "modificadores": {
     "bonus_dados": [],
     "ignorar_engajamento": true
-   }
+   },
+   "clausulas_teste": []
   },
   "709800": {
    "tts": 709800,
@@ -8575,7 +12533,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "709900": {
    "tts": 709900,
@@ -8585,7 +12544,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710000": {
    "tts": 710000,
@@ -8595,7 +12555,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710100": {
    "tts": 710100,
@@ -8605,7 +12566,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710200": {
    "tts": 710200,
@@ -8626,7 +12588,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710300": {
    "tts": 710300,
@@ -8636,7 +12599,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710400": {
    "tts": 710400,
@@ -8658,7 +12622,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710500": {
    "tts": 710500,
@@ -8668,7 +12633,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710600": {
    "tts": 710600,
@@ -8690,7 +12656,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "710600:rerrolar_retrato",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "dano",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "um_ou_todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "710700": {
    "tts": 710700,
@@ -8700,7 +12703,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710800": {
    "tts": 710800,
@@ -8710,7 +12714,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "710900": {
    "tts": 710900,
@@ -8720,7 +12725,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "711000": {
    "tts": 711000,
@@ -8742,7 +12748,44 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "711000:comprar_rerrolagem",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "dinheiro",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "711100": {
    "tts": 711100,
@@ -8752,7 +12795,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "711200": {
    "tts": 711200,
@@ -8772,16 +12816,44 @@
     }
    ],
    "modificadores": {
-    "bonus_dados": [
-     {
-      "id": "711200:talentosa_demais",
-      "proficiencia": "qualquer",
-      "acao": "qualquer",
-      "quantidade": 1,
-      "passivo": false
-     }
-    ]
-   }
+    "bonus_dados": []
+   },
+   "clausulas_teste": [
+    {
+     "id": "711200:talentosa_demais",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "dado_extra_posterior",
+     "janelas": [
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "concentracao",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "teste_falhou": true
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "711300": {
    "tts": 711300,
@@ -8791,7 +12863,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "711400": {
    "tts": 711400,
@@ -8812,7 +12885,38 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "711400:arriscar_por_motivado",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "sucessos_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "todos",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "711500": {
    "tts": 711500,
@@ -8834,7 +12938,45 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "711500:dados_extras_falhas",
+     "efeito_indice": 0,
+     "efeito_tipo": "rolar_dados_extras",
+     "papel": "dado_extra_posterior",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "ficar_atrasado",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "atrasado": false,
+      "tem_dado_falha": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "igual_dados_falha",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "711600": {
    "tts": 711600,
@@ -8867,7 +13009,78 @@
    "modificadores": {
     "bonus_dados": [],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "711600:cortina_de_fumaca_rerrolar",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "Conhecimento"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "horror",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "proficiencia": "Conhecimento",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "711600:cortina_de_fumaca_substituir",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [
+      {
+       "tipo": "horror",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "proficiencia_diferente": "Conhecimento"
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Conhecimento"
+    }
+   ]
   },
   "711700": {
    "tts": 711700,
@@ -8877,7 +13090,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "711800": {
    "tts": 711800,
@@ -8900,7 +13114,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "711900": {
    "tts": 711900,
@@ -8922,7 +13137,68 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "711900:ajuste_proficiencias_veterano",
+     "efeito_indice": 0,
+     "efeito_tipo": "modificar_proficiencia_base",
+     "papel": "modificar_proficiencia_base",
+     "janelas": [
+      "antes_teste",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": true,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "ajustes": {
+      "Força": 1,
+      "Determinação": 1,
+      "Influência": -1,
+      "Observação": -1
+     }
+    },
+    {
+     "id": "711900:rerrolagem_adicional_veterano",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rerrolar_dado"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio"
+     },
+     "limite": {
+      "tipo": "vez_por_teste",
+      "maximo": 1,
+      "escopo": "teste"
+     },
+     "apenas_encontro": false,
+     "quantidade": 1,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "712000": {
    "tts": 712000,
@@ -8945,7 +13221,8 @@
    "modificadores": {
     "bonus_dados": [],
     "dobrar_valor_concentracao": true
-   }
+   },
+   "clausulas_teste": []
   },
   "712100": {
    "tts": 712100,
@@ -8967,7 +13244,39 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "712100:rerrolar_em_grupo",
+     "efeito_indice": 0,
+     "efeito_tipo": "rerrolar_dados",
+     "papel": "rerrolagem",
+     "janelas": [
+      "apos_rolar_dados",
+      "ao_falhar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "dados_min": 1
+     },
+     "limite": {
+      "tipo": "vez_por_rodada",
+      "maximo": 1,
+      "escopo": "rodada"
+     },
+     "apenas_encontro": false,
+     "quantidade_simbolica": "ate_investigadores_aliados_espaco",
+     "quantidade_tipo": "simbolico"
+    }
+   ]
   },
   "712200": {
    "tts": 712200,
@@ -8977,7 +13286,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712300": {
    "tts": 712300,
@@ -8998,7 +13308,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712400": {
    "tts": 712400,
@@ -9008,7 +13319,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712500": {
    "tts": 712500,
@@ -9018,7 +13330,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712600": {
    "tts": 712600,
@@ -9039,7 +13352,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712700": {
    "tts": 712700,
@@ -9049,7 +13363,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712800": {
    "tts": 712800,
@@ -9059,7 +13374,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "712900": {
    "tts": 712900,
@@ -9069,7 +13385,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "713000": {
    "tts": 713000,
@@ -9079,7 +13396,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "713100": {
    "tts": 713100,
@@ -9091,7 +13409,8 @@
     "nao_engaja": true,
     "bonus_dados": [],
     "ignorar_engajamento": true
-   }
+   },
+   "clausulas_teste": []
   },
   "991100": {
    "tts": 991100,
@@ -9101,7 +13420,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "991200": {
    "tts": 991200,
@@ -9137,12 +13457,52 @@
      {
       "id": "991200:ataque_arpao",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 3,
-      "passivo": false
+      "passivo": false,
+      "maos": 1
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "991200:ataque_arpao",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 1,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 1
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 3,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   },
   "991300": {
    "tts": 991300,
@@ -9152,7 +13512,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "992600": {
    "tts": 992600,
@@ -9173,7 +13534,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "992700": {
    "tts": 992700,
@@ -9183,7 +13545,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "992800": {
    "tts": 992800,
@@ -9205,7 +13568,8 @@
    "modificadores": {
     "bonus_dados": [],
     "bloquear_ativacao_monstro": true
-   }
+   },
+   "clausulas_teste": []
   },
   "992900": {
    "tts": 992900,
@@ -9228,7 +13592,8 @@
    ],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "993000": {
    "tts": 993000,
@@ -9263,7 +13628,35 @@
    "modificadores": {
     "bonus_dados": [],
     "regra_sucesso_especial": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "993000:forca_de_vontade",
+     "efeito_indice": 0,
+     "efeito_tipo": "regra_sucesso_especial",
+     "papel": "pontuacao",
+     "janelas": [
+      "antes_teste",
+      "ao_receber_condicao",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {},
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "993100": {
    "tts": 993100,
@@ -9286,7 +13679,36 @@
    "modificadores": {
     "bonus_dados": [],
     "regra_sucesso_especial": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "993100:derrotado_sucessos_2_6",
+     "efeito_indice": 0,
+     "efeito_tipo": "regra_sucesso_especial",
+     "papel": "pontuacao",
+     "janelas": [
+      "antes_teste",
+      "passivo"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "qualquer",
+     "passivo": false,
+     "opcional": false,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "lado_ativo": "Back"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "993200": {
    "tts": 993200,
@@ -9322,12 +13744,85 @@
      {
       "id": "993200:ataque_luvas",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 2
      }
     ]
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "993200:ataque_luvas",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    },
+    {
+     "id": "993200:tabela_luvas",
+     "efeito_indice": 0,
+     "efeito_tipo": "tabela_luvas_boxe",
+     "papel": "pontuacao",
+     "janelas": [
+      "apos_rolar_dados",
+      "apos_passar_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": false,
+     "maos": 2,
+     "custos": [
+      {
+       "tipo": "maos",
+       "quantidade": 2
+      }
+     ],
+     "prerequisitos": {
+      "ator_evento": "proprio",
+      "tipo_acao": "atacar"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false
+    }
+   ]
   },
   "993300": {
    "tts": 993300,
@@ -9337,7 +13832,8 @@
    "acoes_manuais": [],
    "modificadores": {
     "bonus_dados": []
-   }
+   },
+   "clausulas_teste": []
   },
   "993400": {
    "tts": 993400,
@@ -9373,13 +13869,77 @@
      {
       "id": "993400:jab_vs_humano",
       "proficiencia": "Força",
+      "proficiencias": [
+       "Força"
+      ],
       "acao": "atacar",
       "quantidade": 2,
-      "passivo": false
+      "passivo": false,
+      "maos": 0
      }
     ],
     "substituir_proficiencia": true
-   }
+   },
+   "clausulas_teste": [
+    {
+     "id": "993400:jab_evadir_forca",
+     "efeito_indice": 0,
+     "efeito_tipo": "substituir_proficiencia",
+     "papel": "substituicao_proficiencia",
+     "janelas": [
+      "ao_evadir",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "qualquer"
+     ],
+     "acao": "evadir",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "evadir"
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "nova_proficiencia": "Força"
+    },
+    {
+     "id": "993400:jab_vs_humano",
+     "efeito_indice": 0,
+     "efeito_tipo": "bonus_proficiencia",
+     "papel": "preparacao",
+     "janelas": [
+      "ao_atacar",
+      "antes_teste"
+     ],
+     "proficiencias": [
+      "Força"
+     ],
+     "acao": "atacar",
+     "passivo": false,
+     "opcional": true,
+     "maos": 0,
+     "custos": [],
+     "prerequisitos": {
+      "tipo_acao": "atacar",
+      "monstro_humano": true
+     },
+     "limite": {
+      "tipo": "ilimitado",
+      "maximo": 0,
+      "escopo": "nenhum"
+     },
+     "apenas_encontro": false,
+     "quantidade": 2,
+     "quantidade_tipo": "inteiro"
+    }
+   ]
   }
  },
  "codice_por_tts": {

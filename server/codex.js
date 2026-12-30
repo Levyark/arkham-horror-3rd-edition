@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const CODEX = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/codice.json'), 'utf8'))
-const BOOK = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/biblioteca.json'), 'utf8'))
+const BASE_DIR = process.env.AH_BASE_DIR ? resolve(ROOT, process.env.AH_BASE_DIR) : resolve(ROOT, 'private/biblioteca')
+const CODEX = JSON.parse(readFileSync(resolve(BASE_DIR, 'codice.json'), 'utf8'))
+const BOOK = JSON.parse(readFileSync(resolve(BASE_DIR, 'biblioteca.json'), 'utf8'))
 
 const VIZINHANCAS = {}
 const LOCAIS = {}

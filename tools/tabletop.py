@@ -93,6 +93,7 @@ def extract(book, encounters=None, orchestrator=None):
                 encontros_resumo=encounters['resumo'],
                 encontros_mapa=encounters['mapa_baralhos'],
                 orquestrador_resumo=orchestrator['resumo'],
+                orq_projecao_acervo_versao=orchestrator.get('projecao_acervo_versao', 0),
                 orquestrador_fases=orchestrator['fases'],
                 orquestrador_modos=orchestrator['modos'],
                 orquestrador_grafos=orchestrator['grafos_cenarios'],

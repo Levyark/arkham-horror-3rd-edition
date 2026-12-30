@@ -22,9 +22,23 @@ import {
 } from './encounters_engine.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const BUNDLE = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/orquestrador.json'), 'utf8'))
-const BOOK = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/biblioteca.json'), 'utf8'))
-const ENCOUNTERS_SUMMARY = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/encontros.json'), 'utf8')).resumo
+const BASE_DIR = process.env.AH_BASE_DIR ? resolve(ROOT, process.env.AH_BASE_DIR) : resolve(ROOT, 'private/biblioteca')
+const BUNDLE = JSON.parse(readFileSync(resolve(BASE_DIR, 'orquestrador.json'), 'utf8'))
+const BOOK = JSON.parse(readFileSync(resolve(BASE_DIR, 'biblioteca.json'), 'utf8'))
+const HABILIDADES = JSON.parse(readFileSync(resolve(BASE_DIR, 'habilidades.json'), 'utf8'))
+const ENCOUNTERS_SUMMARY = JSON.parse(readFileSync(resolve(BASE_DIR, 'encontros.json'), 'utf8')).resumo
+const PROJECAO_ACERVO_VERSAO = Number(
+  BUNDLE.projecao_acervo_versao || (BUNDLE.resumo && BUNDLE.resumo.projecao_acervo_versao) || 0
+)
+
+export function metadadosBase() {
+  return {
+    base_dir: BASE_DIR,
+    origem: BOOK.sha256,
+    versao_orquestrador: BUNDLE.versao,
+    projecao_acervo_versao: PROJECAO_ACERVO_VERSAO,
+  }
+}
 const ARQUIVO = {}
 for (const c of Object.values(BOOK.cards)) {
   if (c && c.number !== undefined && c.tts !== undefined) ARQUIVO[Number(c.number)] = Number(c.tts)
@@ -1174,9 +1188,814 @@ export function acoesInvestigador(estado) {
   ]
 }
 
+const MAX_ESTADOS_BUSCA_ACERVO = 4096
+const PAPEIS_AJUSTE_TESTE = new Set([
+  'ajuste_face',
+  'substituicao_rerrolagem',
+  'pontuacao',
+  'dado_extra_posterior',
+  'substituicao_proficiencia',
+])
+
+function acervoAtorCompativel(exigido, atual) {
+  if (exigido === 'proprio') return atual === 'proprio'
+  if (exigido === 'outro') return atual === 'outro_espaco' || atual === 'outro_vizinhanca' || atual === 'outro_distante'
+  if (exigido === 'proprio_ou_espaco' || exigido === 'qualquer_espaco') return atual === 'proprio' || atual === 'outro_espaco'
+  if (exigido === 'outro_espaco') return atual === 'outro_espaco'
+  if (exigido === 'outro_vizinhanca') return atual === 'outro_espaco' || atual === 'outro_vizinhanca'
+  if (exigido === 'qualquer_vizinhanca') return atual === 'proprio' || atual === 'outro_espaco' || atual === 'outro_vizinhanca'
+  if (exigido === 'qualquer_mapa') return true
+  return atual === exigido
+}
+
+function acervoUsoAtual(usos, escopo, id) {
+  if (!usos || typeof usos !== 'object') return 0
+  const bucket = usos[escopo]
+  if (!bucket || typeof bucket !== 'object') return 0
+  return bucket[id] ?? 0
+}
+
+function acervoNormalizarCopias(estado) {
+  const byId = new Map()
+  const add = (item, ehInv = false) => {
+    let tid = null
+    let idCopia = null
+    let lado = 'Face'
+    let dano = 0
+    let horror = 0
+    let associada = false
+    let concentracoesCarta = 0
+    if (typeof item === 'number' && Number.isFinite(item)) {
+      tid = Math.floor(item)
+      idCopia = 'tts:' + tid
+    } else if (item && typeof item === 'object' && item.tts != null) {
+      const n = Number(item.tts)
+      if (!Number.isFinite(n)) return
+      tid = Math.floor(n)
+      if (typeof item.id_copia === 'string' && item.id_copia !== '') idCopia = item.id_copia
+      else if (typeof item.instanceId === 'string' && item.instanceId !== '') idCopia = item.instanceId
+      else idCopia = 'tts:' + tid
+      lado = item.lado || 'Face'
+      dano = item.dano || 0
+      horror = item.horror || 0
+      associada = item.associada === true
+      concentracoesCarta = item.concentracoes_carta || 0
+    } else {
+      return
+    }
+    if (!byId.has(idCopia)) {
+      byId.set(idCopia, {
+        id_copia: idCopia,
+        tts: tid,
+        lado,
+        dano,
+        horror,
+        associada,
+        concentracoes_carta: concentracoesCarta,
+        eh_investigador: ehInv,
+      })
+    }
+  }
+  const rawCartas = Array.isArray(estado.cartas) ? estado.cartas : []
+  for (const item of rawCartas) add(item, false)
+  if (estado.investigador !== undefined && estado.investigador !== null) {
+    const invN = Number(estado.investigador)
+    if (Number.isFinite(invN)) add(Math.floor(invN), true)
+  }
+  const copias = Array.from(byId.values())
+  copias.sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.id_copia, b.id_copia)))
+  return copias
+}
+
+function acervoCartaMaos(tts) {
+  const hc = HABILIDADES.cartas[String(tts)]
+  return hc && hc.atributos && typeof hc.atributos.maos === 'number' ? hc.atributos.maos : 0
+}
+
+function acervoEhArma(tts) {
+  const hc = HABILIDADES.cartas[String(tts)]
+  return Boolean(hc && hc.atributos && Array.isArray(hc.atributos.tracos) && hc.atributos.tracos.includes('Arma'))
+}
+
+function acervoLimiteConcentracao(estado, copias, recursosNorm, estadoNorm) {
+  if (typeof estadoNorm.limite_concentracao === 'number') return estadoNorm.limite_concentracao
+  let lim = 2
+  const invN = estado.investigador != null ? Math.floor(Number(estado.investigador)) : null
+  if (invN != null) {
+    const inv = HABILIDADES.cartas[String(invN)]
+    const lc = inv && inv.atributos ? inv.atributos.limite_concentracao : null
+    if (typeof lc === 'number') lim = lc
+    else if (lc === 'ilimitado') lim = 999
+    else if (lc === 'feiticos') {
+      lim = copias.filter(c => HABILIDADES.cartas[String(c.tts)]?.atributos?.tipo_impresso?.startsWith('Feitiço')).length
+    } else if (lc === 'aliados') {
+      lim = copias.filter(c => HABILIDADES.cartas[String(c.tts)]?.atributos?.tipo_impresso?.startsWith('Aliad')).length
+    } else if (lc === 'itens') {
+      lim = copias.filter(c => HABILIDADES.cartas[String(c.tts)]?.atributos?.tipo_impresso?.startsWith('Item')).length
+    }
+  }
+  const ttsSet = new Set(copias.map(c => c.tts))
+  if (ttsSet.has(703200)) lim += 1
+  if (ttsSet.has(565610)) lim += 1
+  if (ttsSet.has(565618)) lim += 1
+  if (ttsSet.has(43200)) lim += 1
+  return lim
+}
+
+function calcularTesteProjecao(estado, req) {
+  const acao = String(req.acao ?? 'Teste')
+  const acaoLow = acao.toLowerCase()
+  const acaoNorm = (acaoLow === 'feitiço' || acaoLow === 'feitico' || acaoLow === 'lancar_feitico') ? 'feitico' : acaoLow
+  const mon =
+    req.monstro_tts !== undefined && req.monstro_tts !== null
+      ? WORLD_DATA.monstros[String(Math.floor(Number(req.monstro_tts)))]
+      : null
+
+  let prof = req.proficiencia
+  if (typeof prof !== 'string' || prof === '') {
+    if (acaoLow === 'atacar') prof = mon?.ataque_proficiencia || 'Força'
+    else if (acaoLow === 'evadir') prof = mon?.evasao_proficiencia || 'Observação'
+    else if (acaoLow === 'defender') prof = 'Conhecimento'
+    else if (acaoLow === 'analisar') prof = 'Observação'
+    else prof = 'Observação'
+  }
+
+  const invSt =
+    estado.investigador !== undefined && estado.investigador !== null
+      ? BUNDLE.investigadores_stats[String(Math.floor(Number(estado.investigador)))]
+      : null
+
+  let testeImpossivel = false
+  let motivoImpossivel = null
+  if (estado.sem_proficiencia === true || req.sem_proficiencia === true) {
+    testeImpossivel = true
+    motivoImpossivel = 'proficiencia_ausente'
+  } else if (estado.stats && typeof estado.stats === 'object' && Object.prototype.hasOwnProperty.call(estado.stats, prof) && estado.stats[prof] === null) {
+    testeImpossivel = true
+    motivoImpossivel = 'proficiencia_ausente'
+  } else if (invSt && typeof invSt[prof] !== 'number' && !(estado.stats && typeof estado.stats[prof] === 'number')) {
+    testeImpossivel = true
+    motivoImpossivel = 'proficiencia_ausente'
+  }
+
+  const valorBase = testeImpossivel
+    ? 0
+    : (estado.stats && typeof estado.stats[prof] === 'number'
+        ? Math.floor(estado.stats[prof])
+        : (invSt && typeof invSt[prof] === 'number' ? invSt[prof] : 2))
+
+  let modMonstro = 0
+  if (typeof req.mod_monstro === 'number') {
+    modMonstro = Math.floor(req.mod_monstro)
+  } else if (mon) {
+    if (acaoLow === 'atacar' && typeof mon.ataque_mod === 'number') modMonstro = mon.ataque_mod
+    else if (acaoLow === 'evadir' && typeof mon.evasao_mod === 'number') modMonstro = mon.evasao_mod
+  }
+  const bonusExausto = 0
+
+  const copias = acervoNormalizarCopias(estado)
+  const temPeter = copias.some(c => c.tts === 43100)
+  const temNathaniel = copias.some(c => c.tts === 993000)
+  const rRaw = estado.recursos && typeof estado.recursos === 'object' ? estado.recursos : {}
+  const maosMax = rRaw.maos_max !== undefined && rRaw.maos_max !== null ? Math.floor(Number(rRaw.maos_max)) : 2 + (temPeter ? 1 : 0)
+  let maosUsadasPre = 0
+  if (rRaw.maos_usadas !== undefined && rRaw.maos_usadas !== null) {
+    maosUsadasPre = Math.floor(Number(rRaw.maos_usadas))
+  } else if (rRaw.maos_livres !== undefined && rRaw.maos_livres !== null) {
+    maosUsadasPre = Math.max(0, maosMax - Math.floor(Number(rRaw.maos_livres)))
+  }
+  if (typeof req.maos_reservadas === 'number' && Number.isFinite(req.maos_reservadas)) {
+    maosUsadasPre += Math.floor(req.maos_reservadas)
+  }
+  const maosDisponiveis = Math.max(0, maosMax - maosUsadasPre)
+
+  const copiasReservadas = new Set()
+  const addReservadas = lista => {
+    if (!Array.isArray(lista)) return
+    for (const item of lista) {
+      if (typeof item === 'number' && Number.isFinite(item)) copiasReservadas.add('tts:' + Math.floor(item))
+      else if (typeof item === 'string' && item !== '') copiasReservadas.add(item)
+      else if (item && typeof item === 'object') {
+        if (typeof item.id_copia === 'string' && item.id_copia !== '') copiasReservadas.add(item.id_copia)
+        else if (typeof item.instanceId === 'string' && item.instanceId !== '') copiasReservadas.add(item.instanceId)
+        else if (item.tts != null && Number.isFinite(Number(item.tts))) copiasReservadas.add('tts:' + Math.floor(Number(item.tts)))
+      }
+    }
+  }
+  addReservadas(estado.copias_reservadas)
+  addReservadas(req.copias_reservadas)
+
+  if (testeImpossivel) {
+    return [
+      {
+        projecao_acervo_versao: PROJECAO_ACERVO_VERSAO,
+        acao,
+        proficiencia: prof,
+        teste_impossivel: true,
+        motivo_impossivel: motivoImpossivel,
+        valor_base: 0,
+        mod_monstro: modMonstro,
+        bonus_exausto: 0,
+        bonus_passivo: 0,
+        bonus_ativavel_max: 0,
+        bonus_concentracao: 0,
+        bruto_base: 0,
+        bruto_max: 0,
+        diferenca_apos_piso: 0,
+        dados_base: 0,
+        dados_max: 0,
+        maos_max: maosMax,
+        maos_usadas_pre: maosUsadasPre,
+        maos_disponiveis: maosDisponiveis,
+        maos_selecao_max: maosUsadasPre,
+        selecao_max: [],
+        empates_max: 0,
+        alternativas_max: [],
+        busca_incompleta: false,
+        oportunidades_ajuste: [],
+        requisitos_pendentes: [],
+        avisos_cartas: [],
+        destaques_cartas: [],
+      },
+      null,
+    ]
+  }
+
+  let concArray = []
+  if (Array.isArray(rRaw.concentracoes)) {
+    concArray = rRaw.concentracoes.slice()
+  } else if (estado.concentracoes_por_prof && typeof estado.concentracoes_por_prof === 'object') {
+    for (const k of Object.keys(estado.concentracoes_por_prof).sort(sortStr)) {
+      const v = estado.concentracoes_por_prof[k]
+      const n = v === true ? 1 : (typeof v === 'number' && v > 0 ? Math.floor(v) : 0)
+      for (let i = 0; i < n; i++) concArray.push(k)
+    }
+  } else if (typeof estado.concentracoes === 'number' && estado.concentracoes > 0) {
+    for (let i = 0; i < Math.floor(estado.concentracoes); i++) concArray.push('__generica__')
+  }
+
+  const recursosNorm = {
+    ...clone(rRaw),
+    maos_max: maosMax,
+    maos_usadas: maosUsadasPre,
+    concentracoes: concArray,
+  }
+  const estadoNorm = estado.estado && typeof estado.estado === 'object' ? clone(estado.estado) : {}
+  for (const k of ['engajado', 'atrasado', 'condicoes', 'espaco_perdicao', 'vizinhanca', 'cidade', 'em_rua', 'limite_concentracao', 'no_limite_concentracao']) {
+    if (estadoNorm[k] === undefined && estado[k] !== undefined) estadoNorm[k] = clone(estado[k])
+  }
+  const limConc = acervoLimiteConcentracao(estado, copias, recursosNorm, estadoNorm)
+
+  const reqEv = req.evento && typeof req.evento === 'object' ? clone(req.evento) : {}
+  const eventoBase = {
+    ...reqEv,
+    proficiencia: prof,
+    tipo_acao: acaoNorm,
+    ator: reqEv.ator || 'proprio',
+  }
+  const ehEncontro = req.encontro === true || acaoLow === 'encontro' || reqEv.encontro === true
+  if (req.monstro_espolio !== undefined) eventoBase.monstro_espolio = req.monstro_espolio === true
+  else if (eventoBase.monstro_espolio === undefined && mon) eventoBase.monstro_espolio = mon.espolio === true
+
+  if (req.monstro_humano !== undefined) eventoBase.monstro_humano = req.monstro_humano === true
+  else if (eventoBase.monstro_humano === undefined && mon) {
+    eventoBase.monstro_humano = String(mon.subtipo || '').toLowerCase().includes('human')
+  }
+
+  if (req.monstro_epico !== undefined) eventoBase.monstro_epico = req.monstro_epico === true
+  else if (eventoBase.monstro_epico === undefined && mon) {
+    eventoBase.monstro_epico = Array.isArray(mon.palavras_chave) && mon.palavras_chave.includes('epico')
+  }
+
+  if (req.monstro_elite !== undefined) eventoBase.monstro_elite = req.monstro_elite === true
+  else if (eventoBase.monstro_elite === undefined && mon) {
+    eventoBase.monstro_elite = Array.isArray(mon.palavras_chave) && mon.palavras_chave.includes('elite')
+  }
+
+  if (req.monstro_subtipo !== undefined) eventoBase.monstro_subtipo = req.monstro_subtipo
+  else if (eventoBase.monstro_subtipo === undefined && mon && mon.subtipo) eventoBase.monstro_subtipo = mon.subtipo
+
+  if (req.dano_ou_espolio_no_feitico === true) eventoBase.dano_ou_espolio_no_feitico = true
+
+  const acaoCombina = tag => {
+    if (tag === 'qualquer' || tag === undefined || tag === null) return true
+    if (acaoNorm === 'feitico') return tag === 'feitico'
+    return tag === acaoNorm
+  }
+  const profCombina = profs => Array.isArray(profs) && (profs.includes('qualquer') || profs.includes(prof))
+
+  const reqPendentesSet = new Set()
+  const usos = estado.usos || {}
+
+  const clausulaBloqueadaNathaniel = (cl, copia) => {
+    if (!temNathaniel || copia.tts === 993200) return false
+    if (!acervoEhArma(copia.tts)) return false
+    const pr = cl.prerequisitos || {}
+    return pr.tipo_acao === 'atacar' || cl.acao === 'atacar' || (cl.janelas || []).includes('ao_atacar') || (cl.janelas || []).includes('antes_atacar')
+  }
+
+  const clausulaElegivelSemMaos = (cl, copia) => {
+    if (clausulaBloqueadaNathaniel(cl, copia)) return false
+    if (cl.apenas_encontro === true && !ehEncontro) return false
+    const lim = cl.limite || {}
+    if (lim.tipo && lim.tipo !== 'ilimitado' && lim.tipo !== 'capacidade_carta' && lim.tipo !== 'por_evento' && (lim.maximo || 0) > 0) {
+      if (acervoUsoAtual(usos, lim.escopo, cl.id) >= lim.maximo) return false
+    }
+    const pr = cl.prerequisitos || {}
+    for (const pk of Object.keys(pr).sort(sortStr)) {
+      if (pk === 'mao_livre') continue
+      const pv = pr[pk]
+      let ok = true
+      if (pk === 'lado_ativo') ok = copia.lado === pv
+      else if (pk === 'associada') ok = copia.associada === pv
+      else if (pk === 'ator_evento') ok = acervoAtorCompativel(pv, eventoBase.ator)
+      else if (pk === 'proficiencia') ok = Array.isArray(pv) ? pv.includes(prof) : prof === pv
+      else if (pk === 'proficiencia_diferente') ok = prof !== pv
+      else if (pk === 'proficiencia_concentrada') ok = concArray.includes(prof)
+      else if (pk === 'tipo_acao') ok = Array.isArray(pv) ? pv.includes(eventoBase.tipo_acao) : eventoBase.tipo_acao === pv
+      else if (pk === 'no_limite_concentracao') {
+        const noLim = estadoNorm.no_limite_concentracao === true || concArray.length >= limConc
+        ok = noLim === pv
+      } else if (pk === 'monstro_espolio') {
+        if (eventoBase.monstro_espolio === undefined) {
+          reqPendentesSet.add('monstro_espolio')
+          ok = false === pv
+        } else {
+          ok = (eventoBase.monstro_espolio === true) === pv
+        }
+      } else if (pk === 'monstro_humano') {
+        if (eventoBase.monstro_humano === undefined) {
+          reqPendentesSet.add('monstro_humano')
+          ok = false === pv
+        } else {
+          ok = (eventoBase.monstro_humano === true) === pv
+        }
+      } else if (pk === 'dano_ou_espolio_no_feitico') {
+        ok = (eventoBase.dano_ou_espolio_no_feitico === true) === pv
+      } else if (pk === 'engajado') ok = (estadoNorm.engajado === true) === pv
+      else if (pk === 'atrasado') ok = (estadoNorm.atrasado === true) === pv
+      else if (pk === 'espaco_perdicao_min') ok = (estadoNorm.espaco_perdicao || 0) >= pv
+      else if (pk === 'vizinhanca_pistas_min') ok = (estadoNorm.vizinhanca_pistas || 0) >= pv
+      else if (pk === 'pistas_ou_vizinhanca_min') ok = ((recursosNorm.pistas || 0) + (estadoNorm.vizinhanca_pistas || 0)) >= pv
+      else if (pk === 'espaco_monstros_min') ok = (estadoNorm.espaco_monstros || 0) >= pv
+      if (!ok) return false
+    }
+    for (const cu of cl.custos || []) {
+      const ct = cu.tipo
+      const qtd = cu.quantidade || 0
+      if (ct === 'maos') continue
+      if (ct === 'dinheiro' && (recursosNorm.dinheiro || 0) < qtd) return false
+      if (ct === 'espolio' && (recursosNorm.espolios || 0) < qtd) return false
+      if (ct === 'pista' && (recursosNorm.pistas || 0) < qtd) return false
+      if (ct === 'concentracao') {
+        const okC = cu.proficiencia != null ? concArray.includes(cu.proficiencia) : concArray.length >= qtd
+        if (!okC) return false
+      }
+      if ((ct === 'horror' || ct === 'horror_direto') && (recursosNorm.sanidade ?? 6) < qtd) return false
+      if ((ct === 'dano' || ct === 'dano_direto') && (recursosNorm.vida ?? 6) < qtd) return false
+    }
+    return true
+  }
+
+  let bonusPassivo = 0
+  const destaquesRaw = []
+  const freeOptionalItems = []
+  const constrainedGroups = []
+
+  for (const copia of copias) {
+    const info = BUNDLE.cartas_ativaveis[String(copia.tts)]
+    if (!info) continue
+    const clausulas = info.clausulas_teste || []
+    const optList = []
+    for (const cl of clausulas) {
+      if (cl.papel !== 'preparacao') continue
+      if (!acaoCombina(cl.acao) || !profCombina(cl.proficiencias)) continue
+      if (!clausulaElegivelSemMaos(cl, copia)) continue
+      const maosEf = copiasReservadas.has(copia.id_copia) ? 0 : (cl.maos || 0)
+      if ((cl.passivo === true || cl.opcional === false) && maosEf === 0 && !Object.prototype.hasOwnProperty.call(cl.prerequisitos || {}, 'mao_livre')) {
+        bonusPassivo += cl.quantidade || 0
+        destaquesRaw.push(copia.tts)
+      } else {
+        optList.push({ cl, copia, maos_ef: maosEf })
+      }
+    }
+    if (optList.length > 0) {
+      const temRestricao = optList.some(
+        x => x.maos_ef > 0 || Object.prototype.hasOwnProperty.call(x.cl.prerequisitos || {}, 'mao_livre') || x.cl.grupo_alternativa
+      )
+      if (!temRestricao && optList.length === 1) {
+        freeOptionalItems.push(optList[0])
+        destaquesRaw.push(copia.tts)
+      } else {
+        if (optList.some(x => maosUsadasPre + x.maos_ef <= maosMax)) destaquesRaw.push(copia.tts)
+        constrainedGroups.push({ copia, opcoes: optList })
+      }
+    }
+  }
+
+  let bonusConc = 0
+  let bonusConcBase = 0
+  let bonusConcOpt = 0
+  if (estado.concentracoes_por_prof && typeof estado.concentracoes_por_prof === 'object') {
+    const rawCp = estado.concentracoes_por_prof[prof]
+    if (rawCp === true) bonusConc = 1
+    else if (typeof rawCp === 'number' && rawCp > 0) bonusConc = Math.floor(rawCp)
+    bonusConcBase = bonusConc
+  } else if (typeof estado.concentracoes === 'number' && estado.concentracoes > 0) {
+    bonusConc = 1
+    bonusConcOpt = 1
+  }
+
+  const brutoBase = valorBase + modMonstro + bonusExausto + bonusPassivo + bonusConcBase
+  const dadosBase = Math.max(1, brutoBase)
+
+  // Busca exata de combinações legais por cópia (determinística e independente da ordem do inventário).
+  const freeSum = freeOptionalItems.reduce((acc, x) => acc + (x.cl.quantidade || 0), 0)
+  const freeEntries = freeOptionalItems.map(x => ({
+    id_copia: x.copia.id_copia,
+    tts: x.copia.tts,
+    clausula_id: x.cl.id,
+    efeito_indice: x.cl.efeito_indice,
+    quantidade: x.cl.quantidade || 0,
+    maos: x.cl.maos || 0,
+  }))
+
+  let estadosVisitados = 0
+  let buscaIncompleta = false
+  let bestDados = null
+  let bestBruto = null
+  let bestMaos = null
+  let bestSig = null
+  let bestSelecao = []
+  let bestBonusOpt = 0
+  let tiedMap = new Map()
+
+  const avaliarFolha = (escolhidos, maosExtra) => {
+    const totalMaos = maosUsadasPre + maosExtra
+    if (totalMaos > maosMax) return
+    const maosLivresFinais = maosMax - totalMaos
+    let bonusConstrained = 0
+    for (const item of escolhidos) {
+      const pr = item.cl.prerequisitos || {}
+      if (Object.prototype.hasOwnProperty.call(pr, 'mao_livre')) {
+        if ((maosLivresFinais >= 1) !== pr.mao_livre) return
+      }
+      bonusConstrained += item.cl.quantidade || 0
+    }
+    const bonusOpt = freeSum + bonusConstrained
+    const bruto = brutoBase + bonusConcOpt + bonusOpt
+    const dados = Math.max(1, bruto)
+
+    const sel = [
+      ...freeEntries,
+      ...escolhidos.map(x => ({
+        id_copia: x.copia.id_copia,
+        tts: x.copia.tts,
+        clausula_id: x.cl.id,
+        efeito_indice: x.cl.efeito_indice,
+        quantidade: x.cl.quantidade || 0,
+        maos: x.cl.maos || 0,
+      })),
+    ]
+    sel.sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : (a.id_copia !== b.id_copia ? sortStr(a.id_copia, b.id_copia) : sortStr(a.clausula_id, b.clausula_id))))
+    const ids = sel.map(x => x.clausula_id)
+    const sig = ids.join('|')
+
+    if (bestDados === null || dados > bestDados || (dados === bestDados && bruto > bestBruto)) {
+      bestDados = dados
+      bestBruto = bruto
+      bestMaos = totalMaos
+      bestSig = sig
+      bestSelecao = sel
+      bestBonusOpt = bonusOpt
+      tiedMap = new Map([[sig, ids]])
+    } else if (dados === bestDados && bruto === bestBruto) {
+      if (!tiedMap.has(sig)) tiedMap.set(sig, ids)
+      if (totalMaos < bestMaos || (totalMaos === bestMaos && sortStr(sig, bestSig) < 0)) {
+        bestMaos = totalMaos
+        bestSig = sig
+        bestSelecao = sel
+        bestBonusOpt = bonusOpt
+      }
+    }
+  }
+
+  const escolhidosAtual = []
+  const explorar = (idx, maosExtra) => {
+    if (buscaIncompleta) return
+    estadosVisitados += 1
+    if (estadosVisitados > MAX_ESTADOS_BUSCA_ACERVO) {
+      buscaIncompleta = true
+      return
+    }
+    if (idx === constrainedGroups.length) {
+      avaliarFolha(escolhidosAtual, maosExtra)
+      return
+    }
+    const grp = constrainedGroups[idx]
+    // Ramo 0: não selecionar esta cópia
+    explorar(idx + 1, maosExtra)
+    // Ramos 1..k: selecionar uma cláusula legal desta cópia
+    for (const op of grp.opcoes) {
+      if (maosUsadasPre + maosExtra + op.maos_ef <= maosMax) {
+        escolhidosAtual.push(op)
+        explorar(idx + 1, maosExtra + op.maos_ef)
+        escolhidosAtual.pop()
+      }
+    }
+  }
+  explorar(0, 0)
+
+  if (bestDados === null) {
+    bestDados = Math.max(1, brutoBase + bonusConcOpt)
+    bestBruto = brutoBase + bonusConcOpt
+    bestMaos = maosUsadasPre
+    bestSelecao = []
+    bestBonusOpt = 0
+    tiedMap = new Map([['', []]])
+  }
+
+  const alternativasMax = Array.from(tiedMap.entries())
+    .sort((a, b) => sortStr(a[0], b[0]))
+    .map(e => e[1])
+  const selecaoMaxCopias = new Set(bestSelecao.map(x => x.id_copia))
+
+  // Preservar oportunidades de ajuste/pontuação/substituição da ação
+  const oportunidadesAjuste = []
+  for (const copia of copias) {
+    const info = BUNDLE.cartas_ativaveis[String(copia.tts)]
+    if (!info) continue
+    for (const cl of info.clausulas_teste || []) {
+      if (!PAPEIS_AJUSTE_TESTE.has(cl.papel)) continue
+      if (!acaoCombina(cl.acao)) continue
+      if (clausulaBloqueadaNathaniel(cl, copia)) continue
+      const pr = cl.prerequisitos || {}
+      if (pr.lado_ativo !== undefined && copia.lado !== pr.lado_ativo) continue
+      const maosEf = copiasReservadas.has(copia.id_copia) ? 0 : (cl.maos || 0)
+      const compPre = maosUsadasPre + maosEf <= maosMax
+      const jaSel = selecaoMaxCopias.has(copia.id_copia)
+      const compMax = jaSel ? bestMaos <= maosMax : (bestMaos + maosEf <= maosMax)
+      oportunidadesAjuste.push({
+        id: cl.id,
+        id_copia: copia.id_copia,
+        tts: copia.tts,
+        papel: cl.papel,
+        maos: cl.maos || 0,
+        compativel_maos_pre: compPre,
+        compativel_com_selecao_max: compMax,
+      })
+      if (compPre) destaquesRaw.push(copia.tts)
+    }
+  }
+  oportunidadesAjuste.sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : (a.id_copia !== b.id_copia ? sortStr(a.id_copia, b.id_copia) : sortStr(a.id, b.id))))
+
+  // Validação explícita de seleção solicitada (F14-F15 e seleções válidas)
+  const reqSelRaw = Array.isArray(req.selected) ? req.selected : (Array.isArray(req.selecao) ? req.selecao : null)
+  let validacaoSelecao = null
+  if (reqSelRaw !== null) {
+    const solicitada = []
+    const selCopias = []
+    const seenSelCopia = new Set()
+    const motivosSel = []
+    const addMotivo = m => { if (!motivosSel.includes(m)) motivosSel.push(m) }
+
+    for (const item of reqSelRaw) {
+      let alvoCopia = null
+      let rotulo = item
+      if (typeof item === 'number' && Number.isFinite(item)) {
+        const tid = Math.floor(item)
+        rotulo = tid
+        alvoCopia = copias.find(c => c.tts === tid && !seenSelCopia.has(c.id_copia)) || copias.find(c => c.tts === tid)
+      } else if (typeof item === 'string') {
+        alvoCopia = copias.find(c => c.id_copia === item)
+        if (!alvoCopia && item.includes(':')) {
+          const maybeTts = Number(item.split(':')[0])
+          if (Number.isFinite(maybeTts)) alvoCopia = copias.find(c => c.tts === Math.floor(maybeTts))
+        }
+      } else if (item && typeof item === 'object') {
+        if (typeof item.id_copia === 'string') {
+          rotulo = item.id_copia
+          alvoCopia = copias.find(c => c.id_copia === item.id_copia)
+        } else if (item.tts != null) {
+          const tid = Math.floor(Number(item.tts))
+          rotulo = tid
+          alvoCopia = copias.find(c => c.tts === tid)
+        }
+      }
+      solicitada.push(rotulo)
+      if (!alvoCopia) {
+        addMotivo('invalid_target')
+        continue
+      }
+      if (!seenSelCopia.has(alvoCopia.id_copia)) {
+        seenSelCopia.add(alvoCopia.id_copia)
+        selCopias.push(alvoCopia)
+      }
+    }
+
+    let maosSelNec = maosUsadasPre
+    const prepPorCopiaSel = []
+    for (const copia of selCopias) {
+      const info = BUNDLE.cartas_ativaveis[String(copia.tts)]
+      const clausulas = info ? (info.clausulas_teste || []) : []
+      let bloqueadaNat = false
+      let temCompat = false
+      let maosCarta = 0
+      const prepClausulas = []
+      for (const cl of clausulas) {
+        if (!acaoCombina(cl.acao)) continue
+        if (clausulaBloqueadaNathaniel(cl, copia)) {
+          bloqueadaNat = true
+          continue
+        }
+        if (cl.papel === 'preparacao') {
+          if (profCombina(cl.proficiencias) && clausulaElegivelSemMaos(cl, copia)) {
+            temCompat = true
+            prepClausulas.push(cl)
+            if ((cl.maos || 0) > maosCarta) maosCarta = cl.maos || 0
+          }
+        } else if (PAPEIS_AJUSTE_TESTE.has(cl.papel) || cl.papel === 'rerrolagem') {
+          const pr = cl.prerequisitos || {}
+          if (pr.lado_ativo === undefined || copia.lado === pr.lado_ativo) {
+            temCompat = true
+            if ((cl.maos || 0) > maosCarta) maosCarta = cl.maos || 0
+          }
+        }
+      }
+      if (!temCompat) {
+        addMotivo(bloqueadaNat ? 'arma_bloqueada_nathaniel' : 'incompatible_selection')
+        maosCarta = acervoCartaMaos(copia.tts)
+      }
+      if (!copiasReservadas.has(copia.id_copia)) {
+        maosSelNec += maosCarta
+      }
+      if (prepClausulas.length > 0) prepPorCopiaSel.push({ copia, clausulas: prepClausulas })
+    }
+    if (maosSelNec > maosMax) addMotivo('hands_exceeded')
+
+    let brutoSel = brutoBase + bonusConcOpt
+    let dadosSel = Math.max(1, brutoSel)
+    const parcelasSel = []
+    if (motivosSel.length === 0) {
+      const maosLivresSel = maosMax - maosSelNec
+      let bonusSel = 0
+      for (const grp of prepPorCopiaSel) {
+        let melhor = null
+        for (const cl of grp.clausulas) {
+          const pr = cl.prerequisitos || {}
+          if (Object.prototype.hasOwnProperty.call(pr, 'mao_livre') && (maosLivresSel >= 1) !== pr.mao_livre) continue
+          if (!melhor || (cl.quantidade || 0) > (melhor.quantidade || 0)) melhor = cl
+        }
+        if (melhor && !melhor.passivo && melhor.opcional !== false) {
+          bonusSel += melhor.quantidade || 0
+          parcelasSel.push({
+            id_copia: grp.copia.id_copia,
+            tts: grp.copia.tts,
+            clausula_id: melhor.id,
+            quantidade: melhor.quantidade || 0,
+            maos: melhor.maos || 0,
+          })
+        }
+      }
+      parcelasSel.sort((a, b) => (a.tts !== b.tts ? a.tts - b.tts : sortStr(a.clausula_id, b.clausula_id)))
+      brutoSel = brutoBase + bonusConcOpt + bonusSel
+      dadosSel = Math.max(1, brutoSel)
+    }
+
+    validacaoSelecao = {
+      solicitada,
+      valida: motivosSel.length === 0,
+      motivos: motivosSel,
+      maos_necessarias: maosSelNec,
+      maos_max: maosMax,
+      maos_usadas_pre: maosUsadasPre,
+      maos_disponiveis: maosDisponiveis,
+    }
+    if (motivosSel.length > 0) {
+      validacaoSelecao.recusa = motivosSel.includes('invalid_target')
+        ? 'invalid_target'
+        : (motivosSel.includes('hands_exceeded') ? 'hands_exceeded' : motivosSel[0])
+    } else {
+      validacaoSelecao.bruto_selecao = brutoSel
+      validacaoSelecao.dados_selecao = dadosSel
+      validacaoSelecao.parcelas = parcelasSel
+    }
+  }
+
+  let janelas
+  if (acaoLow === 'atacar') janelas = ['antes_atacar', 'ao_atacar', 'antes_teste']
+  else if (acaoLow === 'evadir') janelas = ['ao_evadir', 'antes_teste']
+  else if (acaoLow === 'defender') janelas = ['ao_defender', 'antes_teste']
+  else if (acaoLow === 'analisar') janelas = ['ao_analisar', 'antes_teste']
+  else if (acaoNorm === 'feitico') janelas = ['ao_lancar_feitico', 'antes_teste']
+  else janelas = ['antes_teste']
+
+  const rawCartasInput = Array.isArray(estado.cartas) ? estado.cartas : []
+  const avisosCartas = []
+  const seenHab = new Set()
+  for (const jan of janelas) {
+    const [gat] = executarGatilhos({
+      janela: jan,
+      investigadores: [
+        {
+          id: String(estado.id ?? 'atual'),
+          investigador: estado.investigador,
+          cartas: rawCartasInput,
+          recursos: recursosNorm,
+          estado: estadoNorm,
+          usos,
+          evento: { ...eventoBase, janela: jan, proficiencia: prof, tipo_acao: acaoNorm },
+        },
+      ],
+    })
+    if (gat) {
+      destaquesRaw.push(...(gat.destaques_cartas || []))
+      for (const pe of gat.por_investigador || []) {
+        for (const h of pe.disponiveis || []) {
+          if (!seenHab.has(h.id)) {
+            seenHab.add(h.id)
+            avisosCartas.push(h)
+          }
+        }
+      }
+    }
+    // Cópias já comprometidas na ação (teste filho) não pagam mãos em dobro nos avisos
+    if (copiasReservadas.size > 0) {
+      for (const copia of copias) {
+        if (!copiasReservadas.has(copia.id_copia)) continue
+        const mCard = acervoCartaMaos(copia.tts)
+        if (mCard <= 0) continue
+        const recRes = { ...recursosNorm, maos_usadas: Math.max(0, maosUsadasPre - mCard) }
+        const [gatRes] = executarGatilhos({
+          janela: jan,
+          investigadores: [
+            {
+              id: String(estado.id ?? 'atual'),
+              investigador: estado.investigador,
+              cartas: [copia],
+              recursos: recRes,
+              estado: estadoNorm,
+              usos,
+              evento: { ...eventoBase, janela: jan, proficiencia: prof, tipo_acao: acaoNorm },
+            },
+          ],
+        })
+        if (gatRes) {
+          for (const pe of gatRes.por_investigador || []) {
+            for (const h of pe.disponiveis || []) {
+              if (h.tts === copia.tts && !seenHab.has(h.id)) {
+                seenHab.add(h.id)
+                avisosCartas.push(h)
+                destaquesRaw.push(h.tts)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  avisosCartas.sort((a, b) => sortStr(a.id, b.id))
+
+  const out = {
+    projecao_acervo_versao: PROJECAO_ACERVO_VERSAO,
+    acao,
+    proficiencia: prof,
+    teste_impossivel: false,
+    valor_base: valorBase,
+    mod_monstro: modMonstro,
+    bonus_exausto: bonusExausto,
+    bonus_passivo: bonusPassivo,
+    bonus_ativavel_max: bestBonusOpt,
+    bonus_concentracao: bonusConc,
+    bruto_base: brutoBase,
+    bruto_max: bestBruto,
+    diferenca_apos_piso: bestDados - dadosBase,
+    dados_base: dadosBase,
+    dados_max: bestDados,
+    maos_max: maosMax,
+    maos_usadas_pre: maosUsadasPre,
+    maos_disponiveis: maosDisponiveis,
+    maos_selecao_max: bestMaos,
+    selecao_max: bestSelecao,
+    empates_max: alternativasMax.length,
+    alternativas_max: alternativasMax,
+    busca_incompleta: buscaIncompleta,
+    oportunidades_ajuste: oportunidadesAjuste,
+    requisitos_pendentes: Array.from(reqPendentesSet).sort(sortStr),
+    avisos_cartas: avisosCartas,
+    destaques_cartas: sortUniqueNums(destaquesRaw),
+  }
+  if (buscaIncompleta) out.dados_max_desconhecido = true
+  if (validacaoSelecao !== null) out.validacao_selecao = validacaoSelecao
+  return [out, null]
+}
+
 export function calcularTeste(estado, req) {
   if (!estado || typeof estado !== 'object' || !req || typeof req !== 'object') {
     return [null, 'Informe estado e requisição de teste']
+  }
+  if (PROJECAO_ACERVO_VERSAO >= 1) {
+    return calcularTesteProjecao(estado, req)
   }
   const acao = String(req.acao ?? 'Teste')
   const acaoLow = acao.toLowerCase()

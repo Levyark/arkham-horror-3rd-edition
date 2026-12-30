@@ -43,3 +43,14 @@ test('oferta de Kate é parcial e o alias posterior é diagnosticado',()=>{
   obs.late.push(h)
   assert.deepEqual(run().errors.map(e=>e.field),['lateReplacement'])
 })
+test('validação explícita de seleção em F14 acusa aceitação indevida e aprova recusa de mãos',()=>{
+  const f=face('F14')
+  const okObs={skill:'Força',maximum:7,selectionValidation:{valida:false,recusa:'hands_exceeded',maos_necessarias:4,maos_max:2}}
+  const resOk=assessBrain(pool(f.pool),f,okObs,'Força')
+  assert.equal(resOk.status,'parcial')
+  assert.deepEqual(resOk.errors,[])
+  const badObs={skill:'Força',maximum:7,selectionValidation:{valida:true,maos_necessarias:4,maos_max:2}}
+  const resBad=assessBrain(pool(f.pool),f,badObs,'Força')
+  assert.equal(resBad.status,'diverge')
+  assert.deepEqual(resBad.errors.map(e=>e.field),['selectionValid','selectionReject'])
+})

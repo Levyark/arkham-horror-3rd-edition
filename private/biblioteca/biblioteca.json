@@ -197067,10 +197067,12 @@
  },
  "orchestratorSummary": {
   "versao_orquestrador": 3,
+  "projecao_acervo_versao": 1,
   "total_cenarios": 13,
   "total_cartas_vitais": 78,
   "total_investigadores_stats": 36,
   "total_cartas_ativaveis": 306,
+  "total_clausulas_teste": 123,
   "total_codice_por_tts": 165,
   "total_codice_lados": 330,
   "total_operacoes_canonicas": 62,

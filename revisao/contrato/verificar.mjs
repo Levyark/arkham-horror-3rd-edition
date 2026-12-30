@@ -4,7 +4,7 @@ import {isDeepStrictEqual as equal} from 'node:util'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {measureWeb} from './web.mjs'
-import {measureBrain} from './cerebros.mjs'
+import {measureBrain,brainMeta} from './cerebros.mjs'
 import {assessWeb,assessBrain} from './avaliar.mjs'
 
 const raw = readFileSync('revisao/contrato/vetores.json','utf8')
@@ -39,6 +39,13 @@ const inputs = cases.map(({p,f})=>{
 const controls = inputs.filter(p=>['F04','F05','F06'].includes(p.id))
   .map(p=>({...p,id:p.id+'six',rolled:[6]}))
 const all = [...inputs,...controls]
+const customBase = process.env.AH_BASE_DIR || null
+const meta = {js: brainMeta('js'), lua: brainMeta('lua')}
+assert.equal(meta.js.origem, meta.lua.origem, 'Origem divergente entre JS e Lua')
+assert.equal(meta.js.projecao_acervo_versao, meta.lua.projecao_acervo_versao, 'Versão de projeção divergente entre JS e Lua')
+if (customBase) {
+  console.log('Base isolada verificada:', customBase, 'origem=' + meta.js.origem.slice(0, 12), 'projecao_acervo_versao=' + meta.js.projecao_acervo_versao)
+}
 const adapters = ['web','js','lua']
 const observations = {
   web:Object.fromEntries(all.map(p=>[p.id,measureWeb(p)])),
@@ -71,6 +78,9 @@ for (const name of adapters) {
 }
 const parity = rows.filter(r=>r.parity).length
 const report = {contractVersion,profileId,referenceNamespace,
+  baseDir: customBase || 'private/biblioteca',
+  originSHA256: meta.js.origem,
+  projectionVersion: meta.js.projecao_acervo_versao,
   vectorsSHA256:createHash('sha256').update(raw).digest('hex'),summary,parity,rows}
 const labels = ['caso','ambiente','resultado','campo','esperado','observado']
 const lines = [labels.join('\t')]
@@ -81,8 +91,9 @@ for (const row of rows) for (const name of adapters) {
   }
 }
 mkdirSync('artifacts',{recursive:true})
-writeFileSync('artifacts/contrato-testes.json',JSON.stringify(report,null,2)+'\n')
-writeFileSync('artifacts/contrato-testes.tsv',lines.join('\n')+'\n')
+const suffix = customBase ? '-candidata' : ''
+writeFileSync(`artifacts/contrato-testes${suffix}.json`,JSON.stringify(report,null,2)+'\n')
+writeFileSync(`artifacts/contrato-testes${suffix}.tsv`,lines.join('\n')+'\n')
 console.table(summary)
 console.log('Paridade JS/Lua nos campos observados: '+parity+'/'+rows.length)
 for (const name of adapters) {

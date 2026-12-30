@@ -59,14 +59,26 @@ export function assessWeb(p,f,o,skill,action) {
 export function assessBrain(p,f,o,skill) {
   // Só uma divergência observada reprova. Um plano sem executor jamais
   // prova alteração de faces, recusa, cobrança ou consumo de sorteios.
-  const scope = !f ? 'confere' : (f.select || f.reject && !f.interpretation) ? 'nao_observado' : 'parcial'
+  const hasSelectionVal = Boolean(f?.select && o?.selectionValidation)
+  const scope = !f ? 'confere' : (hasSelectionVal ? 'parcial' : ((f.select || f.reject && !f.interpretation) ? 'nao_observado' : 'parcial'))
   const {check,notes,finish} = assessment(o,scope)
   check('skill',skill)
   if (!f) {
     check('maximum',p.maximum)
+    if (o.handsMax !== undefined && o.handsSelected !== undefined) {
+      check('legalHands',true,o.handsSelected>=0 && o.handsSelected<=o.handsMax)
+    }
     return finish()
   }
   if (f.select) {
+    if (hasSelectionVal) {
+      const sv = o.selectionValidation
+      check('selectionValid',false,sv.valida)
+      check('selectionReject',f.reject,sv.recusa ?? null)
+      check('selectionHandsExceeded',true,sv.maos_necessarias > sv.maos_max)
+      notes.push('Recusa explícita na validação de seleção. Persistência de estado completo não executada no plano.')
+      return finish()
+    }
     notes.push('Sem validação da seleção. Máximo do inventário avaliado no caso P correspondente.')
     return finish()
   }

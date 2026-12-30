@@ -1156,156 +1156,1107 @@ function M.acoes_investigador(estado)
     }
 end
 
-function M.calcular_teste(estado, req)
-    if type(estado) ~= "table" or type(req) ~= "table" then
-        return nil, "Informe estado e requisição de teste"
-    end
-    local acao = tostring(req.acao or "Teste")
-    local acao_low = acao:lower()
-    local mon = nil
-    if req.monstro_tts ~= nil then
-        local mn = tonumber(req.monstro_tts)
-        if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
-    end
-
-    local prof = req.proficiencia
-    if type(prof) ~= "string" or prof == "" then
-        if acao_low == "atacar" then
-            prof = (mon and mon.ataque_proficiencia) or "Força"
-        elseif acao_low == "evadir" then
-            prof = (mon and mon.evasao_proficiencia) or "Observação"
-        elseif acao_low == "defender" then
-            prof = "Conhecimento"
-        elseif acao_low == "analisar" then
-            prof = "Observação"
-        else
-            prof = "Observação"
-        end
-    end
-
-    local inv_st = estado.investigador ~= nil and base.orq_investigadores_stats[tostring(math.floor(tonumber(estado.investigador) or 0))] or nil
-    local valor_base = (inv_st and type(inv_st[prof]) == "number") and inv_st[prof] or 2
-
-    local mod_monstro = 0
-    if type(req.mod_monstro) == "number" then
-        mod_monstro = math.floor(req.mod_monstro)
-    elseif mon then
-        if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
-            mod_monstro = mon.ataque_mod
-        elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
-            mod_monstro = mon.evasao_mod
-        end
-    end
-
-    local bonus_exausto = 0
-    local cartas = type(estado.cartas) == "table" and estado.cartas or {}
-    local bonus_passivo = 0
-    local bonus_ativavel_max = 0
-    local destaques_raw = {}
-
-    local function acao_combina(tag)
-        if tag == "qualquer" or tag == nil then return true end
-        if acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
-            return tag == "feitico"
-        end
-        return tag == acao_low
-    end
-
-    local seen_cid = {}
-    for _, cid in ipairs(cartas) do
-        local n = tonumber(cid)
-        if n and not seen_cid[n] then
-            seen_cid[n] = true
-            local info = base.orq_cartas_ativaveis[tostring(math.floor(n))]
-            if info and type(info.modificadores) == "table" then
-                for _, b in ipairs(info.modificadores.bonus_dados or {}) do
-                    local prof_ok = (b.proficiencia == "qualquer" or b.proficiencia == prof)
-                    local acao_ok = acao_combina(b.acao)
-                    if prof_ok and acao_ok then
-                        if b.passivo == true then
-                            bonus_passivo = bonus_passivo + (b.quantidade or 0)
-                        else
-                            bonus_ativavel_max = bonus_ativavel_max + (b.quantidade or 0)
-                        end
-                        destaques_raw[#destaques_raw+1] = n
-                    end
-                end
-            end
-        end
-    end
-
-    local bonus_conc = 0
-    local dados_base
-    local dados_max
-    if type(estado.concentracoes_por_prof) == "table" then
-        local raw_cp = estado.concentracoes_por_prof[prof]
-        if raw_cp == true then
-            bonus_conc = 1
-        elseif type(raw_cp) == "number" and raw_cp > 0 then
-            bonus_conc = math.floor(raw_cp)
-        end
-        dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc)
-        dados_max = math.max(dados_base, dados_base + bonus_ativavel_max)
-    else
-        if type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
-            bonus_conc = 1
-        end
-        dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo)
-        dados_max = math.max(dados_base, dados_base + bonus_ativavel_max + bonus_conc)
-    end
-
-    local janelas
-    if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
-    elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
-    elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
-    elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
-    elseif acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
-        janelas = {"ao_lancar_feitico", "antes_teste"}
-    else
-        janelas = {"antes_teste"}
-    end
-
-    local avisos_cartas = {}
-    local seen_hab = {}
-    for _, jan in ipairs(janelas) do
-        local gat = orqExecutarGatilhos({
-            janela=jan,
-            investigadores={{
-                id=tostring(estado.id or "atual"),
-                investigador=estado.investigador,
-                cartas=cartas,
-                usos=estado.usos or {},
-                evento={janela=jan, proficiencia=prof, tipo_acao=acao_low},
-            }},
-        })
-        if gat then
-            for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
-            for _, pe in ipairs(gat.por_investigador or {}) do
-                for _, h in ipairs(pe.disponiveis or {}) do
-                    if not seen_hab[h.id] then
-                        seen_hab[h.id] = true
-                        avisos_cartas[#avisos_cartas+1] = h
-                    end
-                end
-            end
-        end
-    end
-    table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
-
-    return {
-        acao=acao,
-        proficiencia=prof,
-        valor_base=valor_base,
-        mod_monstro=mod_monstro,
-        bonus_exausto=bonus_exausto,
-        bonus_passivo=bonus_passivo,
-        bonus_ativavel_max=bonus_ativavel_max,
-        bonus_concentracao=bonus_conc,
-        dados_base=dados_base,
-        dados_max=dados_max,
-        avisos_cartas=avisos_cartas,
-        destaques_cartas=orqSortUniqueNums(destaques_raw),
+do
+    local MAX_ESTADOS_BUSCA_ACERVO = 4096
+    local PAPEIS_AJUSTE_TESTE = {
+        ajuste_face=true,
+        substituicao_rerrolagem=true,
+        pontuacao=true,
+        dado_extra_posterior=true,
+        substituicao_proficiencia=true,
     }
+
+    local function contemLista(lista, alvo)
+        if type(lista) ~= "table" then return false end
+        for _, v in ipairs(lista) do
+            if v == alvo then return true end
+        end
+        return false
+    end
+
+    local function atorCompativel(exigido, atual)
+        if exigido == "proprio" then return atual == "proprio" end
+        if exigido == "outro" then
+            return atual == "outro_espaco" or atual == "outro_vizinhanca" or atual == "outro_distante"
+        end
+        if exigido == "proprio_ou_espaco" or exigido == "qualquer_espaco" then
+            return atual == "proprio" or atual == "outro_espaco"
+        end
+        if exigido == "outro_espaco" then return atual == "outro_espaco" end
+        if exigido == "outro_vizinhanca" then
+            return atual == "outro_espaco" or atual == "outro_vizinhanca"
+        end
+        if exigido == "qualquer_vizinhanca" then
+            return atual == "proprio" or atual == "outro_espaco" or atual == "outro_vizinhanca"
+        end
+        if exigido == "qualquer_mapa" then return true end
+        return atual == exigido
+    end
+
+    local function usoAtual(usos, escopo, id)
+        if type(usos) ~= "table" then return 0 end
+        local bucket = usos[escopo]
+        if type(bucket) ~= "table" then return 0 end
+        return bucket[id] or 0
+    end
+
+    local function normalizarCopias(estado)
+        local by_id = {}
+        local copias = {}
+        local function add(item, eh_inv)
+            local tid, id_copia
+            local lado, dano, horror, associada, conc_carta = "Face", 0, 0, false, 0
+            if type(item) == "number" then
+                tid = math.floor(item)
+                id_copia = "tts:" .. tostring(tid)
+            elseif type(item) == "table" and item.tts ~= nil then
+                local n = tonumber(item.tts)
+                if not n then return end
+                tid = math.floor(n)
+                if type(item.id_copia) == "string" and item.id_copia ~= "" then
+                    id_copia = item.id_copia
+                elseif type(item.instanceId) == "string" and item.instanceId ~= "" then
+                    id_copia = item.instanceId
+                else
+                    id_copia = "tts:" .. tostring(tid)
+                end
+                lado = item.lado or "Face"
+                dano = item.dano or 0
+                horror = item.horror or 0
+                associada = (item.associada == true) and true or false
+                conc_carta = item.concentracoes_carta or 0
+            else
+                return
+            end
+            if not by_id[id_copia] then
+                local obj = {
+                    id_copia=id_copia,
+                    tts=tid,
+                    lado=lado,
+                    dano=dano,
+                    horror=horror,
+                    associada=associada,
+                    concentracoes_carta=conc_carta,
+                    eh_investigador=eh_inv and true or false,
+                }
+                by_id[id_copia] = obj
+                copias[#copias+1] = obj
+            end
+        end
+        if type(estado.cartas) == "table" then
+            for _, item in ipairs(estado.cartas) do add(item, false) end
+        end
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then add(math.floor(inv_n), true) end
+        end
+        table.sort(copias, function(a, b)
+            if a.tts ~= b.tts then return a.tts < b.tts end
+            return tostring(a.id_copia) < tostring(b.id_copia)
+        end)
+        return copias
+    end
+
+    local function cartaMaos(tts)
+        local hc = base.habilidades_cartas[tostring(tts)]
+        if hc and hc.atributos and type(hc.atributos.maos) == "number" then
+            return hc.atributos.maos
+        end
+        return 0
+    end
+
+    local function ehArma(tts)
+        local hc = base.habilidades_cartas[tostring(tts)]
+        return (hc and hc.atributos and contemLista(hc.atributos.tracos, "Arma")) and true or false
+    end
+
+    local function limiteConcentracao(estado, copias, estado_norm)
+        if type(estado_norm.limite_concentracao) == "number" then
+            return estado_norm.limite_concentracao
+        end
+        local lim = 2
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then
+                local inv = base.habilidades_cartas[tostring(math.floor(inv_n))]
+                local lc = inv and inv.atributos and inv.atributos.limite_concentracao or nil
+                if type(lc) == "number" then
+                    lim = lc
+                elseif lc == "ilimitado" then
+                    lim = 999
+                elseif lc == "feiticos" or lc == "aliados" or lc == "itens" then
+                    local pref = lc == "feiticos" and "Feitiço" or (lc == "aliados" and "Aliad" or "Item")
+                    local cnt = 0
+                    for _, c in ipairs(copias) do
+                        local hc = base.habilidades_cartas[tostring(c.tts)]
+                        local ti = hc and hc.atributos and hc.atributos.tipo_impresso or nil
+                        if type(ti) == "string" and ti:sub(1, #pref) == pref then cnt = cnt + 1 end
+                    end
+                    lim = cnt
+                end
+            end
+        end
+        local tts_set = {}
+        for _, c in ipairs(copias) do tts_set[c.tts] = true end
+        if tts_set[703200] then lim = lim + 1 end
+        if tts_set[565610] then lim = lim + 1 end
+        if tts_set[565618] then lim = lim + 1 end
+        if tts_set[43200] then lim = lim + 1 end
+        return lim
+    end
+
+    local function calcularTesteProjecao(estado, req, proj_ver)
+        local acao = tostring(req.acao or "Teste")
+        local acao_low = acao:lower()
+        local acao_norm = (acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico") and "feitico" or acao_low
+        local mon = nil
+        if req.monstro_tts ~= nil then
+            local mn = tonumber(req.monstro_tts)
+            if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
+        end
+
+        local prof = req.proficiencia
+        if type(prof) ~= "string" or prof == "" then
+            if acao_low == "atacar" then
+                prof = (mon and mon.ataque_proficiencia) or "Força"
+            elseif acao_low == "evadir" then
+                prof = (mon and mon.evasao_proficiencia) or "Observação"
+            elseif acao_low == "defender" then
+                prof = "Conhecimento"
+            elseif acao_low == "analisar" then
+                prof = "Observação"
+            else
+                prof = "Observação"
+            end
+        end
+
+        local inv_st = nil
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then inv_st = base.orq_investigadores_stats[tostring(math.floor(inv_n))] end
+        end
+
+        local teste_impossivel = false
+        local motivo_impossivel = nil
+        if estado.sem_proficiencia == true or req.sem_proficiencia == true then
+            teste_impossivel = true
+            motivo_impossivel = "proficiencia_ausente"
+        elseif inv_st and type(inv_st[prof]) ~= "number" and not (type(estado.stats) == "table" and type(estado.stats[prof]) == "number") then
+            teste_impossivel = true
+            motivo_impossivel = "proficiencia_ausente"
+        end
+
+        local valor_base
+        if teste_impossivel then
+            valor_base = 0
+        elseif type(estado.stats) == "table" and type(estado.stats[prof]) == "number" then
+            valor_base = math.floor(estado.stats[prof])
+        elseif inv_st and type(inv_st[prof]) == "number" then
+            valor_base = inv_st[prof]
+        else
+            valor_base = 2
+        end
+
+        local mod_monstro = 0
+        if type(req.mod_monstro) == "number" then
+            mod_monstro = math.floor(req.mod_monstro)
+        elseif mon then
+            if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
+                mod_monstro = mon.ataque_mod
+            elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
+                mod_monstro = mon.evasao_mod
+            end
+        end
+        local bonus_exausto = 0
+
+        local copias = normalizarCopias(estado)
+        local tem_peter, tem_nathaniel = false, false
+        for _, c in ipairs(copias) do
+            if c.tts == 43100 then tem_peter = true end
+            if c.tts == 993000 then tem_nathaniel = true end
+        end
+        local r_raw = type(estado.recursos) == "table" and estado.recursos or {}
+        local maos_max = r_raw.maos_max ~= nil and math.floor(tonumber(r_raw.maos_max)) or (2 + (tem_peter and 1 or 0))
+        local maos_usadas_pre = 0
+        if r_raw.maos_usadas ~= nil then
+            maos_usadas_pre = math.floor(tonumber(r_raw.maos_usadas))
+        elseif r_raw.maos_livres ~= nil then
+            maos_usadas_pre = math.max(0, maos_max - math.floor(tonumber(r_raw.maos_livres)))
+        end
+        if type(req.maos_reservadas) == "number" then
+            maos_usadas_pre = maos_usadas_pre + math.floor(req.maos_reservadas)
+        end
+        local maos_disponiveis = math.max(0, maos_max - maos_usadas_pre)
+
+        local copias_reservadas = {}
+        local tem_copias_reservadas = false
+        local function addReservadas(lista)
+            if type(lista) ~= "table" then return end
+            for _, item in ipairs(lista) do
+                if type(item) == "number" then
+                    copias_reservadas["tts:" .. tostring(math.floor(item))] = true
+                    tem_copias_reservadas = true
+                elseif type(item) == "string" and item ~= "" then
+                    copias_reservadas[item] = true
+                    tem_copias_reservadas = true
+                elseif type(item) == "table" then
+                    if type(item.id_copia) == "string" and item.id_copia ~= "" then
+                        copias_reservadas[item.id_copia] = true
+                        tem_copias_reservadas = true
+                    elseif type(item.instanceId) == "string" and item.instanceId ~= "" then
+                        copias_reservadas[item.instanceId] = true
+                        tem_copias_reservadas = true
+                    elseif item.tts ~= nil and tonumber(item.tts) then
+                        copias_reservadas["tts:" .. tostring(math.floor(tonumber(item.tts)))] = true
+                        tem_copias_reservadas = true
+                    end
+                end
+            end
+        end
+        addReservadas(estado.copias_reservadas)
+        addReservadas(req.copias_reservadas)
+
+        if teste_impossivel then
+            return {
+                projecao_acervo_versao=proj_ver,
+                acao=acao,
+                proficiencia=prof,
+                teste_impossivel=true,
+                motivo_impossivel=motivo_impossivel,
+                valor_base=0,
+                mod_monstro=mod_monstro,
+                bonus_exausto=0,
+                bonus_passivo=0,
+                bonus_ativavel_max=0,
+                bonus_concentracao=0,
+                bruto_base=0,
+                bruto_max=0,
+                diferenca_apos_piso=0,
+                dados_base=0,
+                dados_max=0,
+                maos_max=maos_max,
+                maos_usadas_pre=maos_usadas_pre,
+                maos_disponiveis=maos_disponiveis,
+                maos_selecao_max=maos_usadas_pre,
+                selecao_max={},
+                empates_max=0,
+                alternativas_max={},
+                busca_incompleta=false,
+                oportunidades_ajuste={},
+                requisitos_pendentes={},
+                avisos_cartas={},
+                destaques_cartas={},
+            }
+        end
+
+        local conc_array = {}
+        if type(r_raw.concentracoes) == "table" then
+            for i, v in ipairs(r_raw.concentracoes) do conc_array[i] = v end
+        elseif type(estado.concentracoes_por_prof) == "table" then
+            local pkeys = {}
+            for k in pairs(estado.concentracoes_por_prof) do pkeys[#pkeys+1] = k end
+            table.sort(pkeys, function(a, b) return tostring(a) < tostring(b) end)
+            for _, k in ipairs(pkeys) do
+                local v = estado.concentracoes_por_prof[k]
+                local n = v == true and 1 or (type(v) == "number" and v > 0 and math.floor(v) or 0)
+                for _ = 1, n do conc_array[#conc_array+1] = k end
+            end
+        elseif type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+            for _ = 1, math.floor(estado.concentracoes) do conc_array[#conc_array+1] = "__generica__" end
+        end
+
+        local recursos_norm = copia(r_raw)
+        recursos_norm.maos_max = maos_max
+        recursos_norm.maos_usadas = maos_usadas_pre
+        recursos_norm.concentracoes = conc_array
+
+        local estado_norm = type(estado.estado) == "table" and copia(estado.estado) or {}
+        for _, k in ipairs({"engajado", "atrasado", "condicoes", "espaco_perdicao", "vizinhanca", "cidade", "em_rua", "limite_concentracao", "no_limite_concentracao"}) do
+            if estado_norm[k] == nil and estado[k] ~= nil then
+                estado_norm[k] = copia(estado[k])
+            end
+        end
+        local lim_conc = limiteConcentracao(estado, copias, estado_norm)
+
+        local req_ev = type(req.evento) == "table" and copia(req.evento) or {}
+        local evento_base = req_ev
+        evento_base.proficiencia = prof
+        evento_base.tipo_acao = acao_norm
+        evento_base.ator = evento_base.ator or "proprio"
+        local eh_encontro = (req.encontro == true or acao_low == "encontro" or req_ev.encontro == true)
+
+        if req.monstro_espolio ~= nil then
+            evento_base.monstro_espolio = (req.monstro_espolio == true) and true or false
+        elseif evento_base.monstro_espolio == nil and mon then
+            evento_base.monstro_espolio = (mon.espolio == true) and true or false
+        end
+
+        if req.monstro_humano ~= nil then
+            evento_base.monstro_humano = (req.monstro_humano == true) and true or false
+        elseif evento_base.monstro_humano == nil and mon then
+            evento_base.monstro_humano = (tostring(mon.subtipo or ""):lower():find("human", 1, true) ~= nil) and true or false
+        end
+
+        if req.monstro_epico ~= nil then
+            evento_base.monstro_epico = (req.monstro_epico == true) and true or false
+        elseif evento_base.monstro_epico == nil and mon then
+            evento_base.monstro_epico = contemLista(mon.palavras_chave, "epico") and true or false
+        end
+
+        if req.monstro_elite ~= nil then
+            evento_base.monstro_elite = (req.monstro_elite == true) and true or false
+        elseif evento_base.monstro_elite == nil and mon then
+            evento_base.monstro_elite = contemLista(mon.palavras_chave, "elite") and true or false
+        end
+
+        if req.monstro_subtipo ~= nil then
+            evento_base.monstro_subtipo = req.monstro_subtipo
+        elseif evento_base.monstro_subtipo == nil and mon and mon.subtipo then
+            evento_base.monstro_subtipo = mon.subtipo
+        end
+
+        if req.dano_ou_espolio_no_feitico == true then
+            evento_base.dano_ou_espolio_no_feitico = true
+        end
+
+        local function acaoCombina(tag)
+            if tag == "qualquer" or tag == nil then return true end
+            if acao_norm == "feitico" then return tag == "feitico" end
+            return tag == acao_norm
+        end
+
+        local function profCombina(profs)
+            return type(profs) == "table" and (contemLista(profs, "qualquer") or contemLista(profs, prof))
+        end
+
+        local req_pendentes_set = {}
+        local usos = type(estado.usos) == "table" and estado.usos or {}
+
+        local function clausulaBloqueadaNathaniel(cl, cp)
+            if not tem_nathaniel or cp.tts == 993200 then return false end
+            if not ehArma(cp.tts) then return false end
+            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+            return pr.tipo_acao == "atacar" or cl.acao == "atacar" or contemLista(cl.janelas, "ao_atacar") or contemLista(cl.janelas, "antes_atacar")
+        end
+
+        local function clausulaElegivelSemMaos(cl, cp)
+            if clausulaBloqueadaNathaniel(cl, cp) then return false end
+            if cl.apenas_encontro == true and not eh_encontro then return false end
+            local lim = type(cl.limite) == "table" and cl.limite or {}
+            if lim.tipo and lim.tipo ~= "ilimitado" and lim.tipo ~= "capacidade_carta" and lim.tipo ~= "por_evento" and (lim.maximo or 0) > 0 then
+                if usoAtual(usos, lim.escopo, cl.id) >= lim.maximo then return false end
+            end
+            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+            local pkeys = {}
+            for pk in pairs(pr) do pkeys[#pkeys+1] = pk end
+            table.sort(pkeys, function(a, b) return tostring(a) < tostring(b) end)
+            for _, pk in ipairs(pkeys) do
+                if pk ~= "mao_livre" then
+                    local pv = pr[pk]
+                    local ok = true
+                    if pk == "lado_ativo" then ok = (cp.lado == pv)
+                    elseif pk == "associada" then ok = (cp.associada == pv)
+                    elseif pk == "ator_evento" then ok = atorCompativel(pv, evento_base.ator)
+                    elseif pk == "proficiencia" then
+                        if type(pv) == "table" then ok = contemLista(pv, prof)
+                        else ok = (prof == pv) end
+                    elseif pk == "proficiencia_diferente" then ok = (prof ~= pv)
+                    elseif pk == "proficiencia_concentrada" then ok = contemLista(conc_array, prof)
+                    elseif pk == "tipo_acao" then
+                        if type(pv) == "table" then ok = contemLista(pv, evento_base.tipo_acao)
+                        else ok = (evento_base.tipo_acao == pv) end
+                    elseif pk == "no_limite_concentracao" then
+                        local no_lim = (estado_norm.no_limite_concentracao == true) or (#conc_array >= lim_conc)
+                        ok = (no_lim == pv)
+                    elseif pk == "monstro_espolio" then
+                        if evento_base.monstro_espolio == nil then
+                            req_pendentes_set["monstro_espolio"] = true
+                            ok = (false == pv)
+                        else
+                            ok = ((evento_base.monstro_espolio == true) == pv)
+                        end
+                    elseif pk == "monstro_humano" then
+                        if evento_base.monstro_humano == nil then
+                            req_pendentes_set["monstro_humano"] = true
+                            ok = (false == pv)
+                        else
+                            ok = ((evento_base.monstro_humano == true) == pv)
+                        end
+                    elseif pk == "dano_ou_espolio_no_feitico" then
+                        ok = ((evento_base.dano_ou_espolio_no_feitico == true) == pv)
+                    elseif pk == "engajado" then ok = ((estado_norm.engajado == true) == pv)
+                    elseif pk == "atrasado" then ok = ((estado_norm.atrasado == true) == pv)
+                    elseif pk == "espaco_perdicao_min" then ok = ((estado_norm.espaco_perdicao or 0) >= pv)
+                    elseif pk == "vizinhanca_pistas_min" then ok = ((estado_norm.vizinhanca_pistas or 0) >= pv)
+                    elseif pk == "pistas_ou_vizinhanca_min" then ok = (((recursos_norm.pistas or 0) + (estado_norm.vizinhanca_pistas or 0)) >= pv)
+                    elseif pk == "espaco_monstros_min" then ok = ((estado_norm.espaco_monstros or 0) >= pv)
+                    end
+                    if not ok then return false end
+                end
+            end
+            for _, cu in ipairs(cl.custos or {}) do
+                local ct = cu.tipo
+                local qtd = cu.quantidade or 0
+                if ct ~= "maos" then
+                    if ct == "dinheiro" and (recursos_norm.dinheiro or 0) < qtd then return false end
+                    if ct == "espolio" and (recursos_norm.espolios or 0) < qtd then return false end
+                    if ct == "pista" and (recursos_norm.pistas or 0) < qtd then return false end
+                    if ct == "concentracao" then
+                        local ok_c = cu.proficiencia ~= nil and contemLista(conc_array, cu.proficiencia) or (#conc_array >= qtd)
+                        if not ok_c then return false end
+                    end
+                    if (ct == "horror" or ct == "horror_direto") and (recursos_norm.sanidade ~= nil and recursos_norm.sanidade or 6) < qtd then return false end
+                    if (ct == "dano" or ct == "dano_direto") and (recursos_norm.vida ~= nil and recursos_norm.vida or 6) < qtd then return false end
+                end
+            end
+            return true
+        end
+
+        local bonus_passivo = 0
+        local destaques_raw = {}
+        local free_optional_items = {}
+        local constrained_groups = {}
+
+        for _, cp in ipairs(copias) do
+            local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+            if info then
+                local opt_list = {}
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if cl.papel == "preparacao" and acaoCombina(cl.acao) and profCombina(cl.proficiencias) and clausulaElegivelSemMaos(cl, cp) then
+                        local maos_ef = copias_reservadas[cp.id_copia] and 0 or (cl.maos or 0)
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        if (cl.passivo == true or cl.opcional == false) and maos_ef == 0 and pr.mao_livre == nil then
+                            bonus_passivo = bonus_passivo + (cl.quantidade or 0)
+                            destaques_raw[#destaques_raw+1] = cp.tts
+                        else
+                            opt_list[#opt_list+1] = {cl=cl, copia=cp, maos_ef=maos_ef}
+                        end
+                    end
+                end
+                if #opt_list > 0 then
+                    local tem_restricao = false
+                    local cabe_alguma = false
+                    for _, x in ipairs(opt_list) do
+                        local pr = type(x.cl.prerequisitos) == "table" and x.cl.prerequisitos or {}
+                        if x.maos_ef > 0 or pr.mao_livre ~= nil or x.cl.grupo_alternativa ~= nil then
+                            tem_restricao = true
+                        end
+                        if maos_usadas_pre + x.maos_ef <= maos_max then
+                            cabe_alguma = true
+                        end
+                    end
+                    if not tem_restricao and #opt_list == 1 then
+                        free_optional_items[#free_optional_items+1] = opt_list[1]
+                        destaques_raw[#destaques_raw+1] = cp.tts
+                    else
+                        if cabe_alguma then destaques_raw[#destaques_raw+1] = cp.tts end
+                        constrained_groups[#constrained_groups+1] = {copia=cp, opcoes=opt_list}
+                    end
+                end
+            end
+        end
+
+        local bonus_conc = 0
+        local bonus_conc_base = 0
+        local bonus_conc_opt = 0
+        if type(estado.concentracoes_por_prof) == "table" then
+            local raw_cp = estado.concentracoes_por_prof[prof]
+            if raw_cp == true then bonus_conc = 1
+            elseif type(raw_cp) == "number" and raw_cp > 0 then bonus_conc = math.floor(raw_cp) end
+            bonus_conc_base = bonus_conc
+        elseif type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+            bonus_conc = 1
+            bonus_conc_opt = 1
+        end
+
+        local bruto_base = valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc_base
+        local dados_base = math.max(1, bruto_base)
+
+        local free_sum = 0
+        local free_entries = {}
+        for _, x in ipairs(free_optional_items) do
+            free_sum = free_sum + (x.cl.quantidade or 0)
+            free_entries[#free_entries+1] = {
+                id_copia=x.copia.id_copia,
+                tts=x.copia.tts,
+                clausula_id=x.cl.id,
+                efeito_indice=x.cl.efeito_indice,
+                quantidade=x.cl.quantidade or 0,
+                maos=x.cl.maos or 0,
+            }
+        end
+
+        local estados_visitados = 0
+        local busca_incompleta = false
+        local best_dados, best_bruto, best_maos, best_sig = nil, nil, nil, nil
+        local best_selecao = {}
+        local best_bonus_opt = 0
+        local tied_map = {}
+
+        local function avaliarFolha(escolhidos, maos_extra)
+            local total_maos = maos_usadas_pre + maos_extra
+            if total_maos > maos_max then return end
+            local maos_livres_finais = maos_max - total_maos
+            local bonus_constrained = 0
+            for _, item in ipairs(escolhidos) do
+                local pr = type(item.cl.prerequisitos) == "table" and item.cl.prerequisitos or {}
+                if pr.mao_livre ~= nil then
+                    if ((maos_livres_finais >= 1) and true or false) ~= pr.mao_livre then return end
+                end
+                bonus_constrained = bonus_constrained + (item.cl.quantidade or 0)
+            end
+            local bonus_opt = free_sum + bonus_constrained
+            local bruto = bruto_base + bonus_conc_opt + bonus_opt
+            local dados = math.max(1, bruto)
+
+            local sel = {}
+            for _, fe in ipairs(free_entries) do sel[#sel+1] = fe end
+            for _, x in ipairs(escolhidos) do
+                sel[#sel+1] = {
+                    id_copia=x.copia.id_copia,
+                    tts=x.copia.tts,
+                    clausula_id=x.cl.id,
+                    efeito_indice=x.cl.efeito_indice,
+                    quantidade=x.cl.quantidade or 0,
+                    maos=x.cl.maos or 0,
+                }
+            end
+            table.sort(sel, function(a, b)
+                if a.tts ~= b.tts then return a.tts < b.tts end
+                if a.id_copia ~= b.id_copia then return tostring(a.id_copia) < tostring(b.id_copia) end
+                return tostring(a.clausula_id) < tostring(b.clausula_id)
+            end)
+            local ids = {}
+            for i, x in ipairs(sel) do ids[i] = x.clausula_id end
+            local sig = table.concat(ids, "|")
+
+            if best_dados == nil or dados > best_dados or (dados == best_dados and bruto > best_bruto) then
+                best_dados = dados
+                best_bruto = bruto
+                best_maos = total_maos
+                best_sig = sig
+                best_selecao = sel
+                best_bonus_opt = bonus_opt
+                tied_map = {[sig]=ids}
+            elseif dados == best_dados and bruto == best_bruto then
+                if tied_map[sig] == nil then tied_map[sig] = ids end
+                if total_maos < best_maos or (total_maos == best_maos and sig < best_sig) then
+                    best_maos = total_maos
+                    best_sig = sig
+                    best_selecao = sel
+                    best_bonus_opt = bonus_opt
+                end
+            end
+        end
+
+        local escolhidos_atual = {}
+        local function explorar(idx, maos_extra)
+            if busca_incompleta then return end
+            estados_visitados = estados_visitados + 1
+            if estados_visitados > MAX_ESTADOS_BUSCA_ACERVO then
+                busca_incompleta = true
+                return
+            end
+            if idx > #constrained_groups then
+                avaliarFolha(escolhidos_atual, maos_extra)
+                return
+            end
+            local grp = constrained_groups[idx]
+            explorar(idx + 1, maos_extra)
+            for _, op in ipairs(grp.opcoes) do
+                if maos_usadas_pre + maos_extra + op.maos_ef <= maos_max then
+                    escolhidos_atual[#escolhidos_atual+1] = op
+                    explorar(idx + 1, maos_extra + op.maos_ef)
+                    escolhidos_atual[#escolhidos_atual] = nil
+                end
+            end
+        end
+        explorar(1, 0)
+
+        if best_dados == nil then
+            best_dados = math.max(1, bruto_base + bonus_conc_opt)
+            best_bruto = bruto_base + bonus_conc_opt
+            best_maos = maos_usadas_pre
+            best_selecao = {}
+            best_bonus_opt = 0
+            tied_map = {[""]={}}
+        end
+
+        local tied_keys = {}
+        for k in pairs(tied_map) do tied_keys[#tied_keys+1] = k end
+        table.sort(tied_keys)
+        local alternativas_max = {}
+        for i, k in ipairs(tied_keys) do alternativas_max[i] = tied_map[k] end
+
+        local selecao_max_copias = {}
+        for _, x in ipairs(best_selecao) do selecao_max_copias[x.id_copia] = true end
+
+        local oportunidades_ajuste = {}
+        for _, cp in ipairs(copias) do
+            local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+            if info then
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if PAPEIS_AJUSTE_TESTE[cl.papel] and acaoCombina(cl.acao) and not clausulaBloqueadaNathaniel(cl, cp) then
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        if pr.lado_ativo == nil or cp.lado == pr.lado_ativo then
+                            local maos_ef = copias_reservadas[cp.id_copia] and 0 or (cl.maos or 0)
+                            local comp_pre = (maos_usadas_pre + maos_ef <= maos_max) and true or false
+                            local ja_sel = selecao_max_copias[cp.id_copia] == true
+                            local comp_max = ja_sel and (best_maos <= maos_max) or (best_maos + maos_ef <= maos_max)
+                            oportunidades_ajuste[#oportunidades_ajuste+1] = {
+                                id=cl.id,
+                                id_copia=cp.id_copia,
+                                tts=cp.tts,
+                                papel=cl.papel,
+                                maos=cl.maos or 0,
+                                compativel_maos_pre=comp_pre,
+                                compativel_com_selecao_max=comp_max and true or false,
+                            }
+                            if comp_pre then destaques_raw[#destaques_raw+1] = cp.tts end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(oportunidades_ajuste, function(a, b)
+            if a.tts ~= b.tts then return a.tts < b.tts end
+            if a.id_copia ~= b.id_copia then return tostring(a.id_copia) < tostring(b.id_copia) end
+            return tostring(a.id) < tostring(b.id)
+        end)
+
+        local req_sel_raw = type(req.selected) == "table" and req.selected or (type(req.selecao) == "table" and req.selecao or nil)
+        local validacao_selecao = nil
+        if req_sel_raw ~= nil then
+            local solicitada = {}
+            local sel_copias = {}
+            local seen_sel_copia = {}
+            local motivos_sel = {}
+            local function addMotivo(m)
+                if not contemLista(motivos_sel, m) then motivos_sel[#motivos_sel+1] = m end
+            end
+
+            for _, item in ipairs(req_sel_raw) do
+                local alvo_copia = nil
+                local rotulo = item
+                if type(item) == "number" then
+                    local tid = math.floor(item)
+                    rotulo = tid
+                    for _, c in ipairs(copias) do
+                        if c.tts == tid and not seen_sel_copia[c.id_copia] then alvo_copia = c; break end
+                    end
+                    if not alvo_copia then
+                        for _, c in ipairs(copias) do
+                            if c.tts == tid then alvo_copia = c; break end
+                        end
+                    end
+                elseif type(item) == "string" then
+                    for _, c in ipairs(copias) do
+                        if c.id_copia == item then alvo_copia = c; break end
+                    end
+                    if not alvo_copia then
+                        local pref = item:match("^([^:]+):")
+                        local mt = tonumber(pref)
+                        if mt then
+                            mt = math.floor(mt)
+                            for _, c in ipairs(copias) do
+                                if c.tts == mt then alvo_copia = c; break end
+                            end
+                        end
+                    end
+                elseif type(item) == "table" then
+                    if type(item.id_copia) == "string" then
+                        rotulo = item.id_copia
+                        for _, c in ipairs(copias) do
+                            if c.id_copia == item.id_copia then alvo_copia = c; break end
+                        end
+                    elseif item.tts ~= nil then
+                        local tid = math.floor(tonumber(item.tts))
+                        rotulo = tid
+                        for _, c in ipairs(copias) do
+                            if c.tts == tid then alvo_copia = c; break end
+                        end
+                    end
+                end
+                solicitada[#solicitada+1] = rotulo
+                if not alvo_copia then
+                    addMotivo("invalid_target")
+                elseif not seen_sel_copia[alvo_copia.id_copia] then
+                    seen_sel_copia[alvo_copia.id_copia] = true
+                    sel_copias[#sel_copias+1] = alvo_copia
+                end
+            end
+
+            local maos_sel_nec = maos_usadas_pre
+            local prep_por_copia_sel = {}
+            for _, cp in ipairs(sel_copias) do
+                local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+                local clausulas = info and info.clausulas_teste or {}
+                local bloqueada_nat = false
+                local tem_compat = false
+                local maos_carta = 0
+                local prep_clausulas = {}
+                for _, cl in ipairs(clausulas) do
+                    if acaoCombina(cl.acao) then
+                        if clausulaBloqueadaNathaniel(cl, cp) then
+                            bloqueada_nat = true
+                        elseif cl.papel == "preparacao" then
+                            if profCombina(cl.proficiencias) and clausulaElegivelSemMaos(cl, cp) then
+                                tem_compat = true
+                                prep_clausulas[#prep_clausulas+1] = cl
+                                if (cl.maos or 0) > maos_carta then maos_carta = cl.maos or 0 end
+                            end
+                        elseif PAPEIS_AJUSTE_TESTE[cl.papel] or cl.papel == "rerrolagem" then
+                            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                            if pr.lado_ativo == nil or cp.lado == pr.lado_ativo then
+                                tem_compat = true
+                                if (cl.maos or 0) > maos_carta then maos_carta = cl.maos or 0 end
+                            end
+                        end
+                    end
+                end
+                if not tem_compat then
+                    addMotivo(bloqueada_nat and "arma_bloqueada_nathaniel" or "incompatible_selection")
+                    maos_carta = cartaMaos(cp.tts)
+                end
+                if not copias_reservadas[cp.id_copia] then
+                    maos_sel_nec = maos_sel_nec + maos_carta
+                end
+                if #prep_clausulas > 0 then
+                    prep_por_copia_sel[#prep_por_copia_sel+1] = {copia=cp, clausulas=prep_clausulas}
+                end
+            end
+            if maos_sel_nec > maos_max then addMotivo("hands_exceeded") end
+
+            local bruto_sel = bruto_base + bonus_conc_opt
+            local dados_sel = math.max(1, bruto_sel)
+            local parcelas_sel = {}
+            if #motivos_sel == 0 then
+                local maos_livres_sel = maos_max - maos_sel_nec
+                local bonus_sel = 0
+                for _, grp in ipairs(prep_por_copia_sel) do
+                    local melhor = nil
+                    for _, cl in ipairs(grp.clausulas) do
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        local ok_ml = (pr.mao_livre == nil) or (((maos_livres_sel >= 1) and true or false) == pr.mao_livre)
+                        if ok_ml then
+                            if melhor == nil or (cl.quantidade or 0) > (melhor.quantidade or 0) then
+                                melhor = cl
+                            end
+                        end
+                    end
+                    if melhor and not melhor.passivo and melhor.opcional ~= false then
+                        bonus_sel = bonus_sel + (melhor.quantidade or 0)
+                        parcelas_sel[#parcelas_sel+1] = {
+                            id_copia=grp.copia.id_copia,
+                            tts=grp.copia.tts,
+                            clausula_id=melhor.id,
+                            quantidade=melhor.quantidade or 0,
+                            maos=melhor.maos or 0,
+                        }
+                    end
+                end
+                table.sort(parcelas_sel, function(a, b)
+                    if a.tts ~= b.tts then return a.tts < b.tts end
+                    return tostring(a.clausula_id) < tostring(b.clausula_id)
+                end)
+                bruto_sel = bruto_base + bonus_conc_opt + bonus_sel
+                dados_sel = math.max(1, bruto_sel)
+            end
+
+            validacao_selecao = {
+                solicitada=solicitada,
+                valida=(#motivos_sel == 0) and true or false,
+                motivos=motivos_sel,
+                maos_necessarias=maos_sel_nec,
+                maos_max=maos_max,
+                maos_usadas_pre=maos_usadas_pre,
+                maos_disponiveis=maos_disponiveis,
+            }
+            if #motivos_sel > 0 then
+                if contemLista(motivos_sel, "invalid_target") then
+                    validacao_selecao.recusa = "invalid_target"
+                elseif contemLista(motivos_sel, "hands_exceeded") then
+                    validacao_selecao.recusa = "hands_exceeded"
+                else
+                    validacao_selecao.recusa = motivos_sel[1]
+                end
+            else
+                validacao_selecao.bruto_selecao = bruto_sel
+                validacao_selecao.dados_selecao = dados_sel
+                validacao_selecao.parcelas = parcelas_sel
+            end
+        end
+
+        local janelas
+        if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
+        elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
+        elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
+        elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
+        elseif acao_norm == "feitico" then janelas = {"ao_lancar_feitico", "antes_teste"}
+        else janelas = {"antes_teste"}
+        end
+
+        local raw_cartas_input = type(estado.cartas) == "table" and estado.cartas or {}
+        local avisos_cartas = {}
+        local seen_hab = {}
+        for _, jan in ipairs(janelas) do
+            local ev_jan = copia(evento_base)
+            ev_jan.janela = jan
+            ev_jan.proficiencia = prof
+            ev_jan.tipo_acao = acao_norm
+            local gat = orqExecutarGatilhos({
+                janela=jan,
+                investigadores={{
+                    id=tostring(estado.id or "atual"),
+                    investigador=estado.investigador,
+                    cartas=raw_cartas_input,
+                    recursos=recursos_norm,
+                    estado=estado_norm,
+                    usos=usos,
+                    evento=ev_jan,
+                }},
+            })
+            if gat then
+                for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
+                for _, pe in ipairs(gat.por_investigador or {}) do
+                    for _, h in ipairs(pe.disponiveis or {}) do
+                        if not seen_hab[h.id] then
+                            seen_hab[h.id] = true
+                            avisos_cartas[#avisos_cartas+1] = h
+                        end
+                    end
+                end
+            end
+            if tem_copias_reservadas then
+                for _, cp in ipairs(copias) do
+                    if copias_reservadas[cp.id_copia] then
+                        local m_card = cartaMaos(cp.tts)
+                        if m_card > 0 then
+                            local rec_res = copia(recursos_norm)
+                            rec_res.maos_usadas = math.max(0, maos_usadas_pre - m_card)
+                            local gat_res = orqExecutarGatilhos({
+                                janela=jan,
+                                investigadores={{
+                                    id=tostring(estado.id or "atual"),
+                                    investigador=estado.investigador,
+                                    cartas={cp},
+                                    recursos=rec_res,
+                                    estado=estado_norm,
+                                    usos=usos,
+                                    evento=ev_jan,
+                                }},
+                            })
+                            if gat_res then
+                                for _, pe in ipairs(gat_res.por_investigador or {}) do
+                                    for _, h in ipairs(pe.disponiveis or {}) do
+                                        if h.tts == cp.tts and not seen_hab[h.id] then
+                                            seen_hab[h.id] = true
+                                            avisos_cartas[#avisos_cartas+1] = h
+                                            destaques_raw[#destaques_raw+1] = h.tts
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
+
+        local req_pendentes = {}
+        for k in pairs(req_pendentes_set) do req_pendentes[#req_pendentes+1] = k end
+        table.sort(req_pendentes)
+
+        local out = {
+            projecao_acervo_versao=proj_ver,
+            acao=acao,
+            proficiencia=prof,
+            teste_impossivel=false,
+            valor_base=valor_base,
+            mod_monstro=mod_monstro,
+            bonus_exausto=bonus_exausto,
+            bonus_passivo=bonus_passivo,
+            bonus_ativavel_max=best_bonus_opt,
+            bonus_concentracao=bonus_conc,
+            bruto_base=bruto_base,
+            bruto_max=best_bruto,
+            diferenca_apos_piso=best_dados - dados_base,
+            dados_base=dados_base,
+            dados_max=best_dados,
+            maos_max=maos_max,
+            maos_usadas_pre=maos_usadas_pre,
+            maos_disponiveis=maos_disponiveis,
+            maos_selecao_max=best_maos,
+            selecao_max=best_selecao,
+            empates_max=#alternativas_max,
+            alternativas_max=alternativas_max,
+            busca_incompleta=busca_incompleta and true or false,
+            oportunidades_ajuste=oportunidades_ajuste,
+            requisitos_pendentes=req_pendentes,
+            avisos_cartas=avisos_cartas,
+            destaques_cartas=orqSortUniqueNums(destaques_raw),
+        }
+        if busca_incompleta then out.dados_max_desconhecido = true end
+        if validacao_selecao ~= nil then out.validacao_selecao = validacao_selecao end
+        return out
+    end
+
+    function M.calcular_teste(estado, req)
+        if type(estado) ~= "table" or type(req) ~= "table" then
+            return nil, "Informe estado e requisição de teste"
+        end
+        local proj_ver = tonumber(base.orq_projecao_acervo_versao or (base.orquestrador_resumo and base.orquestrador_resumo.projecao_acervo_versao) or 0) or 0
+        if proj_ver >= 1 then
+            return calcularTesteProjecao(estado, req, proj_ver)
+        end
+        local acao = tostring(req.acao or "Teste")
+        local acao_low = acao:lower()
+        local mon = nil
+        if req.monstro_tts ~= nil then
+            local mn = tonumber(req.monstro_tts)
+            if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
+        end
+
+        local prof = req.proficiencia
+        if type(prof) ~= "string" or prof == "" then
+            if acao_low == "atacar" then
+                prof = (mon and mon.ataque_proficiencia) or "Força"
+            elseif acao_low == "evadir" then
+                prof = (mon and mon.evasao_proficiencia) or "Observação"
+            elseif acao_low == "defender" then
+                prof = "Conhecimento"
+            elseif acao_low == "analisar" then
+                prof = "Observação"
+            else
+                prof = "Observação"
+            end
+        end
+
+        local inv_st = estado.investigador ~= nil and base.orq_investigadores_stats[tostring(math.floor(tonumber(estado.investigador) or 0))] or nil
+        local valor_base = (inv_st and type(inv_st[prof]) == "number") and inv_st[prof] or 2
+
+        local mod_monstro = 0
+        if type(req.mod_monstro) == "number" then
+            mod_monstro = math.floor(req.mod_monstro)
+        elseif mon then
+            if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
+                mod_monstro = mon.ataque_mod
+            elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
+                mod_monstro = mon.evasao_mod
+            end
+        end
+
+        local bonus_exausto = 0
+        local cartas = type(estado.cartas) == "table" and estado.cartas or {}
+        local bonus_passivo = 0
+        local bonus_ativavel_max = 0
+        local destaques_raw = {}
+
+        local function acao_combina(tag)
+            if tag == "qualquer" or tag == nil then return true end
+            if acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
+                return tag == "feitico"
+            end
+            return tag == acao_low
+        end
+
+        local seen_cid = {}
+        for _, cid in ipairs(cartas) do
+            local n = tonumber(cid)
+            if n and not seen_cid[n] then
+                seen_cid[n] = true
+                local info = base.orq_cartas_ativaveis[tostring(math.floor(n))]
+                if info and type(info.modificadores) == "table" then
+                    for _, b in ipairs(info.modificadores.bonus_dados or {}) do
+                        local prof_ok = (b.proficiencia == "qualquer" or b.proficiencia == prof)
+                        local acao_ok = acao_combina(b.acao)
+                        if prof_ok and acao_ok then
+                            if b.passivo == true then
+                                bonus_passivo = bonus_passivo + (b.quantidade or 0)
+                            else
+                                bonus_ativavel_max = bonus_ativavel_max + (b.quantidade or 0)
+                            end
+                            destaques_raw[#destaques_raw+1] = n
+                        end
+                    end
+                end
+            end
+        end
+
+        local bonus_conc = 0
+        local dados_base
+        local dados_max
+        if type(estado.concentracoes_por_prof) == "table" then
+            local raw_cp = estado.concentracoes_por_prof[prof]
+            if raw_cp == true then
+                bonus_conc = 1
+            elseif type(raw_cp) == "number" and raw_cp > 0 then
+                bonus_conc = math.floor(raw_cp)
+            end
+            dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc)
+            dados_max = math.max(dados_base, dados_base + bonus_ativavel_max)
+        else
+            if type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+                bonus_conc = 1
+            end
+            dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo)
+            dados_max = math.max(dados_base, dados_base + bonus_ativavel_max + bonus_conc)
+        end
+
+        local janelas
+        if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
+        elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
+        elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
+        elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
+        elseif acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
+            janelas = {"ao_lancar_feitico", "antes_teste"}
+        else
+            janelas = {"antes_teste"}
+        end
+
+        local avisos_cartas = {}
+        local seen_hab = {}
+        for _, jan in ipairs(janelas) do
+            local gat = orqExecutarGatilhos({
+                janela=jan,
+                investigadores={{
+                    id=tostring(estado.id or "atual"),
+                    investigador=estado.investigador,
+                    cartas=cartas,
+                    usos=estado.usos or {},
+                    evento={janela=jan, proficiencia=prof, tipo_acao=acao_low},
+                }},
+            })
+            if gat then
+                for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
+                for _, pe in ipairs(gat.por_investigador or {}) do
+                    for _, h in ipairs(pe.disponiveis or {}) do
+                        if not seen_hab[h.id] then
+                            seen_hab[h.id] = true
+                            avisos_cartas[#avisos_cartas+1] = h
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
+
+        return {
+            acao=acao,
+            proficiencia=prof,
+            valor_base=valor_base,
+            mod_monstro=mod_monstro,
+            bonus_exausto=bonus_exausto,
+            bonus_passivo=bonus_passivo,
+            bonus_ativavel_max=bonus_ativavel_max,
+            bonus_concentracao=bonus_conc,
+            dados_base=dados_base,
+            dados_max=dados_max,
+            avisos_cartas=avisos_cartas,
+            destaques_cartas=orqSortUniqueNums(destaques_raw),
+        }
+    end
 end
 
 -- ==================== CÉREBRO UNIVERSAL v11: IR CANÔNICO, CÓDICE POR LADO E BARRAMENTO DE EVENTOS ====================

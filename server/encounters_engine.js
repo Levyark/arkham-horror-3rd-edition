@@ -1,9 +1,13 @@
 // Motor universal anti-spoiler do Bloco 2 (696 cartas / 2.088 seções).
 // Espelho 100% simétrico de tools/encontros.lua (Regra 443.10).
 import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const BASE_DIR = process.env.AH_BASE_DIR ? resolve(ROOT, process.env.AH_BASE_DIR) : resolve(ROOT, 'private/biblioteca')
 const BUNDLE = JSON.parse(
-  readFileSync(new URL('../private/biblioteca/encontros.json', import.meta.url), 'utf8')
+  readFileSync(resolve(BASE_DIR, 'encontros.json'), 'utf8')
 )
 
 const copia = (v) => (v === undefined ? undefined : structuredClone(v))

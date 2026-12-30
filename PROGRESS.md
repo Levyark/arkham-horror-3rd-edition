@@ -5547,3 +5547,102 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 **Verificação.** Jogadas reais pelo servidor com as dez cartas em uma cópia de sala. Tela larga, celular 390×844, qualidade econômica e movimento reduzido, no Chrome sem janela e com desenho por software. `tests/efeitos-gatilhos.test.js` passou com 19/19, dois deles novos. Suíte `npm test` em cópia fora deste computador: 256/268. Quatro das doze falhas vinham de três arquivos de teste desatualizados nessa cópia, que passaram na versão atual (44/44). As outras oito dependem de arquivos ausentes na cópia (faces, `tools/*_vectors.json` e a matriz da reserva).
 
 **Limites.** Sons não foram ouvidos, só medidos. Desempenho na placa de vídeo do Yuri não foi medido. Quem joga em outra tela não vê as cenas de itens, como já ocorria. Sem commit.
+
+## 30/12/2026 · Organização de commits locais e correção isolada das 26 previsões de acervo
+
+**Estado.** Concluída no recorte isolado (`private/base-nova`). A biblioteca em uso (`private/biblioteca/`), o motor Web e os saves do TTS foram preservados intactos, sem promover a base candidata (`--trocar` não executado) e sem publicar nada.
+
+### Higiene prévia (commits locais separados)
+
+- Validada nesta máquina a suíte completa `npm.cmd test` sobre o estado anterior: **341/341** aprovados (0 falhas, 0 pulos), mais `python revisao/faq/test_indice.py` (9/9), `node --test revisao/contrato/avaliar.test.mjs` (6/6) e `lua tools/test_tabletop.lua`.
+- Criados dois commits locais separados na branch `estado-atual-2026-12-26`:
+  - `eed9584` — continuidade entre agentes, revisão bilíngue da FAQ, piloto dos lotes 53–54, contrato de testes 0.1.0, verificador e proposta de acervo.
+  - `ebd5d72` — animações 3D e 56 sons CC0 de dez itens de expansão (`client/efeitos/`, `experimental/efeitos-tcg/`, `tests/efeitos-gatilhos.test.js`).
+
+### Escopo e alterações da correção isolada (sem commit)
+
+- **Gerador e projeção versionada (`projecao_acervo_versao: 1`).** Em [tools/orquestrador_spec.py](tools/orquestrador_spec.py) e [tools/tabletop.py](tools/tabletop.py): removida a regex `BONUS_TEXT_RE` sobre `aviso`; adicionada a projeção estruturada `clausulas_teste` por carta separando `preparacao`, `preparacao_dinamica`, `suporte_acao`, `ajuste_face`, `substituicao_rerrolagem`, `substituicao_proficiencia`, `dado_extra_posterior`, `pontuacao`, `rerrolagem`, `modificar_proficiencia_base` e `regra_especial_teste`; diagnóstico explícito para operações de teste não classificadas; grupos de alternativas mutuamente exclusivas (`701200:atacar:mao_livre` e `709300:atacar:monstro_espolio`); `bonus_dados` limpo apenas com cláusulas de `preparacao`.
+- **Consumidores JS e Lua simétricos.** Em [server/orchestrator.js](server/orchestrator.js), [tools/orquestrador.lua](tools/orquestrador.lua), [server/abilities_engine.js](server/abilities_engine.js) e [tools/habilidades.lua](tools/habilidades.lua):
+  - Ativação condicionada à versão da projeção (`projecao_acervo_versao >= 1`), preservando o comportamento legado quando carregam a biblioteca em uso (`private/biblioteca/`).
+  - Suporte opt-in à variável de ambiente `AH_BASE_DIR` em [server/orchestrator.js](server/orchestrator.js), [server/abilities_engine.js](server/abilities_engine.js), [server/codex.js](server/codex.js), [server/encounters_engine.js](server/encounters_engine.js) e [server/library.js](server/library.js) (mantendo leitura de imagens `faces/` em `private/biblioteca/faces/`), além de `metadadosBase()` em JS e `meta` em [revisao/contrato/ponte.lua](revisao/contrato/ponte.lua).
+  - Busca exata por cópia física respeitando `maos_max`, `maos_usadas` (com fallback para `maos_livres` quando omitido), `maos_reservadas` e `copias_reservadas` (teste filho / mesma ação sem cobrar mãos em dobro pela mesma cópia), `mao_livre` sobre mãos livres após a seleção, piso mínimo de 1 aplicado uma única vez (`bruto_base`/`bruto_max`/`diferenca_apos_piso`), detecção de empates (`empates_max`, `alternativas_max`), preservação de `oportunidades_ajuste`, validação explícita de seleção solicitada (`validacao_selecao` para `F14–F15` e seleções válidas) e repasse completo de `recursos`, `estado` e atributos do monstro para `avisos_cartas`.
+  - No Lua, os auxiliares ficaram encapsulados em bloco `do ... end` para manter a contagem de variáveis locais de topo abaixo do limite de 200 do Lua 5.4.
+- **Testes e verificador.** Criados [revisao/contrato/test_geracao_acervo.py](revisao/contrato/test_geracao_acervo.py) e [revisao/contrato/validar_acervo_isolado.mjs](revisao/contrato/validar_acervo_isolado.mjs). Atualizados [revisao/contrato/ponte.lua](revisao/contrato/ponte.lua) (leitura de `AH_BASE_DIR`, comando `meta` e chaves JSON ordenadas para determinismo), [revisao/contrato/cerebros.mjs](revisao/contrato/cerebros.mjs), [revisao/contrato/avaliar.mjs](revisao/contrato/avaliar.mjs), [revisao/contrato/avaliar.test.mjs](revisao/contrato/avaliar.test.mjs) e [revisao/contrato/verificar.mjs](revisao/contrato/verificar.mjs) (gravando relatórios isolados em `artifacts/contrato-testes-candidata.json` e `.tsv` quando `AH_BASE_DIR` está definido, sem alterar [vetores.json](revisao/contrato/vetores.json)).
+
+### Evidências (candidata `private/base-nova` vs base ativa `private/biblioteca`)
+
+- **Geração determinística.** `python tools/gerar_base.py` gerou duas vezes em `private/base-nova`: saída idêntica byte a byte (`origem=090924d2b74d...`, `projecao_acervo_versao=1`). Apenas `orquestrador.json`, `biblioteca.json` (+2 campos de resumo), `dados.js` (+2 campos) e `tabletop.lua` diferiram da base em uso; `arkham.sqlite`, `habilidades.json`, `codice.json`, `mundo.json`, `encontros.json`, `origens.json`, `programas.json`, `index.html` e `manchetes.json` permaneceram iguais. Todos os 13 arquivos gerados em `private/biblioteca/` coincidem byte a byte com `private/biblioteca/manifesto.json`.
+- **Verificador independente (`AH_BASE_DIR=private/base-nova node revisao/contrato/verificar.mjs`).** Duas execuções seguidas geraram JSON idêntico (`SHA256: F26D7FD598AFDDFE03521589A8FE70891ACD75E7136D54A504E31D8B06805F0E`, código 1 esperado pelas falhas `F` de outras famílias):
+  - `web P`: **46 confere / 0 diverge**; `web F`: **13 confere / 2 diverge** (`F08`, `F13`).
+  - `js P`: **46 confere / 0 diverge** (antes 20/26); `js F`: **0 confere / 9 diverge / 5 parcial / 1 nao_observado** (`F14` e `F15` passaram de `nao_observado` para `parcial` sem erros, acusando `hands_exceeded`).
+  - `lua P`: **46 confere / 0 diverge** (antes 20/26); `lua F`: **0 confere / 9 diverge / 5 parcial / 1 nao_observado**.
+  - Paridade JS/Lua nos campos observados (incluindo testemunhas, mãos e `validacao_selecao`): **61/61**.
+- **Controles de seleção, mãos e riscos adjacentes (100% paridade JS/Lua).**
+  - `P39–P42`: máximo 7 com seleção testemunha `565000:tiro_espingarda` (2 mãos); em `P40`, Cigarreira `565013` e `565000:seis_duplo_espingarda` seguem compatíveis com a seleção máxima, enquanto Gêmeas `702000` e Derringer `565026` permanecem disponíveis como alternativas.
+  - `F14` (`[702000, 565000]`, 4 mãos) e `F15` (`[565026, 565000]`, 3 mãos): recusadas com `valida=false`, `recusa=hands_exceeded`. Com Peter Sylvestre `43100` (3 mãos), `F15` passa a ser aceita.
+  - Controle de mãos comprometidas (`0/1/2`) para Jenny `701700` × `952900` com Espingarda `565000`: concordância exata entre `dados_max` (`7 / 2 / 2`), presença de `565000:tiro_espingarda` em `avisos_cartas` (`sim / não / não`) e compilação direta (`ok / custo_insuficiente:maos / custo_insuficiente:maos`), tanto via `maos_usadas` quanto via `maos_livres`.
+  - Confirmados em JS e Lua: ordem inversa do inventário idêntica, empate (`565000` vs `565327`, `701200` livre vs `701200` + `565024`), piso aplicado uma vez (`bruto_base=-1` com `+2` → `dados_max=1`, `diferenca_apos_piso=0`; com `+3` → `dados_max=2`, `diferenca_apos_piso=1`), duas armas de 1 mão (`565024` + `565025`), duas cláusulas da mesma cópia cobrando mãos uma só vez, teste filho com `copias_reservadas`, proficiência ausente (`dados_max=0`), `701200` (Chave Inglesa), `709300` (.38 Especial com/sem espólio), `703100` (Mente Analítica no/fora do limite), `51500` (Enciclopédia), `90700`, `711200` e `703200`.
+
+### Validação executada
+
+| Comando | Ambiente / base | Resultado | Código |
+|---|---|---|---|
+| `python tools/gerar_base.py` | Isolada `private/base-nova` | 2 gerações idênticas byte a byte | 0 |
+| `luac -p private/base-nova/tabletop.lua` | Lua 5.4.6 (`private/base-nova`) | Sintaxe e limite de locais OK | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py` | Gerador em memória | 5/5 aprovados (incluindo invariância de idioma) | 0 |
+| `AH_BASE_DIR=private/base-nova node revisao/contrato/verificar.mjs` | Candidata JS/Lua + Web | 46/46 `P` em Web/JS/Lua, 61/61 paridade, determinístico | 1 (F01–F08/F13) |
+| `AH_BASE_DIR=private/base-nova node --test revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | Candidata JS/Lua | 13/13 aprovados | 0 |
+| Paridade 91 vetores de `tools/orchestrator_vectors.json` | Candidata JS/Lua | 91/91 idênticos | 0 |
+| `tools/test_tabletop.lua` redirecionado para `private/base-nova/tabletop.lua` | Lua 5.4.6 (candidata) | Aprovado | 0 |
+| `AH_BASE_DIR=private/base-nova node --test tests/*.test.js` (exceto `base-gerada.test.js`) | Candidata | 336/336 aprovados | 0 |
+| `npm.cmd test` | Base ativa preservada | 340/341 (única falha esperada: `tests/base-gerada.test.js` acusa fontes alteradas antes de `--trocar`) | 1 |
+| `node revisao/contrato/verificar.mjs` | Base ativa preservada | Linha de base intacta (`web P 46/0`, `js P 20/26`, `lua P 20/26`, `61/61`) | 1 |
+| `python -m unittest discover -s tools -p "test_*.py"` | Base ativa preservada | 43/43 aprovados | 0 |
+| `lua tools/test_tabletop.lua` | Base ativa preservada | Aprovado | 0 |
+| `node --test tests/reserva-sol/*.test.js` | Base ativa preservada | 235/235 aprovados | 0 |
+| `python revisao/faq/test_indice.py`, `node revisao/faq/piloto.mjs`, `node --test revisao/faq/validacao.mjs` | Base ativa preservada | 9/9, 75/75 (0/26/26), 25/38 (13 divergências preservadas) | 0 / 0 / 1 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico, suíte Playwright de navegador e migração de partidas salvas. As divergências de manipulação `F01–F08` e `F13` e os 13 itens da FAQ permanecem separados e inalterados.
+
+### Retomada
+
+- **Último passo concluído.** Implementação e validação isolada das 26 previsões e restrições de mãos em JS e Lua (`private/base-nova`), com a biblioteca ativa (`private/biblioteca/`) preservada.
+- **Pendências e decisões.** Revisar o diff da etapa atual e decidir entre: (a) promover a base com `python tools/gerar_base.py --trocar` (que guarda cópia reversível em `private/base-anterior-*` e faz `tests/base-gerada.test.js` voltar a 341/341) e commitar esta entrega; ou (b) seguir antes para a próxima família do contrato 0.1.0 (faces individuais e pós-teste `F01–F13` nos cérebros JS/Lua, ainda em modo isolado).
+- **Restrições.** Não editar arquivos gerados à mão; manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; preservar as 13 expectativas de `revisao/faq/validacao.mjs` e as falhas `F` ainda abertas.
+- **Modelo/esforço recomendado.** Esforço alto para revisão da promoção ou para a etapa seguinte de faces individuais (`F01–F13`).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 30/12/2026 · Promoção da projeção de acervo (v1) para a biblioteca ativa
+
+**Estado.** Concluída com autorização explícita. A base candidata (`projecao_acervo_versao: 1`) foi promovida para `private/biblioteca/` com cópia de segurança reversível em `private/base-anterior-2026-12-30-143515`, validada integralmente e consolidada em commit local (preservando intactas e fora do commit as alterações paralelas de efeitos do lote 7).
+
+### Escopo e alterações
+
+- **Promoção reversível:** executado `python tools/gerar_base.py --trocar` ([tools/gerar_base.py](tools/gerar_base.py)); duas gerações idênticas byte a byte confirmaram diferenças restritas a `orquestrador.json`, `biblioteca.json`, `dados.js` e `tabletop.lua` (demais 9 arquivos gerados idênticos). Para reverter, basta rodar `python tools/gerar_base.py --restaurar "private/base-anterior-2026-12-30-143515"`.
+- **Ajuste no validador:** [revisao/contrato/validar_acervo_isolado.mjs](revisao/contrato/validar_acervo_isolado.mjs) passou a aceitar a base ativa como padrão (`private/biblioteca`) além de bases isoladas via `AH_BASE_DIR`, verificando `projecao_acervo_versao >= 1` e origem idêntica entre JS e Lua.
+- **Preservação de trabalho paralelo:** todas as alterações do lote 7 de efeitos (`client/efeitos/`, `experimental/efeitos-tcg/`, `tests/efeitos-gatilhos.test.js` e a entrada anterior de efeitos neste histórico) foram preservadas intactas fora do commit de acervo.
+
+### Validação pós-promoção (base ativa `private/biblioteca/`)
+
+| Comando | Resultado | Código |
+|---|---|---:|
+| `python tools/gerar_base.py --trocar` | 2 gerações idênticas; backup em `private/base-anterior-2026-12-30-143515` | 0 |
+| `npm.cmd test` | **350/350** aprovados (inclui `tests/base-gerada.test.js` 5/5 e `tests/efeitos-gatilhos.test.js` 28/28) | 0 |
+| `node revisao/contrato/verificar.mjs` (2x) | `web P` 46/0, `js P` 46/0, `lua P` 46/0, `web F` 13/2, `js/lua F` 0/9/5/1, **61/61** paridade, determinístico (`SHA256: 6771750FF94023B067491AAF845418F537B79C9D42701E8E6D223298F3CAF742`) | 1 (`F`) |
+| `node --test revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **13/13** aprovados | 0 |
+| `python -B revisao/contrato/test_geracao_acervo.py` | **5/5** aprovados | 0 |
+| `python -m unittest discover -s tools -p "test_*.py"` | **43/43** aprovados | 0 |
+| `luac -p private/biblioteca/tabletop.lua` e `lua tools/test_tabletop.lua` | Aprovado | 0 |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** aprovados | 0 |
+| `python revisao/faq/test_indice.py` e `node revisao/faq/piloto.mjs` | **9/9** e **75/75** (`webDiverge: 0, jsDiverge: 0, luaDiverge: 0`) | 0 |
+| `node --test revisao/faq/validacao.mjs` | **25/38** (13 divergências de FAQ preservadas) | 1 |
+
+- **Não testado nesta etapa.** Tabletop Simulator físico e Playwright de navegador.
+
+### Retomada
+
+- **Próximo passo autorizado.** Seguir em base isolada (`private/base-nova`) para a família de faces individuais e pós-teste `F01–F13` conforme [CONTRATO_TESTES.md](CONTRATO_TESTES.md) e [revisao/contrato/ACEITACAO.md](revisao/contrato/ACEITACAO.md), preservando a biblioteca ativa promovida até nova autorização.
+- **Restrições.** Manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; respeitar o limite de 200 variáveis locais de topo em Lua 5.4; preservar o trabalho paralelo do lote 7 de efeitos.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

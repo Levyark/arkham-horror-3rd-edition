@@ -1,7 +1,13 @@
 import {spawnSync} from 'node:child_process'
-import {calcularTeste,despacharEvento,resolverPosTeste,compilarHabilidade} from '../../server/orchestrator.js'
+import {calcularTeste,despacharEvento,resolverPosTeste,compilarHabilidade,metadadosBase} from '../../server/orchestrator.js'
 
-const api = {pool:calcularTeste,event:despacharEvento,post:resolverPosTeste,compile:compilarHabilidade}
+const api = {
+  meta: () => [metadadosBase(), null],
+  pool: calcularTeste,
+  event: despacharEvento,
+  post: resolverPosTeste,
+  compile: compilarHabilidade,
+}
 
 // Serializa só dados locais. Cada byte de texto vira uma sequência decimal Lua.
 function literal(v) {
@@ -49,6 +55,10 @@ function brief(list) {
       value:o.valor,replace:!!o.substitui_rerrolagem}))})).sort((a,b)=>a.id.localeCompare(b.id))
 }
 
+export function brainMeta(language) {
+  return execute([['meta','meta',{},{}]],language).meta
+}
+
 export function measureBrain(inputs, language) {
   const pools = execute(inputs.map(p=>[p.id,'pool',context(p),{
     acao:p.action,...(p.target ? {monstro_tts:p.target} : {}),
@@ -83,6 +93,12 @@ export function measureBrain(inputs, language) {
     const t = pools[p.id]
     const result = rows[p.id] = {skill:t.proficiencia, maximum:t.dados_max, base:t.dados_base,
       passive:t.bonus_passivo, optional:t.bonus_ativavel_max}
+    if (t.projecao_acervo_versao >= 1) {
+      result.witness = t.selecao_max
+      result.handsMax = t.maos_max
+      result.handsSelected = t.maos_selecao_max
+      if (t.validacao_selecao) result.selectionValidation = t.validacao_selecao
+    }
     if (!p.rolled) continue
     const post = answers[p.id+'post']
     result.suppliedSuccesses = events[p.id].sucessos

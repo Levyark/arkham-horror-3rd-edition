@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const BUNDLE = JSON.parse(readFileSync(resolve(ROOT, 'private/biblioteca/habilidades.json'), 'utf8'))
+const BASE_DIR = process.env.AH_BASE_DIR ? resolve(ROOT, process.env.AH_BASE_DIR) : resolve(ROOT, 'private/biblioteca')
+const BUNDLE = JSON.parse(readFileSync(resolve(BASE_DIR, 'habilidades.json'), 'utf8'))
 
 const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)))
 const contem = (lista, alvo) => Array.isArray(lista) && lista.includes(alvo)
@@ -88,6 +89,10 @@ function normalizarRecursos(ctx, mapa, ordem) {
   const r = ctx.recursos && typeof ctx.recursos === 'object' ? ctx.recursos : {}
   const temPeter = mapa.has(43100)
   const conc = Array.isArray(r.concentracoes) ? r.concentracoes : []
+  const maosMax = r.maos_max !== undefined && r.maos_max !== null ? r.maos_max : 2 + (temPeter ? 1 : 0)
+  const maosUsadas = r.maos_usadas !== undefined && r.maos_usadas !== null
+    ? r.maos_usadas
+    : (r.maos_livres !== undefined && r.maos_livres !== null ? Math.max(0, maosMax - r.maos_livres) : 0)
   return {
     dinheiro: r.dinheiro ?? 0,
     pistas: r.pistas ?? 0,
@@ -97,8 +102,8 @@ function normalizarRecursos(ctx, mapa, ordem) {
     vida_max: r.vida_max !== undefined && r.vida_max !== null ? r.vida_max : 6,
     sanidade: r.sanidade !== undefined && r.sanidade !== null ? r.sanidade : 6,
     sanidade_max: r.sanidade_max !== undefined && r.sanidade_max !== null ? r.sanidade_max : 6,
-    maos_usadas: r.maos_usadas ?? 0,
-    maos_max: r.maos_max !== undefined && r.maos_max !== null ? r.maos_max : 2 + (temPeter ? 1 : 0),
+    maos_usadas: maosUsadas,
+    maos_max: maosMax,
     acoes_restantes: r.acoes_restantes !== undefined && r.acoes_restantes !== null ? r.acoes_restantes : 2,
     acoes_realizadas: r.acoes_realizadas ?? 0,
     itens_possuidos: r.itens_possuidos !== undefined && r.itens_possuidos !== null ? r.itens_possuidos : contarTipoImpresso(ordem, 'Item'),

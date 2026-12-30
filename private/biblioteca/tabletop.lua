@@ -443,10 +443,12 @@ encontros_mapa={
 },
 orquestrador_resumo={
 ["versao_orquestrador"]=3,
+["projecao_acervo_versao"]=1,
 ["total_cenarios"]=13,
 ["total_cartas_vitais"]=78,
 ["total_investigadores_stats"]=36,
 ["total_cartas_ativaveis"]=306,
+["total_clausulas_teste"]=123,
 ["total_codice_por_tts"]=165,
 ["total_codice_lados"]=330,
 ["total_operacoes_canonicas"]=62,
@@ -455,6 +457,7 @@ orquestrador_resumo={
 ["fases"]={"acoes","monstros","encontros","mito"},
 ["modos"]={"automatico","manual","semiautomatico"},
 },
+orq_projecao_acervo_versao=1,
 orquestrador_fases={"acoes","monstros","encontros","mito"},
 orquestrador_modos={
 ["manual"]={["id"]="manual",["nome"]="Modo Manual (Padrão v1.1)",["descricao"]="Mantém o funcionamento exato da Release 1.1, sem automação universal de códice, gatilhos/destaques de habilidades ou movimento automático de monstros.",["automacao"]={["codice_universal"]=false,["gatilhos_habilidades"]=false,["destaques_cartas"]=false,["avisos_jogador"]=false,["encontros_anti_spoiler"]=false,["movimento_monstros"]=false,["acoes_monstros"]=false,["fluxo_automatico_fases"]=false}},
@@ -2849,6 +2852,14 @@ local function habNormalizarRecursos(ctx, mapa, ordem)
     if aliados_pos == nil then aliados_pos = habContarTipoImpresso(mapa, ordem, "Aliad", nil) end -- Aliado ou Aliada (36900)
     local maos_max = r.maos_max
     if maos_max == nil then maos_max = 2 + (tem_peter and 1 or 0) end
+    local maos_usadas = r.maos_usadas
+    if maos_usadas == nil then
+        if r.maos_livres ~= nil then
+            maos_usadas = math.max(0, maos_max - r.maos_livres)
+        else
+            maos_usadas = 0
+        end
+    end
     return {
         dinheiro=r.dinheiro or 0,
         pistas=r.pistas or 0,
@@ -2858,7 +2869,7 @@ local function habNormalizarRecursos(ctx, mapa, ordem)
         vida_max=r.vida_max ~= nil and r.vida_max or 6,
         sanidade=r.sanidade ~= nil and r.sanidade or 6,
         sanidade_max=r.sanidade_max ~= nil and r.sanidade_max or 6,
-        maos_usadas=r.maos_usadas or 0,
+        maos_usadas=maos_usadas,
         maos_max=maos_max,
         acoes_restantes=r.acoes_restantes ~= nil and r.acoes_restantes or 2,
         acoes_realizadas=r.acoes_realizadas or 0,
@@ -6359,326 +6370,326 @@ local function _carregar_oinv()
 end
 base.orq_investigadores_stats = _carregar_oinv()
 local function _oatv_lote_1(t)
-    t["36700"]={["tts"]=36700,["nome"]="Amos Blythe",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["36800"]={["tts"]=36800,["nome"]="Chuck Fergus",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="36800:evitar_engajamento_movimento",["rotulo"]="Chuck Fergus",["aviso"]="Chuck Fergus: durante uma ação de mover, monstros não se engajam a você (engajam ao término).",["janelas"]={"ao_mover","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ignora_monstro_mov"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true}}
-    t["36900"]={["tts"]=36900,["nome"]="Delilah O'Rourke",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["37000"]={["tts"]=37000,["nome"]="Nick Cutrere",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="37000:contrabandear_curiosidade",["rotulo"]="Nick Cutrere",["aviso"]="Nick Cutrere: ação para tornar-se PROCURADO e receber 1 item de curiosidade de valor $4 ou menos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["37100"]={["tts"]=37100,["nome"]="Clarividência",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42200"]={["tts"]=42200,["nome"]="Erva-de-Bruxa",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42300"]={["tts"]=42300,["nome"]="Torta de Cereja da Velma",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42400"]={["tts"]=42400,["nome"]="Doador Estimado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42500"]={["tts"]=42500,["nome"]="Fonte Confiável",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42500:rerrolar_fonte",["rotulo"]="Fonte Confiável",["aviso"]="Fonte Confiável: 1x por rodada, se houver 1+ pista na sua vizinhança, pode rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["42600"]={["tts"]=42600,["nome"]="O Mundo",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42700"]={["tts"]=42700,["nome"]="A Estrela",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["42800"]={["tts"]=42800,["nome"]="Contrabandistas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42800:vender_espolios",["rotulo"]="Contrabandistas",["aviso"]="Contrabandistas: ação para gastar qualquer quantidade de espólios e receber $1 por espólio.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["42900"]={["tts"]=42900,["nome"]="Catálogo de Schoffner",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42900:encomendar_item",["rotulo"]="Catálogo de Schoffner",["aviso"]="Catálogo de Schoffner: ação para adquirir um item comum da vitrine pagando preço + $1.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["43000"]={["tts"]=43000,["nome"]="Caixa Enigmática",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43000:abrir_caixa",["rotulo"]="Caixa Enigmática",["aviso"]="Caixa Enigmática: ação para testar Conhecimento −1; se passar, receba 2 itens de curiosidade do baralho e descarte esta carta.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["43100"]={["tts"]=43100,["nome"]="Peter Sylvestre",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43100:mao_extra_peter",["rotulo"]="Peter Sylvestre",["aviso"]="Peter Sylvestre: ao realizar um teste, você pode usar recursos que somem 1 mão a mais que o normal.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["mao_extra"]=1}}
-    t["43200"]={["tts"]=43200,["nome"]="Miles Crown",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["43300"]={["tts"]=43300,["nome"]="Cilindro Cerebral do Mi-Go",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43300:troca_ampliada_migo",["rotulo"]="Cilindro Cerebral do Mi-Go",["aviso"]="Cilindro Cerebral do Mi-Go: ao trocar, também pode trocar fichas de concentração e talentos (respeitando limites).",["janelas"]={"ao_trocar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["43400"]={["tts"]=43400,["nome"]="Maeve Chapman",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43400:curar_maeve",["rotulo"]="Maeve Chapman",["aviso"]="Maeve Chapman: ação para um investigador ou aliado no seu espaço recuperar 1 de vida.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["43500"]={["tts"]=43500,["nome"]="Torta de Maçã da Ma",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["43600"]={["tts"]=43600,["nome"]="Docente da Biblioteca",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["43700"]={["tts"]=43700,["nome"]="Leo de Luca",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43700:acao_repetida_leo",["rotulo"]="Leo de Luca",["aviso"]="Leo de Luca: 1x por rodada no seu turno, realize uma ação extra repetindo uma ação já realizada nesta rodada.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["acoes_extra"]=1,["bonus_dados"]={}}}
-    t["43800"]={["tts"]=43800,["nome"]="Aleijador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["43900"]={["tts"]=43900,["nome"]="Estoque do Joey Vigil",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={},["aumentar_vitrine"]=1}}
-    t["44000"]={["tts"]=44000,["nome"]="Espelho Hipnótico",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["44100"]={["tts"]=44100,["nome"]="Capanga",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44100:dano_capanga",["rotulo"]="Capanga",["aviso"]="Capanga: 1x por rodada no seu turno, gaste $1 para causar 1 dano a um monstro no seu espaço.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["44200"]={["tts"]=44200,["nome"]="Terra de Cova",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44200:seis_terra_de_cova",["rotulo"]="Terra de Cova",["aviso"]="Terra de Cova: não estando AMALDIÇOADO, sofra 1 horror direto para mudar 1 dado para 6; após o teste, fique AMALDIÇOADO.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["44300"]={["tts"]=44300,["nome"]="Bem Conceituado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["44400"]={["tts"]=44400,["nome"]="Corvo Amigável",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["44500"]={["tts"]=44500,["nome"]="Novas .45 de Donohue",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44500:ataque_donohue",["rotulo"]="Novas .45 de Donohue",["aviso"]="Novas .45 de Donohue: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="44500:rerrolar_donohue",["rotulo"]="Novas .45 de Donohue",["aviso"]="Novas .45 de Donohue: 1x por rodada, ao resolver um teste, pode rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="44500:ataque_donohue",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["44600"]={["tts"]=44600,["nome"]="Limpador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["44700"]={["tts"]=44700,["nome"]="Campeão de Bocha",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["44800"]={["tts"]=44800,["nome"]="Grimório Preto",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44800:ler_grimorio",["rotulo"]="Grimório Preto",["aviso"]="Grimório Preto: ação para testar Conhecimento −1; sucesso dá 1 feitiço, falha causa 1 horror ou 1 perdição no espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["44900"]={["tts"]=44900,["nome"]="Reforço Armado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["45000"]={["tts"]=45000,["nome"]="Pedra de Proteção",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45000:rerrolar_defesa",["rotulo"]="Pedra de Proteção",["aviso"]="Pedra de Proteção: 1x por rodada, ao defender, gaste 1 espólio (1 mão) para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["45100"]={["tts"]=45100,["nome"]="Mágica Verdadeira",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45100:bonus_feitico",["rotulo"]="Mágica Verdadeira",["aviso"]="Mágica Verdadeira: ganhe +3 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="45100:seis_duplo_feitico",["rotulo"]="Mágica Verdadeira",["aviso"]="Mágica Verdadeira: cada resultado 6 ao lançar feitiço vale como 2 sucessos.",["janelas"]={"ao_lancar_feitico","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="45100:bonus_feitico",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=3,["passivo"]=false}},["seis_vale_dois_sucessos"]=true}}
-    t["45200"]={["tts"]=45200,["nome"]="Mapa de Arkham",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["ignora_monstro_rua"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true}}
-    t["45300"]={["tts"]=45300,["nome"]="Câmera",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["45400"]={["tts"]=45400,["nome"]="Arruinar",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45400:lancar_arruinar",["rotulo"]="Arruinar",["aviso"]="Arruinar: ação (pode estar engajado; 1 mão, 1 horror), teste Conhecimento +1 para derrotar 1 monstro no seu espaço com vida restante <= sucessos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}}}
-    t["45500"]={["tts"]=45500,["nome"]="Atrair Monstro",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["45600"]={["tts"]=45600,["nome"]="Induzir Coragem",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45600:lancar_induzir_coragem",["rotulo"]="Induzir Coragem",["aviso"]="Induzir Coragem: 1x por rodada, quando você, outro investigador ou aliado sofrer horror (1 mão, 1 horror), teste Conhecimento para evitar horror igual aos sucessos.",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
+    t["36700"]={["tts"]=36700,["nome"]="Amos Blythe",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["36800"]={["tts"]=36800,["nome"]="Chuck Fergus",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="36800:evitar_engajamento_movimento",["rotulo"]="Chuck Fergus",["aviso"]="Chuck Fergus: durante uma ação de mover, monstros não se engajam a você (engajam ao término).",["janelas"]={"ao_mover","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ignora_monstro_mov"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true},["clausulas_teste"]={}}
+    t["36900"]={["tts"]=36900,["nome"]="Delilah O'Rourke",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["37000"]={["tts"]=37000,["nome"]="Nick Cutrere",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="37000:contrabandear_curiosidade",["rotulo"]="Nick Cutrere",["aviso"]="Nick Cutrere: ação para tornar-se PROCURADO e receber 1 item de curiosidade de valor $4 ou menos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["37100"]={["tts"]=37100,["nome"]="Clarividência",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42200"]={["tts"]=42200,["nome"]="Erva-de-Bruxa",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42300"]={["tts"]=42300,["nome"]="Torta de Cereja da Velma",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42400"]={["tts"]=42400,["nome"]="Doador Estimado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42500"]={["tts"]=42500,["nome"]="Fonte Confiável",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42500:rerrolar_fonte",["rotulo"]="Fonte Confiável",["aviso"]="Fonte Confiável: 1x por rodada, se houver 1+ pista na sua vizinhança, pode rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="42500:rerrolar_fonte",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["vizinhanca_pistas_min"]=1,["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["42600"]={["tts"]=42600,["nome"]="O Mundo",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42700"]={["tts"]=42700,["nome"]="A Estrela",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42800"]={["tts"]=42800,["nome"]="Contrabandistas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42800:vender_espolios",["rotulo"]="Contrabandistas",["aviso"]="Contrabandistas: ação para gastar qualquer quantidade de espólios e receber $1 por espólio.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["42900"]={["tts"]=42900,["nome"]="Catálogo de Schoffner",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="42900:encomendar_item",["rotulo"]="Catálogo de Schoffner",["aviso"]="Catálogo de Schoffner: ação para adquirir um item comum da vitrine pagando preço + $1.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43000"]={["tts"]=43000,["nome"]="Caixa Enigmática",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43000:abrir_caixa",["rotulo"]="Caixa Enigmática",["aviso"]="Caixa Enigmática: ação para testar Conhecimento −1; se passar, receba 2 itens de curiosidade do baralho e descarte esta carta.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43100"]={["tts"]=43100,["nome"]="Peter Sylvestre",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43100:mao_extra_peter",["rotulo"]="Peter Sylvestre",["aviso"]="Peter Sylvestre: ao realizar um teste, você pode usar recursos que somem 1 mão a mais que o normal.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["mao_extra"]=1},["clausulas_teste"]={}}
+    t["43200"]={["tts"]=43200,["nome"]="Miles Crown",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43300"]={["tts"]=43300,["nome"]="Cilindro Cerebral do Mi-Go",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43300:troca_ampliada_migo",["rotulo"]="Cilindro Cerebral do Mi-Go",["aviso"]="Cilindro Cerebral do Mi-Go: ao trocar, também pode trocar fichas de concentração e talentos (respeitando limites).",["janelas"]={"ao_trocar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43400"]={["tts"]=43400,["nome"]="Maeve Chapman",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43400:curar_maeve",["rotulo"]="Maeve Chapman",["aviso"]="Maeve Chapman: ação para um investigador ou aliado no seu espaço recuperar 1 de vida.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43500"]={["tts"]=43500,["nome"]="Torta de Maçã da Ma",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43600"]={["tts"]=43600,["nome"]="Docente da Biblioteca",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43700"]={["tts"]=43700,["nome"]="Leo de Luca",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="43700:acao_repetida_leo",["rotulo"]="Leo de Luca",["aviso"]="Leo de Luca: 1x por rodada no seu turno, realize uma ação extra repetindo uma ação já realizada nesta rodada.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["acoes_extra"]=1,["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43800"]={["tts"]=43800,["nome"]="Aleijador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["43900"]={["tts"]=43900,["nome"]="Estoque do Joey Vigil",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={},["aumentar_vitrine"]=1},["clausulas_teste"]={}}
+    t["44000"]={["tts"]=44000,["nome"]="Espelho Hipnótico",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44100"]={["tts"]=44100,["nome"]="Capanga",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44100:dano_capanga",["rotulo"]="Capanga",["aviso"]="Capanga: 1x por rodada no seu turno, gaste $1 para causar 1 dano a um monstro no seu espaço.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44200"]={["tts"]=44200,["nome"]="Terra de Cova",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44200:seis_terra_de_cova",["rotulo"]="Terra de Cova",["aviso"]="Terra de Cova: não estando AMALDIÇOADO, sofra 1 horror direto para mudar 1 dado para 6; após o teste, fique AMALDIÇOADO.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="44200:seis_terra_de_cova",["efeito_indice"]=0,["efeito_tipo"]="mudar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="horror_direto",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["sem_condicao"]="Amaldiçoado",["dado_menor_que_6"]=true},["limite"]={["tipo"]="por_evento",["maximo"]=1,["escopo"]="evento"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor"]=6}}}
+    t["44300"]={["tts"]=44300,["nome"]="Bem Conceituado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44400"]={["tts"]=44400,["nome"]="Corvo Amigável",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44500"]={["tts"]=44500,["nome"]="Novas .45 de Donohue",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44500:ataque_donohue",["rotulo"]="Novas .45 de Donohue",["aviso"]="Novas .45 de Donohue: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="44500:rerrolar_donohue",["rotulo"]="Novas .45 de Donohue",["aviso"]="Novas .45 de Donohue: 1x por rodada, ao resolver um teste, pode rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="44500:ataque_donohue",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="44500:ataque_donohue",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"},{["id"]="44500:rerrolar_donohue",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["44600"]={["tts"]=44600,["nome"]="Limpador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44700"]={["tts"]=44700,["nome"]="Campeão de Bocha",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44800"]={["tts"]=44800,["nome"]="Grimório Preto",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="44800:ler_grimorio",["rotulo"]="Grimório Preto",["aviso"]="Grimório Preto: ação para testar Conhecimento −1; sucesso dá 1 feitiço, falha causa 1 horror ou 1 perdição no espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["44900"]={["tts"]=44900,["nome"]="Reforço Armado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["45000"]={["tts"]=45000,["nome"]="Pedra de Proteção",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45000:rerrolar_defesa",["rotulo"]="Pedra de Proteção",["aviso"]="Pedra de Proteção: 1x por rodada, ao defender, gaste 1 espólio (1 mão) para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="45000:rerrolar_defesa",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1},{["tipo"]="espolio",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="defender",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["45100"]={["tts"]=45100,["nome"]="Mágica Verdadeira",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45100:bonus_feitico",["rotulo"]="Mágica Verdadeira",["aviso"]="Mágica Verdadeira: ganhe +3 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="45100:seis_duplo_feitico",["rotulo"]="Mágica Verdadeira",["aviso"]="Mágica Verdadeira: cada resultado 6 ao lançar feitiço vale como 2 sucessos.",["janelas"]={"ao_lancar_feitico","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="45100:bonus_feitico",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=3,["passivo"]=false,["maos"]=1}},["seis_vale_dois_sucessos"]=true},["clausulas_teste"]={{["id"]="45100:bonus_feitico",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"},{["id"]="45100:seis_duplo_feitico",["efeito_indice"]=0,["efeito_tipo"]="seis_vale_dois_sucessos",["papel"]="pontuacao",["janelas"]={"ao_lancar_feitico","apos_rolar_dados"},["proficiencias"]={"qualquer"},["acao"]="feitico",["passivo"]=false,["opcional"]=false,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
+    t["45200"]={["tts"]=45200,["nome"]="Mapa de Arkham",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["ignora_monstro_rua"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true},["clausulas_teste"]={}}
+    t["45300"]={["tts"]=45300,["nome"]="Câmera",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["45400"]={["tts"]=45400,["nome"]="Arruinar",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45400:lancar_arruinar",["rotulo"]="Arruinar",["aviso"]="Arruinar: ação (pode estar engajado; 1 mão, 1 horror), teste Conhecimento +1 para derrotar 1 monstro no seu espaço com vida restante <= sucessos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["45500"]={["tts"]=45500,["nome"]="Atrair Monstro",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["45600"]={["tts"]=45600,["nome"]="Induzir Coragem",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="45600:lancar_induzir_coragem",["rotulo"]="Induzir Coragem",["aviso"]="Induzir Coragem: 1x por rodada, quando você, outro investigador ou aliado sofrer horror (1 mão, 1 horror), teste Conhecimento para evitar horror igual aos sucessos.",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
 end
 local function _oatv_lote_2(t)
-    t["51300"]={["tts"]=51300,["nome"]="Turan Gharabaghi",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["51400"]={["tts"]=51400,["nome"]="Taco de Beisebol",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51400:golpe_taco",["rotulo"]="Taco de Beisebol",["aviso"]="Taco de Beisebol: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="51400:golpe_taco",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["51500"]={["tts"]=51500,["nome"]="Enciclopédia",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51500:estudar_enciclopedia",["rotulo"]="Enciclopédia",["aviso"]="Enciclopédia: ação para dar +2 dados adicionais durante o próximo teste nesta rodada a um investigador no seu espaço (inclusive você).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="51500:estudar_enciclopedia",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=2,["passivo"]=false}}}}
-    t["51600"]={["tts"]=51600,["nome"]="Pimenta-do-reino",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51600:jogar_pimenta",["rotulo"]="Pimenta-do-reino",["aviso"]="Pimenta-do-reino: durante seu turno (ou sem parar ao mover), descarte para exaurir 1 monstro no seu espaço.",["janelas"]={"durante_turno","ao_mover"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["51700"]={["tts"]=51700,["nome"]="Elixir de Cura",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51700:beber_elixir",["rotulo"]="Elixir de Cura",["aviso"]="Elixir de Cura: ação e descarte para um investigador no seu espaço recuperar toda a vida e sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["60000"]={["tts"]=60000,["nome"]="Projeção Astral",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="60000:lancar_projecao_astral",["rotulo"]="Projeção Astral",["aviso"]="Projeção Astral: ação (2 custos de horror), teste Conhecimento; se passar, resolva uma ação adicional como se estivesse em outro espaço (sem mover).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["60100"]={["tts"]=60100,["nome"]="Intuição de Caçador",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62300"]={["tts"]=62300,["nome"]="Morte",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62301"]={["tts"]=62301,["nome"]="Diário de Eben Hall",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62301:feitico_diario_eben",["rotulo"]="Diário de Eben Hall",["aviso"]="Diário de Eben Hall: ganhe +2 Conhecimento ao conjurar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="62301:feitico_diario_eben",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["62302"]={["tts"]=62302,["nome"]="Olho Bom",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62303"]={["tts"]=62303,["nome"]="Quatro de Copas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62303:rerrolar_sozinho",["rotulo"]="Quatro de Copas",["aviso"]="Quatro de Copas: 1x por rodada, sendo o único investigador na sua vizinhança, pode rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["62304"]={["tts"]=62304,["nome"]="Amigo de um Amigo",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62305"]={["tts"]=62305,["nome"]="Coroa Dourada",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62305:feitico_coroa",["rotulo"]="Coroa Dourada",["aviso"]="Coroa Dourada: ganhe +2 Conhecimento ao conjurar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="62305:feitico_coroa",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["62306"]={["tts"]=62306,["nome"]="Arpão",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62306:ataque_arpao_especial",["rotulo"]="Arpão",["aviso"]="Arpão: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="62306:puxar_arpao_especial",["rotulo"]="Arpão",["aviso"]="Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço.",["janelas"]={"antes_atacar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ataque_adjacente"]=true,["bonus_dados"]={{["id"]="62306:ataque_arpao_especial",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["62307"]={["tts"]=62307,["nome"]="Carregador do Hotel",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62308"]={["tts"]=62308,["nome"]="Inuksuk",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62309"]={["tts"]=62309,["nome"]="Querosene",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["62310"]={["tts"]=62310,["nome"]="Lonnie Ritter",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62310:consertar_lonnie",["rotulo"]="Lonnie Ritter",["aviso"]="Lonnie Ritter: ação para gastar até $3 e recuperar a mesma quantidade de vida de um item de um investigador no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["62311"]={["tts"]=62311,["nome"]="Moeda da Sorte",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62311:mudar_qualquer_dado",["rotulo"]="Moeda da Sorte",["aviso"]="Moeda da Sorte: após rolar um dado (mesmo fora de teste), descarte esta carta para mudar o resultado para qualquer valor.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["62312"]={["tts"]=62312,["nome"]="Contrato de um Estranho",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62312:contrato_estranho",["rotulo"]="Contrato de um Estranho",["aviso"]="Contrato de um Estranho: no seu turno, descarte esta carta e receba um PACTO OBSCURO para derrotar monstros não épicos e remover todas as perdições do espaço.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["62313"]={["tts"]=62313,["nome"]="Pele Distorcida",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["64200"]={["tts"]=64200,["nome"]="Prudence Douglas",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["88400"]={["tts"]=88400,["nome"]="Faca Enfeitiçada",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88400:modificador_ataque_positivo",["rotulo"]="Faca Enfeitiçada",["aviso"]="Faca Enfeitiçada: ao atacar (1 mão), pode tratar o modificador de ataque do monstro no seu espaço como +1.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["88500"]={["tts"]=88500,["nome"]="Máscara Pálida",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88500:evadir_determinacao",["rotulo"]="Máscara Pálida",["aviso"]="Máscara Pálida: ao evadir, pode testar Determinação no lugar de Observação.",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["88600"]={["tts"]=88600,["nome"]="Amuleto da Sorte",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88600:rerrolar_removendo_dado",["rotulo"]="Amuleto da Sorte",["aviso"]="Amuleto da Sorte: 1x por rodada, remova 1 dado do teste para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["88700"]={["tts"]=88700,["nome"]="A Fera Interior",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88700:lancar_fera_interior",["rotulo"]="A Fera Interior",["aviso"]="A Fera Interior: ao atacar (1 horror), teste Conhecimento; se passar, role 5 dados em vez do acervo normal (ignora outros modificadores).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["88800"]={["tts"]=88800,["nome"]="Banimento",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88800:lancar_banimento",["rotulo"]="Banimento",["aviso"]="Banimento: 1x por rodada no seu turno (1 horror), teste Conhecimento −1 para desengajar um monstro não épico e movê-lo ao espaço instável.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["88900"]={["tts"]=88900,["nome"]="Olive McBride",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88900:rerrolar_olive",["rotulo"]="Olive McBride",["aviso"]="Olive McBride: 1x por rodada, rerrole quantos dados quiser; depois do teste, coloque 1 perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["89000"]={["tts"]=89000,["nome"]="Whitton Greene",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["89300"]={["tts"]=89300,["nome"]="Aquinnah",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["89400"]={["tts"]=89400,["nome"]="Punhal Escurecido",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89400:rerrolar_punhal_escurecido",["rotulo"]="Punhal Escurecido",["aviso"]="Punhal Escurecido (1 mão): ao lançar um feitiço, sofra 1 dano para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["89500"]={["tts"]=89500,["nome"]="Livro das Sombras",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89500:evitar_horror_livro",["rotulo"]="Livro das Sombras",["aviso"]="Livro das Sombras (1 mão): 1x por rodada, evite o horror de lançar um feitiço (mas se falhar, sofre em dobro).",["janelas"]={"ao_lancar_feitico"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["89600"]={["tts"]=89600,["nome"]="Favor do Motô",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["89700"]={["tts"]=89700,["nome"]="Pedra Chthoniana",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89700:rerrolar_chthoniana",["rotulo"]="Pedra Chthoniana",["aviso"]="Pedra Chthoniana: 1x por rodada, rerrole 1 ou todos os dados; depois do teste, coloque 1 perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["89800"]={["tts"]=89800,["nome"]="Rascunhos Misteriosos",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["89900"]={["tts"]=89900,["nome"]="Martelo Ciclópico",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89900:ataque_martelo",["rotulo"]="Martelo Ciclópico",["aviso"]="Martelo Ciclópico: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="89900:forcar_forca_martelo",["rotulo"]="Martelo Ciclópico",["aviso"]="Martelo Ciclópico: você sempre pode testar Força ao realizar uma ação de atacar (modificadores se aplicam).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="89900:ataque_martelo",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=4,["passivo"]=false}},["substituir_proficiencia"]=true}}
-    t["90000"]={["tts"]=90000,["nome"]="David Renfield",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["90100"]={["tts"]=90100,["nome"]="Espírito Guia",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90100:descartar_topo_espirito",["rotulo"]="Espírito Guia",["aviso"]="Espírito Guia: 1x por rodada, descarte o topo do baralho da vizinhança (se for evento, descarte 1 pista dela e faça aparecer 2 pistas).",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["90200"]={["tts"]=90200,["nome"]="Rotas Ocultas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90200:teleporte_rua",["rotulo"]="Rotas Ocultas",["aviso"]="Rotas Ocultas: ação para descartar 1 ficha de concentração e mover-se diretamente para qualquer espaço de rua.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["90300"]={["tts"]=90300,["nome"]="O Hierofante",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
+    t["51300"]={["tts"]=51300,["nome"]="Turan Gharabaghi",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["51400"]={["tts"]=51400,["nome"]="Taco de Beisebol",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51400:golpe_taco",["rotulo"]="Taco de Beisebol",["aviso"]="Taco de Beisebol: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="51400:golpe_taco",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="51400:golpe_taco",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["51500"]={["tts"]=51500,["nome"]="Enciclopédia",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51500:estudar_enciclopedia",["rotulo"]="Enciclopédia",["aviso"]="Enciclopédia: ação para dar +2 dados adicionais durante o próximo teste nesta rodada a um investigador no seu espaço (inclusive você).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="51500:estudar_enciclopedia",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="suporte_acao",["janelas"]={"acao"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="acao",["quantidade"]=1}},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["51600"]={["tts"]=51600,["nome"]="Pimenta-do-reino",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51600:jogar_pimenta",["rotulo"]="Pimenta-do-reino",["aviso"]="Pimenta-do-reino: durante seu turno (ou sem parar ao mover), descarte para exaurir 1 monstro no seu espaço.",["janelas"]={"durante_turno","ao_mover"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["51700"]={["tts"]=51700,["nome"]="Elixir de Cura",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="51700:beber_elixir",["rotulo"]="Elixir de Cura",["aviso"]="Elixir de Cura: ação e descarte para um investigador no seu espaço recuperar toda a vida e sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["60000"]={["tts"]=60000,["nome"]="Projeção Astral",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="60000:lancar_projecao_astral",["rotulo"]="Projeção Astral",["aviso"]="Projeção Astral: ação (2 custos de horror), teste Conhecimento; se passar, resolva uma ação adicional como se estivesse em outro espaço (sem mover).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["60100"]={["tts"]=60100,["nome"]="Intuição de Caçador",["tipo"]="feitiço",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62300"]={["tts"]=62300,["nome"]="Morte",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62301"]={["tts"]=62301,["nome"]="Diário de Eben Hall",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62301:feitico_diario_eben",["rotulo"]="Diário de Eben Hall",["aviso"]="Diário de Eben Hall: ganhe +2 Conhecimento ao conjurar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="62301:feitico_diario_eben",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="62301:feitico_diario_eben",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["62302"]={["tts"]=62302,["nome"]="Olho Bom",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62303"]={["tts"]=62303,["nome"]="Quatro de Copas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62303:rerrolar_sozinho",["rotulo"]="Quatro de Copas",["aviso"]="Quatro de Copas: 1x por rodada, sendo o único investigador na sua vizinhança, pode rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="62303:rerrolar_sozinho",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["unico_na_vizinhanca"]=true,["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["62304"]={["tts"]=62304,["nome"]="Amigo de um Amigo",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62305"]={["tts"]=62305,["nome"]="Coroa Dourada",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62305:feitico_coroa",["rotulo"]="Coroa Dourada",["aviso"]="Coroa Dourada: ganhe +2 Conhecimento ao conjurar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="62305:feitico_coroa",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="62305:feitico_coroa",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["62306"]={["tts"]=62306,["nome"]="Arpão",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62306:ataque_arpao_especial",["rotulo"]="Arpão",["aviso"]="Arpão: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="62306:puxar_arpao_especial",["rotulo"]="Arpão",["aviso"]="Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço.",["janelas"]={"antes_atacar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ataque_adjacente"]=true,["bonus_dados"]={{["id"]="62306:ataque_arpao_especial",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="62306:ataque_arpao_especial",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["62307"]={["tts"]=62307,["nome"]="Carregador do Hotel",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62308"]={["tts"]=62308,["nome"]="Inuksuk",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62309"]={["tts"]=62309,["nome"]="Querosene",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62310"]={["tts"]=62310,["nome"]="Lonnie Ritter",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62310:consertar_lonnie",["rotulo"]="Lonnie Ritter",["aviso"]="Lonnie Ritter: ação para gastar até $3 e recuperar a mesma quantidade de vida de um item de um investigador no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62311"]={["tts"]=62311,["nome"]="Moeda da Sorte",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62311:mudar_qualquer_dado",["rotulo"]="Moeda da Sorte",["aviso"]="Moeda da Sorte: após rolar um dado (mesmo fora de teste), descarte esta carta para mudar o resultado para qualquer valor.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="62311:mudar_qualquer_dado",["efeito_indice"]=0,["efeito_tipo"]="mudar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="descartar_esta",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="descartar_carta",["maximo"]=1,["escopo"]="carta"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor_simbolico"]="qualquer"}}}
+    t["62312"]={["tts"]=62312,["nome"]="Contrato de um Estranho",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="62312:contrato_estranho",["rotulo"]="Contrato de um Estranho",["aviso"]="Contrato de um Estranho: no seu turno, descarte esta carta e receba um PACTO OBSCURO para derrotar monstros não épicos e remover todas as perdições do espaço.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["62313"]={["tts"]=62313,["nome"]="Pele Distorcida",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["64200"]={["tts"]=64200,["nome"]="Prudence Douglas",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["88400"]={["tts"]=88400,["nome"]="Faca Enfeitiçada",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88400:modificador_ataque_positivo",["rotulo"]="Faca Enfeitiçada",["aviso"]="Faca Enfeitiçada: ao atacar (1 mão), pode tratar o modificador de ataque do monstro no seu espaço como +1.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="88400:modificador_ataque_positivo",["efeito_indice"]=0,["efeito_tipo"]="tratar_modificador_monstro",["papel"]="regra_especial_teste",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar",["espaco_monstros_min"]=1},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["valor"]=1}}}
+    t["88500"]={["tts"]=88500,["nome"]="Máscara Pálida",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88500:evadir_determinacao",["rotulo"]="Máscara Pálida",["aviso"]="Máscara Pálida: ao evadir, pode testar Determinação no lugar de Observação.",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="88500:evadir_determinacao",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_evadir","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="evadir"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Determinação"}}}
+    t["88600"]={["tts"]=88600,["nome"]="Amuleto da Sorte",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88600:rerrolar_removendo_dado",["rotulo"]="Amuleto da Sorte",["aviso"]="Amuleto da Sorte: 1x por rodada, remova 1 dado do teste para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="88600:rerrolar_removendo_dado",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="remover_dado",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=2},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["88700"]={["tts"]=88700,["nome"]="A Fera Interior",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88700:lancar_fera_interior",["rotulo"]="A Fera Interior",["aviso"]="A Fera Interior: ao atacar (1 horror), teste Conhecimento; se passar, role 5 dados em vez do acervo normal (ignora outros modificadores).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="88700:lancar_fera_interior",["efeito_indice"]=0,["efeito_tipo"]="substituir_acervo_dados",["papel"]="regra_especial_teste",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="custo_horror_feitico",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=5,["quantidade_tipo"]="inteiro"}}}
+    t["88800"]={["tts"]=88800,["nome"]="Banimento",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88800:lancar_banimento",["rotulo"]="Banimento",["aviso"]="Banimento: 1x por rodada no seu turno (1 horror), teste Conhecimento −1 para desengajar um monstro não épico e movê-lo ao espaço instável.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["88900"]={["tts"]=88900,["nome"]="Olive McBride",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="88900:rerrolar_olive",["rotulo"]="Olive McBride",["aviso"]="Olive McBride: 1x por rodada, rerrole quantos dados quiser; depois do teste, coloque 1 perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="88900:rerrolar_olive",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["89000"]={["tts"]=89000,["nome"]="Whitton Greene",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["89300"]={["tts"]=89300,["nome"]="Aquinnah",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["89400"]={["tts"]=89400,["nome"]="Punhal Escurecido",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89400:rerrolar_punhal_escurecido",["rotulo"]="Punhal Escurecido",["aviso"]="Punhal Escurecido (1 mão): ao lançar um feitiço, sofra 1 dano para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="89400:rerrolar_punhal_escurecido",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1},{["tipo"]="dano",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="feitico",["dados_min"]=1},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["89500"]={["tts"]=89500,["nome"]="Livro das Sombras",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89500:evitar_horror_livro",["rotulo"]="Livro das Sombras",["aviso"]="Livro das Sombras (1 mão): 1x por rodada, evite o horror de lançar um feitiço (mas se falhar, sofre em dobro).",["janelas"]={"ao_lancar_feitico"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["89600"]={["tts"]=89600,["nome"]="Favor do Motô",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["89700"]={["tts"]=89700,["nome"]="Pedra Chthoniana",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89700:rerrolar_chthoniana",["rotulo"]="Pedra Chthoniana",["aviso"]="Pedra Chthoniana: 1x por rodada, rerrole 1 ou todos os dados; depois do teste, coloque 1 perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="89700:rerrolar_chthoniana",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["89800"]={["tts"]=89800,["nome"]="Rascunhos Misteriosos",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["89900"]={["tts"]=89900,["nome"]="Martelo Ciclópico",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="89900:ataque_martelo",["rotulo"]="Martelo Ciclópico",["aviso"]="Martelo Ciclópico: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="89900:forcar_forca_martelo",["rotulo"]="Martelo Ciclópico",["aviso"]="Martelo Ciclópico: você sempre pode testar Força ao realizar uma ação de atacar (modificadores se aplicam).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="89900:ataque_martelo",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=4,["passivo"]=false,["maos"]=2}},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="89900:ataque_martelo",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=4,["quantidade_tipo"]="inteiro"},{["id"]="89900:forcar_forca_martelo",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar",["proficiencia_diferente"]="Força"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Força"}}}
+    t["90000"]={["tts"]=90000,["nome"]="David Renfield",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90100"]={["tts"]=90100,["nome"]="Espírito Guia",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90100:descartar_topo_espirito",["rotulo"]="Espírito Guia",["aviso"]="Espírito Guia: 1x por rodada, descarte o topo do baralho da vizinhança (se for evento, descarte 1 pista dela e faça aparecer 2 pistas).",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90200"]={["tts"]=90200,["nome"]="Rotas Ocultas",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90200:teleporte_rua",["rotulo"]="Rotas Ocultas",["aviso"]="Rotas Ocultas: ação para descartar 1 ficha de concentração e mover-se diretamente para qualquer espaço de rua.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90300"]={["tts"]=90300,["nome"]="O Hierofante",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
 end
 local function _oatv_lote_3(t)
-    t["90400"]={["tts"]=90400,["nome"]="Acesso ao Santuário Secreto",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["90500"]={["tts"]=90500,["nome"]="Diário Perdido",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["90600"]={["tts"]=90600,["nome"]="Michael Leigh",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90600:exaurir_mover_michael",["rotulo"]="Michael Leigh",["aviso"]="Michael Leigh: ação (pode estar engajado), teste Determinação; se passar, exaura 1 monstro no seu espaço e pode movê-lo 1 espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}}}
-    t["90700"]={["tts"]=90700,["nome"]="Nove de Paus",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={{["id"]="90700:dado_extra_nove_paus",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["90800"]={["tts"]=90800,["nome"]="Intendente da Ordem",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["90900"]={["tts"]=90900,["nome"]="O Relógio Vermelho",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["91000"]={["tts"]=91000,["nome"]="Liturgia Desconhecida",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="91000:lancar_liturgia",["rotulo"]="Liturgia Desconhecida",["aviso"]="Liturgia Desconhecida: ação (1 custo de horror), coloque 1 perdição em qualquer espaço e teste Conhecimento para curar vida e sanidade igual aos sucessos lá.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564900"]={["tts"]=564900,["nome"]="Névoas de R'lyeh",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564900:lancar_nevoas",["rotulo"]="Névoas de R'lyeh",["aviso"]="Névoas de R'lyeh: ao evadir (1 horror), teste Conhecimento em vez de Observação (modificador de evasão ainda se aplica).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["564901"]={["tts"]=564901,["nome"]="Secagem",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564901:lancar_secagem",["rotulo"]="Secagem",["aviso"]="Secagem: ação (pode estar engajado; 1 horror), teste Conhecimento −1 para causar dano igual aos sucessos a um monstro no seu espaço ou adjacente.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}}}
-    t["564902"]={["tts"]=564902,["nome"]="Perda de Vigor",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564902:lancar_perda_vigor",["rotulo"]="Perda de Vigor",["aviso"]="Perda de Vigor: ao atacar (1 mão, 1 horror), teste Conhecimento −1 e some os sucessos ao resultado do ataque.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564903"]={["tts"]=564903,["nome"]="Proteção da Pele",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564903:lancar_protecao_pele",["rotulo"]="Proteção da Pele",["aviso"]="Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564904"]={["tts"]=564904,["nome"]="Intervenção",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564904:lancar_intervencao",["rotulo"]="Intervenção",["aviso"]="Intervenção: 1x por rodada, enquanto outro investigador em qualquer espaço resolve um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564905"]={["tts"]=564905,["nome"]="Palavras de Cura",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564905:lancar_palavras_cura",["rotulo"]="Palavras de Cura",["aviso"]="Palavras de Cura: ação (2 mãos, 1 horror), teste Conhecimento −1 para um investigador ou aliado no seu espaço recuperar vida igual aos sucessos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564906"]={["tts"]=564906,["nome"]="Viagem Astral",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564906:lancar_viagem_astral",["rotulo"]="Viagem Astral",["aviso"]="Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços.",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564907"]={["tts"]=564907,["nome"]="Encontrar Portal",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564907:lancar_encontrar_portal",["rotulo"]="Encontrar Portal",["aviso"]="Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para qualquer espaço com 1+ perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564908"]={["tts"]=564908,["nome"]="Processo Alquímico",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564908:lancar_processo_alquimico",["rotulo"]="Processo Alquímico",["aviso"]="Processo Alquímico: ação (1 horror), teste Conhecimento e receba $1 por sucesso rolado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["564909"]={["tts"]=564909,["nome"]="Aprisionar",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564909:lancar_aprisionar",["rotulo"]="Aprisionar",["aviso"]="Aprisionar: ação (1 horror), escolha 1 monstro em qualquer espaço e teste Conhecimento com o modificador de evasão dele; se passar, deixe-o exausto.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565000"]={["tts"]=565000,["nome"]="Espingarda",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565000:tiro_espingarda",["rotulo"]="Espingarda",["aviso"]="Espingarda: ganhe +5 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="565000:seis_duplo_espingarda",["rotulo"]="Espingarda",["aviso"]="Espingarda: cada resultado 6 ao atacar vale como 2 sucessos.",["janelas"]={"ao_atacar","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565000:tiro_espingarda",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=5,["passivo"]=false}},["seis_vale_dois_sucessos"]=true}}
-    t["565002"]={["tts"]=565002,["nome"]="Manto Esfarrapado",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["nao_engaja"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true}}
-    t["565003"]={["tts"]=565003,["nome"]="Amuleto de Fé",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565004"]={["tts"]=565004,["nome"]="Analgésicos",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565004:absorver_dano",["rotulo"]="Analgésicos",["aviso"]="Analgésicos: pode alocar dano não direto nesta carta (até o limite de 2 de vida).",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565005"]={["tts"]=565005,["nome"]="Relógio de Bolso",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565005:acao_extra_relogio",["rotulo"]="Relógio de Bolso",["aviso"]="Relógio de Bolso: você pode realizar 1 ação extra durante o seu turno.",["janelas"]={"durante_turno","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565006"]={["tts"]=565006,["nome"]="Pé de Coelho",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565006:rerrolar_um_dado",["rotulo"]="Pé de Coelho",["aviso"]="Você pode usar Pé de Coelho (1x por rodada) para rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565007"]={["tts"]=565007,["nome"]="Página Secreta",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565007:bonus_defesa_pagina",["rotulo"]="Página Secreta",["aviso"]="Página Secreta: ganhe +2 Conhecimento ao defender (1 mão).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565007:bonus_defesa_pagina",["proficiencia"]="Conhecimento",["acao"]="defender",["quantidade"]=2,["passivo"]=false}}}}
-    t["565008"]={["tts"]=565008,["nome"]="Pergaminho Místico",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565008:bonus_feitico_pergaminho",["rotulo"]="Pergaminho Místico",["aviso"]="Pergaminho Místico: ganhe +2 Conhecimento ao lançar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565008:bonus_feitico_pergaminho",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["565009"]={["tts"]=565009,["nome"]="Tomo Místico",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565009:bonus_feitico_tomo",["rotulo"]="Tomo Místico",["aviso"]="Tomo Místico: ganhe +3 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565009:bonus_feitico_tomo",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=3,["passivo"]=false}}}}
-    t["565010"]={["tts"]=565010,["nome"]="Escritura do Oculto",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565010:bonus_analise_escritura",["rotulo"]="Escritura do Oculto",["aviso"]="Escritura do Oculto: ganhe +2 Observação ao analisar (1 mão).",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565010:bonus_analise_escritura",["proficiencia"]="Observação",["acao"]="analisar",["quantidade"]=2,["passivo"]=false}}}}
-    t["565011"]={["tts"]=565011,["nome"]="Códice de Outro Mundo",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565011:bonus_defesa_codice",["rotulo"]="Códice de Outro Mundo",["aviso"]="Códice de Outro Mundo: ganhe +3 Conhecimento ao defender (2 mãos).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565011:bonus_defesa_codice",["proficiencia"]="Conhecimento",["acao"]="defender",["quantidade"]=3,["passivo"]=false}}}}
-    t["565012"]={["tts"]=565012,["nome"]="Casaco de Couro",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565012:bonus_evasao_casaco",["rotulo"]="Casaco de Couro",["aviso"]="Casaco de Couro: ganhe +1 Observação ao evadir.",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565012:bonus_evasao_casaco",["proficiencia"]="Observação",["acao"]="evadir",["quantidade"]=1,["passivo"]=false}}}}
-    t["565013"]={["tts"]=565013,["nome"]="Cigarreira da Sorte",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565013:somar_um_dado",["rotulo"]="Cigarreira da Sorte",["aviso"]="Cigarreira da Sorte: 1x por rodada, pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565013:somar_um_dado",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["565014"]={["tts"]=565014,["nome"]="Coragem Líquida",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565014:absorver_horror",["rotulo"]="Coragem Líquida",["aviso"]="Coragem Líquida: pode alocar horror não direto nesta carta (até o limite de 2 de sanidade).",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565015"]={["tts"]=565015,["nome"]="Lupa",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565015:bonus_analise_lupa",["rotulo"]="Lupa",["aviso"]="Lupa: ganhe +1 Observação ao analisar (1 mão).",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565015:bonus_analise_lupa",["proficiencia"]="Observação",["acao"]="analisar",["quantidade"]=1,["passivo"]=false}}}}
-    t["565017"]={["tts"]=565017,["nome"]="Contos de Fadas dos Irmãos Grimm",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565017:curar_sanidade_grimm",["rotulo"]="Contos de Fadas dos Irmão…",["aviso"]="Contos de Fadas dos Irmãos Grimm: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565019"]={["tts"]=565019,["nome"]="Faca",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565019:ataque_faca",["rotulo"]="Faca",["aviso"]="Faca: ganhe +1 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565019:ataque_faca",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=1,["passivo"]=false}}}}
-    t["565021"]={["tts"]=565021,["nome"]="Amuleto do Símbolo Ancestral",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565021:evitar_horror_amuleto",["rotulo"]="Amuleto do Símbolo Ancest…",["aviso"]="Amuleto do Símbolo Ancestral: 1x por rodada, se 2+ horrores forem causados a esta carta, evite 1 deles.",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565022"]={["tts"]=565022,["nome"]="Dinamite",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565022:explodir_dinamite",["rotulo"]="Dinamite",["aviso"]="Dinamite: durante um ataque, pode descartar para causar 5 de dano a cada monstro engajado com você.",["janelas"]={"ao_atacar","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565023"]={["tts"]=565023,["nome"]="Roupas Chiques",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565024"]={["tts"]=565024,["nome"]="Revólver .38",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565024:ataque_revolver_38",["rotulo"]="Revólver .38",["aviso"]="Revólver .38: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565024:ataque_revolver_38",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}}}}
-    t["565025"]={["tts"]=565025,["nome"]="Pistola Automática .45",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565025:ataque_pistola_45",["rotulo"]="Pistola Automática .45",["aviso"]="Pistola Automática .45: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565025:ataque_pistola_45",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["565026"]={["tts"]=565026,["nome"]="Derringer .41",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565026:somar_um_derringer",["rotulo"]="Derringer .41",["aviso"]="Derringer .41: durante um ataque (1 mão), pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565026:somar_um_derringer",["proficiencia"]="qualquer",["acao"]="atacar",["quantidade"]=1,["passivo"]=false}}}}
+    t["90400"]={["tts"]=90400,["nome"]="Acesso ao Santuário Secreto",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90500"]={["tts"]=90500,["nome"]="Diário Perdido",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90600"]={["tts"]=90600,["nome"]="Michael Leigh",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="90600:exaurir_mover_michael",["rotulo"]="Michael Leigh",["aviso"]="Michael Leigh: ação (pode estar engajado), teste Determinação; se passar, exaura 1 monstro no seu espaço e pode movê-lo 1 espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90700"]={["tts"]=90700,["nome"]="Nove de Paus",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="90700:dado_extra_nove_paus",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="dado_extra_posterior",["janelas"]={"ao_gastar_concentracao"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["sem_concentracao_restante"]=true},["limite"]={["tipo"]="por_evento",["maximo"]=1,["escopo"]="evento"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["90800"]={["tts"]=90800,["nome"]="Intendente da Ordem",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["90900"]={["tts"]=90900,["nome"]="O Relógio Vermelho",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["91000"]={["tts"]=91000,["nome"]="Liturgia Desconhecida",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="91000:lancar_liturgia",["rotulo"]="Liturgia Desconhecida",["aviso"]="Liturgia Desconhecida: ação (1 custo de horror), coloque 1 perdição em qualquer espaço e teste Conhecimento para curar vida e sanidade igual aos sucessos lá.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564900"]={["tts"]=564900,["nome"]="Névoas de R'lyeh",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564900:lancar_nevoas",["rotulo"]="Névoas de R'lyeh",["aviso"]="Névoas de R'lyeh: ao evadir (1 horror), teste Conhecimento em vez de Observação (modificador de evasão ainda se aplica).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="564900:lancar_nevoas",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_evadir","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="custo_horror_feitico",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="evadir"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Conhecimento"}}}
+    t["564901"]={["tts"]=564901,["nome"]="Secagem",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564901:lancar_secagem",["rotulo"]="Secagem",["aviso"]="Secagem: ação (pode estar engajado; 1 horror), teste Conhecimento −1 para causar dano igual aos sucessos a um monstro no seu espaço ou adjacente.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=true}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564902"]={["tts"]=564902,["nome"]="Perda de Vigor",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564902:lancar_perda_vigor",["rotulo"]="Perda de Vigor",["aviso"]="Perda de Vigor: ao atacar (1 mão, 1 horror), teste Conhecimento −1 e some os sucessos ao resultado do ataque.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="564902:lancar_perda_vigor",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1},{["tipo"]="custo_horror_feitico",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="sucessos_teste_conhecimento",["quantidade_tipo"]="simbolico"}}}
+    t["564903"]={["tts"]=564903,["nome"]="Proteção da Pele",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564903:lancar_protecao_pele",["rotulo"]="Proteção da Pele",["aviso"]="Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564904"]={["tts"]=564904,["nome"]="Intervenção",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564904:lancar_intervencao",["rotulo"]="Intervenção",["aviso"]="Intervenção: 1x por rodada, enquanto outro investigador em qualquer espaço resolve um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="564904:lancar_intervencao",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2},{["tipo"]="custo_horror_feitico",["quantidade"]=2}},["prerequisitos"]={["ator_evento"]="outro"},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="sucessos_teste_conhecimento",["quantidade_tipo"]="simbolico"}}}
+    t["564905"]={["tts"]=564905,["nome"]="Palavras de Cura",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564905:lancar_palavras_cura",["rotulo"]="Palavras de Cura",["aviso"]="Palavras de Cura: ação (2 mãos, 1 horror), teste Conhecimento −1 para um investigador ou aliado no seu espaço recuperar vida igual aos sucessos.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564906"]={["tts"]=564906,["nome"]="Viagem Astral",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564906:lancar_viagem_astral",["rotulo"]="Viagem Astral",["aviso"]="Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços.",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564907"]={["tts"]=564907,["nome"]="Encontrar Portal",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564907:lancar_encontrar_portal",["rotulo"]="Encontrar Portal",["aviso"]="Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para qualquer espaço com 1+ perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564908"]={["tts"]=564908,["nome"]="Processo Alquímico",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564908:lancar_processo_alquimico",["rotulo"]="Processo Alquímico",["aviso"]="Processo Alquímico: ação (1 horror), teste Conhecimento e receba $1 por sucesso rolado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["564909"]={["tts"]=564909,["nome"]="Aprisionar",["tipo"]="feitiço",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="564909:lancar_aprisionar",["rotulo"]="Aprisionar",["aviso"]="Aprisionar: ação (1 horror), escolha 1 monstro em qualquer espaço e teste Conhecimento com o modificador de evasão dele; se passar, deixe-o exausto.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565000"]={["tts"]=565000,["nome"]="Espingarda",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565000:tiro_espingarda",["rotulo"]="Espingarda",["aviso"]="Espingarda: ganhe +5 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="565000:seis_duplo_espingarda",["rotulo"]="Espingarda",["aviso"]="Espingarda: cada resultado 6 ao atacar vale como 2 sucessos.",["janelas"]={"ao_atacar","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565000:tiro_espingarda",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=5,["passivo"]=false,["maos"]=2}},["seis_vale_dois_sucessos"]=true},["clausulas_teste"]={{["id"]="565000:seis_duplo_espingarda",["efeito_indice"]=0,["efeito_tipo"]="seis_vale_dois_sucessos",["papel"]="pontuacao",["janelas"]={"ao_atacar","apos_rolar_dados"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=false,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false},{["id"]="565000:tiro_espingarda",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=5,["quantidade_tipo"]="inteiro"}}}
+    t["565002"]={["tts"]=565002,["nome"]="Manto Esfarrapado",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["nao_engaja"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true},["clausulas_teste"]={}}
+    t["565003"]={["tts"]=565003,["nome"]="Amuleto de Fé",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565004"]={["tts"]=565004,["nome"]="Analgésicos",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565004:absorver_dano",["rotulo"]="Analgésicos",["aviso"]="Analgésicos: pode alocar dano não direto nesta carta (até o limite de 2 de vida).",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565005"]={["tts"]=565005,["nome"]="Relógio de Bolso",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565005:acao_extra_relogio",["rotulo"]="Relógio de Bolso",["aviso"]="Relógio de Bolso: você pode realizar 1 ação extra durante o seu turno.",["janelas"]={"durante_turno","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565006"]={["tts"]=565006,["nome"]="Pé de Coelho",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565006:rerrolar_um_dado",["rotulo"]="Pé de Coelho",["aviso"]="Você pode usar Pé de Coelho (1x por rodada) para rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565006:rerrolar_um_dado",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565007"]={["tts"]=565007,["nome"]="Página Secreta",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565007:bonus_defesa_pagina",["rotulo"]="Página Secreta",["aviso"]="Página Secreta: ganhe +2 Conhecimento ao defender (1 mão).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565007:bonus_defesa_pagina",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="defender",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565007:bonus_defesa_pagina",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_defender","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="defender"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565008"]={["tts"]=565008,["nome"]="Pergaminho Místico",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565008:bonus_feitico_pergaminho",["rotulo"]="Pergaminho Místico",["aviso"]="Pergaminho Místico: ganhe +2 Conhecimento ao lançar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565008:bonus_feitico_pergaminho",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565008:bonus_feitico_pergaminho",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565009"]={["tts"]=565009,["nome"]="Tomo Místico",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565009:bonus_feitico_tomo",["rotulo"]="Tomo Místico",["aviso"]="Tomo Místico: ganhe +3 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565009:bonus_feitico_tomo",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=3,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565009:bonus_feitico_tomo",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["565010"]={["tts"]=565010,["nome"]="Escritura do Oculto",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565010:bonus_analise_escritura",["rotulo"]="Escritura do Oculto",["aviso"]="Escritura do Oculto: ganhe +2 Observação ao analisar (1 mão).",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565010:bonus_analise_escritura",["proficiencia"]="Observação",["proficiencias"]={"Observação"},["acao"]="analisar",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565010:bonus_analise_escritura",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_analisar","antes_teste"},["proficiencias"]={"Observação"},["acao"]="analisar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="analisar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565011"]={["tts"]=565011,["nome"]="Códice de Outro Mundo",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565011:bonus_defesa_codice",["rotulo"]="Códice de Outro Mundo",["aviso"]="Códice de Outro Mundo: ganhe +3 Conhecimento ao defender (2 mãos).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565011:bonus_defesa_codice",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="defender",["quantidade"]=3,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="565011:bonus_defesa_codice",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_defender","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="defender"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["565012"]={["tts"]=565012,["nome"]="Casaco de Couro",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565012:bonus_evasao_casaco",["rotulo"]="Casaco de Couro",["aviso"]="Casaco de Couro: ganhe +1 Observação ao evadir.",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565012:bonus_evasao_casaco",["proficiencia"]="Observação",["proficiencias"]={"Observação"},["acao"]="evadir",["quantidade"]=1,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565012:bonus_evasao_casaco",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_evadir","antes_teste"},["proficiencias"]={"Observação"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="evadir"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565013"]={["tts"]=565013,["nome"]="Cigarreira da Sorte",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565013:somar_um_dado",["rotulo"]="Cigarreira da Sorte",["aviso"]="Cigarreira da Sorte: 1x por rodada, pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565013:somar_um_dado",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor"]=1}}}
+    t["565014"]={["tts"]=565014,["nome"]="Coragem Líquida",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565014:absorver_horror",["rotulo"]="Coragem Líquida",["aviso"]="Coragem Líquida: pode alocar horror não direto nesta carta (até o limite de 2 de sanidade).",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565015"]={["tts"]=565015,["nome"]="Lupa",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565015:bonus_analise_lupa",["rotulo"]="Lupa",["aviso"]="Lupa: ganhe +1 Observação ao analisar (1 mão).",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565015:bonus_analise_lupa",["proficiencia"]="Observação",["proficiencias"]={"Observação"},["acao"]="analisar",["quantidade"]=1,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565015:bonus_analise_lupa",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_analisar","antes_teste"},["proficiencias"]={"Observação"},["acao"]="analisar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="analisar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565017"]={["tts"]=565017,["nome"]="Contos de Fadas dos Irmãos Grimm",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565017:curar_sanidade_grimm",["rotulo"]="Contos de Fadas dos Irmão…",["aviso"]="Contos de Fadas dos Irmãos Grimm: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565019"]={["tts"]=565019,["nome"]="Faca",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565019:ataque_faca",["rotulo"]="Faca",["aviso"]="Faca: ganhe +1 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565019:ataque_faca",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=1,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565019:ataque_faca",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565021"]={["tts"]=565021,["nome"]="Amuleto do Símbolo Ancestral",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565021:evitar_horror_amuleto",["rotulo"]="Amuleto do Símbolo Ancest…",["aviso"]="Amuleto do Símbolo Ancestral: 1x por rodada, se 2+ horrores forem causados a esta carta, evite 1 deles.",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565022"]={["tts"]=565022,["nome"]="Dinamite",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565022:explodir_dinamite",["rotulo"]="Dinamite",["aviso"]="Dinamite: durante um ataque, pode descartar para causar 5 de dano a cada monstro engajado com você.",["janelas"]={"ao_atacar","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565023"]={["tts"]=565023,["nome"]="Roupas Chiques",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565024"]={["tts"]=565024,["nome"]="Revólver .38",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565024:ataque_revolver_38",["rotulo"]="Revólver .38",["aviso"]="Revólver .38: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565024:ataque_revolver_38",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565024:ataque_revolver_38",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565025"]={["tts"]=565025,["nome"]="Pistola Automática .45",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565025:ataque_pistola_45",["rotulo"]="Pistola Automática .45",["aviso"]="Pistola Automática .45: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565025:ataque_pistola_45",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565025:ataque_pistola_45",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["565026"]={["tts"]=565026,["nome"]="Derringer .41",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565026:somar_um_derringer",["rotulo"]="Derringer .41",["aviso"]="Derringer .41: durante um ataque (1 mão), pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565026:somar_um_derringer",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="atacar",["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor"]=1}}}
 end
 local function _oatv_lote_4(t)
-    t["565120"]={["tts"]=565120,["nome"]="Colete à Prova de Balas",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565120:evitar_dano_colete",["rotulo"]="Colete à Prova de Balas",["aviso"]="Colete à Prova de Balas: 1x por rodada, se 2+ danos forem causados a esta carta, evite 1 deles.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565216"]={["tts"]=565216,["nome"]="Kit de Primeiros Socorros",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565216:curar_vida_kit",["rotulo"]="Kit de Primeiros Socorros",["aviso"]="Kit de Primeiros Socorros: ação para um investigador ou aliado no seu espaço recuperar 1 de vida.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565327"]={["tts"]=565327,["nome"]="Thompson .45",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565327:ataque_thompson",["rotulo"]="Thompson .45",["aviso"]="Thompson .45: ganhe +5 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565327:ataque_thompson",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=5,["passivo"]=false}}}}
-    t["565401"]={["tts"]=565401,["nome"]="Chave Prateada",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565401:rerrolar_chave_prateada",["rotulo"]="Chave Prateada",["aviso"]="Chave Prateada: 1x por rodada, em teste de Conhecimento ou Observação, rerrole quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565518"]={["tts"]=565518,["nome"]="Estátua Grotesca",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565600"]={["tts"]=565600,["nome"]="Estivador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565601"]={["tts"]=565601,["nome"]="Gato de Rua",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565601:evadir_gato_rua",["rotulo"]="Gato de Rua",["aviso"]="Gato de Rua: ao evadir, descarte esta carta para somar 2 sucessos ao resultado do teste.",["janelas"]={"ao_evadir","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565602"]={["tts"]=565602,["nome"]="Cão de Rua",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565603"]={["tts"]=565603,["nome"]="Homúnculo de Madeira",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565603:rerrolar_homunculo",["rotulo"]="Homúnculo de Madeira",["aviso"]="Homúnculo de Madeira: 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565604"]={["tts"]=565604,["nome"]="Acesso aos Livros Raros",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565605"]={["tts"]=565605,["nome"]="Revólver de Trabalho",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565605:ataque_revolver_trabalho",["rotulo"]="Revólver de Trabalho",["aviso"]="Revólver de Trabalho: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565605:ataque_revolver_trabalho",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}}}}
-    t["565606"]={["tts"]=565606,["nome"]="Bico como Repórter",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565606:analisar_reporter",["rotulo"]="Bico como Repórter",["aviso"]="Bico como Repórter: ganhe +1 Observação ao analisar.",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565606:analisar_reporter",["proficiencia"]="Observação",["acao"]="analisar",["quantidade"]=1,["passivo"]=false}}}}
-    t["565607"]={["tts"]=565607,["nome"]="Atendente na Lanchonete",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565608"]={["tts"]=565608,["nome"]="Lita Chantler",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565609"]={["tts"]=565609,["nome"]="Artista",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565610"]={["tts"]=565610,["nome"]="A Lua",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565611"]={["tts"]=565611,["nome"]="Soro Misterioso",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565611:usar_soro",["rotulo"]="Soro Misterioso",["aviso"]="Soro Misterioso: ação e descarte para recuperar toda a vida e sanidade e se concentrar mesmo acima do limite.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565612"]={["tts"]=565612,["nome"]="Ezra Graves",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565612:contratar_ezra",["rotulo"]="Ezra Graves",["aviso"]="Ezra Graves: ação para gastar 2 espólios e sofrer 1 horror direto para receber 1 aliado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565613"]={["tts"]=565613,["nome"]="Olhar de Innsmouth",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565614"]={["tts"]=565614,["nome"]="Coveiro",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565615"]={["tts"]=565615,["nome"]="Cão de Caça",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565615:rerrolar_cao_caca",["rotulo"]="Cão de Caça",["aviso"]="Cão de Caça: 1x por rodada, pode rerrolar até 1 dado por pista na sua vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565616"]={["tts"]=565616,["nome"]="Benção Sombria",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565616:sucesso_bencao_sombria",["rotulo"]="Benção Sombria",["aviso"]="Benção Sombria: sucessos em 4, 5 e 6; role 2 dados no Acerto de Pacto Obscuro; imune a ABENÇOADO e AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","acerto_de_contas","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true}}
-    t["565617"]={["tts"]=565617,["nome"]="Dayana Esperence",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565617:rerrolar_dayana",["rotulo"]="Dayana Esperence",["aviso"]="Dayana Esperence: 1x por rodada, ao lançar um feitiço, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565618"]={["tts"]=565618,["nome"]="Policial de Arkham",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565618:bonus_policial",["rotulo"]="Policial de Arkham",["aviso"]="Policial de Arkham: +1 Observação na fase de encontros e +1 no limite de concentração.",["janelas"]={"fase_encontros","antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565618:bonus_policial",["proficiencia"]="Observação",["acao"]="qualquer",["quantidade"]=1,["passivo"]=true}}}}
-    t["565619"]={["tts"]=565619,["nome"]="Membro do Clube Clover",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565620"]={["tts"]=565620,["nome"]="Daniel Chesterfield",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565620:rerrolar_daniel",["rotulo"]="Daniel Chesterfield",["aviso"]="Daniel Chesterfield: 1x por rodada, rerrole quantos dados quiser; se não possuir PACTO OBSCURO, receba um.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565621"]={["tts"]=565621,["nome"]="Uísque Contrabandeado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565622"]={["tts"]=565622,["nome"]="Bagagem Abandonada",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565622:abrir_bagagem",["rotulo"]="Bagagem Abandonada",["aviso"]="Bagagem Abandonada: ação para testar Observação −1; se passar, receba os 2 itens sob esta carta e descarte-a.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565623"]={["tts"]=565623,["nome"]="Ás de Paus",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565624"]={["tts"]=565624,["nome"]="Astrolábio",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565624:dados_extras_astrolabio",["rotulo"]="Astrolábio",["aviso"]="Astrolábio (2 mãos): ao defender, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança.",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565625"]={["tts"]=565625,["nome"]="Gato Preto",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565625:sucesso_gato_preto",["rotulo"]="Gato Preto",["aviso"]="Gato Preto: se este aliado sofrer 1+ horror ao lançar um feitiço, some 1 sucesso ao resultado do teste.",["janelas"]={"ao_lancar_feitico","apos_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565700"]={["tts"]=565700,["nome"]="Sachiko Higa",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565700:ataque_sachiko",["rotulo"]="Sachiko Higa",["aviso"]="Sachiko Higa: ganhe +2 Força ao atacar.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565700:ataque_sachiko",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}}}}
-    t["565701"]={["tts"]=565701,["nome"]="Tetsuo Mori",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565702"]={["tts"]=565702,["nome"]="Zora Larson",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565702:curar_zora",["rotulo"]="Zora Larson",["aviso"]="Zora Larson: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565703"]={["tts"]=565703,["nome"]="Lewis Hayes",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565703:feitico_lewis",["rotulo"]="Lewis Hayes",["aviso"]="Lewis Hayes: ganhe +2 Conhecimento ao lançar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565703:feitico_lewis",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["565704"]={["tts"]=565704,["nome"]="Leland Williams",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565705"]={["tts"]=565705,["nome"]="Jenica Capra",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565706"]={["tts"]=565706,["nome"]="Henry Wan",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["565707"]={["tts"]=565707,["nome"]="Grace Bechman",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565707:defesa_grace",["rotulo"]="Grace Bechman",["aviso"]="Grace Bechman: ganhe +2 Conhecimento ao defender.",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565707:defesa_grace",["proficiencia"]="Conhecimento",["acao"]="defender",["quantidade"]=2,["passivo"]=false}}}}
-    t["565708"]={["tts"]=565708,["nome"]="Gabriel Carillo",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565708:acao_extra_gabriel_carillo",["rotulo"]="Gabriel Carillo",["aviso"]="Gabriel Carillo: você pode realizar 1 ação extra no seu turno.",["janelas"]={"durante_turno","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["acoes_extra"]=1,["bonus_dados"]={}}}
+    t["565120"]={["tts"]=565120,["nome"]="Colete à Prova de Balas",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565120:evitar_dano_colete",["rotulo"]="Colete à Prova de Balas",["aviso"]="Colete à Prova de Balas: 1x por rodada, se 2+ danos forem causados a esta carta, evite 1 deles.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565216"]={["tts"]=565216,["nome"]="Kit de Primeiros Socorros",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565216:curar_vida_kit",["rotulo"]="Kit de Primeiros Socorros",["aviso"]="Kit de Primeiros Socorros: ação para um investigador ou aliado no seu espaço recuperar 1 de vida.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565327"]={["tts"]=565327,["nome"]="Thompson .45",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565327:ataque_thompson",["rotulo"]="Thompson .45",["aviso"]="Thompson .45: ganhe +5 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565327:ataque_thompson",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=5,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="565327:ataque_thompson",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=5,["quantidade_tipo"]="inteiro"}}}
+    t["565401"]={["tts"]=565401,["nome"]="Chave Prateada",["tipo"]="item",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565401:rerrolar_chave_prateada",["rotulo"]="Chave Prateada",["aviso"]="Chave Prateada: 1x por rodada, em teste de Conhecimento ou Observação, rerrole quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565401:rerrolar_chave_prateada",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"Conhecimento","Observação"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["proficiencia"]={"Conhecimento","Observação"},["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["565518"]={["tts"]=565518,["nome"]="Estátua Grotesca",["tipo"]="item",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565600"]={["tts"]=565600,["nome"]="Estivador",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565601"]={["tts"]=565601,["nome"]="Gato de Rua",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565601:evadir_gato_rua",["rotulo"]="Gato de Rua",["aviso"]="Gato de Rua: ao evadir, descarte esta carta para somar 2 sucessos ao resultado do teste.",["janelas"]={"ao_evadir","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565601:evadir_gato_rua",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"ao_evadir","apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="descartar_esta",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="evadir"},["limite"]={["tipo"]="descartar_carta",["maximo"]=1,["escopo"]="carta"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565602"]={["tts"]=565602,["nome"]="Cão de Rua",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565603"]={["tts"]=565603,["nome"]="Homúnculo de Madeira",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565603:rerrolar_homunculo",["rotulo"]="Homúnculo de Madeira",["aviso"]="Homúnculo de Madeira: 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565603:rerrolar_homunculo",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="atacar",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["565604"]={["tts"]=565604,["nome"]="Acesso aos Livros Raros",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565605"]={["tts"]=565605,["nome"]="Revólver de Trabalho",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565605:ataque_revolver_trabalho",["rotulo"]="Revólver de Trabalho",["aviso"]="Revólver de Trabalho: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565605:ataque_revolver_trabalho",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="565605:ataque_revolver_trabalho",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565606"]={["tts"]=565606,["nome"]="Bico como Repórter",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565606:analisar_reporter",["rotulo"]="Bico como Repórter",["aviso"]="Bico como Repórter: ganhe +1 Observação ao analisar.",["janelas"]={"ao_analisar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565606:analisar_reporter",["proficiencia"]="Observação",["proficiencias"]={"Observação"},["acao"]="analisar",["quantidade"]=1,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565606:analisar_reporter",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_analisar","antes_teste"},["proficiencias"]={"Observação"},["acao"]="analisar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="analisar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565607"]={["tts"]=565607,["nome"]="Atendente na Lanchonete",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565608"]={["tts"]=565608,["nome"]="Lita Chantler",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565609"]={["tts"]=565609,["nome"]="Artista",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565610"]={["tts"]=565610,["nome"]="A Lua",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565611"]={["tts"]=565611,["nome"]="Soro Misterioso",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565611:usar_soro",["rotulo"]="Soro Misterioso",["aviso"]="Soro Misterioso: ação e descarte para recuperar toda a vida e sanidade e se concentrar mesmo acima do limite.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565612"]={["tts"]=565612,["nome"]="Ezra Graves",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565612:contratar_ezra",["rotulo"]="Ezra Graves",["aviso"]="Ezra Graves: ação para gastar 2 espólios e sofrer 1 horror direto para receber 1 aliado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565613"]={["tts"]=565613,["nome"]="Olhar de Innsmouth",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565613:rerrolar_innsmouth",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"ao_gastar_concentracao"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_horror_sofrido",["quantidade_tipo"]="simbolico"}}}
+    t["565614"]={["tts"]=565614,["nome"]="Coveiro",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565615"]={["tts"]=565615,["nome"]="Cão de Caça",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565615:rerrolar_cao_caca",["rotulo"]="Cão de Caça",["aviso"]="Cão de Caça: 1x por rodada, pode rerrolar até 1 dado por pista na sua vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565615:rerrolar_cao_caca",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["vizinhanca_pistas_min"]=1,["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_pistas_vizinhanca",["quantidade_tipo"]="simbolico"}}}
+    t["565616"]={["tts"]=565616,["nome"]="Benção Sombria",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565616:sucesso_bencao_sombria",["rotulo"]="Benção Sombria",["aviso"]="Benção Sombria: sucessos em 4, 5 e 6; role 2 dados no Acerto de Pacto Obscuro; imune a ABENÇOADO e AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","acerto_de_contas","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true},["clausulas_teste"]={{["id"]="565616:sucesso_bencao_sombria",["efeito_indice"]=0,["efeito_tipo"]="regra_sucesso_especial",["papel"]="pontuacao",["janelas"]={"antes_teste","ao_receber_condicao","acerto_de_contas","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
+    t["565617"]={["tts"]=565617,["nome"]="Dayana Esperence",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565617:rerrolar_dayana",["rotulo"]="Dayana Esperence",["aviso"]="Dayana Esperence: 1x por rodada, ao lançar um feitiço, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565617:rerrolar_dayana",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="feitico",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["565618"]={["tts"]=565618,["nome"]="Policial de Arkham",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565618:bonus_policial",["rotulo"]="Policial de Arkham",["aviso"]="Policial de Arkham: +1 Observação na fase de encontros e +1 no limite de concentração.",["janelas"]={"fase_encontros","antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565618:bonus_policial",["proficiencia"]="Observação",["proficiencias"]={"Observação"},["acao"]="qualquer",["quantidade"]=1,["passivo"]=true,["maos"]=0}}},["clausulas_teste"]={{["id"]="565618:bonus_policial",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"fase_encontros","antes_teste","passivo"},["proficiencias"]={"Observação"},["acao"]="qualquer",["passivo"]=true,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=true,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565619"]={["tts"]=565619,["nome"]="Membro do Clube Clover",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565620"]={["tts"]=565620,["nome"]="Daniel Chesterfield",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565620:rerrolar_daniel",["rotulo"]="Daniel Chesterfield",["aviso"]="Daniel Chesterfield: 1x por rodada, rerrole quantos dados quiser; se não possuir PACTO OBSCURO, receba um.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565620:rerrolar_daniel",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["565621"]={["tts"]=565621,["nome"]="Uísque Contrabandeado",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565622"]={["tts"]=565622,["nome"]="Bagagem Abandonada",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565622:abrir_bagagem",["rotulo"]="Bagagem Abandonada",["aviso"]="Bagagem Abandonada: ação para testar Observação −1; se passar, receba os 2 itens sob esta carta e descarte-a.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565623"]={["tts"]=565623,["nome"]="Ás de Paus",["tipo"]="especial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565623:concentracao_rerrola_todos_as_paus",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"ao_gastar_concentracao"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["565624"]={["tts"]=565624,["nome"]="Astrolábio",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565624:dados_extras_astrolabio",["rotulo"]="Astrolábio",["aviso"]="Astrolábio (2 mãos): ao defender, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança.",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565624:dados_extras_astrolabio",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="preparacao_dinamica",["janelas"]={"ao_defender","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="defender",["pistas_ou_vizinhanca_min"]=1},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="pistas_proprias_mais_vizinhanca",["quantidade_tipo"]="simbolico"}}}
+    t["565625"]={["tts"]=565625,["nome"]="Gato Preto",["tipo"]="especial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565625:sucesso_gato_preto",["rotulo"]="Gato Preto",["aviso"]="Gato Preto: se este aliado sofrer 1+ horror ao lançar um feitiço, some 1 sucesso ao resultado do teste.",["janelas"]={"ao_lancar_feitico","apos_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565625:sucesso_gato_preto",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"ao_lancar_feitico","apos_sofrer_horror"},["proficiencias"]={"qualquer"},["acao"]="feitico",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["alvo_esta_carta"]=true,["tipo_acao"]="feitico",["horror_min"]=1},["limite"]={["tipo"]="por_evento",["maximo"]=1,["escopo"]="evento"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565700"]={["tts"]=565700,["nome"]="Sachiko Higa",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565700:ataque_sachiko",["rotulo"]="Sachiko Higa",["aviso"]="Sachiko Higa: ganhe +2 Força ao atacar.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565700:ataque_sachiko",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565700:ataque_sachiko",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565701"]={["tts"]=565701,["nome"]="Tetsuo Mori",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565702"]={["tts"]=565702,["nome"]="Zora Larson",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565702:curar_zora",["rotulo"]="Zora Larson",["aviso"]="Zora Larson: ação para um investigador ou aliado no seu espaço recuperar 1 de sanidade.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565703"]={["tts"]=565703,["nome"]="Lewis Hayes",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565703:feitico_lewis",["rotulo"]="Lewis Hayes",["aviso"]="Lewis Hayes: ganhe +2 Conhecimento ao lançar um feitiço.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565703:feitico_lewis",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565703:feitico_lewis",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565704"]={["tts"]=565704,["nome"]="Leland Williams",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565705"]={["tts"]=565705,["nome"]="Jenica Capra",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565706"]={["tts"]=565706,["nome"]="Henry Wan",["tipo"]="aliado",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565707"]={["tts"]=565707,["nome"]="Grace Bechman",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565707:defesa_grace",["rotulo"]="Grace Bechman",["aviso"]="Grace Bechman: ganhe +2 Conhecimento ao defender.",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="565707:defesa_grace",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="defender",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="565707:defesa_grace",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_defender","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="defender"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["565708"]={["tts"]=565708,["nome"]="Gabriel Carillo",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565708:acao_extra_gabriel_carillo",["rotulo"]="Gabriel Carillo",["aviso"]="Gabriel Carillo: você pode realizar 1 ação extra no seu turno.",["janelas"]={"durante_turno","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["acoes_extra"]=1,["bonus_dados"]={}},["clausulas_teste"]={}}
 end
 local function _oatv_lote_5(t)
-    t["565709"]={["tts"]=565709,["nome"]="Delphinia Bell",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565709:concentrar_delphinia",["rotulo"]="Delphinia Bell",["aviso"]="Delphinia Bell: ação para gastar 1 espólio e concentrar-se em qualquer proficiência (mesmo acima do limite).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565710"]={["tts"]=565710,["nome"]="Arthur Johnson",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565710:rerrolar_arthur",["rotulo"]="Arthur Johnson",["aviso"]="Arthur Johnson: 1x por rodada, pode rerrolar 1 dado ao resolver um teste.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["565711"]={["tts"]=565711,["nome"]="Alice Luxley",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565711:dados_extras_alice",["rotulo"]="Alice Luxley",["aviso"]="Alice Luxley: 1x por rodada, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["700100"]={["tts"]=700100,["nome"]="Agnes Baker",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700100:magia_de_sangue",["rotulo"]="Magia de Sangue",["aviso"]="Magia de Sangue (Agnes Baker): pode sofrer dano em vez de horror ao lançar este feitiço.",["janelas"]={"ao_lancar_feitico"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="700100:sangue_e_poder",["rotulo"]="Sangue é Poder",["aviso"]="Sangue é Poder (Agnes Baker): como sofreu dano ou gastou espólios ao lançar o feitiço, ganhe +2 Conhecimento.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="700100:sangue_e_poder",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["700200"]={["tts"]=700200,["nome"]="Herança de Hiperbórea",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["700300"]={["tts"]=700300,["nome"]="Proteção da Pele",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700300:evitar_dano_feitico",["rotulo"]="Proteção da Pele",["aviso"]="Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["700400"]={["tts"]=700400,["nome"]="Tempestade de Espíritos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700400:atacar_conhecimento",["rotulo"]="Tempestade de Espíritos",["aviso"]="Tempestade de Espíritos: ao atacar (1 horror), pode testar Conhecimento em vez de Força (modificador do monstro ainda se aplica).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["700500"]={["tts"]=700500,["nome"]="Calvin Wright",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700500:amigo_de_verdade",["rotulo"]="Amigo de Verdade",["aviso"]="Amigo de Verdade (Calvin Wright): ação para trocar qualquer quantidade de vida e/ou sanidade com outro investigador ou aliado em qualquer espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["700600"]={["tts"]=700600,["nome"]="Punhal Espiritual",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700600:ataque_punhal",["rotulo"]="Punhal Espiritual",["aviso"]="Punhal Espiritual: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="700600:defesa_punhal",["rotulo"]="Punhal Espiritual",["aviso"]="Punhal Espiritual: ganhe +2 Conhecimento ao defender (1 mão).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="700600:ataque_punhal",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false},{["id"]="700600:defesa_punhal",["proficiencia"]="Conhecimento",["acao"]="defender",["quantidade"]=2,["passivo"]=false}}}}
-    t["700700"]={["tts"]=700700,["nome"]="Até o Fim dos Tempos",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["700800"]={["tts"]=700800,["nome"]="A Voz do Mensageiro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700800:rerrolar_voz",["rotulo"]="A Voz do Mensageiro",["aviso"]="A Voz do Mensageiro: 1x por rolagem, sofra 1 horror para rerrolar quantos dados quiser (inclusive dado de Pacto Obscuro).",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["700900"]={["tts"]=700900,["nome"]="Daniela Reyes",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["701000"]={["tts"]=701000,["nome"]="Gabriel",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701000:mover_gabriel",["rotulo"]="Gabriel",["aviso"]="Gabriel: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra).",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["mov_gratis"]=3,["bonus_dados"]={}}}
-    t["701100"]={["tts"]=701100,["nome"]="Ás de Espadas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["701200"]={["tts"]=701200,["nome"]="Chave Inglesa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701200:ataque_chave_inglesa",["rotulo"]="Chave Inglesa",["aviso"]="Chave Inglesa: ganhe +1 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="701200:ataque_chave_inglesa_livre",["rotulo"]="Chave Inglesa",["aviso"]="Chave Inglesa: como você tem 1 mão livre, ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="701200:ataque_chave_inglesa",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=1,["passivo"]=false},{["id"]="701200:ataque_chave_inglesa_livre",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["701300"]={["tts"]=701300,["nome"]="Dexter Drake",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701300:dom_da_magia",["rotulo"]="Dom da Magia",["aviso"]="Dom da Magia (Dexter Drake): 1x por rodada, em teste de Conhecimento, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["701400"]={["tts"]=701400,["nome"]="Névoas de R’lyeh",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701400:evadir_nevoas",["rotulo"]="Névoas de R’lyeh",["aviso"]="Névoas de R’lyeh: ao evadir (1 horror), pode testar Conhecimento em vez de Observação (modificador de evasão ainda se aplica).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["701500"]={["tts"]=701500,["nome"]="Bengala de Mágico",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701500:bonus_bengala",["rotulo"]="Bengala de Mágico",["aviso"]="Bengala de Mágico: ganhe +2 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="701500:bonus_bengala",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["701600"]={["tts"]=701600,["nome"]="Viagem Astral",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701600:mover_viagem_astral",["rotulo"]="Viagem Astral",["aviso"]="Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços.",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["701700"]={["tts"]=701700,["nome"]="Jenny Barnes",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701700:fundo_fiduciario",["rotulo"]="Fundo Fiduciário",["aviso"]="Fundo Fiduciário (Jenny Barnes): ação para receber $3 (ou $5 com Senso de Moda Impecável) porque você tem menos de $3.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["701800"]={["tts"]=701800,["nome"]="Busca por Isabelle",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701800:rerrolar_isabelle",["rotulo"]="Busca por Isabelle",["aviso"]="Busca por Isabelle: 1x por rodada, sofra 1 dano e 1 horror para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["701900"]={["tts"]=701900,["nome"]="Senso de Moda Impecável",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["702000"]={["tts"]=702000,["nome"]="Gêmeas .45 da Jenny",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702000:ataque_gemeas",["rotulo"]="Gêmeas .45 da Jenny",["aviso"]="Gêmeas .45 da Jenny: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="702000:somar_um_gemeas",["rotulo"]="Gêmeas .45 da Jenny",["aviso"]="Gêmeas .45 da Jenny: durante um ataque (2 mãos), pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702000:ataque_gemeas",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false},{["id"]="702000:somar_um_gemeas",["proficiencia"]="qualquer",["acao"]="atacar",["quantidade"]=1,["passivo"]=false}}}}
-    t["702100"]={["tts"]=702100,["nome"]="Marie Lambeau",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["702200"]={["tts"]=702200,["nome"]="Intervenção",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702200:ajudar_intervencao",["rotulo"]="Intervenção",["aviso"]="Intervenção: 1x por rodada, quando outro investigador em qualquer espaço resolver um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["702300"]={["tts"]=702300,["nome"]="Sangue de Bruxa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702300:repetir_acao_bruxa",["rotulo"]="Sangue de Bruxa",["aviso"]="Sangue de Bruxa: ação para repetir uma ação que já realizou nesta rodada (pode compartilhar via Veludo Esfumaçado).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["702400"]={["tts"]=702400,["nome"]="Faca da Grand-mère",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702400:ataque_grand_mere",["rotulo"]="Faca da Grand-mère",["aviso"]="Faca da Grand-mère: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="702400:feitico_grand_mere",["rotulo"]="Faca da Grand-mère",["aviso"]="Faca da Grand-mère: ganhe +2 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702400:ataque_grand_mere",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false},{["id"]="702400:feitico_grand_mere",["proficiencia"]="Conhecimento",["acao"]="feitico",["quantidade"]=2,["passivo"]=false}}}}
-    t["702500"]={["tts"]=702500,["nome"]="Michael McGlen",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["702600"]={["tts"]=702600,["nome"]="Datilógrafa de Chicago",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702600:ataque_datilografa",["rotulo"]="Datilógrafa de Chicago",["aviso"]="Datilógrafa de Chicago: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702600:ataque_datilografa",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=4,["passivo"]=false}}}}
-    t["702700"]={["tts"]=702700,["nome"]="Membro da Gangue O’Bannion",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["702800"]={["tts"]=702800,["nome"]="Caldeira Velha",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["702900"]={["tts"]=702900,["nome"]="Minh Thi Phan",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702900:tudo_ao_seu_redor",["rotulo"]="Tudo ao Seu Redor",["aviso"]="Tudo ao Seu Redor (Minh Thi Phan): 1x por rodada, você ou outro investigador no seu espaço pode rerrolar até 1 dado por pista na vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["703000"]={["tts"]=703000,["nome"]="O Rei de Amarelo",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["703100"]={["tts"]=703100,["nome"]="Mente Analítica",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703100:dado_extra_limite",["rotulo"]="Mente Analítica",["aviso"]="Mente Analítica: no limite de concentração ou acima, role 1 dado extra em testes de Conhecimento ou Observação.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="703100:dado_extra_limite",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["703200"]={["tts"]=703200,["nome"]="Sinergia",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703200:aura_sinergia",["rotulo"]="Sinergia",["aviso"]="Sinergia: outros investigadores no seu espaço ganham +1 em cada proficiência em que você estiver concentrado.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="703200:aura_sinergia",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["703300"]={["tts"]=703300,["nome"]="Norman Withers",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["703400"]={["tts"]=703400,["nome"]="Encontrar Portal",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703400:mover_encontrar_portal",["rotulo"]="Encontrar Portal",["aviso"]="Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para um espaço com 1+ perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["703500"]={["tts"]=703500,["nome"]="Manual de Astronomia",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703500:rerrolar_por_perdicao",["rotulo"]="Manual de Astronomia",["aviso"]="Manual de Astronomia: 1x por rodada (1 mão), pode rerrolar até 1 dado por perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["703600"]={["tts"]=703600,["nome"]="Souvenir Precioso",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["703700"]={["tts"]=703700,["nome"]="Rex Murphy",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703700:maldicao_de_familia",["rotulo"]="Maldição de Família",["aviso"]="Maldição de Família (Rex Murphy): apenas resultados 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true}}
+    t["565709"]={["tts"]=565709,["nome"]="Delphinia Bell",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565709:concentrar_delphinia",["rotulo"]="Delphinia Bell",["aviso"]="Delphinia Bell: ação para gastar 1 espólio e concentrar-se em qualquer proficiência (mesmo acima do limite).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["565710"]={["tts"]=565710,["nome"]="Arthur Johnson",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565710:rerrolar_arthur",["rotulo"]="Arthur Johnson",["aviso"]="Arthur Johnson: 1x por rodada, pode rerrolar 1 dado ao resolver um teste.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565710:rerrolar_arthur",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["565711"]={["tts"]=565711,["nome"]="Alice Luxley",["tipo"]="aliado",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="565711:dados_extras_alice",["rotulo"]="Alice Luxley",["aviso"]="Alice Luxley: 1x por rodada, role 1 dado extra por pista que possuir e 1 por pista na sua vizinhança.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="565711:dados_extras_alice",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="preparacao_dinamica",["janelas"]={"antes_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["pistas_ou_vizinhanca_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="pistas_proprias_mais_vizinhanca",["quantidade_tipo"]="simbolico"}}}
+    t["700100"]={["tts"]=700100,["nome"]="Agnes Baker",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700100:magia_de_sangue",["rotulo"]="Magia de Sangue",["aviso"]="Magia de Sangue (Agnes Baker): pode sofrer dano em vez de horror ao lançar este feitiço.",["janelas"]={"ao_lancar_feitico"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="700100:sangue_e_poder",["rotulo"]="Sangue é Poder",["aviso"]="Sangue é Poder (Agnes Baker): como sofreu dano ou gastou espólios ao lançar o feitiço, ganhe +2 Conhecimento.",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="700100:sangue_e_poder",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="700100:sangue_e_poder",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="feitico",["dano_ou_espolio_no_feitico"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["700200"]={["tts"]=700200,["nome"]="Herança de Hiperbórea",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["700300"]={["tts"]=700300,["nome"]="Proteção da Pele",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700300:evitar_dano_feitico",["rotulo"]="Proteção da Pele",["aviso"]="Proteção da Pele: 1x por rodada, quando você, outro investigador ou aliado sofrer dano (1 mão, 1 horror), teste Conhecimento para evitar dano igual aos sucessos.",["janelas"]={"ao_sofrer_dano"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["700400"]={["tts"]=700400,["nome"]="Tempestade de Espíritos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700400:atacar_conhecimento",["rotulo"]="Tempestade de Espíritos",["aviso"]="Tempestade de Espíritos: ao atacar (1 horror), pode testar Conhecimento em vez de Força (modificador do monstro ainda se aplica).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="700400:atacar_conhecimento",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="custo_horror_feitico",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Conhecimento"}}}
+    t["700500"]={["tts"]=700500,["nome"]="Calvin Wright",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700500:amigo_de_verdade",["rotulo"]="Amigo de Verdade",["aviso"]="Amigo de Verdade (Calvin Wright): ação para trocar qualquer quantidade de vida e/ou sanidade com outro investigador ou aliado em qualquer espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["700600"]={["tts"]=700600,["nome"]="Punhal Espiritual",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700600:ataque_punhal",["rotulo"]="Punhal Espiritual",["aviso"]="Punhal Espiritual: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="700600:defesa_punhal",["rotulo"]="Punhal Espiritual",["aviso"]="Punhal Espiritual: ganhe +2 Conhecimento ao defender (1 mão).",["janelas"]={"ao_defender","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="700600:ataque_punhal",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1},{["id"]="700600:defesa_punhal",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="defender",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="700600:ataque_punhal",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"},{["id"]="700600:defesa_punhal",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_defender","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="defender",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="defender"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["700700"]={["tts"]=700700,["nome"]="Até o Fim dos Tempos",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["700800"]={["tts"]=700800,["nome"]="A Voz do Mensageiro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="700800:rerrolar_voz",["rotulo"]="A Voz do Mensageiro",["aviso"]="A Voz do Mensageiro: 1x por rolagem, sofra 1 horror para rerrolar quantos dados quiser (inclusive dado de Pacto Obscuro).",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="700800:rerrolar_voz",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="horror",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["700900"]={["tts"]=700900,["nome"]="Daniela Reyes",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["701000"]={["tts"]=701000,["nome"]="Gabriel",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701000:mover_gabriel",["rotulo"]="Gabriel",["aviso"]="Gabriel: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra).",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["mov_gratis"]=3,["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["701100"]={["tts"]=701100,["nome"]="Ás de Espadas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["701200"]={["tts"]=701200,["nome"]="Chave Inglesa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701200:ataque_chave_inglesa",["rotulo"]="Chave Inglesa",["aviso"]="Chave Inglesa: ganhe +1 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="701200:ataque_chave_inglesa_livre",["rotulo"]="Chave Inglesa",["aviso"]="Chave Inglesa: como você tem 1 mão livre, ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="701200:ataque_chave_inglesa",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=1,["passivo"]=false,["maos"]=1,["grupo_alternativa"]="701200:atacar:mao_livre"},{["id"]="701200:ataque_chave_inglesa_livre",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=1,["grupo_alternativa"]="701200:atacar:mao_livre"}}},["clausulas_teste"]={{["id"]="701200:ataque_chave_inglesa",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar",["mao_livre"]=false},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["grupo_alternativa"]="701200:atacar:mao_livre"},{["id"]="701200:ataque_chave_inglesa_livre",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar",["mao_livre"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro",["grupo_alternativa"]="701200:atacar:mao_livre"}}}
+    t["701300"]={["tts"]=701300,["nome"]="Dexter Drake",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701300:dom_da_magia",["rotulo"]="Dom da Magia",["aviso"]="Dom da Magia (Dexter Drake): 1x por rodada, em teste de Conhecimento, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="701300:dom_da_magia",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"Conhecimento"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["proficiencia"]="Conhecimento",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["701400"]={["tts"]=701400,["nome"]="Névoas de R’lyeh",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701400:evadir_nevoas",["rotulo"]="Névoas de R’lyeh",["aviso"]="Névoas de R’lyeh: ao evadir (1 horror), pode testar Conhecimento em vez de Observação (modificador de evasão ainda se aplica).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="701400:evadir_nevoas",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_evadir","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="custo_horror_feitico",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="evadir"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Conhecimento"}}}
+    t["701500"]={["tts"]=701500,["nome"]="Bengala de Mágico",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701500:bonus_bengala",["rotulo"]="Bengala de Mágico",["aviso"]="Bengala de Mágico: ganhe +2 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="701500:bonus_bengala",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="701500:bonus_bengala",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["701600"]={["tts"]=701600,["nome"]="Viagem Astral",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701600:mover_viagem_astral",["rotulo"]="Viagem Astral",["aviso"]="Viagem Astral: em vez da ação de mover normal (1 mão, 1 horror), teste Conhecimento para mover-se (sucessos + 2) espaços.",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["701700"]={["tts"]=701700,["nome"]="Jenny Barnes",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701700:fundo_fiduciario",["rotulo"]="Fundo Fiduciário",["aviso"]="Fundo Fiduciário (Jenny Barnes): ação para receber $3 (ou $5 com Senso de Moda Impecável) porque você tem menos de $3.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["701800"]={["tts"]=701800,["nome"]="Busca por Isabelle",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="701800:rerrolar_isabelle",["rotulo"]="Busca por Isabelle",["aviso"]="Busca por Isabelle: 1x por rodada, sofra 1 dano e 1 horror para rerrolar quantos dados quiser.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="701800:rerrolar_isabelle",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="dano",["quantidade"]=1},{["tipo"]="horror",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["701900"]={["tts"]=701900,["nome"]="Senso de Moda Impecável",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="701900:concentracao_rerrola_todos",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"ao_gastar_concentracao"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["702000"]={["tts"]=702000,["nome"]="Gêmeas .45 da Jenny",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702000:ataque_gemeas",["rotulo"]="Gêmeas .45 da Jenny",["aviso"]="Gêmeas .45 da Jenny: ganhe +3 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="702000:somar_um_gemeas",["rotulo"]="Gêmeas .45 da Jenny",["aviso"]="Gêmeas .45 da Jenny: durante um ataque (2 mãos), pode somar +1 ao resultado de 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702000:ataque_gemeas",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="702000:ataque_gemeas",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"},{["id"]="702000:somar_um_gemeas",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="atacar",["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor"]=1}}}
+    t["702100"]={["tts"]=702100,["nome"]="Marie Lambeau",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["702200"]={["tts"]=702200,["nome"]="Intervenção",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702200:ajudar_intervencao",["rotulo"]="Intervenção",["aviso"]="Intervenção: 1x por rodada, quando outro investigador em qualquer espaço resolver um teste (2 mãos, 2 horrores), teste Conhecimento −1 para somar seus sucessos ao teste dele.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="702200:ajudar_intervencao",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2},{["tipo"]="custo_horror_feitico",["quantidade"]=2}},["prerequisitos"]={["ator_evento"]="outro"},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="sucessos_teste_conhecimento",["quantidade_tipo"]="simbolico"}}}
+    t["702300"]={["tts"]=702300,["nome"]="Sangue de Bruxa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702300:repetir_acao_bruxa",["rotulo"]="Sangue de Bruxa",["aviso"]="Sangue de Bruxa: ação para repetir uma ação que já realizou nesta rodada (pode compartilhar via Veludo Esfumaçado).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["702400"]={["tts"]=702400,["nome"]="Faca da Grand-mère",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702400:ataque_grand_mere",["rotulo"]="Faca da Grand-mère",["aviso"]="Faca da Grand-mère: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="702400:feitico_grand_mere",["rotulo"]="Faca da Grand-mère",["aviso"]="Faca da Grand-mère: ganhe +2 Conhecimento ao lançar um feitiço (1 mão).",["janelas"]={"ao_lancar_feitico","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702400:ataque_grand_mere",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1},{["id"]="702400:feitico_grand_mere",["proficiencia"]="Conhecimento",["proficiencias"]={"Conhecimento"},["acao"]="feitico",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="702400:ataque_grand_mere",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"},{["id"]="702400:feitico_grand_mere",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_lancar_feitico","antes_teste"},["proficiencias"]={"Conhecimento"},["acao"]="feitico",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="feitico"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["702500"]={["tts"]=702500,["nome"]="Michael McGlen",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["702600"]={["tts"]=702600,["nome"]="Datilógrafa de Chicago",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702600:ataque_datilografa",["rotulo"]="Datilógrafa de Chicago",["aviso"]="Datilógrafa de Chicago: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="702600:ataque_datilografa",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=4,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="702600:ataque_datilografa",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=4,["quantidade_tipo"]="inteiro"}}}
+    t["702700"]={["tts"]=702700,["nome"]="Membro da Gangue O’Bannion",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["702800"]={["tts"]=702800,["nome"]="Caldeira Velha",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["702900"]={["tts"]=702900,["nome"]="Minh Thi Phan",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="702900:tudo_ao_seu_redor",["rotulo"]="Tudo ao Seu Redor",["aviso"]="Tudo ao Seu Redor (Minh Thi Phan): 1x por rodada, você ou outro investigador no seu espaço pode rerrolar até 1 dado por pista na vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="702900:tudo_ao_seu_redor",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio_ou_espaco",["vizinhanca_pistas_min"]=1,["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_pistas_vizinhanca",["quantidade_tipo"]="simbolico"}}}
+    t["703000"]={["tts"]=703000,["nome"]="O Rei de Amarelo",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["703100"]={["tts"]=703100,["nome"]="Mente Analítica",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703100:dado_extra_limite",["rotulo"]="Mente Analítica",["aviso"]="Mente Analítica: no limite de concentração ou acima, role 1 dado extra em testes de Conhecimento ou Observação.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="703100:dado_extra_limite",["proficiencia"]="qualquer",["proficiencias"]={"Conhecimento","Observação"},["acao"]="qualquer",["quantidade"]=1,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="703100:dado_extra_limite",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="preparacao",["janelas"]={"antes_teste"},["proficiencias"]={"Conhecimento","Observação"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["proficiencia"]={"Conhecimento","Observação"},["no_limite_concentracao"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["703200"]={["tts"]=703200,["nome"]="Sinergia",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703200:aura_sinergia",["rotulo"]="Sinergia",["aviso"]="Sinergia: outros investigadores no seu espaço ganham +1 em cada proficiência em que você estiver concentrado.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="703200:aura_sinergia",["proficiencia"]="qualquer",["proficiencias"]={"qualquer"},["acao"]="qualquer",["quantidade"]=1,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="703200:aura_sinergia",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"antes_teste","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="outro_espaco",["proficiencia_concentrada"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["703300"]={["tts"]=703300,["nome"]="Norman Withers",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["703400"]={["tts"]=703400,["nome"]="Encontrar Portal",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703400:mover_encontrar_portal",["rotulo"]="Encontrar Portal",["aviso"]="Encontrar Portal: ação (2 custos de horror), teste Conhecimento; se passar, mova-se para um espaço com 1+ perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["703500"]={["tts"]=703500,["nome"]="Manual de Astronomia",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703500:rerrolar_por_perdicao",["rotulo"]="Manual de Astronomia",["aviso"]="Manual de Astronomia: 1x por rodada (1 mão), pode rerrolar até 1 dado por perdição no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="703500:rerrolar_por_perdicao",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["espaco_perdicao_min"]=1,["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_perdicao_espaco",["quantidade_tipo"]="simbolico"}}}
+    t["703600"]={["tts"]=703600,["nome"]="Souvenir Precioso",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["703700"]={["tts"]=703700,["nome"]="Rex Murphy",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703700:maldicao_de_familia",["rotulo"]="Maldição de Família",["aviso"]="Maldição de Família (Rex Murphy): apenas resultados 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true},["clausulas_teste"]={{["id"]="703700:maldicao_de_familia",["efeito_indice"]=0,["efeito_tipo"]="regra_sucesso_especial",["papel"]="pontuacao",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
 end
 local function _oatv_lote_6(t)
-    t["703800"]={["tts"]=703800,["nome"]="A Torre",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703800:rerrolar_torre",["rotulo"]="A Torre",["aviso"]="A Torre: 1x por rodada, pode rerrolar 1 ou todos os seus dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["703900"]={["tts"]=703900,["nome"]="Busca pela Verdade",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["704000"]={["tts"]=704000,["nome"]="Tudo Faz Sentido",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704000:somar_um_analise",["rotulo"]="Tudo Faz Sentido",["aviso"]="Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado.",["janelas"]={"ao_analisar","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["704100"]={["tts"]=704100,["nome"]="Superar Todas as Adversidades",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["704200"]={["tts"]=704200,["nome"]="Tommy Muldoon",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["704300"]={["tts"]=704300,["nome"]="Becky",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704300:ataque_becky",["rotulo"]="Becky",["aviso"]="Becky: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="704300:ataque_becky",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=4,["passivo"]=false}}}}
-    t["704400"]={["tts"]=704400,["nome"]="Motocicleta",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704400:mover_motocicleta",["rotulo"]="Motocicleta",["aviso"]="Motocicleta: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra).",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["mov_gratis"]=3,["bonus_dados"]={}}}
-    t["704500"]={["tts"]=704500,["nome"]="Algemas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["704600"]={["tts"]=704600,["nome"]="Wendy Adams",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704600:atalho",["rotulo"]="Atalho",["aviso"]="Atalho (Wendy Adams): antes ou depois de uma ação extra como parte de evadir, pode mover-se até 2 espaços sem custo.",["janelas"]={"ao_evadir","apos_evadir"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["704700"]={["tts"]=704700,["nome"]="Amuleto da Mamãe",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704700:evitar_perda_amuleto",["rotulo"]="Amuleto da Mamãe",["aviso"]="Amuleto da Mamãe: 1x por rodada, pode evitar 1 dano ou 1 horror que fosse sofrer.",["janelas"]={"ao_sofrer_dano","ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["704800"]={["tts"]=704800,["nome"]="Patavinas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["704900"]={["tts"]=704900,["nome"]="Foto Misteriosa",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705000"]={["tts"]=705000,["nome"]="Peter “Chaminé”",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705100"]={["tts"]=705100,["nome"]="Duque",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705100:ataque_duque",["rotulo"]="Duque",["aviso"]="Duque: ganhe +1 Força ao atacar.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="705100:troca_vizinhanca_duque",["rotulo"]="Duque",["aviso"]="Duque: ao trocar, pode trocar com um ou mais investigadores na sua vizinhança.",["janelas"]={"ao_trocar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["troca_vizinhanca"]=true,["bonus_dados"]={{["id"]="705100:ataque_duque",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=1,["passivo"]=false}}}}
-    t["705200"]={["tts"]=705200,["nome"]="Violão do Peter",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705300"]={["tts"]=705300,["nome"]="Andarilho",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705400"]={["tts"]=705400,["nome"]="Sonhos Sombrios",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705500"]={["tts"]=705500,["nome"]="Carson Sinclair",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705500:discretamente_indispensavel",["rotulo"]="Discretamente Indispensáv…",["aviso"]="Discretamente Indispensável (Carson Sinclair): 1x por rodada, gaste 1 concentração para permitir que um investigador em qualquer espaço rerrole 1 dado e você recupera 1 sanidade.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["705600"]={["tts"]=705600,["nome"]="Antecipação",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705700"]={["tts"]=705700,["nome"]="Como Desejar",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["705800"]={["tts"]=705800,["nome"]="Preparado para Qualquer Coisa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705800:evitar_dano_horror_preparado",["rotulo"]="Preparado para Qualquer C…",["aviso"]="Preparado para Qualquer Coisa: 1x por rodada, quando um investigador em qualquer espaço sofrer dano ou horror, descarte 1 concentração para evitar.",["janelas"]={"ao_sofrer_dano","ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["705900"]={["tts"]=705900,["nome"]="Charlie Kane",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705900:forca_tarefa",["rotulo"]="Força-Tarefa",["aviso"]="Força-Tarefa (Charlie Kane): ação para gastar $2 + $1 por aliado que possuir e receber um aliado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["706000"]={["tts"]=706000,["nome"]="Voz da Autoridade",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706000:substituir_por_influencia",["rotulo"]="Voz da Autoridade",["aviso"]="Voz da Autoridade: 1x por rodada, ao testar uma proficiência em que está concentrado, pode testar Influência em seu lugar.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["706100"]={["tts"]=706100,["nome"]="Bonnie Walsh",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706100:concentrar_antes_teste",["rotulo"]="Bonnie Walsh",["aviso"]="Bonnie Walsh: 1x por rodada, antes de resolver um teste, pode se concentrar em uma proficiência à sua escolha.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["706200"]={["tts"]=706200,["nome"]="Cobrando Favores",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["706300"]={["tts"]=706300,["nome"]="Padre Mateo",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706300:memento_mori",["rotulo"]="Memento Mori",["aviso"]="Memento Mori (Padre Mateo): 1x por rodada, gaste 1 espólio para rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["706400"]={["tts"]=706400,["nome"]="Signum Crucis",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["706500"]={["tts"]=706500,["nome"]="Manter a Escuridão Afastada",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={},["impedir_acerto_contas"]=true}}
-    t["706600"]={["tts"]=706600,["nome"]="Água Benta",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706600:modificador_nao_humano",["rotulo"]="Água Benta",["aviso"]="Água Benta: pode tratar modificadores de ataque e evasão de monstros não humanos no seu espaço como +1 (1 mão).",["janelas"]={"ao_atacar","ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["706700"]={["tts"]=706700,["nome"]="Patrice Hathaway",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["706800"]={["tts"]=706800,["nome"]="Violino de Patrice",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["706900"]={["tts"]=706900,["nome"]="Melodia Cativante",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706900:defender_engajado",["rotulo"]="Melodia Cativante",["aviso"]="Melodia Cativante: você pode realizar a ação de defender mesmo engajado a um monstro.",["janelas"]={"ao_defender","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["melodia_cativante"]=true,["defender_engajado"]=true,["bonus_dados"]={}}}
-    t["707000"]={["tts"]=707000,["nome"]="Sonhos Agourentos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707000:rerrolar_sucesso_pista",["rotulo"]="Sonhos Agourentos",["aviso"]="Sonhos Agourentos: 1x por rodada, pode rerrolar 1 sucesso para fazer aparecer ou analisar uma pista.",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["707100"]={["tts"]=707100,["nome"]="O Observador",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707100:obrigado_rerrolar_sucesso",["rotulo"]="O Observador",["aviso"]="O Observador (obrigatório): você deve rerrolar 1 sucesso antes de concluir o teste.",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["707200"]={["tts"]=707200,["nome"]="Silas Marsh",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["707300"]={["tts"]=707300,["nome"]="Rede de Pesca",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707300:associar_rede",["rotulo"]="Rede de Pesca",["aviso"]="Rede de Pesca: no seu turno (1 mão), associe a um monstro não épico no seu espaço para deixá-lo exausto.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["bloquear_ativacao_monstro"]=true}}
-    t["707400"]={["tts"]=707400,["nome"]="Espírito Aventureiro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707400:bonus_encontros",["rotulo"]="Espírito Aventureiro",["aviso"]="Espírito Aventureiro: durante a fase de encontros, cada uma de suas proficiências aumenta em +1.",["janelas"]={"fase_encontros","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="707400:bonus_encontros",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=true}}}}
-    t["707500"]={["tts"]=707500,["nome"]="Camisa de Flanela",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707500:dois_sucessos_camisa",["rotulo"]="Camisa de Flanela",["aviso"]="Camisa de Flanela: 1x por turno, cause 1 dano a este item para somar 2 sucessos ao teste de um investigador no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["707600"]={["tts"]=707600,["nome"]="Stella Clark",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["707700"]={["tts"]=707700,["nome"]="Caminhão de Entrega",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707700:carona_caminhao",["rotulo"]="Caminhão de Entrega",["aviso"]="Caminhão de Entrega: ao sair de um espaço, investigadores não engajados nele podem mover-se com você.",["janelas"]={"ao_mover"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="707700:acao_caminhao",["rotulo"]="Caminhão de Entrega",["aviso"]="Caminhão de Entrega: ação para mover-se até 2 espaços e realizar 1 ação de troca antes ou depois.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
+    t["703800"]={["tts"]=703800,["nome"]="A Torre",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="703800:rerrolar_torre",["rotulo"]="A Torre",["aviso"]="A Torre: 1x por rodada, pode rerrolar 1 ou todos os seus dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="703800:rerrolar_torre",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["703900"]={["tts"]=703900,["nome"]="Busca pela Verdade",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704000"]={["tts"]=704000,["nome"]="Tudo Faz Sentido",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704000:somar_um_analise",["rotulo"]="Tudo Faz Sentido",["aviso"]="Tudo Faz Sentido: ao analisar, some +1 ao resultado de cada dado rolado.",["janelas"]={"ao_analisar","apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="704000:somar_um_analise",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"ao_analisar","apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="analisar",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="analisar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico",["valor"]=1}}}
+    t["704100"]={["tts"]=704100,["nome"]="Superar Todas as Adversidades",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704200"]={["tts"]=704200,["nome"]="Tommy Muldoon",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704300"]={["tts"]=704300,["nome"]="Becky",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704300:ataque_becky",["rotulo"]="Becky",["aviso"]="Becky: ganhe +4 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="704300:ataque_becky",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=4,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="704300:ataque_becky",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=4,["quantidade_tipo"]="inteiro"}}}
+    t["704400"]={["tts"]=704400,["nome"]="Motocicleta",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704400:mover_motocicleta",["rotulo"]="Motocicleta",["aviso"]="Motocicleta: em vez da ação de mover normal, mova até 3 espaços (pode gastar $1 por espaço extra).",["janelas"]={"acao","ao_mover"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["mov_gratis"]=3,["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704500"]={["tts"]=704500,["nome"]="Algemas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704600"]={["tts"]=704600,["nome"]="Wendy Adams",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704600:atalho",["rotulo"]="Atalho",["aviso"]="Atalho (Wendy Adams): antes ou depois de uma ação extra como parte de evadir, pode mover-se até 2 espaços sem custo.",["janelas"]={"ao_evadir","apos_evadir"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704700"]={["tts"]=704700,["nome"]="Amuleto da Mamãe",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="704700:evitar_perda_amuleto",["rotulo"]="Amuleto da Mamãe",["aviso"]="Amuleto da Mamãe: 1x por rodada, pode evitar 1 dano ou 1 horror que fosse sofrer.",["janelas"]={"ao_sofrer_dano","ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704800"]={["tts"]=704800,["nome"]="Patavinas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["704900"]={["tts"]=704900,["nome"]="Foto Misteriosa",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705000"]={["tts"]=705000,["nome"]="Peter “Chaminé”",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705100"]={["tts"]=705100,["nome"]="Duque",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705100:ataque_duque",["rotulo"]="Duque",["aviso"]="Duque: ganhe +1 Força ao atacar.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="705100:troca_vizinhanca_duque",["rotulo"]="Duque",["aviso"]="Duque: ao trocar, pode trocar com um ou mais investigadores na sua vizinhança.",["janelas"]={"ao_trocar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["troca_vizinhanca"]=true,["bonus_dados"]={{["id"]="705100:ataque_duque",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=1,["passivo"]=false,["maos"]=0}}},["clausulas_teste"]={{["id"]="705100:ataque_duque",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["705200"]={["tts"]=705200,["nome"]="Violão do Peter",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705300"]={["tts"]=705300,["nome"]="Andarilho",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705400"]={["tts"]=705400,["nome"]="Sonhos Sombrios",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705500"]={["tts"]=705500,["nome"]="Carson Sinclair",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705500:discretamente_indispensavel",["rotulo"]="Discretamente Indispensáv…",["aviso"]="Discretamente Indispensável (Carson Sinclair): 1x por rodada, gaste 1 concentração para permitir que um investigador em qualquer espaço rerrole 1 dado e você recupera 1 sanidade.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="705500:discretamente_indispensavel",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="concentracao",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="qualquer_mapa",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["705600"]={["tts"]=705600,["nome"]="Antecipação",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705700"]={["tts"]=705700,["nome"]="Como Desejar",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705800"]={["tts"]=705800,["nome"]="Preparado para Qualquer Coisa",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705800:evitar_dano_horror_preparado",["rotulo"]="Preparado para Qualquer C…",["aviso"]="Preparado para Qualquer Coisa: 1x por rodada, quando um investigador em qualquer espaço sofrer dano ou horror, descarte 1 concentração para evitar.",["janelas"]={"ao_sofrer_dano","ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["705900"]={["tts"]=705900,["nome"]="Charlie Kane",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="705900:forca_tarefa",["rotulo"]="Força-Tarefa",["aviso"]="Força-Tarefa (Charlie Kane): ação para gastar $2 + $1 por aliado que possuir e receber um aliado.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706000"]={["tts"]=706000,["nome"]="Voz da Autoridade",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706000:substituir_por_influencia",["rotulo"]="Voz da Autoridade",["aviso"]="Voz da Autoridade: 1x por rodada, ao testar uma proficiência em que está concentrado, pode testar Influência em seu lugar.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="706000:substituir_por_influencia",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"antes_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["proficiencia_concentrada"]=true,["proficiencia_diferente"]="Influência"},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["nova_proficiencia"]="Influência"}}}
+    t["706100"]={["tts"]=706100,["nome"]="Bonnie Walsh",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706100:concentrar_antes_teste",["rotulo"]="Bonnie Walsh",["aviso"]="Bonnie Walsh: 1x por rodada, antes de resolver um teste, pode se concentrar em uma proficiência à sua escolha.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706200"]={["tts"]=706200,["nome"]="Cobrando Favores",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706300"]={["tts"]=706300,["nome"]="Padre Mateo",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706300:memento_mori",["rotulo"]="Memento Mori",["aviso"]="Memento Mori (Padre Mateo): 1x por rodada, gaste 1 espólio para rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="706300:memento_mori",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="espolio",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["706400"]={["tts"]=706400,["nome"]="Signum Crucis",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706500"]={["tts"]=706500,["nome"]="Manter a Escuridão Afastada",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={},["impedir_acerto_contas"]=true},["clausulas_teste"]={}}
+    t["706600"]={["tts"]=706600,["nome"]="Água Benta",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706600:modificador_nao_humano",["rotulo"]="Água Benta",["aviso"]="Água Benta: pode tratar modificadores de ataque e evasão de monstros não humanos no seu espaço como +1 (1 mão).",["janelas"]={"ao_atacar","ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="706600:modificador_nao_humano",["efeito_indice"]=0,["efeito_tipo"]="tratar_modificador_monstro",["papel"]="regra_especial_teste",["janelas"]={"ao_atacar","ao_evadir","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["monstro_humano"]=false,["espaco_monstros_min"]=1},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["valor"]=1}}}
+    t["706700"]={["tts"]=706700,["nome"]="Patrice Hathaway",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706800"]={["tts"]=706800,["nome"]="Violino de Patrice",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["706900"]={["tts"]=706900,["nome"]="Melodia Cativante",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="706900:defender_engajado",["rotulo"]="Melodia Cativante",["aviso"]="Melodia Cativante: você pode realizar a ação de defender mesmo engajado a um monstro.",["janelas"]={"ao_defender","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["melodia_cativante"]=true,["defender_engajado"]=true,["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["707000"]={["tts"]=707000,["nome"]="Sonhos Agourentos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707000:rerrolar_sucesso_pista",["rotulo"]="Sonhos Agourentos",["aviso"]="Sonhos Agourentos: 1x por rodada, pode rerrolar 1 sucesso para fazer aparecer ou analisar uma pista.",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="707000:rerrolar_sucesso_pista",["efeito_indice"]=0,["efeito_tipo"]="custo_rerrolar_sucesso",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="rerrolar_sucesso",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["sucessos_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false}}}
+    t["707100"]={["tts"]=707100,["nome"]="O Observador",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707100:obrigado_rerrolar_sucesso",["rotulo"]="O Observador",["aviso"]="O Observador (obrigatório): você deve rerrolar 1 sucesso antes de concluir o teste.",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="707100:obrigado_rerrolar_sucesso",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["lado_ativo"]="Face",["ator_evento"]="proprio",["sucessos_min"]=1},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["707200"]={["tts"]=707200,["nome"]="Silas Marsh",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["707300"]={["tts"]=707300,["nome"]="Rede de Pesca",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707300:associar_rede",["rotulo"]="Rede de Pesca",["aviso"]="Rede de Pesca: no seu turno (1 mão), associe a um monstro não épico no seu espaço para deixá-lo exausto.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["bloquear_ativacao_monstro"]=true},["clausulas_teste"]={}}
+    t["707400"]={["tts"]=707400,["nome"]="Espírito Aventureiro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707400:bonus_encontros",["rotulo"]="Espírito Aventureiro",["aviso"]="Espírito Aventureiro: durante a fase de encontros, cada uma de suas proficiências aumenta em +1.",["janelas"]={"fase_encontros","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="707400:bonus_encontros",["proficiencia"]="qualquer",["proficiencias"]={"qualquer"},["acao"]="qualquer",["quantidade"]=1,["passivo"]=true,["maos"]=0}}},["clausulas_teste"]={{["id"]="707400:bonus_encontros",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"fase_encontros","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=true,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=true,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["707500"]={["tts"]=707500,["nome"]="Camisa de Flanela",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707500:dois_sucessos_camisa",["rotulo"]="Camisa de Flanela",["aviso"]="Camisa de Flanela: 1x por turno, cause 1 dano a este item para somar 2 sucessos ao teste de um investigador no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="707500:dois_sucessos_camisa",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="dano_carta",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio_ou_espaco",["capacidade_dano_min"]=1},["limite"]={["tipo"]="vez_por_turno",["maximo"]=1,["escopo"]="turno"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
+    t["707600"]={["tts"]=707600,["nome"]="Stella Clark",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["707700"]={["tts"]=707700,["nome"]="Caminhão de Entrega",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707700:carona_caminhao",["rotulo"]="Caminhão de Entrega",["aviso"]="Caminhão de Entrega: ao sair de um espaço, investigadores não engajados nele podem mover-se com você.",["janelas"]={"ao_mover"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="707700:acao_caminhao",["rotulo"]="Caminhão de Entrega",["aviso"]="Caminhão de Entrega: ação para mover-se até 2 espaços e realizar 1 ação de troca antes ou depois.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
 end
 local function _oatv_lote_7(t)
-    t["707800"]={["tts"]=707800,["nome"]="Faça Chuva ou Faça Sol",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707800:garantir_sucesso_determinacao",["rotulo"]="Faça Chuva ou Faça Sol",["aviso"]="Faça Chuva ou Faça Sol: 1x por turno, ao falhar em um teste, descarte 1 concentração em Determinação para adicionar 1 sucesso.",["janelas"]={"ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["707900"]={["tts"]=707900,["nome"]="Atraída pelas Brumas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["708000"]={["tts"]=708000,["nome"]="Zoey Samaras",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["708100"]={["tts"]=708100,["nome"]="Faca de Chefe de Cozinha",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708100:ataque_faca_chefe",["rotulo"]="Faca de Chefe de Cozinha",["aviso"]="Faca de Chefe de Cozinha: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="708100:ataque_faca_chefe",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}}}}
-    t["708200"]={["tts"]=708200,["nome"]="Crucifixo da Zoey",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["708300"]={["tts"]=708300,["nome"]="Arma Enfeitiçada",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708300:rerrolar_arma_enfeiticada",["rotulo"]="Arma Enfeitiçada",["aviso"]="Arma Enfeitiçada (associada): 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["708400"]={["tts"]=708400,["nome"]="Diana Stanley",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708400:praticas_proibidas",["rotulo"]="Práticas Proibidas",["aviso"]="Práticas Proibidas (Diana Stanley): pode colocar até 2 perdições no seu espaço para evitar a mesma quantidade de horror (inclusive direto).",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["708500"]={["tts"]=708500,["nome"]="Conhecimento Obscuro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708500:somar_por_perdicao",["rotulo"]="Conhecimento Obscuro",["aviso"]="Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["708600"]={["tts"]=708600,["nome"]="Chame a Tempestade",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708600:lancar_tempestade",["rotulo"]="Chame a Tempestade",["aviso"]="Chame a Tempestade: ação (1 horror), escolha qualquer espaço e teste Conhecimento −1 para causar dano igual aos sucessos aos monstros lá e colocar 1 perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["708700"]={["tts"]=708700,["nome"]="Amuleto Roubado",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708700:acao_extra_amuleto",["rotulo"]="Amuleto Roubado",["aviso"]="Amuleto Roubado: 1x por rodada no seu turno, sofra 1 horror direto para realizar 1 ação extra.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["acoes_extra"]=1}}
-    t["708800"]={["tts"]=708800,["nome"]="Kate Winthrop",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["708900"]={["tts"]=708900,["nome"]="Anotações de Pesquisa",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={{["id"]="708900:substituir_rerrolagem",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["709000"]={["tts"]=709000,["nome"]="Estabilizador de Fluxo",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709100"]={["tts"]=709100,["nome"]="Descobertas Replicáveis",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709200"]={["tts"]=709200,["nome"]="Roland Banks",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709200:lute_pela_verdade",["rotulo"]="Lute pela Verdade",["aviso"]="Lute pela Verdade (Roland Banks): durante ação de atacar, pode somar +1 a um número de dados igual às pistas na sua vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["709300"]={["tts"]=709300,["nome"]=".38 Especial",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709300:ataque_38_especial",["rotulo"]=".38 Especial",["aviso"]=".38 Especial: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="709300:ataque_38_especial_espolio",["rotulo"]=".38 Especial",["aviso"]=".38 Especial: como o alvo possui ícone de espólio, ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="709300:ataque_38_especial",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false},{["id"]="709300:ataque_38_especial_espolio",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["709400"]={["tts"]=709400,["nome"]="Siga as Pistas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709500"]={["tts"]=709500,["nome"]="Implacável",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709600"]={["tts"]=709600,["nome"]="“Skids” O’Toole",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709700"]={["tts"]=709700,["nome"]="Em Fuga",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709700:fugir_monstros",["rotulo"]="Em Fuga",["aviso"]="Em Fuga: no seu turno, sofra 1 horror para desengajar e exaurir todos os monstros não épicos engajados (não engajam até o fim da rodada).",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["ignorar_engajamento"]=true}}
-    t["709800"]={["tts"]=709800,["nome"]="Dedos Leves",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["709900"]={["tts"]=709900,["nome"]="Canivete",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710000"]={["tts"]=710000,["nome"]="Agatha Crane",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710100"]={["tts"]=710100,["nome"]="Princípio Esotérico",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710200"]={["tts"]=710200,["nome"]="Invocar os Mortos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710200:lancar_invocar_mortos",["rotulo"]="Invocar os Mortos",["aviso"]="Invocar os Mortos: ação (2 custos de horror), teste Conhecimento −1; se passar, descarte o topo do baralho do seu local (se for evento, ganhe 1 pista da vizinhança).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["710300"]={["tts"]=710300,["nome"]="Câmera Espiritual",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710400"]={["tts"]=710400,["nome"]="Mark Harrigan",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710400:inabalavel",["rotulo"]="Inabalável",["aviso"]="Inabalável (Mark Harrigan): você pode realizar a ação de atacar quantas vezes quiser por rodada.",["janelas"]={"ao_atacar","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["710500"]={["tts"]=710500,["nome"]="Exército de Um Homem Só",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710600"]={["tts"]=710600,["nome"]="Retrato de Sophie",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710600:rerrolar_retrato",["rotulo"]="Retrato de Sophie",["aviso"]="Retrato de Sophie: 1x por rodada, sofra 1 dano para rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["710700"]={["tts"]=710700,["nome"]="Guerra de Desgaste",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710800"]={["tts"]=710800,["nome"]="Preston Fairmont",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["710900"]={["tts"]=710900,["nome"]="Herança de Família",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["711000"]={["tts"]=711000,["nome"]="O Dinheiro Fala Mais Alto",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711000:comprar_rerrolagem",["rotulo"]="O Dinheiro Fala Mais Alto",["aviso"]="O Dinheiro Fala Mais Alto: gaste $1 para rerrolar 1 dado (pode usar quantas vezes quiser por teste).",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["711100"]={["tts"]=711100,["nome"]="Vida de Privilégios",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["711200"]={["tts"]=711200,["nome"]="Winifred Habbamock",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711200:talentosa_demais",["rotulo"]="Talentosa Demais",["aviso"]="Talentosa Demais (Winifred Habbamock): 1x por rodada, ao falhar em um teste, gaste 1 concentração para rolar 1 dado extra; se ainda falhar, concentre-se duas vezes em uma proficiência sem concentração.",["janelas"]={"ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="711200:talentosa_demais",["proficiencia"]="qualquer",["acao"]="qualquer",["quantidade"]=1,["passivo"]=false}}}}
-    t["711300"]={["tts"]=711300,["nome"]="O Que Puder Ser Feito",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["711400"]={["tts"]=711400,["nome"]="Esquadrão Acrobático",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711400:arriscar_por_motivado",["rotulo"]="Esquadrão Acrobático",["aviso"]="Esquadrão Acrobático: 1x por rodada, se fosse passar em um teste, pode rerrolar todos os dados para ficar MOTIVADO (ou curar 1 vida/sanidade se já estiver).",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["711500"]={["tts"]=711500,["nome"]="Determinação Imprudente",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711500:dados_extras_falhas",["rotulo"]="Determinação Imprudente",["aviso"]="Determinação Imprudente: após rolar dados, pode ficar atrasada para rolar 1 dado extra para cada dado que não foi sucesso.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["711600"]={["tts"]=711600,["nome"]="Dexter Drake · RE",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711600:cortina_de_fumaca_substituir",["rotulo"]="Cortina de Fumaça",["aviso"]="Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, sofra 1 horror para testar Conhecimento no lugar da proficiência indicada.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="711600:cortina_de_fumaca_rerrolar",["rotulo"]="Cortina de Fumaça",["aviso"]="Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, já testando Conhecimento, sofra 1 horror para rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true}}
-    t["711700"]={["tts"]=711700,["nome"]="Molly Maxwell",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
+    t["707800"]={["tts"]=707800,["nome"]="Faça Chuva ou Faça Sol",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="707800:garantir_sucesso_determinacao",["rotulo"]="Faça Chuva ou Faça Sol",["aviso"]="Faça Chuva ou Faça Sol: 1x por turno, ao falhar em um teste, descarte 1 concentração em Determinação para adicionar 1 sucesso.",["janelas"]={"ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="707800:garantir_sucesso_determinacao",["efeito_indice"]=0,["efeito_tipo"]="adicionar_sucessos",["papel"]="pontuacao",["janelas"]={"ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="concentracao",["quantidade"]=1,["proficiencia"]="Determinação"}},["prerequisitos"]={["ator_evento"]="proprio",["teste_falhou"]=true,["possui_concentracao_proficiencia"]="Determinação"},["limite"]={["tipo"]="vez_por_turno",["maximo"]=1,["escopo"]="turno"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["707900"]={["tts"]=707900,["nome"]="Atraída pelas Brumas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708000"]={["tts"]=708000,["nome"]="Zoey Samaras",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708100"]={["tts"]=708100,["nome"]="Faca de Chefe de Cozinha",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708100:ataque_faca_chefe",["rotulo"]="Faca de Chefe de Cozinha",["aviso"]="Faca de Chefe de Cozinha: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="708100:ataque_faca_chefe",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="708100:ataque_faca_chefe",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"},{["id"]="708100:bonus_pos_rerrolagem",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rerrolar_dado"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="dados_rerrolados",["quantidade_tipo"]="simbolico",["valor"]=1}}}
+    t["708200"]={["tts"]=708200,["nome"]="Crucifixo da Zoey",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708300"]={["tts"]=708300,["nome"]="Arma Enfeitiçada",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708300:rerrolar_arma_enfeiticada",["rotulo"]="Arma Enfeitiçada",["aviso"]="Arma Enfeitiçada (associada): 1x por rodada, durante um ataque, pode rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="708300:rerrolar_arma_enfeiticada",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["associada"]=true,["ator_evento"]="proprio",["tipo_acao"]="atacar",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["708400"]={["tts"]=708400,["nome"]="Diana Stanley",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708400:praticas_proibidas",["rotulo"]="Práticas Proibidas",["aviso"]="Práticas Proibidas (Diana Stanley): pode colocar até 2 perdições no seu espaço para evitar a mesma quantidade de horror (inclusive direto).",["janelas"]={"ao_sofrer_horror"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708500"]={["tts"]=708500,["nome"]="Conhecimento Obscuro",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708500:somar_por_perdicao",["rotulo"]="Conhecimento Obscuro",["aviso"]="Conhecimento Obscuro: 1x por rodada, pode somar +1 a um número de dados igual às perdições no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="708500:somar_por_perdicao",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["espaco_perdicao_min"]=1,["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_perdicao_espaco",["quantidade_tipo"]="simbolico",["valor"]=1}}}
+    t["708600"]={["tts"]=708600,["nome"]="Chame a Tempestade",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708600:lancar_tempestade",["rotulo"]="Chame a Tempestade",["aviso"]="Chame a Tempestade: ação (1 horror), escolha qualquer espaço e teste Conhecimento −1 para causar dano igual aos sucessos aos monstros lá e colocar 1 perdição.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708700"]={["tts"]=708700,["nome"]="Amuleto Roubado",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="708700:acao_extra_amuleto",["rotulo"]="Amuleto Roubado",["aviso"]="Amuleto Roubado: 1x por rodada no seu turno, sofra 1 horror direto para realizar 1 ação extra.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["acoes_extra"]=1},["clausulas_teste"]={}}
+    t["708800"]={["tts"]=708800,["nome"]="Kate Winthrop",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["708900"]={["tts"]=708900,["nome"]="Anotações de Pesquisa",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="708900:substituir_rerrolagem",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="substituicao_rerrolagem",["janelas"]={"ao_rerrolar_dado"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro",["valor"]=1,["substitui_rerrolagem"]=true}}}
+    t["709000"]={["tts"]=709000,["nome"]="Estabilizador de Fluxo",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709100"]={["tts"]=709100,["nome"]="Descobertas Replicáveis",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709200"]={["tts"]=709200,["nome"]="Roland Banks",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709200:lute_pela_verdade",["rotulo"]="Lute pela Verdade",["aviso"]="Lute pela Verdade (Roland Banks): durante ação de atacar, pode somar +1 a um número de dados igual às pistas na sua vizinhança.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="709200:lute_pela_verdade",["efeito_indice"]=0,["efeito_tipo"]="somar_dado",["papel"]="ajuste_face",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="atacar",["vizinhanca_pistas_min"]=1,["dado_menor_que_6"]=true},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_pistas_vizinhanca",["quantidade_tipo"]="simbolico",["valor"]=1}}}
+    t["709300"]={["tts"]=709300,["nome"]=".38 Especial",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709300:ataque_38_especial",["rotulo"]=".38 Especial",["aviso"]=".38 Especial: ganhe +2 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="709300:ataque_38_especial_espolio",["rotulo"]=".38 Especial",["aviso"]=".38 Especial: como o alvo possui ícone de espólio, ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="709300:ataque_38_especial",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=1,["grupo_alternativa"]="709300:atacar:monstro_espolio"},{["id"]="709300:ataque_38_especial_espolio",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=1,["grupo_alternativa"]="709300:atacar:monstro_espolio"}}},["clausulas_teste"]={{["id"]="709300:ataque_38_especial",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar",["monstro_espolio"]=false},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro",["grupo_alternativa"]="709300:atacar:monstro_espolio"},{["id"]="709300:ataque_38_especial_espolio",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar",["monstro_espolio"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro",["grupo_alternativa"]="709300:atacar:monstro_espolio"}}}
+    t["709400"]={["tts"]=709400,["nome"]="Siga as Pistas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709500"]={["tts"]=709500,["nome"]="Implacável",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709600"]={["tts"]=709600,["nome"]="“Skids” O’Toole",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709700"]={["tts"]=709700,["nome"]="Em Fuga",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="709700:fugir_monstros",["rotulo"]="Em Fuga",["aviso"]="Em Fuga: no seu turno, sofra 1 horror para desengajar e exaurir todos os monstros não épicos engajados (não engajam até o fim da rodada).",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["ignorar_engajamento"]=true},["clausulas_teste"]={}}
+    t["709800"]={["tts"]=709800,["nome"]="Dedos Leves",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["709900"]={["tts"]=709900,["nome"]="Canivete",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710000"]={["tts"]=710000,["nome"]="Agatha Crane",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710100"]={["tts"]=710100,["nome"]="Princípio Esotérico",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710200"]={["tts"]=710200,["nome"]="Invocar os Mortos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710200:lancar_invocar_mortos",["rotulo"]="Invocar os Mortos",["aviso"]="Invocar os Mortos: ação (2 custos de horror), teste Conhecimento −1; se passar, descarte o topo do baralho do seu local (se for evento, ganhe 1 pista da vizinhança).",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710300"]={["tts"]=710300,["nome"]="Câmera Espiritual",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710400"]={["tts"]=710400,["nome"]="Mark Harrigan",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710400:inabalavel",["rotulo"]="Inabalável",["aviso"]="Inabalável (Mark Harrigan): você pode realizar a ação de atacar quantas vezes quiser por rodada.",["janelas"]={"ao_atacar","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710500"]={["tts"]=710500,["nome"]="Exército de Um Homem Só",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710600"]={["tts"]=710600,["nome"]="Retrato de Sophie",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="710600:rerrolar_retrato",["rotulo"]="Retrato de Sophie",["aviso"]="Retrato de Sophie: 1x por rodada, sofra 1 dano para rerrolar 1 ou todos os dados.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="710600:rerrolar_retrato",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="dano",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="um_ou_todos",["quantidade_tipo"]="simbolico"}}}
+    t["710700"]={["tts"]=710700,["nome"]="Guerra de Desgaste",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710800"]={["tts"]=710800,["nome"]="Preston Fairmont",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["710900"]={["tts"]=710900,["nome"]="Herança de Família",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["711000"]={["tts"]=711000,["nome"]="O Dinheiro Fala Mais Alto",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711000:comprar_rerrolagem",["rotulo"]="O Dinheiro Fala Mais Alto",["aviso"]="O Dinheiro Fala Mais Alto: gaste $1 para rerrolar 1 dado (pode usar quantas vezes quiser por teste).",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="711000:comprar_rerrolagem",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="dinheiro",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["711100"]={["tts"]=711100,["nome"]="Vida de Privilégios",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["711200"]={["tts"]=711200,["nome"]="Winifred Habbamock",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711200:talentosa_demais",["rotulo"]="Talentosa Demais",["aviso"]="Talentosa Demais (Winifred Habbamock): 1x por rodada, ao falhar em um teste, gaste 1 concentração para rolar 1 dado extra; se ainda falhar, concentre-se duas vezes em uma proficiência sem concentração.",["janelas"]={"ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="711200:talentosa_demais",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="dado_extra_posterior",["janelas"]={"ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="concentracao",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["teste_falhou"]=true},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["711300"]={["tts"]=711300,["nome"]="O Que Puder Ser Feito",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["711400"]={["tts"]=711400,["nome"]="Esquadrão Acrobático",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711400:arriscar_por_motivado",["rotulo"]="Esquadrão Acrobático",["aviso"]="Esquadrão Acrobático: 1x por rodada, se fosse passar em um teste, pode rerrolar todos os dados para ficar MOTIVADO (ou curar 1 vida/sanidade se já estiver).",["janelas"]={"apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="711400:arriscar_por_motivado",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["sucessos_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="todos",["quantidade_tipo"]="simbolico"}}}
+    t["711500"]={["tts"]=711500,["nome"]="Determinação Imprudente",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711500:dados_extras_falhas",["rotulo"]="Determinação Imprudente",["aviso"]="Determinação Imprudente: após rolar dados, pode ficar atrasada para rolar 1 dado extra para cada dado que não foi sucesso.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="711500:dados_extras_falhas",["efeito_indice"]=0,["efeito_tipo"]="rolar_dados_extras",["papel"]="dado_extra_posterior",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="ficar_atrasado",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["atrasado"]=false,["tem_dado_falha"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade_simbolica"]="igual_dados_falha",["quantidade_tipo"]="simbolico"}}}
+    t["711600"]={["tts"]=711600,["nome"]="Dexter Drake · RE",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711600:cortina_de_fumaca_substituir",["rotulo"]="Cortina de Fumaça",["aviso"]="Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, sofra 1 horror para testar Conhecimento no lugar da proficiência indicada.",["janelas"]={"antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="711600:cortina_de_fumaca_rerrolar",["rotulo"]="Cortina de Fumaça",["aviso"]="Cortina de Fumaça (Dexter Drake · RE): 1x por rodada, já testando Conhecimento, sofra 1 horror para rerrolar 1 dado.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="711600:cortina_de_fumaca_rerrolar",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"Conhecimento"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="horror",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["proficiencia"]="Conhecimento",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"},{["id"]="711600:cortina_de_fumaca_substituir",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"antes_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={{["tipo"]="horror",["quantidade"]=1}},["prerequisitos"]={["ator_evento"]="proprio",["proficiencia_diferente"]="Conhecimento"},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["nova_proficiencia"]="Conhecimento"}}}
+    t["711700"]={["tts"]=711700,["nome"]="Molly Maxwell",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
 end
 local function _oatv_lote_8(t)
-    t["711800"]={["tts"]=711800,["nome"]="Luz Ofuscante",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711800:lancar_luz_ofuscante",["rotulo"]="Luz Ofuscante",["aviso"]="Luz Ofuscante: ao atacar ou evadir (1 horror), teste Conhecimento −1; se passar, exaura 1 monstro no seu espaço e cause 1 dano a ele.",["janelas"]={"ao_atacar","ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["711900"]={["tts"]=711900,["nome"]="Coragem de Veterano",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711900:ajuste_proficiencias_veterano",["rotulo"]="Coragem de Veterano",["aviso"]="Coragem de Veterano: +1 Força e Determinação; −1 Influência e Observação.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["712000"]={["tts"]=712000,["nome"]="Minh Thi Phan · RE",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712000:aprende_rapido",["rotulo"]="Aprende Rápido",["aviso"]="Aprende Rápido (Minh Thi Phan · RE): cada ficha de concentração aumenta a proficiência em +2 em vez de +1.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["dobrar_valor_concentracao"]=true}}
-    t["712100"]={["tts"]=712100,["nome"]="Mais Fortes Juntos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712100:rerrolar_em_grupo",["rotulo"]="Mais Fortes Juntos",["aviso"]="Mais Fortes Juntos: 1x por rodada, pode rerrolar até 1 dado para cada investigador ou aliado no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["712200"]={["tts"]=712200,["nome"]="Trabalho em Equipe",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["712300"]={["tts"]=712300,["nome"]="Bloco de Notas",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712300:entregar_fichas",["rotulo"]="Bloco de Notas",["aviso"]="Bloco de Notas: ação para entregar qualquer número de fichas de concentração guardadas a um investigador no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["712400"]={["tts"]=712400,["nome"]="Rex Murphy · RE",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["712500"]={["tts"]=712500,["nome"]="Maldição Imortal",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["712600"]={["tts"]=712600,["nome"]="Persiga o Furo",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712600:encontro_rapido",["rotulo"]="Persiga o Furo",["aviso"]="Persiga o Furo: ação para descartar 1 ficha de concentração e resolver um encontro no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["712700"]={["tts"]=712700,["nome"]="Madrugar",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["712800"]={["tts"]=712800,["nome"]="Wendy Adams · RE",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["712900"]={["tts"]=712900,["nome"]="Prevenida",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["713000"]={["tts"]=713000,["nome"]="Amuleto de Proteção",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["713100"]={["tts"]=713100,["nome"]="Discreta",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["nao_engaja"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true}}
-    t["991100"]={["tts"]=991100,["nome"]="Silas Marsh (Levyark)",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["991200"]={["tts"]=991200,["nome"]="Arpão",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="991200:ataque_arpao",["rotulo"]="Arpão",["aviso"]="Arpão: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="991200:puxar_arpao",["rotulo"]="Arpão",["aviso"]="Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço.",["janelas"]={"antes_atacar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ataque_adjacente"]=true,["bonus_dados"]={{["id"]="991200:ataque_arpao",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=3,["passivo"]=false}}}}
-    t["991300"]={["tts"]=991300,["nome"]="Peter \"Chaminé\" (Promocional)",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["992600"]={["tts"]=992600,["nome"]="Bob Jenkins",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992600:empreendedor",["rotulo"]="Empreendedor",["aviso"]="Empreendedor (Bob Jenkins): ação para testar Influência; se passar, pode adquirir um item da vitrine.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["992700"]={["tts"]=992700,["nome"]="Moedas Amaldiçoadas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["992800"]={["tts"]=992800,["nome"]="Suborno",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992800:subornar_humano",["rotulo"]="Suborno",["aviso"]="Suborno: 1x por rodada no seu turno, gaste $1 para desengajar um monstro humano não épico na sua vizinhança e impedir que ele ative nesta fase.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["bloquear_ativacao_monstro"]=true}}
-    t["992900"]={["tts"]=992900,["nome"]="Exposição",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992900:compartilhar_item_exposicao",["rotulo"]="Exposição",["aviso"]="Exposição: 1x por rodada, cada outro investigador na sua vizinhança pode usar um item que você possui (mesmo se já usado).",["janelas"]={"durante_turno","antes_teste","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}}}
-    t["993000"]={["tts"]=993000,["nome"]="Nathaniel Cho",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993000:forca_de_vontade",["rotulo"]="Força de Vontade",["aviso"]="Força de Vontade (Nathaniel Cho): apenas resultados 2, 4 e 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993000:mano_a_mano",["rotulo"]="Mano a Mano",["aviso"]="Mano a Mano (Nathaniel Cho): você não pode usar outras armas além de Luvas de Boxe ao atacar.",["janelas"]={"ao_atacar","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true}}
-    t["993100"]={["tts"]=993100,["nome"]="Campeão",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993100:derrotado_sucessos_2_6",["rotulo"]="Derrotado",["aviso"]="Derrotado: ao resolver testes, apenas resultados 2 e 6 valem como sucessos.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true}}
-    t["993200"]={["tts"]=993200,["nome"]="Luvas de Boxe",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993200:ataque_luvas",["rotulo"]="Luvas de Boxe",["aviso"]="Luvas de Boxe: ganhe +2 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993200:tabela_luvas",["rotulo"]="Luvas de Boxe",["aviso"]="Luvas de Boxe: substitui dano padrão — 2: 1 dano; 4: receba $1; 6: 2 danos.",["janelas"]={"apos_rolar_dados","apos_passar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="993200:ataque_luvas",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}}}}
-    t["993300"]={["tts"]=993300,["nome"]="Cruzado",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}}}
-    t["993400"]={["tts"]=993400,["nome"]="Jab",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993400:jab_vs_humano",["rotulo"]="Jab",["aviso"]="Jab: ganhe +2 Força ao atacar um monstro humano.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993400:jab_evadir_forca",["rotulo"]="Jab",["aviso"]="Jab: ao evadir, pode testar Força em vez de Observação (modificadores de evasão ainda se aplicam).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="993400:jab_vs_humano",["proficiencia"]="Força",["acao"]="atacar",["quantidade"]=2,["passivo"]=false}},["substituir_proficiencia"]=true}}
+    t["711800"]={["tts"]=711800,["nome"]="Luz Ofuscante",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711800:lancar_luz_ofuscante",["rotulo"]="Luz Ofuscante",["aviso"]="Luz Ofuscante: ao atacar ou evadir (1 horror), teste Conhecimento −1; se passar, exaura 1 monstro no seu espaço e cause 1 dano a ele.",["janelas"]={"ao_atacar","ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["711900"]={["tts"]=711900,["nome"]="Coragem de Veterano",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="711900:ajuste_proficiencias_veterano",["rotulo"]="Coragem de Veterano",["aviso"]="Coragem de Veterano: +1 Força e Determinação; −1 Influência e Observação.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="711900:ajuste_proficiencias_veterano",["efeito_indice"]=0,["efeito_tipo"]="modificar_proficiencia_base",["papel"]="modificar_proficiencia_base",["janelas"]={"antes_teste","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=true,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["ajustes"]={["Força"]=1,["Determinação"]=1,["Influência"]=-1,["Observação"]=-1}},{["id"]="711900:rerrolagem_adicional_veterano",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rerrolar_dado"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio"},["limite"]={["tipo"]="vez_por_teste",["maximo"]=1,["escopo"]="teste"},["apenas_encontro"]=false,["quantidade"]=1,["quantidade_tipo"]="inteiro"}}}
+    t["712000"]={["tts"]=712000,["nome"]="Minh Thi Phan · RE",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712000:aprende_rapido",["rotulo"]="Aprende Rápido",["aviso"]="Aprende Rápido (Minh Thi Phan · RE): cada ficha de concentração aumenta a proficiência em +2 em vez de +1.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["dobrar_valor_concentracao"]=true},["clausulas_teste"]={}}
+    t["712100"]={["tts"]=712100,["nome"]="Mais Fortes Juntos",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712100:rerrolar_em_grupo",["rotulo"]="Mais Fortes Juntos",["aviso"]="Mais Fortes Juntos: 1x por rodada, pode rerrolar até 1 dado para cada investigador ou aliado no seu espaço.",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={{["id"]="712100:rerrolar_em_grupo",["efeito_indice"]=0,["efeito_tipo"]="rerrolar_dados",["papel"]="rerrolagem",["janelas"]={"apos_rolar_dados","ao_falhar_teste"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["ator_evento"]="proprio",["dados_min"]=1},["limite"]={["tipo"]="vez_por_rodada",["maximo"]=1,["escopo"]="rodada"},["apenas_encontro"]=false,["quantidade_simbolica"]="ate_investigadores_aliados_espaco",["quantidade_tipo"]="simbolico"}}}
+    t["712200"]={["tts"]=712200,["nome"]="Trabalho em Equipe",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712300"]={["tts"]=712300,["nome"]="Bloco de Notas",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712300:entregar_fichas",["rotulo"]="Bloco de Notas",["aviso"]="Bloco de Notas: ação para entregar qualquer número de fichas de concentração guardadas a um investigador no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712400"]={["tts"]=712400,["nome"]="Rex Murphy · RE",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712500"]={["tts"]=712500,["nome"]="Maldição Imortal",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712600"]={["tts"]=712600,["nome"]="Persiga o Furo",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="712600:encontro_rapido",["rotulo"]="Persiga o Furo",["aviso"]="Persiga o Furo: ação para descartar 1 ficha de concentração e resolver um encontro no seu espaço.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712700"]={["tts"]=712700,["nome"]="Madrugar",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712800"]={["tts"]=712800,["nome"]="Wendy Adams · RE",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["712900"]={["tts"]=712900,["nome"]="Prevenida",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["713000"]={["tts"]=713000,["nome"]="Amuleto de Proteção",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["713100"]={["tts"]=713100,["nome"]="Discreta",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["nao_engaja"]=true,["bonus_dados"]={},["ignorar_engajamento"]=true},["clausulas_teste"]={}}
+    t["991100"]={["tts"]=991100,["nome"]="Silas Marsh (Levyark)",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["991200"]={["tts"]=991200,["nome"]="Arpão",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="991200:ataque_arpao",["rotulo"]="Arpão",["aviso"]="Arpão: ganhe +3 Força ao atacar (1 mão).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="991200:puxar_arpao",["rotulo"]="Arpão",["aviso"]="Arpão: antes de atacar (1 mão), pode puxar um monstro de um espaço adjacente para o seu espaço.",["janelas"]={"antes_atacar"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["ataque_adjacente"]=true,["bonus_dados"]={{["id"]="991200:ataque_arpao",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=3,["passivo"]=false,["maos"]=1}}},["clausulas_teste"]={{["id"]="991200:ataque_arpao",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=1,["custos"]={{["tipo"]="maos",["quantidade"]=1}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=3,["quantidade_tipo"]="inteiro"}}}
+    t["991300"]={["tts"]=991300,["nome"]="Peter \"Chaminé\" (Promocional)",["tipo"]="investigador",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["992600"]={["tts"]=992600,["nome"]="Bob Jenkins",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992600:empreendedor",["rotulo"]="Empreendedor",["aviso"]="Empreendedor (Bob Jenkins): ação para testar Influência; se passar, pode adquirir um item da vitrine.",["janelas"]={"acao"},["tipo_ativacao"]="acao",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["992700"]={["tts"]=992700,["nome"]="Moedas Amaldiçoadas",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["992800"]={["tts"]=992800,["nome"]="Suborno",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992800:subornar_humano",["rotulo"]="Suborno",["aviso"]="Suborno: 1x por rodada no seu turno, gaste $1 para desengajar um monstro humano não épico na sua vizinhança e impedir que ele ative nesta fase.",["janelas"]={"durante_turno"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["bloquear_ativacao_monstro"]=true},["clausulas_teste"]={}}
+    t["992900"]={["tts"]=992900,["nome"]="Exposição",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="992900:compartilhar_item_exposicao",["rotulo"]="Exposição",["aviso"]="Exposição: 1x por rodada, cada outro investigador na sua vizinhança pode usar um item que você possui (mesmo se já usado).",["janelas"]={"durante_turno","antes_teste","apos_rolar_dados"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["993000"]={["tts"]=993000,["nome"]="Nathaniel Cho",["tipo"]="investigador",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993000:forca_de_vontade",["rotulo"]="Força de Vontade",["aviso"]="Força de Vontade (Nathaniel Cho): apenas resultados 2, 4 e 6 valem como sucessos e você não pode ficar ABENÇOADO nem AMALDIÇOADO.",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993000:mano_a_mano",["rotulo"]="Mano a Mano",["aviso"]="Mano a Mano (Nathaniel Cho): você não pode usar outras armas além de Luvas de Boxe ao atacar.",["janelas"]={"ao_atacar","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true},["clausulas_teste"]={{["id"]="993000:forca_de_vontade",["efeito_indice"]=0,["efeito_tipo"]="regra_sucesso_especial",["papel"]="pontuacao",["janelas"]={"antes_teste","ao_receber_condicao","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
+    t["993100"]={["tts"]=993100,["nome"]="Campeão",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993100:derrotado_sucessos_2_6",["rotulo"]="Derrotado",["aviso"]="Derrotado: ao resolver testes, apenas resultados 2 e 6 valem como sucessos.",["janelas"]={"antes_teste","passivo"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={},["regra_sucesso_especial"]=true},["clausulas_teste"]={{["id"]="993100:derrotado_sucessos_2_6",["efeito_indice"]=0,["efeito_tipo"]="regra_sucesso_especial",["papel"]="pontuacao",["janelas"]={"antes_teste","passivo"},["proficiencias"]={"qualquer"},["acao"]="qualquer",["passivo"]=false,["opcional"]=false,["maos"]=0,["custos"]={},["prerequisitos"]={["lado_ativo"]="Back"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
+    t["993200"]={["tts"]=993200,["nome"]="Luvas de Boxe",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993200:ataque_luvas",["rotulo"]="Luvas de Boxe",["aviso"]="Luvas de Boxe: ganhe +2 Força ao atacar (2 mãos).",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993200:tabela_luvas",["rotulo"]="Luvas de Boxe",["aviso"]="Luvas de Boxe: substitui dano padrão — 2: 1 dano; 4: receba $1; 6: 2 danos.",["janelas"]={"apos_rolar_dados","apos_passar_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="993200:ataque_luvas",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=2}}},["clausulas_teste"]={{["id"]="993200:ataque_luvas",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"},{["id"]="993200:tabela_luvas",["efeito_indice"]=0,["efeito_tipo"]="tabela_luvas_boxe",["papel"]="pontuacao",["janelas"]={"apos_rolar_dados","apos_passar_teste"},["proficiencias"]={"qualquer"},["acao"]="atacar",["passivo"]=false,["opcional"]=false,["maos"]=2,["custos"]={{["tipo"]="maos",["quantidade"]=2}},["prerequisitos"]={["ator_evento"]="proprio",["tipo_acao"]="atacar"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false}}}
+    t["993300"]={["tts"]=993300,["nome"]="Cruzado",["tipo"]="bem inicial",["tem_botao_topo"]=false,["acoes_manuais"]={},["modificadores"]={["bonus_dados"]={}},["clausulas_teste"]={}}
+    t["993400"]={["tts"]=993400,["nome"]="Jab",["tipo"]="bem inicial",["tem_botao_topo"]=true,["acoes_manuais"]={{["id"]="993400:jab_vs_humano",["rotulo"]="Jab",["aviso"]="Jab: ganhe +2 Força ao atacar um monstro humano.",["janelas"]={"ao_atacar","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false},{["id"]="993400:jab_evadir_forca",["rotulo"]="Jab",["aviso"]="Jab: ao evadir, pode testar Força em vez de Observação (modificadores de evasão ainda se aplicam).",["janelas"]={"ao_evadir","antes_teste"},["tipo_ativacao"]="manual",["pode_engajado"]=false}},["modificadores"]={["bonus_dados"]={{["id"]="993400:jab_vs_humano",["proficiencia"]="Força",["proficiencias"]={"Força"},["acao"]="atacar",["quantidade"]=2,["passivo"]=false,["maos"]=0}},["substituir_proficiencia"]=true},["clausulas_teste"]={{["id"]="993400:jab_evadir_forca",["efeito_indice"]=0,["efeito_tipo"]="substituir_proficiencia",["papel"]="substituicao_proficiencia",["janelas"]={"ao_evadir","antes_teste"},["proficiencias"]={"qualquer"},["acao"]="evadir",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="evadir"},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["nova_proficiencia"]="Força"},{["id"]="993400:jab_vs_humano",["efeito_indice"]=0,["efeito_tipo"]="bonus_proficiencia",["papel"]="preparacao",["janelas"]={"ao_atacar","antes_teste"},["proficiencias"]={"Força"},["acao"]="atacar",["passivo"]=false,["opcional"]=true,["maos"]=0,["custos"]={},["prerequisitos"]={["tipo_acao"]="atacar",["monstro_humano"]=true},["limite"]={["tipo"]="ilimitado",["maximo"]=0,["escopo"]="nenhum"},["apenas_encontro"]=false,["quantidade"]=2,["quantidade_tipo"]="inteiro"}}}
 end
 local function _carregar_oatv()
     local t={}
@@ -9664,156 +9675,1107 @@ function M.acoes_investigador(estado)
     }
 end
 
-function M.calcular_teste(estado, req)
-    if type(estado) ~= "table" or type(req) ~= "table" then
-        return nil, "Informe estado e requisição de teste"
-    end
-    local acao = tostring(req.acao or "Teste")
-    local acao_low = acao:lower()
-    local mon = nil
-    if req.monstro_tts ~= nil then
-        local mn = tonumber(req.monstro_tts)
-        if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
-    end
-
-    local prof = req.proficiencia
-    if type(prof) ~= "string" or prof == "" then
-        if acao_low == "atacar" then
-            prof = (mon and mon.ataque_proficiencia) or "Força"
-        elseif acao_low == "evadir" then
-            prof = (mon and mon.evasao_proficiencia) or "Observação"
-        elseif acao_low == "defender" then
-            prof = "Conhecimento"
-        elseif acao_low == "analisar" then
-            prof = "Observação"
-        else
-            prof = "Observação"
-        end
-    end
-
-    local inv_st = estado.investigador ~= nil and base.orq_investigadores_stats[tostring(math.floor(tonumber(estado.investigador) or 0))] or nil
-    local valor_base = (inv_st and type(inv_st[prof]) == "number") and inv_st[prof] or 2
-
-    local mod_monstro = 0
-    if type(req.mod_monstro) == "number" then
-        mod_monstro = math.floor(req.mod_monstro)
-    elseif mon then
-        if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
-            mod_monstro = mon.ataque_mod
-        elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
-            mod_monstro = mon.evasao_mod
-        end
-    end
-
-    local bonus_exausto = 0
-    local cartas = type(estado.cartas) == "table" and estado.cartas or {}
-    local bonus_passivo = 0
-    local bonus_ativavel_max = 0
-    local destaques_raw = {}
-
-    local function acao_combina(tag)
-        if tag == "qualquer" or tag == nil then return true end
-        if acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
-            return tag == "feitico"
-        end
-        return tag == acao_low
-    end
-
-    local seen_cid = {}
-    for _, cid in ipairs(cartas) do
-        local n = tonumber(cid)
-        if n and not seen_cid[n] then
-            seen_cid[n] = true
-            local info = base.orq_cartas_ativaveis[tostring(math.floor(n))]
-            if info and type(info.modificadores) == "table" then
-                for _, b in ipairs(info.modificadores.bonus_dados or {}) do
-                    local prof_ok = (b.proficiencia == "qualquer" or b.proficiencia == prof)
-                    local acao_ok = acao_combina(b.acao)
-                    if prof_ok and acao_ok then
-                        if b.passivo == true then
-                            bonus_passivo = bonus_passivo + (b.quantidade or 0)
-                        else
-                            bonus_ativavel_max = bonus_ativavel_max + (b.quantidade or 0)
-                        end
-                        destaques_raw[#destaques_raw+1] = n
-                    end
-                end
-            end
-        end
-    end
-
-    local bonus_conc = 0
-    local dados_base
-    local dados_max
-    if type(estado.concentracoes_por_prof) == "table" then
-        local raw_cp = estado.concentracoes_por_prof[prof]
-        if raw_cp == true then
-            bonus_conc = 1
-        elseif type(raw_cp) == "number" and raw_cp > 0 then
-            bonus_conc = math.floor(raw_cp)
-        end
-        dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc)
-        dados_max = math.max(dados_base, dados_base + bonus_ativavel_max)
-    else
-        if type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
-            bonus_conc = 1
-        end
-        dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo)
-        dados_max = math.max(dados_base, dados_base + bonus_ativavel_max + bonus_conc)
-    end
-
-    local janelas
-    if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
-    elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
-    elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
-    elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
-    elseif acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
-        janelas = {"ao_lancar_feitico", "antes_teste"}
-    else
-        janelas = {"antes_teste"}
-    end
-
-    local avisos_cartas = {}
-    local seen_hab = {}
-    for _, jan in ipairs(janelas) do
-        local gat = orqExecutarGatilhos({
-            janela=jan,
-            investigadores={{
-                id=tostring(estado.id or "atual"),
-                investigador=estado.investigador,
-                cartas=cartas,
-                usos=estado.usos or {},
-                evento={janela=jan, proficiencia=prof, tipo_acao=acao_low},
-            }},
-        })
-        if gat then
-            for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
-            for _, pe in ipairs(gat.por_investigador or {}) do
-                for _, h in ipairs(pe.disponiveis or {}) do
-                    if not seen_hab[h.id] then
-                        seen_hab[h.id] = true
-                        avisos_cartas[#avisos_cartas+1] = h
-                    end
-                end
-            end
-        end
-    end
-    table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
-
-    return {
-        acao=acao,
-        proficiencia=prof,
-        valor_base=valor_base,
-        mod_monstro=mod_monstro,
-        bonus_exausto=bonus_exausto,
-        bonus_passivo=bonus_passivo,
-        bonus_ativavel_max=bonus_ativavel_max,
-        bonus_concentracao=bonus_conc,
-        dados_base=dados_base,
-        dados_max=dados_max,
-        avisos_cartas=avisos_cartas,
-        destaques_cartas=orqSortUniqueNums(destaques_raw),
+do
+    local MAX_ESTADOS_BUSCA_ACERVO = 4096
+    local PAPEIS_AJUSTE_TESTE = {
+        ajuste_face=true,
+        substituicao_rerrolagem=true,
+        pontuacao=true,
+        dado_extra_posterior=true,
+        substituicao_proficiencia=true,
     }
+
+    local function contemLista(lista, alvo)
+        if type(lista) ~= "table" then return false end
+        for _, v in ipairs(lista) do
+            if v == alvo then return true end
+        end
+        return false
+    end
+
+    local function atorCompativel(exigido, atual)
+        if exigido == "proprio" then return atual == "proprio" end
+        if exigido == "outro" then
+            return atual == "outro_espaco" or atual == "outro_vizinhanca" or atual == "outro_distante"
+        end
+        if exigido == "proprio_ou_espaco" or exigido == "qualquer_espaco" then
+            return atual == "proprio" or atual == "outro_espaco"
+        end
+        if exigido == "outro_espaco" then return atual == "outro_espaco" end
+        if exigido == "outro_vizinhanca" then
+            return atual == "outro_espaco" or atual == "outro_vizinhanca"
+        end
+        if exigido == "qualquer_vizinhanca" then
+            return atual == "proprio" or atual == "outro_espaco" or atual == "outro_vizinhanca"
+        end
+        if exigido == "qualquer_mapa" then return true end
+        return atual == exigido
+    end
+
+    local function usoAtual(usos, escopo, id)
+        if type(usos) ~= "table" then return 0 end
+        local bucket = usos[escopo]
+        if type(bucket) ~= "table" then return 0 end
+        return bucket[id] or 0
+    end
+
+    local function normalizarCopias(estado)
+        local by_id = {}
+        local copias = {}
+        local function add(item, eh_inv)
+            local tid, id_copia
+            local lado, dano, horror, associada, conc_carta = "Face", 0, 0, false, 0
+            if type(item) == "number" then
+                tid = math.floor(item)
+                id_copia = "tts:" .. tostring(tid)
+            elseif type(item) == "table" and item.tts ~= nil then
+                local n = tonumber(item.tts)
+                if not n then return end
+                tid = math.floor(n)
+                if type(item.id_copia) == "string" and item.id_copia ~= "" then
+                    id_copia = item.id_copia
+                elseif type(item.instanceId) == "string" and item.instanceId ~= "" then
+                    id_copia = item.instanceId
+                else
+                    id_copia = "tts:" .. tostring(tid)
+                end
+                lado = item.lado or "Face"
+                dano = item.dano or 0
+                horror = item.horror or 0
+                associada = (item.associada == true) and true or false
+                conc_carta = item.concentracoes_carta or 0
+            else
+                return
+            end
+            if not by_id[id_copia] then
+                local obj = {
+                    id_copia=id_copia,
+                    tts=tid,
+                    lado=lado,
+                    dano=dano,
+                    horror=horror,
+                    associada=associada,
+                    concentracoes_carta=conc_carta,
+                    eh_investigador=eh_inv and true or false,
+                }
+                by_id[id_copia] = obj
+                copias[#copias+1] = obj
+            end
+        end
+        if type(estado.cartas) == "table" then
+            for _, item in ipairs(estado.cartas) do add(item, false) end
+        end
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then add(math.floor(inv_n), true) end
+        end
+        table.sort(copias, function(a, b)
+            if a.tts ~= b.tts then return a.tts < b.tts end
+            return tostring(a.id_copia) < tostring(b.id_copia)
+        end)
+        return copias
+    end
+
+    local function cartaMaos(tts)
+        local hc = base.habilidades_cartas[tostring(tts)]
+        if hc and hc.atributos and type(hc.atributos.maos) == "number" then
+            return hc.atributos.maos
+        end
+        return 0
+    end
+
+    local function ehArma(tts)
+        local hc = base.habilidades_cartas[tostring(tts)]
+        return (hc and hc.atributos and contemLista(hc.atributos.tracos, "Arma")) and true or false
+    end
+
+    local function limiteConcentracao(estado, copias, estado_norm)
+        if type(estado_norm.limite_concentracao) == "number" then
+            return estado_norm.limite_concentracao
+        end
+        local lim = 2
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then
+                local inv = base.habilidades_cartas[tostring(math.floor(inv_n))]
+                local lc = inv and inv.atributos and inv.atributos.limite_concentracao or nil
+                if type(lc) == "number" then
+                    lim = lc
+                elseif lc == "ilimitado" then
+                    lim = 999
+                elseif lc == "feiticos" or lc == "aliados" or lc == "itens" then
+                    local pref = lc == "feiticos" and "Feitiço" or (lc == "aliados" and "Aliad" or "Item")
+                    local cnt = 0
+                    for _, c in ipairs(copias) do
+                        local hc = base.habilidades_cartas[tostring(c.tts)]
+                        local ti = hc and hc.atributos and hc.atributos.tipo_impresso or nil
+                        if type(ti) == "string" and ti:sub(1, #pref) == pref then cnt = cnt + 1 end
+                    end
+                    lim = cnt
+                end
+            end
+        end
+        local tts_set = {}
+        for _, c in ipairs(copias) do tts_set[c.tts] = true end
+        if tts_set[703200] then lim = lim + 1 end
+        if tts_set[565610] then lim = lim + 1 end
+        if tts_set[565618] then lim = lim + 1 end
+        if tts_set[43200] then lim = lim + 1 end
+        return lim
+    end
+
+    local function calcularTesteProjecao(estado, req, proj_ver)
+        local acao = tostring(req.acao or "Teste")
+        local acao_low = acao:lower()
+        local acao_norm = (acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico") and "feitico" or acao_low
+        local mon = nil
+        if req.monstro_tts ~= nil then
+            local mn = tonumber(req.monstro_tts)
+            if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
+        end
+
+        local prof = req.proficiencia
+        if type(prof) ~= "string" or prof == "" then
+            if acao_low == "atacar" then
+                prof = (mon and mon.ataque_proficiencia) or "Força"
+            elseif acao_low == "evadir" then
+                prof = (mon and mon.evasao_proficiencia) or "Observação"
+            elseif acao_low == "defender" then
+                prof = "Conhecimento"
+            elseif acao_low == "analisar" then
+                prof = "Observação"
+            else
+                prof = "Observação"
+            end
+        end
+
+        local inv_st = nil
+        if estado.investigador ~= nil then
+            local inv_n = tonumber(estado.investigador)
+            if inv_n then inv_st = base.orq_investigadores_stats[tostring(math.floor(inv_n))] end
+        end
+
+        local teste_impossivel = false
+        local motivo_impossivel = nil
+        if estado.sem_proficiencia == true or req.sem_proficiencia == true then
+            teste_impossivel = true
+            motivo_impossivel = "proficiencia_ausente"
+        elseif inv_st and type(inv_st[prof]) ~= "number" and not (type(estado.stats) == "table" and type(estado.stats[prof]) == "number") then
+            teste_impossivel = true
+            motivo_impossivel = "proficiencia_ausente"
+        end
+
+        local valor_base
+        if teste_impossivel then
+            valor_base = 0
+        elseif type(estado.stats) == "table" and type(estado.stats[prof]) == "number" then
+            valor_base = math.floor(estado.stats[prof])
+        elseif inv_st and type(inv_st[prof]) == "number" then
+            valor_base = inv_st[prof]
+        else
+            valor_base = 2
+        end
+
+        local mod_monstro = 0
+        if type(req.mod_monstro) == "number" then
+            mod_monstro = math.floor(req.mod_monstro)
+        elseif mon then
+            if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
+                mod_monstro = mon.ataque_mod
+            elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
+                mod_monstro = mon.evasao_mod
+            end
+        end
+        local bonus_exausto = 0
+
+        local copias = normalizarCopias(estado)
+        local tem_peter, tem_nathaniel = false, false
+        for _, c in ipairs(copias) do
+            if c.tts == 43100 then tem_peter = true end
+            if c.tts == 993000 then tem_nathaniel = true end
+        end
+        local r_raw = type(estado.recursos) == "table" and estado.recursos or {}
+        local maos_max = r_raw.maos_max ~= nil and math.floor(tonumber(r_raw.maos_max)) or (2 + (tem_peter and 1 or 0))
+        local maos_usadas_pre = 0
+        if r_raw.maos_usadas ~= nil then
+            maos_usadas_pre = math.floor(tonumber(r_raw.maos_usadas))
+        elseif r_raw.maos_livres ~= nil then
+            maos_usadas_pre = math.max(0, maos_max - math.floor(tonumber(r_raw.maos_livres)))
+        end
+        if type(req.maos_reservadas) == "number" then
+            maos_usadas_pre = maos_usadas_pre + math.floor(req.maos_reservadas)
+        end
+        local maos_disponiveis = math.max(0, maos_max - maos_usadas_pre)
+
+        local copias_reservadas = {}
+        local tem_copias_reservadas = false
+        local function addReservadas(lista)
+            if type(lista) ~= "table" then return end
+            for _, item in ipairs(lista) do
+                if type(item) == "number" then
+                    copias_reservadas["tts:" .. tostring(math.floor(item))] = true
+                    tem_copias_reservadas = true
+                elseif type(item) == "string" and item ~= "" then
+                    copias_reservadas[item] = true
+                    tem_copias_reservadas = true
+                elseif type(item) == "table" then
+                    if type(item.id_copia) == "string" and item.id_copia ~= "" then
+                        copias_reservadas[item.id_copia] = true
+                        tem_copias_reservadas = true
+                    elseif type(item.instanceId) == "string" and item.instanceId ~= "" then
+                        copias_reservadas[item.instanceId] = true
+                        tem_copias_reservadas = true
+                    elseif item.tts ~= nil and tonumber(item.tts) then
+                        copias_reservadas["tts:" .. tostring(math.floor(tonumber(item.tts)))] = true
+                        tem_copias_reservadas = true
+                    end
+                end
+            end
+        end
+        addReservadas(estado.copias_reservadas)
+        addReservadas(req.copias_reservadas)
+
+        if teste_impossivel then
+            return {
+                projecao_acervo_versao=proj_ver,
+                acao=acao,
+                proficiencia=prof,
+                teste_impossivel=true,
+                motivo_impossivel=motivo_impossivel,
+                valor_base=0,
+                mod_monstro=mod_monstro,
+                bonus_exausto=0,
+                bonus_passivo=0,
+                bonus_ativavel_max=0,
+                bonus_concentracao=0,
+                bruto_base=0,
+                bruto_max=0,
+                diferenca_apos_piso=0,
+                dados_base=0,
+                dados_max=0,
+                maos_max=maos_max,
+                maos_usadas_pre=maos_usadas_pre,
+                maos_disponiveis=maos_disponiveis,
+                maos_selecao_max=maos_usadas_pre,
+                selecao_max={},
+                empates_max=0,
+                alternativas_max={},
+                busca_incompleta=false,
+                oportunidades_ajuste={},
+                requisitos_pendentes={},
+                avisos_cartas={},
+                destaques_cartas={},
+            }
+        end
+
+        local conc_array = {}
+        if type(r_raw.concentracoes) == "table" then
+            for i, v in ipairs(r_raw.concentracoes) do conc_array[i] = v end
+        elseif type(estado.concentracoes_por_prof) == "table" then
+            local pkeys = {}
+            for k in pairs(estado.concentracoes_por_prof) do pkeys[#pkeys+1] = k end
+            table.sort(pkeys, function(a, b) return tostring(a) < tostring(b) end)
+            for _, k in ipairs(pkeys) do
+                local v = estado.concentracoes_por_prof[k]
+                local n = v == true and 1 or (type(v) == "number" and v > 0 and math.floor(v) or 0)
+                for _ = 1, n do conc_array[#conc_array+1] = k end
+            end
+        elseif type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+            for _ = 1, math.floor(estado.concentracoes) do conc_array[#conc_array+1] = "__generica__" end
+        end
+
+        local recursos_norm = copia(r_raw)
+        recursos_norm.maos_max = maos_max
+        recursos_norm.maos_usadas = maos_usadas_pre
+        recursos_norm.concentracoes = conc_array
+
+        local estado_norm = type(estado.estado) == "table" and copia(estado.estado) or {}
+        for _, k in ipairs({"engajado", "atrasado", "condicoes", "espaco_perdicao", "vizinhanca", "cidade", "em_rua", "limite_concentracao", "no_limite_concentracao"}) do
+            if estado_norm[k] == nil and estado[k] ~= nil then
+                estado_norm[k] = copia(estado[k])
+            end
+        end
+        local lim_conc = limiteConcentracao(estado, copias, estado_norm)
+
+        local req_ev = type(req.evento) == "table" and copia(req.evento) or {}
+        local evento_base = req_ev
+        evento_base.proficiencia = prof
+        evento_base.tipo_acao = acao_norm
+        evento_base.ator = evento_base.ator or "proprio"
+        local eh_encontro = (req.encontro == true or acao_low == "encontro" or req_ev.encontro == true)
+
+        if req.monstro_espolio ~= nil then
+            evento_base.monstro_espolio = (req.monstro_espolio == true) and true or false
+        elseif evento_base.monstro_espolio == nil and mon then
+            evento_base.monstro_espolio = (mon.espolio == true) and true or false
+        end
+
+        if req.monstro_humano ~= nil then
+            evento_base.monstro_humano = (req.monstro_humano == true) and true or false
+        elseif evento_base.monstro_humano == nil and mon then
+            evento_base.monstro_humano = (tostring(mon.subtipo or ""):lower():find("human", 1, true) ~= nil) and true or false
+        end
+
+        if req.monstro_epico ~= nil then
+            evento_base.monstro_epico = (req.monstro_epico == true) and true or false
+        elseif evento_base.monstro_epico == nil and mon then
+            evento_base.monstro_epico = contemLista(mon.palavras_chave, "epico") and true or false
+        end
+
+        if req.monstro_elite ~= nil then
+            evento_base.monstro_elite = (req.monstro_elite == true) and true or false
+        elseif evento_base.monstro_elite == nil and mon then
+            evento_base.monstro_elite = contemLista(mon.palavras_chave, "elite") and true or false
+        end
+
+        if req.monstro_subtipo ~= nil then
+            evento_base.monstro_subtipo = req.monstro_subtipo
+        elseif evento_base.monstro_subtipo == nil and mon and mon.subtipo then
+            evento_base.monstro_subtipo = mon.subtipo
+        end
+
+        if req.dano_ou_espolio_no_feitico == true then
+            evento_base.dano_ou_espolio_no_feitico = true
+        end
+
+        local function acaoCombina(tag)
+            if tag == "qualquer" or tag == nil then return true end
+            if acao_norm == "feitico" then return tag == "feitico" end
+            return tag == acao_norm
+        end
+
+        local function profCombina(profs)
+            return type(profs) == "table" and (contemLista(profs, "qualquer") or contemLista(profs, prof))
+        end
+
+        local req_pendentes_set = {}
+        local usos = type(estado.usos) == "table" and estado.usos or {}
+
+        local function clausulaBloqueadaNathaniel(cl, cp)
+            if not tem_nathaniel or cp.tts == 993200 then return false end
+            if not ehArma(cp.tts) then return false end
+            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+            return pr.tipo_acao == "atacar" or cl.acao == "atacar" or contemLista(cl.janelas, "ao_atacar") or contemLista(cl.janelas, "antes_atacar")
+        end
+
+        local function clausulaElegivelSemMaos(cl, cp)
+            if clausulaBloqueadaNathaniel(cl, cp) then return false end
+            if cl.apenas_encontro == true and not eh_encontro then return false end
+            local lim = type(cl.limite) == "table" and cl.limite or {}
+            if lim.tipo and lim.tipo ~= "ilimitado" and lim.tipo ~= "capacidade_carta" and lim.tipo ~= "por_evento" and (lim.maximo or 0) > 0 then
+                if usoAtual(usos, lim.escopo, cl.id) >= lim.maximo then return false end
+            end
+            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+            local pkeys = {}
+            for pk in pairs(pr) do pkeys[#pkeys+1] = pk end
+            table.sort(pkeys, function(a, b) return tostring(a) < tostring(b) end)
+            for _, pk in ipairs(pkeys) do
+                if pk ~= "mao_livre" then
+                    local pv = pr[pk]
+                    local ok = true
+                    if pk == "lado_ativo" then ok = (cp.lado == pv)
+                    elseif pk == "associada" then ok = (cp.associada == pv)
+                    elseif pk == "ator_evento" then ok = atorCompativel(pv, evento_base.ator)
+                    elseif pk == "proficiencia" then
+                        if type(pv) == "table" then ok = contemLista(pv, prof)
+                        else ok = (prof == pv) end
+                    elseif pk == "proficiencia_diferente" then ok = (prof ~= pv)
+                    elseif pk == "proficiencia_concentrada" then ok = contemLista(conc_array, prof)
+                    elseif pk == "tipo_acao" then
+                        if type(pv) == "table" then ok = contemLista(pv, evento_base.tipo_acao)
+                        else ok = (evento_base.tipo_acao == pv) end
+                    elseif pk == "no_limite_concentracao" then
+                        local no_lim = (estado_norm.no_limite_concentracao == true) or (#conc_array >= lim_conc)
+                        ok = (no_lim == pv)
+                    elseif pk == "monstro_espolio" then
+                        if evento_base.monstro_espolio == nil then
+                            req_pendentes_set["monstro_espolio"] = true
+                            ok = (false == pv)
+                        else
+                            ok = ((evento_base.monstro_espolio == true) == pv)
+                        end
+                    elseif pk == "monstro_humano" then
+                        if evento_base.monstro_humano == nil then
+                            req_pendentes_set["monstro_humano"] = true
+                            ok = (false == pv)
+                        else
+                            ok = ((evento_base.monstro_humano == true) == pv)
+                        end
+                    elseif pk == "dano_ou_espolio_no_feitico" then
+                        ok = ((evento_base.dano_ou_espolio_no_feitico == true) == pv)
+                    elseif pk == "engajado" then ok = ((estado_norm.engajado == true) == pv)
+                    elseif pk == "atrasado" then ok = ((estado_norm.atrasado == true) == pv)
+                    elseif pk == "espaco_perdicao_min" then ok = ((estado_norm.espaco_perdicao or 0) >= pv)
+                    elseif pk == "vizinhanca_pistas_min" then ok = ((estado_norm.vizinhanca_pistas or 0) >= pv)
+                    elseif pk == "pistas_ou_vizinhanca_min" then ok = (((recursos_norm.pistas or 0) + (estado_norm.vizinhanca_pistas or 0)) >= pv)
+                    elseif pk == "espaco_monstros_min" then ok = ((estado_norm.espaco_monstros or 0) >= pv)
+                    end
+                    if not ok then return false end
+                end
+            end
+            for _, cu in ipairs(cl.custos or {}) do
+                local ct = cu.tipo
+                local qtd = cu.quantidade or 0
+                if ct ~= "maos" then
+                    if ct == "dinheiro" and (recursos_norm.dinheiro or 0) < qtd then return false end
+                    if ct == "espolio" and (recursos_norm.espolios or 0) < qtd then return false end
+                    if ct == "pista" and (recursos_norm.pistas or 0) < qtd then return false end
+                    if ct == "concentracao" then
+                        local ok_c = cu.proficiencia ~= nil and contemLista(conc_array, cu.proficiencia) or (#conc_array >= qtd)
+                        if not ok_c then return false end
+                    end
+                    if (ct == "horror" or ct == "horror_direto") and (recursos_norm.sanidade ~= nil and recursos_norm.sanidade or 6) < qtd then return false end
+                    if (ct == "dano" or ct == "dano_direto") and (recursos_norm.vida ~= nil and recursos_norm.vida or 6) < qtd then return false end
+                end
+            end
+            return true
+        end
+
+        local bonus_passivo = 0
+        local destaques_raw = {}
+        local free_optional_items = {}
+        local constrained_groups = {}
+
+        for _, cp in ipairs(copias) do
+            local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+            if info then
+                local opt_list = {}
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if cl.papel == "preparacao" and acaoCombina(cl.acao) and profCombina(cl.proficiencias) and clausulaElegivelSemMaos(cl, cp) then
+                        local maos_ef = copias_reservadas[cp.id_copia] and 0 or (cl.maos or 0)
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        if (cl.passivo == true or cl.opcional == false) and maos_ef == 0 and pr.mao_livre == nil then
+                            bonus_passivo = bonus_passivo + (cl.quantidade or 0)
+                            destaques_raw[#destaques_raw+1] = cp.tts
+                        else
+                            opt_list[#opt_list+1] = {cl=cl, copia=cp, maos_ef=maos_ef}
+                        end
+                    end
+                end
+                if #opt_list > 0 then
+                    local tem_restricao = false
+                    local cabe_alguma = false
+                    for _, x in ipairs(opt_list) do
+                        local pr = type(x.cl.prerequisitos) == "table" and x.cl.prerequisitos or {}
+                        if x.maos_ef > 0 or pr.mao_livre ~= nil or x.cl.grupo_alternativa ~= nil then
+                            tem_restricao = true
+                        end
+                        if maos_usadas_pre + x.maos_ef <= maos_max then
+                            cabe_alguma = true
+                        end
+                    end
+                    if not tem_restricao and #opt_list == 1 then
+                        free_optional_items[#free_optional_items+1] = opt_list[1]
+                        destaques_raw[#destaques_raw+1] = cp.tts
+                    else
+                        if cabe_alguma then destaques_raw[#destaques_raw+1] = cp.tts end
+                        constrained_groups[#constrained_groups+1] = {copia=cp, opcoes=opt_list}
+                    end
+                end
+            end
+        end
+
+        local bonus_conc = 0
+        local bonus_conc_base = 0
+        local bonus_conc_opt = 0
+        if type(estado.concentracoes_por_prof) == "table" then
+            local raw_cp = estado.concentracoes_por_prof[prof]
+            if raw_cp == true then bonus_conc = 1
+            elseif type(raw_cp) == "number" and raw_cp > 0 then bonus_conc = math.floor(raw_cp) end
+            bonus_conc_base = bonus_conc
+        elseif type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+            bonus_conc = 1
+            bonus_conc_opt = 1
+        end
+
+        local bruto_base = valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc_base
+        local dados_base = math.max(1, bruto_base)
+
+        local free_sum = 0
+        local free_entries = {}
+        for _, x in ipairs(free_optional_items) do
+            free_sum = free_sum + (x.cl.quantidade or 0)
+            free_entries[#free_entries+1] = {
+                id_copia=x.copia.id_copia,
+                tts=x.copia.tts,
+                clausula_id=x.cl.id,
+                efeito_indice=x.cl.efeito_indice,
+                quantidade=x.cl.quantidade or 0,
+                maos=x.cl.maos or 0,
+            }
+        end
+
+        local estados_visitados = 0
+        local busca_incompleta = false
+        local best_dados, best_bruto, best_maos, best_sig = nil, nil, nil, nil
+        local best_selecao = {}
+        local best_bonus_opt = 0
+        local tied_map = {}
+
+        local function avaliarFolha(escolhidos, maos_extra)
+            local total_maos = maos_usadas_pre + maos_extra
+            if total_maos > maos_max then return end
+            local maos_livres_finais = maos_max - total_maos
+            local bonus_constrained = 0
+            for _, item in ipairs(escolhidos) do
+                local pr = type(item.cl.prerequisitos) == "table" and item.cl.prerequisitos or {}
+                if pr.mao_livre ~= nil then
+                    if ((maos_livres_finais >= 1) and true or false) ~= pr.mao_livre then return end
+                end
+                bonus_constrained = bonus_constrained + (item.cl.quantidade or 0)
+            end
+            local bonus_opt = free_sum + bonus_constrained
+            local bruto = bruto_base + bonus_conc_opt + bonus_opt
+            local dados = math.max(1, bruto)
+
+            local sel = {}
+            for _, fe in ipairs(free_entries) do sel[#sel+1] = fe end
+            for _, x in ipairs(escolhidos) do
+                sel[#sel+1] = {
+                    id_copia=x.copia.id_copia,
+                    tts=x.copia.tts,
+                    clausula_id=x.cl.id,
+                    efeito_indice=x.cl.efeito_indice,
+                    quantidade=x.cl.quantidade or 0,
+                    maos=x.cl.maos or 0,
+                }
+            end
+            table.sort(sel, function(a, b)
+                if a.tts ~= b.tts then return a.tts < b.tts end
+                if a.id_copia ~= b.id_copia then return tostring(a.id_copia) < tostring(b.id_copia) end
+                return tostring(a.clausula_id) < tostring(b.clausula_id)
+            end)
+            local ids = {}
+            for i, x in ipairs(sel) do ids[i] = x.clausula_id end
+            local sig = table.concat(ids, "|")
+
+            if best_dados == nil or dados > best_dados or (dados == best_dados and bruto > best_bruto) then
+                best_dados = dados
+                best_bruto = bruto
+                best_maos = total_maos
+                best_sig = sig
+                best_selecao = sel
+                best_bonus_opt = bonus_opt
+                tied_map = {[sig]=ids}
+            elseif dados == best_dados and bruto == best_bruto then
+                if tied_map[sig] == nil then tied_map[sig] = ids end
+                if total_maos < best_maos or (total_maos == best_maos and sig < best_sig) then
+                    best_maos = total_maos
+                    best_sig = sig
+                    best_selecao = sel
+                    best_bonus_opt = bonus_opt
+                end
+            end
+        end
+
+        local escolhidos_atual = {}
+        local function explorar(idx, maos_extra)
+            if busca_incompleta then return end
+            estados_visitados = estados_visitados + 1
+            if estados_visitados > MAX_ESTADOS_BUSCA_ACERVO then
+                busca_incompleta = true
+                return
+            end
+            if idx > #constrained_groups then
+                avaliarFolha(escolhidos_atual, maos_extra)
+                return
+            end
+            local grp = constrained_groups[idx]
+            explorar(idx + 1, maos_extra)
+            for _, op in ipairs(grp.opcoes) do
+                if maos_usadas_pre + maos_extra + op.maos_ef <= maos_max then
+                    escolhidos_atual[#escolhidos_atual+1] = op
+                    explorar(idx + 1, maos_extra + op.maos_ef)
+                    escolhidos_atual[#escolhidos_atual] = nil
+                end
+            end
+        end
+        explorar(1, 0)
+
+        if best_dados == nil then
+            best_dados = math.max(1, bruto_base + bonus_conc_opt)
+            best_bruto = bruto_base + bonus_conc_opt
+            best_maos = maos_usadas_pre
+            best_selecao = {}
+            best_bonus_opt = 0
+            tied_map = {[""]={}}
+        end
+
+        local tied_keys = {}
+        for k in pairs(tied_map) do tied_keys[#tied_keys+1] = k end
+        table.sort(tied_keys)
+        local alternativas_max = {}
+        for i, k in ipairs(tied_keys) do alternativas_max[i] = tied_map[k] end
+
+        local selecao_max_copias = {}
+        for _, x in ipairs(best_selecao) do selecao_max_copias[x.id_copia] = true end
+
+        local oportunidades_ajuste = {}
+        for _, cp in ipairs(copias) do
+            local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+            if info then
+                for _, cl in ipairs(info.clausulas_teste or {}) do
+                    if PAPEIS_AJUSTE_TESTE[cl.papel] and acaoCombina(cl.acao) and not clausulaBloqueadaNathaniel(cl, cp) then
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        if pr.lado_ativo == nil or cp.lado == pr.lado_ativo then
+                            local maos_ef = copias_reservadas[cp.id_copia] and 0 or (cl.maos or 0)
+                            local comp_pre = (maos_usadas_pre + maos_ef <= maos_max) and true or false
+                            local ja_sel = selecao_max_copias[cp.id_copia] == true
+                            local comp_max = ja_sel and (best_maos <= maos_max) or (best_maos + maos_ef <= maos_max)
+                            oportunidades_ajuste[#oportunidades_ajuste+1] = {
+                                id=cl.id,
+                                id_copia=cp.id_copia,
+                                tts=cp.tts,
+                                papel=cl.papel,
+                                maos=cl.maos or 0,
+                                compativel_maos_pre=comp_pre,
+                                compativel_com_selecao_max=comp_max and true or false,
+                            }
+                            if comp_pre then destaques_raw[#destaques_raw+1] = cp.tts end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(oportunidades_ajuste, function(a, b)
+            if a.tts ~= b.tts then return a.tts < b.tts end
+            if a.id_copia ~= b.id_copia then return tostring(a.id_copia) < tostring(b.id_copia) end
+            return tostring(a.id) < tostring(b.id)
+        end)
+
+        local req_sel_raw = type(req.selected) == "table" and req.selected or (type(req.selecao) == "table" and req.selecao or nil)
+        local validacao_selecao = nil
+        if req_sel_raw ~= nil then
+            local solicitada = {}
+            local sel_copias = {}
+            local seen_sel_copia = {}
+            local motivos_sel = {}
+            local function addMotivo(m)
+                if not contemLista(motivos_sel, m) then motivos_sel[#motivos_sel+1] = m end
+            end
+
+            for _, item in ipairs(req_sel_raw) do
+                local alvo_copia = nil
+                local rotulo = item
+                if type(item) == "number" then
+                    local tid = math.floor(item)
+                    rotulo = tid
+                    for _, c in ipairs(copias) do
+                        if c.tts == tid and not seen_sel_copia[c.id_copia] then alvo_copia = c; break end
+                    end
+                    if not alvo_copia then
+                        for _, c in ipairs(copias) do
+                            if c.tts == tid then alvo_copia = c; break end
+                        end
+                    end
+                elseif type(item) == "string" then
+                    for _, c in ipairs(copias) do
+                        if c.id_copia == item then alvo_copia = c; break end
+                    end
+                    if not alvo_copia then
+                        local pref = item:match("^([^:]+):")
+                        local mt = tonumber(pref)
+                        if mt then
+                            mt = math.floor(mt)
+                            for _, c in ipairs(copias) do
+                                if c.tts == mt then alvo_copia = c; break end
+                            end
+                        end
+                    end
+                elseif type(item) == "table" then
+                    if type(item.id_copia) == "string" then
+                        rotulo = item.id_copia
+                        for _, c in ipairs(copias) do
+                            if c.id_copia == item.id_copia then alvo_copia = c; break end
+                        end
+                    elseif item.tts ~= nil then
+                        local tid = math.floor(tonumber(item.tts))
+                        rotulo = tid
+                        for _, c in ipairs(copias) do
+                            if c.tts == tid then alvo_copia = c; break end
+                        end
+                    end
+                end
+                solicitada[#solicitada+1] = rotulo
+                if not alvo_copia then
+                    addMotivo("invalid_target")
+                elseif not seen_sel_copia[alvo_copia.id_copia] then
+                    seen_sel_copia[alvo_copia.id_copia] = true
+                    sel_copias[#sel_copias+1] = alvo_copia
+                end
+            end
+
+            local maos_sel_nec = maos_usadas_pre
+            local prep_por_copia_sel = {}
+            for _, cp in ipairs(sel_copias) do
+                local info = base.orq_cartas_ativaveis[tostring(cp.tts)]
+                local clausulas = info and info.clausulas_teste or {}
+                local bloqueada_nat = false
+                local tem_compat = false
+                local maos_carta = 0
+                local prep_clausulas = {}
+                for _, cl in ipairs(clausulas) do
+                    if acaoCombina(cl.acao) then
+                        if clausulaBloqueadaNathaniel(cl, cp) then
+                            bloqueada_nat = true
+                        elseif cl.papel == "preparacao" then
+                            if profCombina(cl.proficiencias) and clausulaElegivelSemMaos(cl, cp) then
+                                tem_compat = true
+                                prep_clausulas[#prep_clausulas+1] = cl
+                                if (cl.maos or 0) > maos_carta then maos_carta = cl.maos or 0 end
+                            end
+                        elseif PAPEIS_AJUSTE_TESTE[cl.papel] or cl.papel == "rerrolagem" then
+                            local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                            if pr.lado_ativo == nil or cp.lado == pr.lado_ativo then
+                                tem_compat = true
+                                if (cl.maos or 0) > maos_carta then maos_carta = cl.maos or 0 end
+                            end
+                        end
+                    end
+                end
+                if not tem_compat then
+                    addMotivo(bloqueada_nat and "arma_bloqueada_nathaniel" or "incompatible_selection")
+                    maos_carta = cartaMaos(cp.tts)
+                end
+                if not copias_reservadas[cp.id_copia] then
+                    maos_sel_nec = maos_sel_nec + maos_carta
+                end
+                if #prep_clausulas > 0 then
+                    prep_por_copia_sel[#prep_por_copia_sel+1] = {copia=cp, clausulas=prep_clausulas}
+                end
+            end
+            if maos_sel_nec > maos_max then addMotivo("hands_exceeded") end
+
+            local bruto_sel = bruto_base + bonus_conc_opt
+            local dados_sel = math.max(1, bruto_sel)
+            local parcelas_sel = {}
+            if #motivos_sel == 0 then
+                local maos_livres_sel = maos_max - maos_sel_nec
+                local bonus_sel = 0
+                for _, grp in ipairs(prep_por_copia_sel) do
+                    local melhor = nil
+                    for _, cl in ipairs(grp.clausulas) do
+                        local pr = type(cl.prerequisitos) == "table" and cl.prerequisitos or {}
+                        local ok_ml = (pr.mao_livre == nil) or (((maos_livres_sel >= 1) and true or false) == pr.mao_livre)
+                        if ok_ml then
+                            if melhor == nil or (cl.quantidade or 0) > (melhor.quantidade or 0) then
+                                melhor = cl
+                            end
+                        end
+                    end
+                    if melhor and not melhor.passivo and melhor.opcional ~= false then
+                        bonus_sel = bonus_sel + (melhor.quantidade or 0)
+                        parcelas_sel[#parcelas_sel+1] = {
+                            id_copia=grp.copia.id_copia,
+                            tts=grp.copia.tts,
+                            clausula_id=melhor.id,
+                            quantidade=melhor.quantidade or 0,
+                            maos=melhor.maos or 0,
+                        }
+                    end
+                end
+                table.sort(parcelas_sel, function(a, b)
+                    if a.tts ~= b.tts then return a.tts < b.tts end
+                    return tostring(a.clausula_id) < tostring(b.clausula_id)
+                end)
+                bruto_sel = bruto_base + bonus_conc_opt + bonus_sel
+                dados_sel = math.max(1, bruto_sel)
+            end
+
+            validacao_selecao = {
+                solicitada=solicitada,
+                valida=(#motivos_sel == 0) and true or false,
+                motivos=motivos_sel,
+                maos_necessarias=maos_sel_nec,
+                maos_max=maos_max,
+                maos_usadas_pre=maos_usadas_pre,
+                maos_disponiveis=maos_disponiveis,
+            }
+            if #motivos_sel > 0 then
+                if contemLista(motivos_sel, "invalid_target") then
+                    validacao_selecao.recusa = "invalid_target"
+                elseif contemLista(motivos_sel, "hands_exceeded") then
+                    validacao_selecao.recusa = "hands_exceeded"
+                else
+                    validacao_selecao.recusa = motivos_sel[1]
+                end
+            else
+                validacao_selecao.bruto_selecao = bruto_sel
+                validacao_selecao.dados_selecao = dados_sel
+                validacao_selecao.parcelas = parcelas_sel
+            end
+        end
+
+        local janelas
+        if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
+        elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
+        elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
+        elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
+        elseif acao_norm == "feitico" then janelas = {"ao_lancar_feitico", "antes_teste"}
+        else janelas = {"antes_teste"}
+        end
+
+        local raw_cartas_input = type(estado.cartas) == "table" and estado.cartas or {}
+        local avisos_cartas = {}
+        local seen_hab = {}
+        for _, jan in ipairs(janelas) do
+            local ev_jan = copia(evento_base)
+            ev_jan.janela = jan
+            ev_jan.proficiencia = prof
+            ev_jan.tipo_acao = acao_norm
+            local gat = orqExecutarGatilhos({
+                janela=jan,
+                investigadores={{
+                    id=tostring(estado.id or "atual"),
+                    investigador=estado.investigador,
+                    cartas=raw_cartas_input,
+                    recursos=recursos_norm,
+                    estado=estado_norm,
+                    usos=usos,
+                    evento=ev_jan,
+                }},
+            })
+            if gat then
+                for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
+                for _, pe in ipairs(gat.por_investigador or {}) do
+                    for _, h in ipairs(pe.disponiveis or {}) do
+                        if not seen_hab[h.id] then
+                            seen_hab[h.id] = true
+                            avisos_cartas[#avisos_cartas+1] = h
+                        end
+                    end
+                end
+            end
+            if tem_copias_reservadas then
+                for _, cp in ipairs(copias) do
+                    if copias_reservadas[cp.id_copia] then
+                        local m_card = cartaMaos(cp.tts)
+                        if m_card > 0 then
+                            local rec_res = copia(recursos_norm)
+                            rec_res.maos_usadas = math.max(0, maos_usadas_pre - m_card)
+                            local gat_res = orqExecutarGatilhos({
+                                janela=jan,
+                                investigadores={{
+                                    id=tostring(estado.id or "atual"),
+                                    investigador=estado.investigador,
+                                    cartas={cp},
+                                    recursos=rec_res,
+                                    estado=estado_norm,
+                                    usos=usos,
+                                    evento=ev_jan,
+                                }},
+                            })
+                            if gat_res then
+                                for _, pe in ipairs(gat_res.por_investigador or {}) do
+                                    for _, h in ipairs(pe.disponiveis or {}) do
+                                        if h.tts == cp.tts and not seen_hab[h.id] then
+                                            seen_hab[h.id] = true
+                                            avisos_cartas[#avisos_cartas+1] = h
+                                            destaques_raw[#destaques_raw+1] = h.tts
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
+
+        local req_pendentes = {}
+        for k in pairs(req_pendentes_set) do req_pendentes[#req_pendentes+1] = k end
+        table.sort(req_pendentes)
+
+        local out = {
+            projecao_acervo_versao=proj_ver,
+            acao=acao,
+            proficiencia=prof,
+            teste_impossivel=false,
+            valor_base=valor_base,
+            mod_monstro=mod_monstro,
+            bonus_exausto=bonus_exausto,
+            bonus_passivo=bonus_passivo,
+            bonus_ativavel_max=best_bonus_opt,
+            bonus_concentracao=bonus_conc,
+            bruto_base=bruto_base,
+            bruto_max=best_bruto,
+            diferenca_apos_piso=best_dados - dados_base,
+            dados_base=dados_base,
+            dados_max=best_dados,
+            maos_max=maos_max,
+            maos_usadas_pre=maos_usadas_pre,
+            maos_disponiveis=maos_disponiveis,
+            maos_selecao_max=best_maos,
+            selecao_max=best_selecao,
+            empates_max=#alternativas_max,
+            alternativas_max=alternativas_max,
+            busca_incompleta=busca_incompleta and true or false,
+            oportunidades_ajuste=oportunidades_ajuste,
+            requisitos_pendentes=req_pendentes,
+            avisos_cartas=avisos_cartas,
+            destaques_cartas=orqSortUniqueNums(destaques_raw),
+        }
+        if busca_incompleta then out.dados_max_desconhecido = true end
+        if validacao_selecao ~= nil then out.validacao_selecao = validacao_selecao end
+        return out
+    end
+
+    function M.calcular_teste(estado, req)
+        if type(estado) ~= "table" or type(req) ~= "table" then
+            return nil, "Informe estado e requisição de teste"
+        end
+        local proj_ver = tonumber(base.orq_projecao_acervo_versao or (base.orquestrador_resumo and base.orquestrador_resumo.projecao_acervo_versao) or 0) or 0
+        if proj_ver >= 1 then
+            return calcularTesteProjecao(estado, req, proj_ver)
+        end
+        local acao = tostring(req.acao or "Teste")
+        local acao_low = acao:lower()
+        local mon = nil
+        if req.monstro_tts ~= nil then
+            local mn = tonumber(req.monstro_tts)
+            if mn then mon = base.mundo_monstros[tostring(math.floor(mn))] end
+        end
+
+        local prof = req.proficiencia
+        if type(prof) ~= "string" or prof == "" then
+            if acao_low == "atacar" then
+                prof = (mon and mon.ataque_proficiencia) or "Força"
+            elseif acao_low == "evadir" then
+                prof = (mon and mon.evasao_proficiencia) or "Observação"
+            elseif acao_low == "defender" then
+                prof = "Conhecimento"
+            elseif acao_low == "analisar" then
+                prof = "Observação"
+            else
+                prof = "Observação"
+            end
+        end
+
+        local inv_st = estado.investigador ~= nil and base.orq_investigadores_stats[tostring(math.floor(tonumber(estado.investigador) or 0))] or nil
+        local valor_base = (inv_st and type(inv_st[prof]) == "number") and inv_st[prof] or 2
+
+        local mod_monstro = 0
+        if type(req.mod_monstro) == "number" then
+            mod_monstro = math.floor(req.mod_monstro)
+        elseif mon then
+            if acao_low == "atacar" and type(mon.ataque_mod) == "number" then
+                mod_monstro = mon.ataque_mod
+            elseif acao_low == "evadir" and type(mon.evasao_mod) == "number" then
+                mod_monstro = mon.evasao_mod
+            end
+        end
+
+        local bonus_exausto = 0
+        local cartas = type(estado.cartas) == "table" and estado.cartas or {}
+        local bonus_passivo = 0
+        local bonus_ativavel_max = 0
+        local destaques_raw = {}
+
+        local function acao_combina(tag)
+            if tag == "qualquer" or tag == nil then return true end
+            if acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
+                return tag == "feitico"
+            end
+            return tag == acao_low
+        end
+
+        local seen_cid = {}
+        for _, cid in ipairs(cartas) do
+            local n = tonumber(cid)
+            if n and not seen_cid[n] then
+                seen_cid[n] = true
+                local info = base.orq_cartas_ativaveis[tostring(math.floor(n))]
+                if info and type(info.modificadores) == "table" then
+                    for _, b in ipairs(info.modificadores.bonus_dados or {}) do
+                        local prof_ok = (b.proficiencia == "qualquer" or b.proficiencia == prof)
+                        local acao_ok = acao_combina(b.acao)
+                        if prof_ok and acao_ok then
+                            if b.passivo == true then
+                                bonus_passivo = bonus_passivo + (b.quantidade or 0)
+                            else
+                                bonus_ativavel_max = bonus_ativavel_max + (b.quantidade or 0)
+                            end
+                            destaques_raw[#destaques_raw+1] = n
+                        end
+                    end
+                end
+            end
+        end
+
+        local bonus_conc = 0
+        local dados_base
+        local dados_max
+        if type(estado.concentracoes_por_prof) == "table" then
+            local raw_cp = estado.concentracoes_por_prof[prof]
+            if raw_cp == true then
+                bonus_conc = 1
+            elseif type(raw_cp) == "number" and raw_cp > 0 then
+                bonus_conc = math.floor(raw_cp)
+            end
+            dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo + bonus_conc)
+            dados_max = math.max(dados_base, dados_base + bonus_ativavel_max)
+        else
+            if type(estado.concentracoes) == "number" and estado.concentracoes > 0 then
+                bonus_conc = 1
+            end
+            dados_base = math.max(1, valor_base + mod_monstro + bonus_exausto + bonus_passivo)
+            dados_max = math.max(dados_base, dados_base + bonus_ativavel_max + bonus_conc)
+        end
+
+        local janelas
+        if acao_low == "atacar" then janelas = {"antes_atacar", "ao_atacar", "antes_teste"}
+        elseif acao_low == "evadir" then janelas = {"ao_evadir", "antes_teste"}
+        elseif acao_low == "defender" then janelas = {"ao_defender", "antes_teste"}
+        elseif acao_low == "analisar" then janelas = {"ao_analisar", "antes_teste"}
+        elseif acao_low == "feitiço" or acao_low == "feitico" or acao_low == "lancar_feitico" then
+            janelas = {"ao_lancar_feitico", "antes_teste"}
+        else
+            janelas = {"antes_teste"}
+        end
+
+        local avisos_cartas = {}
+        local seen_hab = {}
+        for _, jan in ipairs(janelas) do
+            local gat = orqExecutarGatilhos({
+                janela=jan,
+                investigadores={{
+                    id=tostring(estado.id or "atual"),
+                    investigador=estado.investigador,
+                    cartas=cartas,
+                    usos=estado.usos or {},
+                    evento={janela=jan, proficiencia=prof, tipo_acao=acao_low},
+                }},
+            })
+            if gat then
+                for _, d in ipairs(gat.destaques_cartas or {}) do destaques_raw[#destaques_raw+1] = d end
+                for _, pe in ipairs(gat.por_investigador or {}) do
+                    for _, h in ipairs(pe.disponiveis or {}) do
+                        if not seen_hab[h.id] then
+                            seen_hab[h.id] = true
+                            avisos_cartas[#avisos_cartas+1] = h
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(avisos_cartas, function(a, b) return tostring(a.id) < tostring(b.id) end)
+
+        return {
+            acao=acao,
+            proficiencia=prof,
+            valor_base=valor_base,
+            mod_monstro=mod_monstro,
+            bonus_exausto=bonus_exausto,
+            bonus_passivo=bonus_passivo,
+            bonus_ativavel_max=bonus_ativavel_max,
+            bonus_concentracao=bonus_conc,
+            dados_base=dados_base,
+            dados_max=dados_max,
+            avisos_cartas=avisos_cartas,
+            destaques_cartas=orqSortUniqueNums(destaques_raw),
+        }
+    end
 end
 
 -- ==================== CÉREBRO UNIVERSAL v11: IR CANÔNICO, CÓDICE POR LADO E BARRAMENTO DE EVENTOS ====================

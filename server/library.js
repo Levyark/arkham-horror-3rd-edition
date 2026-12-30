@@ -2,8 +2,10 @@ import {resourcePath} from './paths.js'
 // Projeção em memória. Nunca alteramos o catálogo importado, os arquivos do mod ou
 // as pilhas de salas existentes. Só as fichas e os bens iniciais têm uma URL pública.
 import {existsSync,readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
 import {SCENARIO_SPECS,ADORADOR_TTS,LODGE_TTS,SPIRIT_TTS,OBANNION_TTS,SHELDON_TTS,DEEP_ONE_TTS,MOON_BEAST_TTS,THRALL_TTS,EPIC_SET,BASE_DISTRICT_LABELS,loadScenarioCatalog} from './scenarios-data.js'
-const root=resourcePath('private/biblioteca')+'/'
+const artRoot=resourcePath('private/biblioteca')+'/'
+const root=(process.env.AH_BASE_DIR?resolve(process.env.AH_BASE_DIR):resourcePath('private/biblioteca'))+'/'
 const read=name=>JSON.parse(readFileSync(root+name+'.json','utf8'))
 export const installed=['biblioteca','habilidades','encontros','mundo'].every(n=>existsSync(root+n+'.json'))
 export const skills=installed?read('habilidades'):{cartas:{},habilidades:{}}
@@ -26,7 +28,7 @@ function art(t,side,visible=false){
  if(!path)return
  if(!/^[a-z0-9_-]+$/i.test(path))throw Error('Imagem inválida · '+t.tts)
  const name='tts-'+t.tts+'-'+side+'.png'
- const file=root+'faces/'+path+'.png'
+ const file=artRoot+'faces/'+path+'.png'
  if(visible)publicArt.set('/art/'+name,file)
  else images.set(name,file)
  return name

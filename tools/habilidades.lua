@@ -113,6 +113,14 @@ local function habNormalizarRecursos(ctx, mapa, ordem)
     if aliados_pos == nil then aliados_pos = habContarTipoImpresso(mapa, ordem, "Aliad", nil) end -- Aliado ou Aliada (36900)
     local maos_max = r.maos_max
     if maos_max == nil then maos_max = 2 + (tem_peter and 1 or 0) end
+    local maos_usadas = r.maos_usadas
+    if maos_usadas == nil then
+        if r.maos_livres ~= nil then
+            maos_usadas = math.max(0, maos_max - r.maos_livres)
+        else
+            maos_usadas = 0
+        end
+    end
     return {
         dinheiro=r.dinheiro or 0,
         pistas=r.pistas or 0,
@@ -122,7 +130,7 @@ local function habNormalizarRecursos(ctx, mapa, ordem)
         vida_max=r.vida_max ~= nil and r.vida_max or 6,
         sanidade=r.sanidade ~= nil and r.sanidade or 6,
         sanidade_max=r.sanidade_max ~= nil and r.sanidade_max or 6,
-        maos_usadas=r.maos_usadas or 0,
+        maos_usadas=maos_usadas,
         maos_max=maos_max,
         acoes_restantes=r.acoes_restantes ~= nil and r.acoes_restantes or 2,
         acoes_realizadas=r.acoes_realizadas or 0,
