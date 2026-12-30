@@ -5303,7 +5303,7 @@ Cópia de antes: `C:/Users/levya/Documents/Backup-Arkham-Experimental-2026-12-30
 
 ## Etapa 1 · cópia no Git e testes estáveis (30/12/2026)
 
-- 30/12/2026, branch `estado-atual-2026-12-26`: commits locais prontos para o repositório privado `Levyark/arkham-experimental`. Envio pendente, porque o GitHub respondeu "Repository not found" à conta conectada.
+- 30/12/2026, branch `estado-atual-2026-12-26`: enviada com a `master` ao repositório privado `Levyark/arkham-horror-3rd-edition` (nome escolhido por Yuri), até o commit `703ddd4`.
 - Ficam só neste computador: imagens das cartas, modelos 3D (`private/art`), caches de leitura, `rooms.sqlite`, capturas, vídeos e gravações das auditorias visuais, `Sound-Qbo3pU`, `Espiritos-5664286` e `arkham_cerebro_completo.zip`. As exceções estão no `.gitignore`.
 
 | Teste | Falhas antes | Causa | Ajuste |
