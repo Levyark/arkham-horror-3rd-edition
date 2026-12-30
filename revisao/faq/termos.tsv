@@ -1,0 +1,59 @@
+id	en	pt-BR
+action.move	Move	Mover
+action.focus	Focus	Concentrar
+action.ward	Ward	Defender
+action.research	Research	Analisar
+action.gather	Gather Resources	Coletar recursos
+action.trade	Trade	Trocar
+action.attack	Attack	Atacar
+action.evade	Evade	Evadir
+action.component	Component Action	Ação de componente
+skill.lore	Lore	Conhecimento
+skill.influence	Influence	Influência
+skill.observation	Observation	Observação
+skill.strength	Strength	Força
+skill.will	Will	Determinação
+phase.action	Action Phase	Fase de Ação
+phase.monster	Monster Phase	Fase dos Monstros
+phase.encounter	Encounter Phase	Fase de Encontros
+phase.mythos	Mythos Phase	Fase dos Mitos
+token.clue	Clue	Pista
+token.doom	Doom	Perdição
+token.remnant	Remnant	Espólio
+token.focus	Focus	Concentração
+token.damage	Damage	Dano
+token.horror	Horror	Horror
+token.money	Money	Dinheiro
+type.asset	Asset	Recurso
+type.ally	Ally	Aliado
+type.item	Item	Item
+type.spell	Spell	Feitiço
+type.talent	Talent	Talento
+type.condition	Condition	Condição
+type.starting	Starting Card	Bem inicial
+type.investigator	Investigator	Investigador
+type.monster	Monster	Monstro
+type.event	Event	Evento
+type.encounter	Encounter	Encontro
+type.headline	Headline	Manchete
+type.archive	Archive	Arquivo
+type.scenario	Scenario	Cenário
+type.codex	Codex	Códice
+keyword.watcher	Watcher	Observador
+keyword.elusive	Elusive	Elusivo
+keyword.massive	Massive	Enorme
+state.engaged	Engaged	Engajado
+state.exhausted	Exhausted	Exausto
+state.ready	Ready	Preparado
+state.delayed	Delayed	Atrasado
+effect.modify_die	Modify a die result	Modificar o resultado de um dado
+effect.add_dice	Roll extra dice	Rolar dados extras
+effect.reroll	Reroll	Rerrolar
+effect.spawn_clue	Spawn a clue	Fazer aparecer uma pista
+effect.gain_clue	Gain a clue	Receber uma pista
+effect.engage	Engage	Engajar
+effect.disengage	Disengage	Desengajar
+effect.move	Move	Mover
+effect.suffer	Suffer	Sofrer
+effect.assign	Assign	Alocar
+effect.recover	Recover	Recuperar

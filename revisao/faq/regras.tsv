@@ -1,0 +1,42 @@
+id	en	pt-BR	ref_en	ref_pt	criterio
+monster.path	Shortest path	Caminho mais curto	1:202.2d	1:202.2d	Seguir o caminho mais curto até destino ou presa.
+monster.tie	Destination tie	Empate de destino	1:202.2g	1:202.2g	Priorizar a menor distância. Empatando, o grupo escolhe o espaço.
+reckoning.queue	Reckoning	Acerto de Contas	1:204.12d–e		Fixar efeitos em jogo na retirada. Resolver um por vez em ordem escolhida, até concluir. Adições durante a resolução ficam fora dessa ficha.
+archive.attach	Attached archive	Arquivo anexado	1:407.5h–i	1:418.5h–i	Anexar por baixo, efeito visível e acionado ao interagir.
+attack.target	Attack modifier	Modificador de ataque	1:409.5		Um alvo. Só o modificador de ataque desse monstro.
+codex.action	Codex action	Ação do códice	1:414.2a		Qualquer investigador pode usar ação do códice, sujeito aos requisitos.
+asset.damage	Damage capacity	Capacidade de dano	1:416.12	1:434.12	Não alocar voluntariamente acima da vida do recurso.
+move.engaged	Engaged movement	Movimento engajado	1:428.3.1 e 428.5.1		Bloquear ambos os sentidos salvo efeito que leve junto os engajados. Reavaliar após desengajamento explícito e aplicar exceções específicas.
+event.burst	Gate burst	Explosão de portais	1:430.9	1:450.9	Embaralhar descarte e pôr sob eventos.
+engage.symmetric	Engage	Engajar	1:427.1a		Um mesmo vínculo dispara uma vez independentemente de quem iniciou.
+event.empty	Empty event deck	Eventos esgotados	2:430.11		Ao retirar ou descartar do baralho vazio cancelar o efeito inteiro, pôr uma perdição na ficha e recompor embaralhando. Descarte vazio é outro caso.
+rumor.scope	Rumor	Rumor	2:440.8a		Texto mecânico do rumor no códice vale para todos.
+asset.horror	Horror capacity	Capacidade de horror	2:442.12	1:460.12	Não alocar voluntariamente acima da sanidade do recurso.
+move.stop	Movement interruption	Interrupção do movimento	2:455.3	1:409.3	Monstro preparado engaja e encerra movimento, salvo exceção. A seção EN é Movement, a PT é Ação de Mover.
+trait.search	Trait search	Busca por característica	2:491.3–b		Revelar da extremidade habitual até a característica pedida, aplicar o destino indicado e embaralhar apenas as rejeitadas antes de devolver no extremo oposto. Itens topo para fundo, monstros fundo para topo.
+trade.lock	Traded asset	Recurso trocado	2:492.4	1:410.4	Uso seguido de troca na fase de ação bloqueia novo uso até a próxima fase de ação.
+watcher.encounter	Watcher	Observador	2:495.2.1		Observador engajado não impede encontro. Verificar outros impedimentos separadamente.
+archive.five	Archive 5	Arquivo 5	2:Archive 5	1:Carta 5	Com pelo menos três pistas e nenhum marcador no tabuleiro, adicionar #4.
+tyrants.start	Tyrants of Ruin	Tiranos da Ruína	2:Scenario Sheet + p.6		Espaço inicial Hospedaria Gilman (Gilman House).
+action.finish	Action	Ação	3:Action	2:Ação	Concluir movimento antes de iniciar outra ação.
+asset.scope	Assets	Recursos	3:Assets		Sem localização expressa só recursos do controlador que desencadeou ou resolveu o encontro. A posição de um recurso controlado é a do controlador.
+clue.spawn	Spawn clue	Surgimento de pista	3:Clues		Como a ficha de Mitos, usar o evento do topo, pista no centro e evento misturado no topo da vizinhança. Distinguir ganhar ou analisar.
+doom.order	Doom	Perdição	3:Doom	2:Perdição	Colocar uma por vez em ordem escolhida, resolvendo gatilhos intermediários.
+ally.type	Ally	Aliado	3:Encounter (ally)	2:Encontro (aliado)	Outro investigador não é uma carta de aliado.
+anomaly.return	Anomaly encounter	Encontro de anomalia	3:Encounter (anomaly)	2:Encontro (anomalia)	Devolver ao fundo do próprio baralho.
+focus.reroll	Focus reroll	Rerrolagem por concentração	3:Focus (reroll)	2:Concentrar	Gastar concentração de qualquer proficiência.
+focus.prey	Focus and prey	Concentração e presa	3:Focus (prey)		Incluir concentração no valor efetivo para todos os fins, inclusive determinar presa.
+headline.defeat	Headline after defeat	Manchete após derrota	3:Headline	2:Manchete	Resolver o possível. Sem espaço, dano, horror ou condição. Sem teste, aplicar zero sucessos.
+monster.visibility	Monster visibility	Visibilidade do monstro	3:Monster		Ambas as faces em jogo são públicas salvo exceção. Não oferecer inspeção do baralho.
+mythos.order	Mythos token	Ficha do Mito	4:Mythos Token	2:Ficha do Mito	Terminar uma ficha antes de sacar a seguinte.
+remnant.attack	Remnant	Espólio	4:Remnant	2:Espólio	Derrota só rende o espólio normal se fizer parte de uma ação de ataque.
+trade.starting	Starting card	Bem inicial	4:Starting Card		Pode trocar itens, aliados e feitiços iniciais. Talentos e condições normalmente não.
+die.face	Die result	Face do dado	4:Test	2:Teste	Resultado modificado dispara efeitos de face, inclusive Espingarda e Amaldiçoado.
+trade.use	Use before trade	Uso antes da troca	4:Trade Action		Basta o texto afetar a partida, inclusive passivamente. Controle positivo com bônus de Sachiko e negativo com mera posse.
+calvin.transfer	Friend in Need	Amigo de Verdade	4:Calvin Wright	3:Calvin Wright	Transferência uni ou bidirecional com investigador ou aliado. Não é sofrer, prevenir ou realocar.
+diana.dice	Dark Insight	Conhecimento Obscuro	4:Dark Insight		+1 por dado distinto em número igual à perdição local. Não acumular no mesmo índice. Registrar à parte impossibilidade de preencher a seleção.
+move.replace	Gabriel and Motorcycle	Gabriel e Motocicleta	4:Gabriel and Motorcycle	3:Gabriel e Motocicleta	Substituem o efeito de mover, consomem a mesma ação.
+marie.grant	Smoky Velvet	Veludo Esfumaçado	5:Marie Lambeau	3:Marie Lambeau	Ação extra fora do turno, respeita repetição por rodada. Atrasado levanta e pula sem registrar a ação como realizada.
+rex.focus	Rex Murphy	Rex Murphy	5:Rex Murphy	3:Rex Murphy	Sem limite de concentração, repetir a mesma proficiência exige efeito apropriado.
+wendy.move	Shortcut	Atalho	5:Wendy Adams	3:Wendy Adams	Deslocamento adicional distinto da ação de mover.
+marie.repeat	Witch-Blood	Sangue de Bruxa	5:Witch-Blood	3:Sangue de Bruxa	Destinatário repete sua própria ação anterior na rodada. Não conceder a quem ainda não ativou.

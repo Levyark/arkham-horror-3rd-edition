@@ -1,0 +1,65 @@
+lote	vinculo	regras	ancora	analise
+01	direto	asset.scope ally.type	53000.2	Ao aceitar a conversa limitar a cura ao próprio investigador ou aliado seu. Não usar GUID isolado para alinhar 971500.
+02	direto	asset.scope	1705.2	A cura paga não abre escolha de aliado do parceiro. A FAQ não torna o custo obrigatório.
+03	direto	asset.scope clue.spawn	968000.2	Cura do controlador ocorre antes do custo alternativo. Pista do banco para a ficha não provoca surgimento.
+04	direto	trait.search	34700.1	Conferir duas curiosidades e ordem das rejeitadas. A regra não recupera sozinha a recompensa omitida.
+05	direto	asset.scope ally.type clue.spawn	34500.3	Validar controlador e tipo na cura da Igreja Sul, inclusive aliado especial. 973100.2 também faz surgir pista.
+06	direto	asset.scope focus.prey	61400.3	Separar cura de concentração paga. O bônus obtido também muda a presa se a proficiência for critério.
+07	direto	asset.scope	73700.2	Oferta nos dois resultados com alvo local ao controlador. Receber aliado em 32800.3 é outro efeito.
+08	direto	asset.scope ally.type	Delilah	Aliada especial controlada continua elegível. Evitar teste baseado apenas no baralho de origem.
+09	direto	trait.search	969000.3	Ordem EN ausente em PT para não humano. Verificar filtro negativo e retorno das rejeitadas, separado do duplo descarte.
+10	direto	trait.search	968600.2	Manter destino explícito ao buscar não humano a partir do fundo. Não confundir filtro com posição.
+11	direto	asset.scope ally.type	instrução sobre aliados	Rever destinatário das instruções perdidas. Não impor filtro de característica ao surgimento genérico.
+12	direto	move.engaged watcher.encounter	Observador, teste separado	953600 deve acompanhar por regra específica. Permissão de encontro e deslocamento conjunto são verificações diferentes.
+13	direto	move.engaged move.stop watcher.encounter	36100.3	Desengajar antes de mover difere de ignorar passagem. Comparar 964100.1 com um monstro na origem e outro na rota. Conferir separadamente Observador.
+14	direto	asset.scope move.engaged	94900.3	Resolver opção de movimento antes de testar e filtrar aliado da cura no sucesso.
+15	controle	move.engaged move.stop	977200.3	Testar plataforma bloqueada e permanência. A condição de testar só após mover vem da carta.
+16	controle	move.engaged move.stop	977300.1	Distinguir bloqueio do deslocamento de aparição após recusar atraso.
+17	direto	asset.scope move.engaged	976800.2	Decisão de movimento vem antes da cura. Pagar ou passar não amplia alvos.
+18	direto	asset.scope	52800.2	Conservar pista anterior à oferta e filtrar aliados só se aceitar a cura.
+19	direto	asset.scope	990815.2	Após Observação separar pista, eventual cura e proprietário do recurso.
+20	direto	asset.scope	53800.1	Manicômio é o exemplo da FAQ. Repetir com aliado de outro investigador no mesmo espaço.
+21	direto	asset.scope	55600.1	Preservar a pista se recusar o pagamento. Não listar recursos de terceiros por proximidade.
+22	direto	asset.scope tyrants.start	57000.1	Verificar titular da cura. Início em Hospedaria Gilman já consta em REGRAS_BOT, não migrar espaço.
+23	direto	asset.scope	67500.2	Decidir cura antes de Observação, inclusive sem recurso elegível do controlador.
+24	direto	asset.scope	69600.1	Separar a decisão de cura anterior ao pagamento da seleção do aliado.
+25	direto	asset.scope	72100.1	Restringir destinatários sem perder a recusa nos nove trechos.
+26	direto	asset.scope	31000.3	Quando o texto permitir aliado, validar posse no servidor além das opções da tela.
+27	direto	asset.scope	60300.1	Distinguir recusa, cura própria e aliado controlado nos cinco trechos.
+28	direto	asset.scope ally.type	54 trechos	Nos 54 trechos separar aceitar, pagar e escolher alvo. Incluir controle com aliado especial.
+29	direto	asset.scope	972100.1	Atraso como custo não autoriza curar aliado de terceiro. Distinguir custo omitido da seleção.
+30	direto	asset.scope ally.type	973900.2	Investigar exclusão de aliado elegível. Comparar a mesma carta sob dois controladores.
+31	direto	asset.scope clue.spawn	975200.2	Verificar elegibilidade nas duas bebidas, preservando o custo separado da segunda. 975500.2 faz surgir pista. Em 975800.2 o espaço explícito inclui parceiros e aliados deles, como já reconhecido no lote.
+32	controle	trait.search	990700.3	Menção narrativa de curiosidade não inicia busca nem compra.
+33	controle	die.face	65200.3	Rolagem de aposta não vira teste por conter um dado. Conferir janela de cada modificador.
+34	controle	move.engaged	36600.3	Exaustão pode desfazer vínculo. Recalcular se ainda existe bloqueio antes de mover.
+35	controle	trait.search	61600.3	Revelar o topo de feitiços sem filtro não deve percorrer o baralho.
+36	controle	trait.search	35300.3	Revelação de três com compra não herda o descarte ou devolução de uma busca por característica.
+37	direto	trait.search	78300	Curiosidade na Cidade dos Gugs requer seleção por característica. Manter origem no Arquivo.
+38	controle	codex.action reckoning.queue	#65	Distinguir ação de códice de gatilho e controle de relíquias. Não tornar toda decisão global. #65–67 exigem conferir entradas na fila durante o Acerto.
+39	direto	rumor.scope reckoning.queue	Manchete 59900	Verificar rumor com dois investigadores. Título incompleto e alcance mecânico são questões independentes. O efeito global já atingiu ambos no ensaio. A decisão de sofrer dano continua individual.
+40	direto	reckoning.queue	950300	Busca por nomes impressos e aliases. Sem decisão mecânica da FAQ para as traduções propostas. Conferir Benção Sombria e Pacto em jogo na retirada.
+41	direto	clue.spawn asset.scope	17 cartas	Conservar variantes de nomes nos dois idiomas. Nenhum esclarecimento de grafia. 35100.2 faz surgir pista, 50500.2 recebe da vizinhança. Separar da grafia.
+42	direto	asset.scope	55500.1	Ao recuperar instruções truncadas, aplicar filtro de titular só quando aliado for opção expressa.
+43	direto	engage.symmetric	Mãe Hidra	#75 deve reagir nos dois sentidos uma vez por vínculo. Falha histórica nos dois caminhos.
+44	sem	-	Coração	As variantes não são resolvidas pela errata do cenário Tiranos da Ruína.
+45	sem	-	Retaliador	Correspondências terminológicas são independentes da FAQ. Preservar aliases.
+46	controle	engage.symmetric	713100	Elusivo altera a criação do vínculo. Não disparar sem vínculo real.
+47	controle	engage.symmetric	Discreta	Aplicar equivalência só após verificar o filtro da passiva. Não forçar engajamento.
+48	controle	calvin.transfer asset.damage asset.horror	Algemas	Separar mover fichas de sofrer dano, validar limites voluntários e reações pelo alvo real.
+49	direto	remnant.attack	autoria	Distinguir autor da derrota, ação de origem e direito ao espólio.
+50	direto	remnant.attack	espólio	Conferir derrota por ataque contra derrota por habilidade e manter requisitos individuais de cada reação.
+51	controle	remnant.attack	Zoey	Não atribuir ao investigador o revide do aliado. Diferenciar bênção, reação e espólio.
+52	direto	engage.symmetric trade.starting	708200	Crucifixo reage a ambos os sentidos. Na troca de bem inicial verificar tipo, possuidor e uso.
+53	direto	die.face attack.target trade.use	565013	Modificar a face sem aumentar o acervo. Separar bônus da arma, alvo e 6 modificado. Registrar uso passivo antes de trocar.
+54	direto	diana.dice die.face	Dados distintos e consumo	Diana já recusava índice repetido. Comparar seleção parcial com quantidade igual, isolando escassez de dados elegíveis.
+55	controle	die.face	Ás de Espadas	Distinguir resultado modificado, rerrolagem e momento da cura.
+56	controle	focus.reroll reckoning.queue	Olhar de Innsmouth	Fichas de outras proficiências são válidas. Não confundir pagador e controlador da rerrolagem. Olhar de Innsmouth recém-recebido não entra na ficha em curso.
+57	controle	focus.reroll	Minh	Rerrolagem gratuita do parceiro não equivale a gastar concentração. Manter restrições do investigador em teste.
+58	direto	marie.grant	Marie Lambeau	Atrasado levanta em vez de executar. Não consumir ação futura como se tivesse realizado a concedida.
+59	direto	marie.repeat marie.grant	Sangue de Bruxa	Histórico do destinatário, inclusive ação fora do turno. Recusar antes da ativação.
+60	controle	clue.spawn	#109	Analisar ou transferir pista para o cenário não saca evento. Preservar substituições de #64 e #109.
+61	controle	clue.spawn	Turan	Separar análise em encontro, ação de Analisar e surgimento pelo baralho.
+62	controle	marie.grant	Coletar	Uma ação extra efetivamente realizada pode disparar reação. Dinheiro avulso não.
+63	controle	doom.order	Acesso ao Santuário	Ao recolocar várias perdições verificar gatilhos entre colocações. Escolha de ordem de reações é outra regra.
+64	controle	asset.horror doom.order	David Renfield	Recuperar horror não é alocar. Verificar gatilho da perdição antes da cura e manter exceções de exaustão.

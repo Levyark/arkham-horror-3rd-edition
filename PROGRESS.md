@@ -5359,3 +5359,179 @@ Aprovada por Yuri. A base em uso é a gerada por `tools/gerar_base.py`, idêntic
 - **Testes:** jogo 339/339 (o teste contra edição manual já vale), reserva-sol 235/235, Python 43/43, Lua e igualdade entre JavaScript e Lua aprovados.
 - **Chrome** (`HOST=127.0.0.1`, `PORT=0`, SQLite temporário), sem erro de console: partida aberta; fuga de Declan com sucesso o deixa exausto e desengajado; Enciclopédia mostra "durante o próximo teste nesta rodada" e guarda +2 dados.
 - **Para desfazer:** `python tools/gerar_base.py --restaurar "private/base-anterior-2026-12-30-031613"` e `git revert` do commit da troca. A pasta fica só neste computador.
+
+## 30/12/2026 · Preparação bilíngue após o lote 64 · FAQ e identidade das cartas
+
+Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cérebro compilado, nas bases em uso ou nos saves. O índice é auxiliar e privado. Nenhuma correção mecânica aplicada. Não iniciar o lote 65 por inferência.
+
+### 1. Fontes e prioridade
+
+- Incorporei a [FAQ inglesa da FFG](https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahb_faq_9-18-20-good.pdf) em `private/art/faq-en-2020-09-18.pdf` (18/09/2020, seis páginas). Mantive `private/art/faq.pdf` (PT-BR, 12/03/2019, três páginas). [Manifesto com SHA-256](revisao/faq/fontes.json). PDFs ignorados pelo Git. Manter cópia local na recuperação do projeto.
+- [41 tópicos comparados](revisao/faq/regras.tsv), agrupados por efeito. 24 comuns e 17 presentes apenas na FAQ inglesa entre esses dois documentos. Não equivalem a 17 falhas. Os lotes 01, 07, 08 e 31 já citavam o PDF EN, inclusive para titularidade dos recursos.
+- Política do autor em [revisao/faq/README.md](revisao/faq/README.md). Preservar texto impresso e seguir EN na interpretação PT com precedência da errata oficial aplicável. Separar modificações autorais. Identificar documento, versão, idioma, página e seção. Exemplo crítico de colisão entre §491.3b do Guia PT (mínimo de dados) e FAQ EN p. 2 (busca pelo fundo).
+
+### 2. Cruzamento com o histórico
+
+- [Matriz 01–64](revisao/faq/lotes.tsv) com âncoras verificadas por seção. 42 lotes com relação direta, 20 de controle ou limite e 2 sem relação identificada (44 e 45). Classificação por assunto, sem reexecutar os milhares de passos anteriores. Resultados históricos podem preceder as correções posteriores ao lote 64.
+- **Alvos e pistas.** FAQ EN p. 3, Assets e Clues. No lote 31, 975500.2 cria uma pista antes da cura facultativa. Já 975800.2 explicita o espaço e inclui outros investigadores e seus aliados. A restrição anterior a quem pagou contraria a face. No lote 41, 35100.2 faz surgir pista enquanto 50500.2 recebe da vizinhança. Preservar operações diferentes.
+- **Vínculos.** FAQ EN p. 1, §§427.1a e 428.3.1/428.5.1. Retestar #75 (43) e Crucifixo (52) nos dois sentidos, uma reação por vínculo. Distinguir liberação explícita, deslocamento conjunto e exceção de encontro do Observador (12–13, p. 2 §495.2.1). O lote 12 já documentava que 953600 ficava na origem indevidamente em quatro ensaios.
+- **Dados.** Lotes 53–54, FAQ EN p. 4, Test e Dark Insight. A face modificada conta para a Espingarda. Diana 708500 já recusava o mesmo índice duas vezes. A FAQ reforça a quantidade igual à perdição e dados distintos. Reavaliar o teto permissivo quando há dados suficientes e manter aberta a insuficiência de alvos elegíveis. A FAQ não explica todas as seleções impossíveis.
+- **Outros controles.** Busca por característica em sentidos opostos (§491.3, lotes 04, 09–10 e 37). Acerto de Contas restrito à fila inicial (§204.12d–e, 38–40 e 56). Uso passivo antes de troca (p. 4). 59900 já atingia ambos no lote 39 (§440.8a). Tiranos da Ruína já indica Hospedaria Gilman em REGRAS_BOT.md (FAQ pp. 2 e 6).
+- **Sem vínculo na matriz entre os 17 acréscimos.** §430.11 exige cancelamento integral ao tentar retirar ou descartar de eventos esgotados. Monster p. 3 regula informação pública e oculta. Criar ensaios próprios antes de concluir conformidade. Ver roteiros no README da revisão.
+
+### 3. Índice para Web, Tabletop e bot
+
+- [58 termos](revisao/faq/termos.tsv) e [62 pares de rótulos](revisao/faq/cartas.tsv). Identificadores internos independem da apresentação. `tools/preparar_bilingue.py` lê o SQLite em modo somente leitura e os dois saves externos. Produz apenas `private/revisao/ahb-i18n.json`. Sem integração ao runtime. Cópias 1.1 e 1.3 reconciliadas pelos três remapeamentos históricos. Dos 1.352 registros, 1.343 indexados (nove personalizados fora, incluindo Nathaniel e Bob e seus bens). 62 pares documentados, 1.275 candidatos, seis em quarentena. Ausência de tradução EN permanece nula. Cobertura de rótulos não atesta equivalência de efeitos.
+- **Achado de identidade.** Global EN Fan Update 2.0, EN_cid 6705–6710. Usar GUID + CardID antes de EN_CIDS e do número original. Há 14 CardIDs EN com destinos diferentes conforme o GUID. Recontagem dos 2.476 objetos de cada save após aplicar o mapa EN resulta em 1.350 IDs PT distintos contra 1.352 esperados. Em Almas Perdidas há uma ocorrência excedente em cada 560800 e 560900 e uma ausente em cada 569600 e 569700. Também segregar 992100 e 992200 pelos mapeamentos convergentes das linhas 1054–1055 e 1063–1064. É uma divergência de mapeamento. A ausência física de cartas não foi demonstrada.
+
+### 4. Verificação e retomada
+
+- `python tools/preparar_bilingue.py` e `python tools/preparar_bilingue.py --verificar` geraram conteúdo idêntico. `python revisao/faq/test_indice.py` passou 7/7 (páginas, hashes, referências, 64 âncoras, reprodutibilidade, versões, quarentena e chave composta).
+- `node --test tests/base-gerada.test.js tests/correcoes-auditoria.test.js tests/correcoes-pistas-vizinhanca-armas.test.js tests/reserva-sol/lote-05.test.js` passou 72/72 sem pulos. Sem suíte completa ou navegador nesta etapa documental.
+- **Próximo passo recomendado.** Comparar as seis anomalias pelas faces, posições e caminhos nos saves antes de liberar os pares. Depois, especificar os testes bilíngues dos 17 tópicos e o piloto de dados dos lotes 53–54. Preservar separação entre evidência, previsão do cérebro e resultado real do Web. Modelo sugerido para a revisão cruzada — Astra 6.3, esforço alto.
+
+## 30/12/2026 · Almas Perdidas · identidade PT/EN e prévia no Tabletop
+
+- **Identidade confirmada.** [Relatório por face, faixa e posição](revisao/faq/ALMAS_PERDIDAS.md) e [referências das imagens](revisao/faq/almas.json). Examinei as oito frentes distintas, o verso comum e as 16 ocorrências nas duas línguas. A Caixa e Vizinhanças usam imagens individuais. Os seis IDs PT representam quatro cartas impressas, nº 8–11. Nenhuma cópia faltante neste recorte.
+- **Origem da diferença.** EN 66300 corresponde a PT 560800 na Caixa e 569700 em Vizinhanças. EN 66400 corresponde a 560900 e 569600 respectivamente. Os aliases têm seções idênticas no SQLite. O Lua usa o primeiro ID PT em ambas as pilhas. Para a nº 10, EN 560900 e 569600 correspondem a PT 992200. Para a nº 11, EN 560800 e 569700 correspondem a PT 992100. O GUID isolado troca faces. O pareamento por baralho e imagem preserva as 2.476 ocorrências de cada save, sem equiparar automaticamente as demais cartas por conteúdo.
+- **Camada auxiliar.** Em tools/preparar_bilingue.py mantive a conversão Lua bruta e acrescentei a identidade impressa, as ocorrências e a contagem por origem. Índice privado regenerado. 62 pares documentados, 6 registros com face conferida, 1.275 candidatos e zero em quarentena. A liberação se restringe à identidade. Continuam excluídos os nove personalizados. Nenhuma edição de motor, banco ativo ou saves.
+- **Falha reproduzida e pendente.** A prévia EN da nº 10 escolhe a frente PT da nº 9 nas duas pilhas. Global EN 39501–39543 e 48694–48695, viz_n_0367, retorno 3E2139F4 em vez de AA7B6D1A. A imagem física está correta. O modo automático pode suprimir a prévia. Diagnóstico independente com Lua 5.4.6 e objetos simulados, sem abrir o TTS. Verificar também a escolha de remover até três perdições nas nº 8 e 9 em futura revisão mecânica.
+- **Testes.** `python revisao/faq/test_indice.py` 9/9. `python tools/preparar_bilingue.py --verificar --cache "../My Games/Tabletop Simulator/Mods/Images"` confirmou os nove arquivos e a reprodução do índice. Os mesmos quatro arquivos de testes Node da etapa anterior passaram 72/72. `python revisao/faq/previa_almas.py` retornou código 1, 14/16 prévias corretas e as duas divergências acima. Nenhuma suíte integral ou partida nova.
+- **Próxima etapa.** Especificar casos PT/EN dos 17 tópicos da FAQ, começando por eventos esgotados e visibilidade dos monstros, e o piloto dos lotes 53–54. Manter a prévia EN na fila do Tabletop, sem alterar o mod até autorização. Modelo sugerido — Astra 6.3, esforço alto.
+
+## 30/12/2026 · Validação funcional dos 17 esclarecimentos adicionais da FAQ inglesa
+
+**Escopo e reprodução.** [Diagnóstico](revisao/faq/validacao.mjs) com [mesas em memória](revisao/faq/mesa.mjs), comandos reais do servidor Web (apply, view, preview e image), dois assentos e estados preparados. Usei as referências da [matriz bilíngue](revisao/faq/regras.tsv) e da FAQ FFG de 18/09/2020 em `private/art/faq-en-2020-09-18.pdf`. O teste de cobertura confronta os IDs com o índice privado. O inglês determina os critérios aplicados ao jogo PT. Não é uma execução de duas interfaces localizadas. Não rodei o navegador, o TTS ou a suíte integral, nem alterei o motor, banco ativo, saves ou regras. Fora Nathaniel e Bob.
+
+**Resultado.** `node --test revisao/faq/validacao.mjs` em Node 26.14.0 retornou código 1 nas quatro repetições completas, com os mesmos 13 casos divergentes. Dos 37 ensaios funcionais, 24 passaram e 13 falharam. O controle adicional de cobertura passou, totalizando 25/38. Nove tópicos sem divergência nos casos ensaiados e oito com ressalvas ou falhas. Os testes usam o comportamento esperado, ficam fora da suíte automática e devem continuar acusando as pendências. Não contar cada falha como causa independente. A preparação de 34700.1 foi ajustada para Banquete com Zona Sul e a de 975500.2/975800.2 para Sonhos de R’lyeh com Porto de Kingsport. Erros de montagem não entram no resultado.
+
+### Cinco prioridades · 10 de 17 ensaios funcionais passaram
+
+| Regra EN | Passaram | Evidência e limite |
+|---|---:|---|
+| 430.11 · event.empty | 3/4 | Baralho vazio com descarte disponível. Nas fichas de perdição, pista e explosão, a ficha do cenário ganhou uma perdição, o descarte voltou inteiro e não houve efeito no mapa. Em 975500.2, ao aceitar Maculado, o servidor recompôs eventos sem fazer surgir pista, mas ainda ofereceu a cura da mesma instrução. O teste exige interromper o restante do efeito composto. Não presume estorno de custo. Ver server/engine.js:221–228 e server/encounters.js:491. |
+| Monster p. 3 · monster.visibility | 2/3 | As pilhas não chegam em view e image recusou a chave do topo. Ambos os jogadores acessaram as duas faces de 952400 em jogo. O Encoberto 91500 preservou a frente até o engajamento. Para 950400 da reserva já em jogo, sem Encoberto, flip foi recusado por server/engine.js:434–438. Lacuna da rota de inspeção testada. A FAQ exige acesso à informação, não virar fisicamente a peça. Não concluí que toda forma de consulta seja impossível. |
+| 204.12d–e · reckoning.queue | 2/2 | Olhar de Innsmouth e Herança de Família em ambas as ordens. A segunda resolução aguardou a resposta da primeira. Inseri Pacto 589801 em memória durante a pausa. Permaneceu fechado e só entrou na lista da próxima ficha. Ver server/reckoning.js:10–54. |
+| 428.3.1 e 428.5.1 · move.engaged | 1/2 | Mover com 952400 bloqueado. Observador 953600 acompanhou o investigador sem soltar. O arrasto direto do próprio 952400 da Estação para a Gazeta soltou o vínculo e engajou o outro investigador sem aviso. Trata-se da via de ajuste manual, não da ação guiada. Ver server/engine.js:528–531,803–816 e server/monsters.js:319. |
+| 427.1a · engage.symmetric | 2/6 | A entrada de Zoey no espaço de 952400 ofereceu o Crucifixo. Contra Elusivo 954500 não houve engajamento por presença. Atacar criou o vínculo, porém a reação ficou para depois da rolagem. O controle sem sucessos confirmou a oferta tardia. Com ataque letal a oferta sumiu. Na fase dos monstros o Byakhee alcançou Zoey e abriu dano/horror antes da reação. No Bar do Hibb, #75 retornou engagedHere sem o teste de Determinação. Confirmam-se e ampliam-se os lotes 43 e 52. A equivalência dos sentidos vem da FAQ, o momento e o efeito vêm das cartas. Ver server/reactions.js:92,267 e server/monsters.js:311–318. |
+
+### Demais esclarecimentos · 14 de 20 ensaios funcionais passaram
+
+| Regra EN | Passaram | Evidência e limite |
+|---|---:|---|
+| 409.5 · attack.target | 1/1 | Com Byakhee e Declan engajados, 3 dados contra o primeiro e 1 contra o segundo. O −2 só afetou o alvo correto. |
+| 414.2a · codex.action | 2/2 | Ambos os assentos puderam usar o ritual #6 no próprio turno, no espaço correto. Quatro pistas foram insuficientes. Cinco foram gastas, a carta virou e a ação foi registrada. |
+| 440.8a · rumor.scope | 1/1 | 59900 reduziu as vidas de 7/8 para 6/7. O primeiro recusou, o segundo sofreu três danos e removeu o rumor. Fim em 7/5. |
+| 491.3–b · trait.search | 2/2 | 34700.1 encontrou duas curiosidades a partir do topo, preservou a parte não revelada e levou as rejeitadas ao fundo. Em 968600.2 a falha de Força buscou o primeiro não humano pelo fundo e devolveu o humano ao topo. Verificadas extremidades e composição, sem inferência sobre qualidade estatística do embaralhamento. |
+| 495.2.1 · watcher.encounter | 1/1 | O encontro abriu com 953600 engajado sozinho. Adicionar 952400 bloqueou. |
+| Tyrants of Ruin pp. 2 e 6 · tyrants.start | 1/1 | Início real sem reposicionamento. Ambos na Hospedaria Gilman. |
+| Assets p. 3 · asset.scope | 1/2 | Em 975500.2 o aliado próprio ferido foi aceito e o alheio foi rejeitado mesmo por comando direto. Em 975800.2, que diz cada investigador e aliado no espaço, apenas Jenny recuperou. Sanidade de Jenny/Michael e horror nos dois aliados terminaram em [5,3,1,1], esperado [5,4,0,0]. Confirma lote 31. Ver server/encounters.js:265–269,756–764. |
+| Clues p. 3 · clue.spawn | 1/1 | 975500.2 e ficha de Mitos com o mesmo topo produziram uma pista no centro da mesma vizinhança, uma carta a menos em eventos e o evento entre as três primeiras da vizinhança. Nenhuma pista em posse. |
+| Focus p. 3 · focus.prey | 1/1 | 952400 perseguiu Michael com Observação 1 contra 2. Com concentração passou a 2, houve empate e o grupo pôde selecionar a Estação. |
+| Starting Card p. 4 · trade.starting | 0/3 | Faca de Chefe de Cozinha, Tempestade de Espíritos e Duque foram reconhecidos como Item, Feitiço e Aliado. Dinheiro foi transferido no mesmo espaço. trade recusou os três bens e card/give não encontrou seus IDs base. Falta rota para transferir bens iniciais em assets. Ver server/engine.js:127,431–450,631–637 e client/turn.js:159. |
+| Trade Action p. 4 · trade.use | 1/2 | Sachiko Higa 565700 apenas possuída e entregue concedeu +2 ao receptor, corretamente. Quando Jenny já a usou num ataque de cinco dados e a entregou por Trocar e card/give, Michael recebeu seis dados em vez de quatro na mesma fase. A seleção registrou a mesma carta nos dois ataques. |
+| Dark Insight p. 4 · diana.dice | 2/3 | Com duas perdições e faces fixadas em [4,4,2], índices 0 e 1 viraram [5,5,2]. Índice repetido foi recusado. Apenas 0 também foi aceito. Pela leitura literal de quantidade igual é divergência quando há dados suficientes. A FAQ enfatiza dados distintos. Ainda não resolve expressamente a falta de alvos elegíveis. Ver lote 54 e server/abilities.js:434,464. |
+
+**Regressão separada.** `python revisao/faq/test_indice.py` 9/9. `node --test tests/base-gerada.test.js tests/correcoes-auditoria.test.js tests/correcoes-pistas-vizinhanca-armas.test.js tests/reserva-sol/lote-05.test.js` 72/72. Esses testes existentes não cobrem todas as falhas do novo diagnóstico.
+
+**Próxima etapa proposta.** Antes de corrigir, validar o acesso a ambas as faces e o arrasto de monstro em duas sessões de navegador, distinguindo consulta de mudança de estado. Para o piloto dos lotes 53–54 comparar o número de dados e a alteração das faces entre Web, cérebro JavaScript e Lua. Preservar as 13 expectativas do diagnóstico e as dúvidas de escopo. Modelo sugerido para essa comparação — Astra 6.3, esforço alto.
+
+## 30/12/2026 · FAQ · Playwright multiplayer · consulta das faces e movimento engajado
+
+- **Método.** `node revisao/faq/multiplayer.mjs` com Chrome 159, dois contextos independentes no mesmo servidor de loopback, SQLite novo por execução, portas dinâmicas 51783 e 52353. Azathoth, Aurora/Jenny e Breno/Michael. Só a preparação foi semeada. Cliques e arrastos reais, imagens no DOM, atualizações WebSocket dos dois assentos e leitura do SQLite. [Script](revisao/faq/multiplayer.mjs). Evidências privadas em `artifacts/faq-dupla-rO996m/` (resultado.json e cinco capturas). Servidor encerrado.
+- **FAQ EN p. 3, Monster.** Ampliar conservou a imagem e a revisão. Em 952400 o convidado usou Virar e a face mudou para ambos (revisão 1→2). A anfitriã desfez a virada (2→3). Não é uma consulta privada. Em Declan 950400 da reserva no mapa, o mesmo botão devolveu “Use o estado do monstro ou devolva-o à reserva.” O controle Encoberto 91500 preparado também recebeu a recusa, sem divulgar frente. No leitor da peça não foi possível consultar a face oposta de Declan. Nenhuma conclusão sobre outras telas de pesquisa.
+- **FAQ EN p. 1, §428.3.1.** O convidado arrastou 952400 engajado a Jenny da Estação Ferroviária para a Gazeta de Arkham. Engajou Michael (revisão 4). A anfitriã arrastou de volta e reengajou Jenny (5). Investigadores imóveis, sem aviso ou confirmação em ambos. O comando de peça passa por client/app.js:271–276 e server/engine.js:803–816. O aviso de ajuste manual só contempla o investigador. Os clientes concordaram e a revisão 5 persistiu no SQLite e na reconexão do convidado. O defeito é a validação do movimento, sem indício de falha de sincronização.
+- **Resultado.** Duas reproduções consistentes, sem erro de página ou console. O script mede e registra recusas e problemas de regra, seu código 0 indica execução concluída. Motor intacto. Próxima verificação nesta sessão — piloto dos lotes 53 e 54.
+
+## 30/12/2026 · Piloto dos lotes 53 e 54 · Web, cérebro JS e módulo Lua
+
+**Reprodução.** `node revisao/faq/piloto.mjs` na raiz. [Roteiro de comparação](revisao/faq/piloto.mjs) e [adaptador Lua](revisao/faq/piloto.lua). Dados brutos em `artifacts/faq-piloto.json` (privado, duas execuções com hash idêntico). Mesa Web em memória via preview/apply, capture e playback para fixar faces sem alterar o cálculo de sucessos. Em 91500 escolhi passar e em 91600 colocar perdição antes de rolar. O auxiliar mesa.mjs agora troca o parceiro por Jenny quando o titular é Michael. Testei o módulo local private/biblioteca/tabletop.lua com Lua 5.4, sem iniciar o cliente TTS. Nenhuma edição de motor, regras, base ou mod.
+
+**Método.** Critérios das faces e manuais documentados nos lotes 53 e 54 e FAQ EN p. 4, Test e Dark Insight. Comparei o máximo permitido pela proficiência, modificador do alvo, armas e mãos com a prévia e a quantidade efetivamente rolada. Nos cérebros usei calcularTeste/calcular_teste, despacharEvento/despachar_evento e resolverPosTeste/resolver_pos_teste. A paridade mede os campos selecionados (proficiência, base, máximo, IDs de ofertas e operações resumidas, indicação de falha, passou e número de rerrolagens). Os cérebros descrevem planos e recebem sucessos informados. Não simulam a partida Web inteira. O código 0 exige paridade e contagens Web, não conformidade integral do cérebro.
+
+**Resultado.** JavaScript e Lua coincidiram em 75/75 comparações, incluindo 46 previsões e 29 consultas de eventos e pós-teste. O Web correspondeu às 46 quantidades esperadas. Os dois cérebros acertaram 20 e superestimaram os mesmos 26 máximos. Não são 52 erros independentes.
+
+| Cenário de controle | Web e esperado | Máximo JS e Lua |
+|---|---:|---:|
+| Jenny × Profeta 91900, Gêmeas e Cigarreira | 1 | 3 |
+| Jenny × Sumo Sacerdote 952900, Gêmeas | 5 | 6 |
+| Jenny × 952900, Gêmeas e Espingarda | 7 | 11 |
+| Jenny × 952900, ambas e Cigarreira | 7 | 12 |
+| Jenny × 952900, Derringer e Espingarda | 7 | 8 |
+| Michael × 952900, Datilógrafa | 7 | 7 |
+| Kate com Anotações, Analisar / Defender | 4 / 3 | 5 / 4 |
+
+- **Acervo.** Contra 91500, 91600, 91900, 92100, 92200, 92400, 92500, 92800 e 952900 as Gêmeas e a Derringer superestimaram 9/9 cada nos cérebros. Datilógrafa e Espingarda isoladas corresponderam em 9/9 cada. As outras oito diferenças vêm de seis configurações adicionais e dois testes de Kate. A combinação de duas armas de duas mãos foi recusada no Web. A previsão soma bônus incompatíveis e inclui somar_dado como dado extra (tools/orquestrador_spec.py:403, server/orchestrator.js:1216 em diante). As divergências antigas do Web nos ataques alternativos não voltaram neste recorte.
+- **Faces e mãos.** No Web, 4→5 com Gêmeas e Derringer e o 6 duplo da Espingarda funcionaram inclusive em Conhecimento. Com 5 em um único dado, Gêmeas, Derringer ou Cigarreira puderam mudar para 6. O despacho explícito com dado_menor_que_6=true ofereceu o ajuste, o pós-teste de ambos os cérebros o perdeu. Contra 92100 com Espingarda e Cigarreira, [6,4]→[6,5] e [5,5]→[5,6] passaram de dois a três sucessos. [6,5]→[6,6] passou de três a quatro. Nos três casos o pós-teste ocultou a Cigarreira. Em [6,4] marcou tem_dado_falha=false apesar do 4. Contar sucessos não reconstitui faces (server/orchestrator.js:1918–1956, server/abilities_engine.js:217–219 e Lua equivalente).
+- **Kate.** Trocar rerrolagem de pista por +1 mudou 4 para 5 e cobrou uma pista. Tentar substituir a do Pé de Coelho devolveu “Anotações indisponíveis” (server/abilities.js:458–461). Ambos os cérebros oferecem a substituição no evento de rerrolar e também no alias após rerrolar, tarde demais se o consumidor já executou a rolagem. A oferta não consta no pós-teste sozinho.
+- **Rex.** No Web, ajuste único +1 e limiar 6. [5,4,3] deu um sucesso e [4,3,2] nenhum. Os cérebros expõem a mesma operação obrigatória de Tudo Faz Sentido em ao_analisar e apos_rolar_dados. No segundo caso o pós-teste indicou falha e ofereceu o ajuste junto de Não Desista Nunca. Risco de aplicar duas vezes ou confirmar cedo demais, sem evidência de aplicação dupla no Web.
+- **Diana.** Com duas perdições, [4,4,2,2]→[5,5,2,2] deu dois sucessos. O Web recusou repetir o índice, mas aceitou alterar só um dado mesmo com quatro elegíveis. Ambos os planos usam ate_perdicao_espaco. Mantida a divergência de quantidade pela leitura literal e a dúvida separada sobre insuficiência de alvos.
+
+**Regressão.** 79/79 com `node --test tests/base-gerada.test.js tests/correcoes-auditoria.test.js tests/correcoes-pistas-vizinhanca-armas.test.js tests/reserva-sol/lote-05.test.js tests/orchestrator.test.js tests/abilities_engine.test.js`. Índice 9/9, `lua tools/test_tabletop.lua` aprovado. Diagnóstico dos 17 tópicos permaneceu em 25/38 com código 1 e 13 falhas. Não executei a suíte integral.
+
+**Próxima etapa sugerida.** Especificar o contrato compartilhado de testes com seleção legal por mãos, faces individuais, modificadores, rerrolagens e apuração de sucessos em ordem definida. Antes de corrigir, preservar os casos acima como critérios de aceitação separados da mera paridade. Astra 6.3 com esforço alto.
+
+## 30/12/2026 · Contrato universal de resolução de testes · proposta 0.1.0
+
+**Etapa concluída.** Especificação para revisão em [CONTRATO_TESTES.md](CONTRATO_TESTES.md), [critérios de aceitação](revisao/contrato/ACEITACAO.md) e [61 casos de referência](revisao/contrato/vetores.json). Nenhuma alteração no motor, nos dados de jogo, nos geradores ou no mod. Nenhum consumidor usa o contrato ainda.
+
+**Decisões.** Uma autoridade por mesa. O Web e o anfitrião do Tabletop compartilham a ordem de resolução e os identificadores de conteúdo. O bot recebe uma vista por assento e só simula em cópias. O contrato separa a previsão do máximo legal, a seleção efetiva com limite de mãos, cada face e geração, as decisões de substituição, a apuração e o retorno à ação de origem. Histórico, custos e decisões pendentes precisam sobreviver à reconexão sem repetir sorteios. A ativação futura será gradual e reversível por versão de partida.
+
+**Verificação documental.** Conferi as 46 previsões P01–P46 com o relatório já gravado em `artifacts/faq-piloto.json`, a consistência dos 15 exemplos F01–F15 (11 ajustes e 4 recusas), o JSON e os links locais dos dois documentos. Sem inconsistências nessas verificações. O piloto anterior mediu 46/46 máximos no Web e 20/46 em cada cérebro. Esses números não atestam a conformidade do fluxo completo. Não reexecutei o piloto, o Playwright ou a suíte nesta etapa documental.
+
+**Pendências.** Preservadas as divergências do piloto e da FAQ. F13 exige a quantidade exata para Diana quando há dados suficientes, como interpretação de referência. Ainda precisam de fonte ou arbitragem os casos com dados insuficientes, gatilho de face exata acima de 6, substituições concorrentes e destino de custos quando um teste filho elimina o alvo. A matriz exige distinguir regra comprovada, implementação divergente e situação sem cobertura.
+
+**Próximo passo recomendado.** Criar um verificador independente dos 61 casos em ambiente isolado, sem mudanças no motor. Comparar Web, JS e Lua individualmente com a referência e depois entre si. Registrar campos indisponíveis como não observados e manter a validação física do Tabletop e a do bot separadas. Astra 6.3 com esforço alto.
+
+## 30/12/2026 · Verificador independente do contrato 0.1.0 · 61 casos em três ambientes
+
+**Entrega.** [Roteiro](revisao/contrato/verificar.mjs), [método, comandos e limites](revisao/contrato/VERIFICADOR.md) e [testes do avaliador](revisao/contrato/avaliar.test.mjs). O comando `node revisao/contrato/verificar.mjs` usou os 61 vetores originais sem ler os resultados do piloto. Web em mesas isoladas de dois assentos pelo motor do servidor, cérebro JS e módulo Lua gerado. Sem alterações no motor, no cérebro, no mod ou nos valores esperados. Sem sessão real, SQLite ou servidor de rede.
+
+**Resultado.** 183 avaliações. Duas execuções consecutivas produziram JSON idêntico. Código 1 esperado pelas divergências. Relatórios locais regeneráveis em `artifacts/contrato-testes.json` (entradas, planos e observações) e `artifacts/contrato-testes.tsv` (diferenças por campo). Não somar linhas do TSV como casos. Paridade JS/Lua de 61/61 nos campos observados, inclusive nas divergências.
+
+| Ambiente e grupo | Confere no recorte | Diverge | Parcial | Não observado |
+|---|---:|---:|---:|---:|
+| Web P01–P46 | 46 | 0 | 0 | 0 |
+| Web F01–F15 | 13 | 2 | 0 | 0 |
+| JS P01–P46 | 20 | 26 | 0 | 0 |
+| JS F01–F15 | 0 | 9 | 3 | 3 |
+| Lua P01–P46 | 20 | 26 | 0 | 0 |
+| Lua F01–F15 | 0 | 9 | 3 | 3 |
+
+**Acervo.** A proficiência coincidiu nas 46 entradas. No Web, prévia e execução com a seleção explícita e as mãos disponíveis atingiram os máximos previstos. Nos cérebros foi possível conferir proficiência e máximo, sem executar a seleção. As 26 divergências de cada cérebro foram para cima. Em `server/orchestrator.js` (calcularTeste) e `private/biblioteca/tabletop.lua` (calcular_teste), o cálculo acumula bônus das cartas presentes sem demonstrar uma combinação legal. A distribuição é compatível com a inclusão de +1 de face como dado extra e com a soma de armas incompatíveis.
+
+- Gêmeas e Derringer dão um dado a mais em P01, P04, P05, P08, P09, P12, P13, P16, P17, P20, P21, P24, P25, P28, P29, P32, P33 e P36.
+- De P37 a P44, os pares referência → máximo anunciado são 1→2, 1→3, 7→11, 7→12, 7→8, 7→8, 4→5 e 3→4. P40 combina Gêmeas, Espingarda e Cigarreira. A Espingarda já ocupa as duas mãos. P43 e P44 incluem as Anotações de Kate.
+
+**Manipulação e recusas.** As entradas F fixam a rolagem para isolar os efeitos da previsão P. O Web fornece totais. Medi as contribuições individuais pela diferença entre repetições controladas, com uma face por vez substituída por 1. O pós-teste dos cérebros recebe o total preliminar como entrada. Nunca foi contabilizado como se esses módulos tivessem executado a rolagem.
+
+- **F01–F06.** No Web, contribuições, ajustes, totais e ausência de novo sorteio conferiram. JS e Lua ofereceram +1 no despacho direto e omitiram a oferta no pós-teste nos seis casos. Em F01, [6,4] com Espingarda vale dois sucessos e conserva uma falha. Ambos devolveram `tem_dado_falha=false`. Os controles adicionais com 6 em F04–F06 não ofereceram o ajuste em nenhum ambiente e o Web recusou a ativação.
+- **F07–F08.** No Web, Kate pagou uma pista, usou Anotações e obteve 4→5 sem novo sorteio em F07. Em F08 recebeu “Anotações indisponíveis.” sem alterar o estado. O controle com o mesmo Pé de Coelho sem substituição consumiu o uso e sorteou um dado. Ver `server/abilities.js`, reroll. Nos dois cérebros a oferta de substituição surgiu também no alias posterior ao sorteio, em ambos os casos. Divergência de janela, sem prova de execução ou cobrança dupla.
+- **F09–F11.** Web confirmou um e zero sucessos para Rex e dois para Diana. Cobertura parcial nos cérebros. Rex tem ajuste obrigatório em duas janelas e reação de falha antes da aplicação. Isso não demonstra ajuste aplicado duas vezes. Para Diana, dois dados cabem no plano, sem execução comprovada.
+- **F12–F15.** Web recusou índice repetido de Diana e os dois pares de armas incompatíveis, sem mutação ou sorteio. Em F13 aceitou alterar só um dado com duas perdições e quatro elegíveis, [4,4,2,2]→[5,4,2,2]. Diverge da leitura de referência de quantidade exata quando há dados suficientes. JS e Lua expõem `ate_perdicao_espaco` em F13, divergência de plano. A recusa efetiva de F12, F14 e F15 não é observável nos cérebros. A insuficiência de dados elegíveis segue em aberto.
+
+**Regressão.** 85/85 em `node --test tests/base-gerada.test.js tests/correcoes-auditoria.test.js tests/correcoes-pistas-vizinhanca-armas.test.js tests/reserva-sol/lote-05.test.js tests/orchestrator.test.js tests/abilities_engine.test.js revisao/contrato/avaliar.test.mjs`, incluindo seis controles do avaliador. `lua tools/test_tabletop.lua` aprovado. Não executei a suíte integral, Playwright, TTS físico ou bot. A validação de planos não substitui os critérios de execução, reconexão e persistência do contrato.
+
+**Próximo passo recomendado.** Rastrear no gerador e nas definições de habilidades a origem das 26 previsões incorretas. Separar bônus de acervo de ajustes de face e exigir uma combinação legal de mãos em uma proposta de correção comum a JS e Lua. Preservar o verificador como referência independente. Astra 6.3 com esforço alto.
+
+## 30/12/2026 · Rastreamento das 26 previsões incorretas e proposta de correção compartilhada
+
+**Entrega.** [Diagnóstico, fontes, arquitetura e critérios de aceitação](revisao/contrato/PROPOSTA_ACERVO.md) e [roteiro de rastreio](revisao/contrato/rastrear_acervo.py). Nenhuma alteração nos geradores de produção, definições, motor, biblioteca gerada, módulo Lua ou vetores de referência. A nova rotina de auditoria só grava o relatório local `artifacts/rastreio-acervo.tsv`.
+
+**Primeira causa.** Conferi as faces transcritas na biblioteca e as definições estruturadas. `tools/habilidades_bens.py` (702000, 708900) e `tools/habilidades_mercado.py` (565026, 565013) descrevem mudanças de resultado. Em `tools/orquestrador_spec.py:403–411`, a projeção para `bonus_dados` trata a quantidade inteira de alvos de `somar_dado` como quantidade de dados extras. A projeção contém 53 parcelas, das quais 4 são esses ajustes, 46 são bônus de proficiência e 3 são rolagens extras com janela própria. Os quatro ajustes simbólicos não entram no ramo inteiro. A expressão regular não casou com nenhum dos oito avisos atuais.
+
+**Segunda causa.** `server/orchestrator.js:1177–1305` e `tools/orquestrador.lua:1159–1302` acumulam os bônus sem validar a seleção conjunta. P39 e P40 somam Gêmeas e Espingarda, duas mãos cada. O controle com Jenny contra 952900 e apenas a Espingarda mostrou outra consequência. Para 0, 1 ou 2 mãos comprometidas por outra fonte, ambos anunciaram 7 dados e ofereceram o tiro. A compilação direta de `565000:tiro_espingarda` aceitou apenas 0 e devolveu `custo_insuficiente:maos` para 1 e 2. A prévia não repassa os recursos e o estado aos avisos. O adaptador dos vetores usa `maos_livres`, enquanto os avaliadores leem `maos_max` e `maos_usadas`. O padrão atual coincide com duas livres.
+
+**Medição e simulação.** Reexecutei `node revisao/contrato/verificar.mjs` com 61 casos por ambiente, código 1 pelas divergências conhecidas. Paridade JS/Lua 61/61, máximos Web 46/46 e 20/46 em cada cérebro. O comando `python -B revisao/contrato/rastrear_acervo.py` reconstruiu em memória os pacotes de habilidades e orquestração, idênticos em conteúdo aos JSON locais, e confirmou a inclusão do modelo Lua. Todas as 46 linhas fecharam aritmeticamente. Das 34 unidades de excesso por cérebro, 28 vêm dos ajustes em 26 casos e 6 da soma de armas em dois desses mesmos casos. Retirar apenas os ajustes em simulação dá 44/46. P39 fica em 11→10 e P40 em 12→10. A hipótese com seleção legal reduz ambos a 7 e dá 46/46 na simulação. Nenhuma dessas melhorias foi aplicada ao jogo.
+
+**Verificações adicionais.** 13/13 em `node --test revisao/contrato/avaliar.test.mjs tests/orchestrator.test.js tests/abilities_engine.test.js`. `lua tools/test_tabletop.lua` aprovado. Conferidos os 25 links da proposta. Sem suíte integral, interface do navegador ou TTS físico nesta etapa.
+
+**Próximo passo recomendado.** Preparar testes da geração e uma projeção versionada isolada com janela, tipo de efeito, requisitos e custo por cópia. Validar a origem dos dados candidatos nos dois consumidores antes de medir. Exigir seleção legal e concordância entre prévia e ativação, inclusive F14–F15. Manter as demais divergências F separadas e a biblioteca atual em uso. Astra 6.3 com esforço alto.
+
+## 30/12/2026 · Continuidade entre agentes
+
+**Concluída.** [CONTINUIDADE.md](CONTINUIDADE.md) centraliza a retomada, o registro de evidências e a transferência da tarefa. Criados AGENTS.md, CLAUDE.md e GEMINI.md na raiz, antes ausentes, com a mesma orientação. README.md e HANDOFF.md apontam para o procedimento. Ferramentas que não carregam instruções automaticamente precisam receber a instrução curta. O acesso aos arquivos locais continua necessário.
+
+**Validação documental.** Conferência de links e de alterações com `git diff --check`. Sem execução de agentes externos ou testes do jogo. Motor e biblioteca preservados.
+
+**Retomada técnica.** A [proposta de acervo](revisao/contrato/PROPOSTA_ACERVO.md) permanece sem implementação. Quando autorizado, preparar testes de geração e projeção isolada para JS e Lua. Astra 6.3 com esforço alto.

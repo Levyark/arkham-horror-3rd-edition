@@ -1,5 +1,7 @@
 # Continuidade · 15/12/2026
 
+Este registro é histórico. Para retomar, siga [CONTINUIDADE.md](CONTINUIDADE.md) e confira as entradas mais recentes de [PROGRESS.md](PROGRESS.md).
+
 **Azathoth se Aproxima** funciona como uma mesa local de regras assistidas. A cópia atual está importada e pronta para abrir com [INICIAR_JOGO.cmd](INICIAR_JOGO.cmd). Para a primeira rodada, veja [README.md](README.md). A aplicação roda com Node, SQLite, WebSocket, Three.js e recursos locais. Não há dependência da autenticação do agente anterior.
 
 ## Ponto de retomada

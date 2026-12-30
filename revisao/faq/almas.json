@@ -1,0 +1,37 @@
+{
+  "verso": "F2E27D110D18F70BDDF5D2EF2968344AF54257DD",
+  "baralhos": {
+    "caixa": {"objeto":435, "objeto_pt11":447, "pilha":21, "guid":"0f7c70"},
+    "vizinhancas": {"objeto":437, "objeto_pt11":449, "pilha":0, "guid":"203e9d"}
+  },
+  "faces": {
+    "8": {
+      "pt13":"6CE2D91F0015C55DACC88ACE74C0539D5D81235F",
+      "en20":"13DD7CEABFC69092E5007AA320D9CD7120399358",
+      "guid_pt":"bd37c7", "guid_en":"569bb9",
+      "caixa":{"pt":[560800,4], "en":[66300,1]},
+      "vizinhancas":{"pt":[569700,10], "en":[66300,8]}
+    },
+    "9": {
+      "pt13":"3E2139F409E4A22A38CC2E7200DADB7D0476B927",
+      "en20":"FB1C65C045A1A99B6C25150B509D164F478F9FAD",
+      "guid_pt":"5f02fa", "guid_en":"5b1f9e",
+      "caixa":{"pt":[560900,3], "en":[66400,2]},
+      "vizinhancas":{"pt":[569600,3], "en":[66400,7]}
+    },
+    "10": {
+      "pt13":"4EDEA7CFFCF2E9E8BF926308380343283C16D8AE",
+      "en20":"AA7B6D1ACDA3994DA394C74DE84BA0C9F267354B",
+      "guid_pt":"5b1f9e", "guid_en":"5f02fa",
+      "caixa":{"pt":[992200,2], "en":[560900,3]},
+      "vizinhancas":{"pt":[992200,7], "en":[569600,3]}
+    },
+    "11": {
+      "pt13":"099C0863FA0E88EE77C117F0A90D6C545B8753E2",
+      "en20":"89D61C99BC51AEC78AC19FDC19D46251130B9B89",
+      "guid_pt":"569bb9", "guid_en":"bd37c7",
+      "caixa":{"pt":[992100,1], "en":[560800,4]},
+      "vizinhancas":{"pt":[992100,8], "en":[569700,10]}
+    }
+  }
+}

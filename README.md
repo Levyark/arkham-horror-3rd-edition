@@ -1,5 +1,7 @@
 # Arkham Horror Experimental
 
+**Para agentes e colaboradores** — [Procedimento de retomada e registro](CONTINUIDADE.md).
+
 Consulte a [arquitetura atual](ARCHITECTURE.md), o [contrato da mesa](CORE_API.md) e o [plano de migração para Tauri](TAURI_MIGRATION.md). A aplicação disponível continua sendo a Web.
 
 Cliente 3D jogável em modo assistido/manual, criado a partir da cópia local do save **Versão 1.1 v8** e do Acervo do Projeto Arkham. O cenário piloto é **Azathoth se Aproxima**. O cliente usa JavaScript, Three.js e WebGL. O servidor usa Node.js e WebSocket. A mesa é um aplicativo independente. Não usa Tabletop Simulator, Steam, Unity nem serviço de nuvem durante a partida. O servidor mantém o estado e os dados persistidos em SQLite. Até seis jogadores entram por código/link de convite.

@@ -1,0 +1,104 @@
+import {spawnSync} from 'node:child_process'
+import {calcularTeste,despacharEvento,resolverPosTeste,compilarHabilidade} from '../../server/orchestrator.js'
+
+const api = {pool:calcularTeste,event:despacharEvento,post:resolverPosTeste,compile:compilarHabilidade}
+
+// Serializa só dados locais. Cada byte de texto vira uma sequência decimal Lua.
+function literal(v) {
+  if (typeof v==='string') return '"'+[...Buffer.from(v)].map(n=>'\\'+String(n).padStart(3,'0')).join('')+'"'
+  if (typeof v==='boolean' || Number.isSafeInteger(v)) return String(v)
+  if (Array.isArray(v)) return '{'+v.map(literal).join(',')+'}'
+  if (v && typeof v==='object') {
+    return '{'+Object.entries(v).map(([k,x])=>'['+literal(k)+']='+literal(x)).join(',')+'}'
+  }
+  throw Error('Dado não suportado na ponte')
+}
+
+function runLua(calls) {
+  const input = ['local run=dofile("revisao/contrato/ponte.lua")',
+    ...calls.map(c=>'run('+c.map(literal).join(',')+')')].join('\n')
+  const proc = spawnSync('lua',['-'],{input,encoding:'utf8',maxBuffer:8*1024*1024})
+  if (proc.error) throw proc.error
+  if (proc.status!==0) throw Error(proc.stderr)
+  const lines = proc.stdout.trim().split(/\r?\n/)
+  if (lines.length!==calls.length) throw Error('Número de respostas Lua incorreto')
+  return lines.map((line,i)=>{
+    const {id,data} = JSON.parse(line)
+    if (id!==calls[i][0]) throw Error('Resposta Lua fora de ordem')
+    return data
+  })
+}
+
+function execute(calls,language) {
+  if (!calls.length) return {}
+  const results = language==='lua' ? runLua(calls) : calls.map(([id,kind,a,b])=>{
+    const [result,error] = api[kind](structuredClone(a),structuredClone(b))
+    if (error || !result) throw Error(id+': '+error)
+    return result
+  })
+  return Object.fromEntries(calls.map(([id],i)=>[id,results[i]]))
+}
+
+function context(p) {
+  return {investigador:p.actor, cartas:p.owned, recursos:{pistas:2,maos_livres:2},
+    estado:{espaco_perdicao:p.doom}}
+}
+function brief(list) {
+  return list.map(h=>({id:h.id,card:h.tts,optional:h.opcional,window:h.janela,
+    effects:h.efeitos_ops.map(o=>({op:o.op,type:o.origem_tipo,amount:o.quantidade,
+      value:o.valor,replace:!!o.substitui_rerrolagem}))})).sort((a,b)=>a.id.localeCompare(b.id))
+}
+
+export function measureBrain(inputs, language) {
+  const pools = execute(inputs.map(p=>[p.id,'pool',context(p),{
+    acao:p.action,...(p.target ? {monstro_tts:p.target} : {}),
+    ...(p.select ? {selected:p.select} : {})
+  }]),language)
+  const calls = [], events = {}
+  for (const p of inputs.filter(x=>x.rolled)) {
+    const e = context(p)
+    // A API exige um total de entrada. Calculado antes de qualquer +1 e
+    // nunca creditado ao cérebro como capacidade de pontuar ou executar.
+    const successes = p.rolled.reduce((n,f)=>n+Number(f>=(p.actor===703700?6:5))+
+      Number(f===6 && p.owned.includes(565000) && p.action==='Atacar'),0)
+    const event = {tipo_acao:p.action.toLowerCase(),proficiencia:pools[p.id].proficiencia,
+      dados_rolados:p.rolled.length,sucessos:successes,faces:p.rolled,
+      dado_menor_que_6:p.rolled.some(n=>n<6),dieIds:p.dieIds ?? [],
+      ...(p.rerollSource ? {origem:p.rerollSource} : {})}
+    events[p.id]=event
+    calls.push([p.id+'post','post',e,event])
+    const send = (key,tipo) => calls.push([p.id+key,'event',{investigadores:[e]},{...event,tipo}])
+    send('roll','apos_rolar_dados')
+    if (p.replaceWith) {
+      send('before','rerrolar_dado')
+      send('late','apos_rerrolar_dado')
+    }
+    if (p.automatic) calls.push([p.id+'early','event',{investigadores:[e]},
+      {tipo:'ao_analisar',tipo_acao:'analisar',proficiencia:event.proficiencia}])
+  }
+  const answers = execute(calls,language)
+  const plans = []
+  const rows = {}
+  for (const p of inputs) {
+    const t = pools[p.id]
+    const result = rows[p.id] = {skill:t.proficiencia, maximum:t.dados_max, base:t.dados_base,
+      passive:t.bonus_passivo, optional:t.bonus_ativavel_max}
+    if (!p.rolled) continue
+    const post = answers[p.id+'post']
+    result.suppliedSuccesses = events[p.id].sucessos
+    result.hasFailedDie = post.tem_dado_falha
+    result.passed = post.passou
+    result.post = brief(post.habilidades_pos_rolagem)
+    result.rerollOptions = post.opcoes_rerrolagem.map(o=>o.tipo)
+    for (const k of ['roll','before','late','early']) {
+      if (answers[p.id+k]) result[k] = brief(answers[p.id+k].habilidades_disponiveis)
+    }
+    const h = (result.before ?? result.roll).find(h=>h.card===(p.activate ?? p.replaceWith ?? p.automatic))
+    if (h) plans.push([p.id,'compile',h.id,{...context(p),evento:{...events[p.id],janela:h.window}}])
+  }
+  const compiled = execute(plans,language)
+  for (const [id,plan] of Object.entries(compiled)) {
+    rows[id].plan = {ok:plan.ok, reasons:plan.motivos ?? [], operations:plan.efeitos_ops.map(o=>o.op)}
+  }
+  return rows
+}

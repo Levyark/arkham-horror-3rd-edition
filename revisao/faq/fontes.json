@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "jogo": "AHB-3",
+  "fontes": {
+    "en": {
+      "id": "ffg.en.2020-09-18",
+      "data": "2020-09-18",
+      "arquivo": "private/art/faq-en-2020-09-18.pdf",
+      "url": "https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahb_faq_9-18-20-good.pdf",
+      "paginas": 6,
+      "sha256": "19f4a3884de93caa658920f9663cc6199944222e282fb3bdadad3e3a57f6a1a6"
+    },
+    "pt-BR": {
+      "id": "br.pt-BR.2019-03-12",
+      "data": "2019-03-12",
+      "arquivo": "private/art/faq.pdf",
+      "paginas": 3,
+      "sha256": "a6bc3c3b53ccef06a66701be88f00bb62021859f6088b2c9de19f707f0d68b3d"
+    }
+  }
+}
