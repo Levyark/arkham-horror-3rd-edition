@@ -47,7 +47,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
   if(['life','mind'].includes(op))fields+=patient(g,i)
   if(r.when==='dice'&&!['blast','cat','extraDie','reckless','rain','shirt'].includes(op)){
    const single=['plus','one','watcher','dream','carson','grit'].includes(op)
-   fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v===6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
+   fields+=`<div class="pickDice">${g.roll.dice.map((v,j)=>`<label><input type="${single?'radio':'checkbox'}" name="${esc(r.id)}" value="${j}" ${['watcher','dream'].includes(op)&&v+g.roll.adjust<g.roll.threshold||v>=6&&['plus','districtPlus','doomPlus'].includes(op)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`
    if(!['plus','districtPlus','doomPlus','carson','nearby'].includes(op)&&g.resources.some(x=>x.op==='research'&&!x.spent)){
     fields+=opt('research','Anotações de Pesquisa · +1 em vez de rerrolar')
    }

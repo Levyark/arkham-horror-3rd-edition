@@ -6927,3 +6927,31 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** confirmar com os jogadores que a partida reabriu.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Ataque travado com um dado de valor 7
+
+- **Estado:** concluído, em commit local sem push. Basta recarregar a página; o servidor não mudou.
+- **Causa:** a Faca de Chefe de Cozinha soma um ao dado rerrolado, e um 6 virou 7. Isso é regra decidida em [ACEITACAO.md](revisao/contrato/ACEITACAO.md) (sem saturação). A página só tinha faces de 1 a 6: `dice` em [presentation.js](client/presentation.js) quebrava, a janela do teste não abria e a vez parava. O defeito é anterior às mudanças desta noite e independe do monstro.
+
+### Escopo e alterações
+
+- [presentation.js](client/presentation.js): o cubo mostra a face 6 e o número mostra 7.
+- [objetos3.js](client/efeitos/objetos3.js): os dados 3D das cenas usam a face 6 para valores maiores.
+- [effects.js](client/effects.js): efeitos de +1 em dado escolhido não oferecem um dado 7, como o servidor já exigia.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| [dado-acima-de-seis.spec.js](tests/dado-acima-de-seis.spec.js), computador e celular | **2/2**; os dois falham com a página anterior |
+| Cópia temporária da sala travada | "Aplicar resultado" derrota o Cão Uivador e abre a Graça de São Jorge |
+| `npm.cmd test` | **423/423** |
+| `custo-cena` | **1/1** |
+
+- **Não testado:** uma cena 3D de dados com valor 7.
+
+### Retomada
+
+- **Próximo passo:** nenhum pendente desta correção.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

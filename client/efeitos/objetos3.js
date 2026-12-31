@@ -53,7 +53,7 @@ export function criarObjetos3(cena,comum,oficina){
    C=mix(C,vec3(.035,.016,.012),dentro);C*=1.-aro*.35;C*=1.-uApaga*.62;
    C*=1.-.55*uAcende;E=uLuz*uAcende*(dentro*2.6+aro*.9+exp(-max(p-r,0.)*16.)*.22+.035);`}))
  // O giro que deixa a face v para cima. rumo escolhe para onde o dado aponta.
- dados.face=(v,rumo=0)=>new T.Quaternion().setFromAxisAngle(V(0,1,0),rumo).multiply(new T.Quaternion().setFromUnitVectors(FACE[v],V(0,1,0)))
+ dados.face=(v,rumo=0)=>new T.Quaternion().setFromAxisAngle(V(0,1,0),rumo).multiply(new T.Quaternion().setFromUnitVectors(FACE[Math.min(6,v)],V(0,1,0)))
 
  // ---------- pistola automática .45 ----------
  // Medidas em milímetros. O ferrolho, o cão e o carregador se mexem.
