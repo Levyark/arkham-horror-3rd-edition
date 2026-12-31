@@ -1,4 +1,4 @@
-import {settings,artURL,isArtURL,loadData} from './platform.js'
+import {settings,artURL,isArtURL,loadData,insist,loadImage} from './platform.js'
 import {minimal,speed} from './presentation.js'
 import * as T from 'three'
 import {GLTFLoader} from '/GLTFLoader.js'
@@ -93,7 +93,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  quality();const ro=new ResizeObserver(()=>preset?view(preset):resize());ro.observe(root);view('iso')
  scene.background=new T.Color(0x091918);scene.add(new T.HemisphereLight(0xfff8eb,0xabb5b2,1.82))
  const sun=new T.DirectionalLight(0xffedd2,1.58);sun.position.set(-12,35,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:28,bottom:-28,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=4;scene.add(sun)
- const textures=new Map(),loader=new T.TextureLoader()
+ const textures=new Map()
  function dataToBlobURL(url){
   const comma=url.indexOf(',')
   const mime=url.slice(5,url.indexOf(';'))||'image/webp'
@@ -102,14 +102,53 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
   return URL.createObjectURL(new Blob([bytes],{type:mime}))
  }
- function tex(url,key=url){if(!textures.has(key)){
-  const isData=typeof url==='string'&&url.startsWith('data:')
-  const src=isData?dataToBlobURL(url):url
-  const revoke=()=>{if(isData)requestAnimationFrame(()=>URL.revokeObjectURL(src))}
-  const t=loader.load(src,()=>{if(isArtURL(url))el.dataset.loaded=String(1+Number(el.dataset.loaded||0));render();revoke()},undefined,()=>{revoke();warn('Textura indisponível. Use a lista de peças.')});t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;textures.set(key,t)
+ // Enquanto a arte não chega, a peça mostra o nome da carta.
+ function nameCard(name){
+  const c=document.createElement('canvas'),q=c.getContext('2d');c.width=160;c.height=254
+  q.fillStyle='#16262a';q.fillRect(0,0,160,254);q.strokeStyle='#b99a5b';q.lineWidth=5;q.strokeRect(7,7,146,240)
+  q.fillStyle='#f0dcae';q.textAlign='center'
+  const lines=[]
+  let size=30
+  for(;size>12;size-=2){
+   q.font='600 '+size+'px Georgia,serif';lines.length=0
+   for(const word of name.split(' ')){
+    const last=lines.at(-1)
+    if(last&&q.measureText(last+' '+word).width<=132)lines[lines.length-1]=last+' '+word
+    else lines.push(word)
+   }
+   if(lines.length*size*1.15<=220&&lines.every(l=>q.measureText(l).width<=132))break
+  }
+  lines.forEach((l,j)=>q.fillText(l,80,127+size*.35+(j-(lines.length-1)/2)*size*1.15))
+  return c
+ }
+ function put(t,image){if(t.image)t.dispose();t.image=image;t.needsUpdate=true;render()}
+ // `url` pode ser uma função que busca o endereço. Uma falha nunca fica guardada: a mesma textura tenta de novo.
+ function tex(url,key=url,name=''){if(!textures.has(key)){
+  const t=new T.Texture();t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;textures.set(key,t)
+  if(name)put(t,nameCard(name))
+  const wanted=()=>textures.get(key)===t
+  let arrived=false,told=false
+  const accept=image=>{
+   if(arrived||!wanted())return
+   arrived=true;put(t,image)
+   if(typeof url==='string'&&isArtURL(url))el.dataset.loaded=String(1+Number(el.dataset.loaded||0))
+  }
+  insist(async()=>{
+   if(arrived)return true
+   const from=typeof url==='function'?await url():url
+   if(!from)return false
+   const isData=from.startsWith('data:'),src=isData?dataToBlobURL(from):from
+   const image=await loadImage(src,accept)
+   if(isData)requestAnimationFrame(()=>URL.revokeObjectURL(src))
+   if(image)accept(image)
+   else if(!told&&wanted()){told=true;warn('Uma imagem não carregou. Tentando de novo.')}
+   return arrived
+  },wanted)
  }return textures.get(key)}
  const mats=new Map(),shapes=new Map()
- function material(color,url,key=url){const k=color+':'+(key??'');if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,map:url?tex(url,key):null,roughness:.88,side:T.DoubleSide,alphaTest:.35}));return mats.get(k)}
+ function material(color,url,key=url,name=''){const k=color+':'+(key??'');if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,map:url?tex(url,key,name):null,roughness:.88,side:T.DoubleSide,alphaTest:.35}));return mats.get(k)}
+ // O nome só aparece na frente. O verso não conta o que a carta esconde.
+ const cardFace=c=>material(0xffffff,()=>loadCard(c),'card:'+c.id+':'+(c.side||'front'),(c.side||'front')==='front'&&c.name||'Arkham Horror')
  function pruneCards(activeKeys){
   for(const [k,mat] of mats){
    const sep=k.indexOf(':')
@@ -153,7 +192,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    terrain.add(group);tileObjs.set(tile.tag,group);loadedTiles++;el.dataset.tiles=terrain.children.filter(c=>c.visible).length;render()
    continue
   }
-  models[tile.model]??=objloader.loadAsync(artURL(tile.model))
+  models[tile.model]??=new Promise(done=>insist(async()=>{done(await objloader.loadAsync(artURL(tile.model)));return true},()=>el.isConnected))
   models[tile.model].then(model=>{
    if(disposed)return
    const obj=model.clone();obj.traverse(m=>{if(m.isMesh){m.material=mat;m.receiveShadow=true;m.castShadow=true}})
@@ -262,10 +301,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
     animate(550,t=>{group.position.y=y+Math.sin(t*Math.PI)*1.5;group.rotation.z=Math.PI*(1-t)})
    }
    mesh(group,shape('BoxGeometry',w,.036,h),material(0x634a2c))
-   const face=mesh(group,shape('PlaneGeometry',w,h),material(0x90754f),.021)
-   face.rotation.x=-Math.PI/2
-   const cardKey='card:'+c.id+':'+(c.side||'front')
-   loadCard(c).then(url=>{if(!disposed&&url&&group.parent){face.material=material(0xffffff,url,cardKey);render()}})
+   mesh(group,shape('PlaneGeometry',w,h),cardFace(c),.021).rotation.x=-Math.PI/2
   }
  }
  let routes=[],seat=0,game,showing=false
@@ -350,7 +386,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
     const hero=!!entry.hero,h=C.people[entry.hero]
     const useSheet=hero&&h.portrait===h.faces[0].image
     const stand=hero&&(useSheet?h.portrait:(h.expansion==='Mod'?h.identity:h.id)+'-stand.webp')
-    const front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,artURL(stand)):material(0xb34131),1.65)
+    const front=mesh(obj,shape('PlaneGeometry',hero?2.05:1.76,2.8),hero?material(0xffffff,artURL(stand)):cardFace(entry),1.65)
     if(useSheet){
      front.material.map.offset.x=.425
      front.material.map.repeat.x=.575
@@ -358,10 +394,6 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
     front.rotation.x=entry.exhausted?-Math.PI/2:-.42
     if(entry.exhausted)front.position.y=.42
     if(hero)placeFigure(obj,front,entry.hero).then(idle)
-    if(!hero){
-     const cardKey='card:'+entry.id+':'+(entry.side||'front')
-     loadCard(entry).then(url=>{if(!disposed&&url&&obj.parent){front.material=material(0xffffff,url,cardKey);render()}})
-    }
    }
   })
   const activeCardKeys=new Set([
@@ -524,6 +556,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    })
   }
  }
+ const missingFigures=new Set()
  function model(id,source,ids,mode){
   const key=id+'/'+mode
   if(!figures.has(key)){
@@ -539,7 +572,12 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
     const entry={figure,mixer,base,animations}
     if(disposed||figures.get(key)!==promise){disposeFigure(entry);return null}
     return entry
-   }).catch(()=>{if(!disposed)warn('Miniatura indisponível. Mantendo a peça de papel.');return null})
+   }).catch(()=>{
+    // Sem guardar a falha: a próxima arrumação das peças tenta outra vez.
+    if(figures.get(key)===promise)figures.delete(key)
+    if(!disposed&&!missingFigures.has(key)){missingFigures.add(key);warn('Miniatura indisponível. Mantendo a peça de papel.')}
+    return null
+   })
    figures.set(key,promise)
   }
   return figures.get(key)

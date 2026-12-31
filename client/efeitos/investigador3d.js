@@ -21,7 +21,7 @@ export function criarInvestigadores3D({cena,estudio}){
   if(!guardados.has(arq))guardados.set(arq,(async()=>{
    const g=await new GLTFLoader().loadAsync('/investigadores/'+arq+'.glb')
    estudio.palco();return monta(g,d,eco)
-  })())
+  })().catch(e=>{guardados.delete(arq);throw e}))
   return guardados.get(arq)
  }
 

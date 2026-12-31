@@ -23,7 +23,7 @@ export function criarMonstros3D({cena,estudio}){
    const g=await new GLTFLoader().loadAsync('/monstros/'+arq+'.glb')
    palco()
    const c=monta(g,d,eco);prontos.push(c);return c
-  })())
+  })().catch(e=>{guardados.delete(arq);throw e}))
   return guardados.get(arq)
  }
 

@@ -6838,3 +6838,33 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** carta de monstro que perde a arte; depois, nitidez do mapa.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Carta de monstro que perdia a arte
+
+- **Estado:** concluído, em commit local sem push. Basta recarregar a página.
+- **Causa, reproduzida em tela de celular (360x780):** a arte da carta vem pela conexão da mesa. Se a conexão cai, ou a resposta demora mais de 8 segundos, o pedido termina vazio. O tabuleiro deixava então a cor vermelha de reserva. Ao reconectar, o estado da mesa era o mesmo, e o tabuleiro não refazia a peça. Só recarregar resolvia.
+
+### Escopo e alterações
+
+- **Nova tentativa:** `insist` em [platform.js](client/platform.js) repete só o que falhou, em 1,2 s, 2,5 s, 5 s, 10 s, 20 s, 30 s e 60 s. Voltar à tela, à rede ou à mesa tenta na hora. Com a tela escondida, espera.
+- **Tabuleiro:** [board.js](client/board.js) usa isso para cartas, fichas, mapa, peças de papel e malhas do mapa. Enquanto a arte falta, a carta mostra o nome; o verso mostra "Arkham Horror".
+- **Miniaturas:** uma falha não fica mais guardada em `board.js`, `monstro3d.js`, `investigador3d.js` nem nas texturas de `palco-jogo.js`. A próxima arrumação das peças tenta de novo.
+- **Interface:** as imagens de cartas e retratos em [app.js](client/app.js) seguem a mesma regra. Voltar pelo histórico do navegador recarrega a página, porque a mesa é desmontada ao sair.
+- **Hipóteses descartadas:** a perda do contexto gráfico, com e sem os efeitos, já recuperava as texturas. Não há `ImageBitmap` no caminho.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| [arte-que-volta.spec.js](tests/arte-que-volta.spec.js) | **4/4**; os dois casos de rede falhavam no código anterior |
+| `toque-mapa` e `mapa-escolhas` | **25/25** |
+| `experience.spec.js` | casos desde a linha 313: 31 de 34, e as três falhas (Fissura Temporal, Ruas, Aliança) já estavam registradas; Dexter e Seis miniaturas falharam com a máquina ocupada e passaram isolados |
+| `npm.cmd test` | 421 de 422; `M05` varia com o sorteio (3 falhas em 30 rodadas isoladas), como já registrado |
+
+- **Não testado:** aparelho real e congelamento real da página pelo Android.
+
+### Retomada
+
+- **Próximo passo:** nitidez do mapa e nomes dos espaços de longe.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

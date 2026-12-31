@@ -107,7 +107,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   const esp=await criarEspiritos(cena,comum)
   criarEspeciais({fx,mov,part,amb,magia,sol,camera,lente:lente.u,numero});criarTempestade({fx,mov,part,amb,sol,lente:lente.u,esp,camera,numero})
   const carregador=new T.TextureLoader(),texturas=new Map()
-  const textura=url=>{if(!texturas.has(url))texturas.set(url,carregador.loadAsync(url).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;renderer.initTexture(t);return t}));return texturas.get(url)}
+  const textura=url=>{if(!texturas.has(url))texturas.set(url,carregador.loadAsync(url).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;renderer.initTexture(t);return t}).catch(e=>{texturas.delete(url);throw e}));return texturas.get(url)}
   const mapa=await criarMapa({fx,mov,part,amb,magia,sol,cena,comum,camera,lente:lente.u,numero,imagem:n=>textura(artURL(n)),foto:fotografa})
   fx.mapa=mapa;const obj6=await criarObjetos6(cena,comum,n=>textura(artURL(n)));criarCalvin({fx,mov,part,amb,sol,esp,obj6,cena,comum,camera,lente:lente.u,numero})
   criarStella({fx,mov,part,amb,esp,cena,comum,camera,lente:lente.u,numero,estudio,compila:o=>compila(o,camera,cena)})

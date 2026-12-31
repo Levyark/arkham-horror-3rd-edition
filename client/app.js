@@ -1,4 +1,4 @@
-import {settings,sessions as vault,remember,artURL,loadData,invitation} from './platform.js'
+import {settings,sessions as vault,remember,artURL,isArtURL,loadData,loadImage,insist,retryNow,invitation} from './platform.js'
 import {changes,dice,deal,rollAnimation,speed} from './presentation.js'
 import {effects,keys,shortcuts,sound,soundOn} from './effects.js'
 import {guide} from './turn.js'
@@ -99,8 +99,8 @@ function connect(data){
   if(m.error){if(draft)draft.requestPending=false;warn(m.error);if(!session)channel.close();return}
   if(m.welcome){session=m.welcome;me=session.seat;mySeats=[me];g={};remember(session);close();return}
   if(m.switched!=null){me=m.switched;expandedAction='';if(['card','plan','story','swapFocus','yieldTurn'].includes(panel))close();return}
-  if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/'+(m.png?'png':'webp')+';base64,'+m.data:'';if(url)pics.set(k,url);else warn('Imagem indisponível. A carta continua na mesa.');pending.get(k)?.(url);pending.delete(k);return}
-  if(m.reset){g={};close();back=null;draft=null;request++;pics.clear()}
+  if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/'+(m.png?'png':'webp')+';base64,'+m.data:'';if(url)pics.set(k,url);else if(!missing.has(k)){missing.add(k);warn('Imagem indisponível. A carta continua na mesa.')}pending.get(k)?.(url);pending.delete(k);return}
+  if(m.reset){g={};close();back=null;draft=null;request++;pics.clear();retryNow()}
   const prev={...g}
   if(m.patch.elapsed!=null)clockBase=performance.now()
   const seen=g.table?.map(c=>c.id),oldTest=g.test,previous=g.status
@@ -173,8 +173,18 @@ function picture(c){
   let resolve;const promise=new Promise(r=>resolve=r);resolve.promise=promise;pending.set(k,resolve);send('image',{id:c.id});setTimeout(()=>{if(pending.get(k)===resolve){pending.delete(k);resolve('')}},8000)
  }return pending.get(k).promise
 }
+const missing=new Set(),hydrating=new WeakSet()
+function cardOf(node){return g.eventTop?.id===node.dataset.card?g.eventTop:g.table?.find(t=>t.id===node.dataset.card)||g.question?.peek?.find(t=>t.id===node.dataset.card)||g.story?.revealedSpells?.find(t=>t.id===node.dataset.card)}
 function hydrate(){
- for(const node of document.querySelectorAll('[data-card]')){const c=g.eventTop?.id===node.dataset.card?g.eventTop:g.table?.find(t=>t.id===node.dataset.card)||g.question?.peek?.find(t=>t.id===node.dataset.card)||g.story?.revealedSpells?.find(t=>t.id===node.dataset.card);if(c)picture(c).then(url=>{if(url)node.src=url;else node.alt='Imagem indisponível'})}
+ for(const node of document.querySelectorAll('[data-card]')){
+  if(hydrating.has(node)||!cardOf(node))continue
+  hydrating.add(node)
+  insist(async()=>{
+   const c=cardOf(node),url=c?await picture(c):''
+   if(url){node.src=url;hydrating.delete(node);if(c)node.alt=c.name}else node.alt='Imagem indisponível'
+   return url
+  },()=>node.isConnected||hydrating.delete(node)&&false)
+ }
 }
 const cardImage=(c,cl='')=>`<img class="${cl}" data-card="${c.id}" alt="${esc(c.name)}">`
 const resume=code=>connect({a:'resume',...vault()[code]})
@@ -820,5 +830,19 @@ document.addEventListener('click',async e=>{
  }
 })
 window.addEventListener('pagehide',()=>{clearTimeout(retry);channel?.close();scene?.dispose();scene=null;pics.clear();pending.clear()})
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.alt='Imagem indisponível';e.target.classList.add('missing')}},true)
+document.addEventListener('error',e=>{const node=e.target
+ if(node.tagName!=='IMG')return
+ const src=node.getAttribute('src'),alt=node.classList.contains('missing')?null:node.alt
+ node.alt='Imagem indisponível';node.classList.add('missing')
+ if(!src||!isArtURL(src)||alt===null)return
+ // A primeira tentativa já é a que falhou; as próximas esperam.
+ let first=true
+ insist(async()=>{
+  if(first)return first=false
+  if(!await loadImage(src))return false
+  node.src=src;node.alt=alt;node.classList.remove('missing');return true
+ },()=>node.isConnected&&node.getAttribute('src')===src)
+},true)
+// De volta pelo histórico do navegador, a mesa já foi desmontada ao sair.
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 home();if(location.hash.length>1){const code=location.hash.slice(1);if(vault()[code])resume(code);else open('join')}
