@@ -91,6 +91,10 @@ export const CONTENT_VERSION=(()=>{
  if(existsSync(mf))return 'ahb3-lib-'+createHash('sha256').update(readFileSync(mf,'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,12)
  return 'ahb3-base-schema-'+saveSchema
 })()
+// Bases que mudaram só o resultado de encontros, sem mudar cartas nem o formato da partida.
+// Partidas de uma abrem na outra. Qualquer outra diferença continua recusada.
+const SAME_SAVES=new Set(['ahb3-lib-d6ab747624fc','ahb3-lib-133160671785'])
+const opensHere=v=>v===CONTENT_VERSION||SAME_SAVES.has(v)&&SAME_SAVES.has(CONTENT_VERSION)
 export const isValidProfile=id=>id===OFFICIAL_PROFILE||(typeof id==='string'&&/^variant:[a-z0-9][a-z0-9._-]{0,48}$/i.test(id))
 export function defineVariantAsset(g,def){
  check(g?.profileId?.startsWith('variant:'),'Cartas variantes exigem uma partida com perfil variante.','profile_mismatch')
@@ -103,9 +107,10 @@ export function migrate(g){
  check(g&&typeof g==='object','Arquivo de partida incompatível. O arquivo foi preservado.','incompatible_save')
  check(g.schema==null||Number.isInteger(g.schema)&&g.schema>=0&&g.schema<=saveSchema,'Versão de partida incompatível. O arquivo foi preservado.','incompatible_save')
  check(g.contractVersion==null||g.contractVersion===CONTRACT_VERSION,'Versão do contrato incompatível. O arquivo foi preservado.','version_mismatch')
- check(g.contentVersion==null||g.contentVersion===CONTENT_VERSION,'Versão de conteúdo incompatível. O arquivo foi preservado.','content_version_mismatch')
+ check(g.contentVersion==null||opensHere(g.contentVersion),'Versão de conteúdo incompatível. O arquivo foi preservado.','content_version_mismatch')
  check(g.profileId==null||isValidProfile(g.profileId),'Perfil de partida incompatível. O arquivo foi preservado.','profile_mismatch')
  check(g.scenario==null||Object.hasOwn(SCENARIO_SPECS,g.scenario),'Cenário não suportado neste motor. O arquivo foi preservado.','unsupported_rule')
+ if(g.contentVersion!=null)g.contentVersion=CONTENT_VERSION
  if(g.variantDefs!=null){
   check(g.profileId?.startsWith('variant:')&&typeof g.variantDefs==='object'&&!Array.isArray(g.variantDefs),'Definições variantes incompatíveis com o perfil da partida.','profile_mismatch')
   for(const def of Object.values(g.variantDefs))validateVariantDef(def,check)

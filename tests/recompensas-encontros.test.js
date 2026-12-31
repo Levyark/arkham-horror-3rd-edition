@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {apply,catalog,join,lobby,preview,view} from '../server/engine.js'
+import {CONTENT_VERSION,apply,catalog,join,lobby,migrate,preview,view} from '../server/engine.js'
 import {compileSection} from '../server/programs.js'
 import {scripts} from '../server/library.js'
 
@@ -226,4 +226,11 @@ test('A Vedra Botica de Magia #71700 · falhar descarta duas concentrações',()
  g=play(hits(go(g,'test'),0),'resolve')
  for(let n=0;n<4&&(g.question||g.story);n++)g=g.question?play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]}):play(g,'storyChoice',{value:(view(g,0).story.actions||view(g,0).story.buttons)[0].value,expected:g.revision})
  assert.equal(g.players[0].focus.length,1);assert.equal(g.story,null)
+})
+
+test('Partida salva antes da troca da base de 31/12/2026 abre e continua; versão desconhecida é recusada',()=>{
+ const g=setup(...LEO);g.contentVersion='ahb3-lib-d6ab747624fc'
+ const old=migrate(structuredClone(g));assert.equal(old.contentVersion,CONTENT_VERSION)
+ assert.ok(mine(play(hits(go(old,'test'),2),'resolve'),'Leo de Luca'))
+ assert.throws(()=>migrate({...structuredClone(g),contentVersion:'ahb3-lib-000000000000'}),e=>e.reasonCode==='content_version_mismatch')
 })

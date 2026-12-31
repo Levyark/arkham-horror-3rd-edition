@@ -6797,3 +6797,13 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** ordem do custo e da animação no Amuleto Roubado; depois, nitidez do mapa e nomes dos espaços de longe.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Partidas salvas continuam abrindo depois da troca da base
+
+- **Estado:** concluído, em commit local sem push.
+- **Causa:** a partida guarda a versão da base (hash do manifesto), e `migrate()` recusa versão diferente. Depois da troca, um servidor reiniciado recusaria toda partida já aberta.
+- **Alteração:** `SAME_SAVES` em [engine.js](server/engine.js) lista as bases que abrem uma na outra. Entraram só a anterior (`ahb3-lib-d6ab747624fc`) e a atual (`ahb3-lib-133160671785`). Outra versão continua recusada. Ao trocar a base de novo, inclua a nova versão na lista se nenhuma carta nem o formato da partida mudar.
+- **Validação:** teste novo em [recompensas-encontros.test.js](tests/recompensas-encontros.test.js); sala temporária com a versão anterior abriu. `npm.cmd test`: 412 passam; falha só "Banimento", que é intermitente. O arquivo `private/rooms.sqlite` não foi aberto.
+- **Para desfazer a base:** reverta só o commit da troca e mantenha este.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
