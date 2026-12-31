@@ -176,3 +176,11 @@ test('Todo trecho gera botões, sem texto vazio nem marca técnica',()=>{
  }
  assert.ok(n>1900,'trechos conferidos: '+n)
 })
+
+test('carta de encontro tirada antes desta versão também volta a quem está no encontro',()=>{
+ let g=setup(...LEO);const c=g.table.find(c=>c.encounter);delete c.encounterSeat
+ g=play(g,'card',{id:c.id,op:'give',player:1})
+ assert.equal(view(g,0).guided?.holder,1);assert.equal(view(g,1).guided,null)
+ g=play(hits(go(g,'test'),1),'resolve')
+ assert.ok(mine(g,'Leo de Luca'))
+})

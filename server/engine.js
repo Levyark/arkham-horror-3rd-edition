@@ -549,6 +549,8 @@ function useCard(g,i,m){
   const prevOwner=c.owner
   const owner=op==='public'?null:op==='give'?m.player:i;check(owner===null||Number.isInteger(owner)&&g.players[owner]);
   if(c.zone==='Vitrine'&&g.auto&&g.piles.itens.length)put(g,g.piles.itens.shift(),'Vitrine')
+  // Mudar de mão não muda quem está no encontro.
+  if(c.encounter&&prevOwner!=null)c.encounterSeat??=prevOwner
   c.owner=owner;c.zone=owner==null?'Mesa':'Mão';c.spot=null;c.engaged=null;c.exhausted=false
   if(prevOwner!=null&&owner!=null&&prevOwner!==owner&&g.auto&&g.phase===0&&c.usedPhase===stamp(g,'phase')){
    c.tradeLockedRound=g.round
