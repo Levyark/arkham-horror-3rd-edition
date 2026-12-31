@@ -145,10 +145,10 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   if(info.elite)emit(g,i,'elite')
  }
- function damageMonster(g,i,c,n,attack=false){
+ function damageMonster(g,i,c,n,attack=false,opts={}){
   if(n<=0||!g.table.includes(c))return false
   const info=creatures.info(g,c)
-  const far=c.spot!==g.players[i].spot
+  const far=!opts.disengage&&c.spot!==g.players[i].spot
   if(far&&info.keywords?.includes('implacavel'))return false
   if(attack)creatures.events.enqueue(g,i,c,'apos_dano_monstro',true)
   if(g.players.some((p,j)=>p.spot===c.spot&&kit.has(g,j,'Lita Chantler'))){
@@ -168,7 +168,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     creatures.queue(g,{type:'walk',id:c.id,dest:g.players[i].spot,left:info.speed,pursuit:true})
    }
    if(info.cultist)trigger(g,i,'human',c.id)
-   if(c.engaged==null&&!c.exhausted&&!info.elusive&&!g.astral&&c.spot===g.players[i].spot)creatures.setState(c,i)
+   if(c.engaged==null&&!c.exhausted&&!info.elusive&&!g.astral&&!c.evaded?.includes(i)&&c.spot===g.players[i].spot)creatures.setState(c,i)
    return false
   }
   defeatMonster(g,i,c,attack)
@@ -512,7 +512,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   check(Number.isInteger(n)&&n>=0&&p.stats.Espólios>=n,'Espólios insuficientes.')
   p.stats.Espólios-=n
   const witch=list(g,i).find(r=>r.op==='repeat'&&!r.spent)
-  if(n&&witch){p.stats.Espólios++;kit.state(g,i,witch).roundUsed=g.round}
+  if(n&&witch){p.stats.Espólios++;if(g.auto)p._lootGained=true;kit.state(g,i,witch).roundUsed=g.round}
  }
  function cast(g,i,m,reaction=null){
   const r=get(g,i,m.id),p=g.players[i]

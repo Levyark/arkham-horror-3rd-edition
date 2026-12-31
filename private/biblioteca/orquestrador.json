@@ -13,7 +13,7 @@
   "total_clausulas_teste": 123,
   "total_codice_por_tts": 165,
   "total_codice_lados": 330,
-  "total_operacoes_canonicas": 62,
+  "total_operacoes_canonicas": 63,
   "total_janelas_conectadas": 64,
   "total_passivos_globais": 318,
   "fases": [
@@ -36521,7 +36521,7 @@
   "alterar_pista": {
    "id": "alterar_pista",
    "categoria": "investigador",
-   "descricao": "Adiciona, analisa, move ou descarta pistas da ficha ou cenário.",
+   "descricao": "Adiciona, move ou descarta pistas da ficha ou cenário.",
    "eventos_em_cadeia": [
     "receber_pista"
    ]
@@ -36531,6 +36531,14 @@
    "categoria": "tabuleiro",
    "descricao": "Renova, descarta itens ou altera capacidade/preço da vitrine.",
    "eventos_em_cadeia": []
+  },
+  "analisar_pista": {
+   "id": "analisar_pista",
+   "categoria": "investigador",
+   "descricao": "Analisa pista(s), colocando pista(s) da ficha do investigador ou do banco na ficha do cenário.",
+   "eventos_em_cadeia": [
+    "apos_analisar"
+   ]
   },
   "anexar_carta_codice": {
    "id": "anexar_carta_codice",
@@ -37391,7 +37399,7 @@
    "adquirir_item": "comprar_carta",
    "alocar_dano_carta": "sofrer_dano_horror",
    "alocar_horror_carta": "sofrer_dano_horror",
-   "analisar_pista": "alterar_pista",
+   "analisar_pista": "analisar_pista",
    "associar_carta": "associar_carta",
    "aumentar_vitrine": "alterar_vitrine",
    "bloquear_ativacao_monstro": "bloquear_ativacao_monstro",

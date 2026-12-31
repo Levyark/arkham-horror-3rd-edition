@@ -78,7 +78,7 @@ const partner=partners({kit,people,creatures,check,spend,restrictions,powers})
 const status=statuses({people,kit,cards,creatures,draw,useCard,powers,check})
 const responses=reactions({kit,creatures,cards,people,spots,labels,remove,draw,put,shuffle,doom,event,powers,check,useCard})
 const reckoner=reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs,put,shuffle,remove})
-const flow=decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,put,shuffle,event,...powers})
+const flow=decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,people,put,shuffle,event,completeTurn,...powers})
 const same=(a,b)=>people[a]?.identity===people[b]?.identity
 const choice=m=>Number.isInteger(m.choice)&&people[m.hero].choices[m.choice]?m.choice:0
 // Antes da correção do importador, o banco guardava a chave física da
@@ -372,7 +372,7 @@ function advance(g){
   check(!g.auto||!g.players.some(p=>p.defeated),'Escolha o próximo investigador na ficha do jogador derrotado.')
   g.round++
   for(const p of g.players){
-   delete p.witchRepeat
+   delete p.witchRepeat;delete p.endTurnUsed
    p.distance=0;p.activeThisRound=false;p.wasDelayed=!!p.stats.Atraso;p.study=0;p.studyActive=0;p.skippedActions=0
    if(!p.started){emit(g,g.players.indexOf(p),'first');p.started=true}
    p.used=[];p.limit=2;p.encounter=false;p.terrorDone=false
@@ -381,6 +381,13 @@ function advance(g){
  for(const p of g.players)p.myth=0
  startTurn(g)
  return `Rodada ${g.round} · ${phases[g.phase]}`
+}
+function completeTurn(g){
+ const ended=g.turn
+ if(!g.done.includes(ended))g.done.push(ended)
+ if(g.auto&&g.table)creatures.reengage(g,ended)
+ if(g.done.length===g.players.length)return advance(g)
+ do{g.turn=(g.turn+1)%g.players.length}while(g.done.includes(g.turn));startTurn(g);return `Vez de ${g.players[g.turn].name}`
 }
 function draw(g,d,p,zone,bottom=false,options={}){
  check(Object.hasOwn(g.piles,d)&&!['arquivo','especiais'].includes(d));const pile=g.piles[d]
@@ -875,9 +882,14 @@ function act(g,i,m,opts={}){
  case 'phase':admin();return advance(g)
  case 'next':{
   turn();if(g.phase===1)return advance(g)
-  if(!g.done.includes(g.turn))g.done.push(g.turn)
-  if(g.done.length===g.players.length)return advance(g)
-  do{g.turn=(g.turn+1)%g.players.length}while(g.done.includes(g.turn));startTurn(g);return `Vez de ${g.players[g.turn].name}`
+  if(g.phase===0&&g.auto){
+   const endTasks=responses.endTurnTasks(g,g.turn)
+   if(endTasks.length){
+    creatures.queue(g,...endTasks,{type:'finishTurn',i:g.turn})
+    return 'Fim do turno de '+p.name
+   }
+  }
+  return completeTurn(g)
  }
  case 'stat':{
   control();const vals=m.board?g.track:q.stats;check(Object.hasOwn(vals,m.key))
@@ -906,10 +918,10 @@ function act(g,i,m,opts={}){
  }
  case 'action':
   if(!g.bonusAction)turn();check(actionList.includes(m.name))
-  if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect');if(p.counters?.Herança!=null)p.counters.Herança+=2;emit(g,i,'collect')}}
+  if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect');if(p.counters?.Herança!=null)p.counters.Herança+=2;emit(g,i,'collect',1,1,responses.collectEffects(g,i))}}
   else p.used=[...p.used,m.name].slice(-10)
   return m.name
- case 'clear':control();q.used=[];q.skippedActions=0;if((q.limit??2)<2)q.limit=2;delete q.witchRepeat;return `Reiniciou ações de ${q.name}`
+ case 'clear':control();q.used=[];q.skippedActions=0;if((q.limit??2)<2)q.limit=2;delete q.witchRepeat;delete q.endTurnUsed;return `Reiniciou ações de ${q.name}`
  case 'focus':{
   control();check(Object.hasOwn(people[q.hero].skills,m.key))
   if(m.delta===1){

@@ -1,5 +1,5 @@
 import {debts} from './reckoning.js'
-import {emit,mark,ready,stamp} from './effects.js'
+import {emit,mark,ready,stamp,condition} from './effects.js'
 import {randomUUID,randomInt} from './random.js'
 import {pieceID} from './random.js'
 
@@ -7,7 +7,7 @@ import {pieceID} from './random.js'
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
 import {onVictimDefeated,acceptShotsAlliance,refuseShotsAlliance,findOrDrawGangMonster,resolveBound122Appeal,spawnBystander,findCodex,addCodex,backCodex,spreadTerror} from './scenario.js'
 import {EPIC_TTS,SPIRIT_TTS,LODGE_TTS} from './scenarios-data.js'
-export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll,put,shuffle,event}){
+export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll,put,shuffle,event,completeTurn}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -1127,6 +1127,30 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     else g.steps.unshift({type:'harm',i:t.i,damage:0,horror:1,source:"Sonhos de R'lyeh"})
     continue
    }
+   if(t.type==='finishTurn'){
+    const p=g.players[t.i]
+    if(g.phase===0&&g.turn===t.i&&p&&!p.defeated&&p.mood==='Motivado'&&p.used.length>=kit.limit(g,t.i)){
+     if(t.answer==null){
+      const delayed=p.stats.Atraso>0
+      ask(g,t,{type:'pick',seat:t.i,personal:true,title:'Motivado · fim do turno',options:[
+       ['yes',delayed?'Virar para Fatigado, levantar e pular a ação extra':'Virar para Fatigado e realizar uma ação extra'],
+       ['skip','Encerrar turno']
+      ]})
+      break
+     }
+     if(t.answer==='yes'){
+      condition(p,'Fatigado')
+      if(p.stats.Atraso){p.stats.Atraso=0;p.wasDelayed=false;g.log.push({i:t.i,text:'Motivado · levantou e pulou a ação extra'})}
+      else{p.limit=(p.limit??2)+1;g.log.push({i:t.i,text:'Motivado · ação extra'})}
+      continue
+     }
+    }
+    if(g.phase===0&&g.turn===t.i&&completeTurn){
+     const note=completeTurn(g)
+     if(note)g.log.push({i:t.i,text:note})
+    }
+    continue
+   }
    if(t.type==='pickMove'){
     if(g.players[t.i].defeated)continue
     ask(g,t,{type:'pick',title:t.title,seat:t.i,destinations:t.spaces,options:t.spaces.map(s=>[s,s]),personal:true})
@@ -1165,7 +1189,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     }
     return q.title+' · '+option[1]
    }
-   if(['response','monsterEvent','dropFocus','veilScar','shots41Harm','shotsGangOffer','shots45Reckon','shots49Harm','shotsFocus','shots46Discard','allyHarm','allyTargetHarm','silenceDevice','tsathogguaAfterAttack','bound122Reckon','bound129Reckon','bound130Reckon','bound130Steward','bound123Post','bound123Discard','bound124Spirit','bound126Move','dead136Reckon','dead142Toll','dead143Seal','keySheetReckon','keyWhisperCost','key160Lose','key150Penalty','key156Penalty','terrorClearDoom','terror61Discard','tyrants66Reckon','tyrants67Reckon','tyrants73Reckon','tyrants69Reckon','paleSheetReckon','pale87Test','pale88Reckon','rlyehSheetReckon','rlyeh114Ward','rlyehFinalStand'].includes(t.type)){t.answer=m.value;return t.type==='veilScar'?'Cicatriz · '+m.value:'Reação · decisão privada'}
+   if(['response','monsterEvent','finishTurn','dropFocus','veilScar','shots41Harm','shotsGangOffer','shots45Reckon','shots49Harm','shotsFocus','shots46Discard','allyHarm','allyTargetHarm','silenceDevice','tsathogguaAfterAttack','bound122Reckon','bound129Reckon','bound130Reckon','bound130Steward','bound123Post','bound123Discard','bound124Spirit','bound126Move','dead136Reckon','dead142Toll','dead143Seal','keySheetReckon','keyWhisperCost','key160Lose','key150Penalty','key156Penalty','terrorClearDoom','terror61Discard','tyrants66Reckon','tyrants67Reckon','tyrants73Reckon','tyrants69Reckon','paleSheetReckon','pale87Test','pale88Reckon','rlyehSheetReckon','rlyeh114Ward','rlyehFinalStand'].includes(t.type)){t.answer=m.value;return t.type==='veilScar'?'Cicatriz · '+m.value:'Reação · decisão privada'}
    if(t.type==='scry'){t.answer=m.value;return 'Clarividência · escolha privada'}
    if([...social,'prudence','aquinnah','counterpunch','statusChoice','molly','mist','effects','rumor','payRumor','pact','reckonOrder','debt'].includes(t.type))t.answer=m.value
    else if(t.type==='harm'&&q.effect==='prepared'){

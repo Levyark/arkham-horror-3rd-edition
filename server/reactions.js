@@ -32,6 +32,40 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
   creatures.queue(g,step(owners.shift(),713000,{owners}))
   return true
  }
+ function collectEffects(g,i){
+  const p=g.players[i]
+  if(!g.auto||!p||p.defeated)return []
+  const inv=new Set(kit.list(g,i,false).map(r=>r.tts))
+  const list=[]
+  const push=(id,extra)=>{if(inv.has(id)&&can(g,i,id))list.push({trigger:'collect',title:title(id),result:'reaction',optional:true,frequency:'always',step:step(i,id,extra)})}
+  const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'},
+   {vizinhanca:labels[districtOf(p.spot,creatures.map(g))],cidade:cityOf(p.spot,creatures.map(g)),mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
+  if(plans){
+   for(const plan of plans){
+    if(plan.tts===62307&&inv.has(62307)&&can(g,i,62307))list.push({trigger:'collect',title:title(62307),result:'bellhop',optional:false,frequency:'always',id:62307})
+    if(plan.tts===62301&&g.piles.feiticos.length)push(62301)
+    if(plan.tts===90400&&g.tokens.some(x=>x.type==='Perdição'))push(90400)
+    if(plan.tts===43600&&inv.has(43600)&&can(g,i,43600)){
+     const hasAny=g.players.some((q,j)=>!q.defeated&&group(g,p.spot,q.spot)&&focusChoices(g,j,kit,people,{only:'Conhecimento'}).length)
+     if(hasAny)list.push({trigger:'collect',title:title(43600),result:'docent',optional:true,frequency:'always',id:43600,owner:i})
+    }
+   }
+  }
+  if(districtOf(p.spot,creatures.map(g))==='zona_sul'&&p.stats.Espólios&&focusChoices(g,i,kit,people).length)push(42400)
+  return list
+ }
+ function endTurnTasks(g,i){
+  const p=g.players[i]
+  if(!g.auto||!p||p.defeated)return []
+  const inv=new Set(kit.list(g,i,false).map(r=>r.tts))
+  const done=new Set(p.endTurnUsed||[])
+  const tasks=[]
+  const markEnd=id=>{p.endTurnUsed=[...(p.endTurnUsed||[]),id]}
+  if(!done.has(90000)&&inv.has(90000)&&can(g,i,90000)&&resource(g,i,90000)?.horror){markEnd(90000);tasks.push(step(i,90000))}
+  if(!done.has(710700)&&inv.has(710700)&&can(g,i,710700)&&creatures.engaged(g,i).length&&p.stats.Vida>=2){markEnd(710700);tasks.push(step(i,710700))}
+  if(!done.has(92300)&&inv.has(92300)){markEnd(92300);tasks.push({type:'doom',spot:p.spot})}
+  return tasks
+ }
  function collect(before,g,m,actor){
   if(!g.auto||!before.table||g.status!=='game'||!before.auto)return
   creatures.events.collect(before,g)
@@ -67,14 +101,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
     const plans=dispatch(i,p,people[p.hero],kit.list(g,i,false),{tipo:'apos_coletar_recursos',ator:'proprio'},
      {vizinhanca:labels[districtOf(p.spot,creatures.map(g))],cidade:cityOf(p.spot,creatures.map(g)),mapa_perdicao:g.tokens.some(t=>t.type==='Perdição')})
     if(plans){
-     for(const plan of plans){
-      if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
-      if(plan.tts===62307)p.stats.Dinheiro+=p.focus.length
-      if(plan.tts===62301||plan.tts===90400)add(plan.tts)
-      if(plan.tts===43600)for(const [j,q] of g.players.entries())if(!q.defeated&&group(g,p.spot,q.spot))tasks.push(step(j,43600,{owner:i}))
-     }
+     for(const plan of plans)if([42300,43500].includes(plan.tts))add(plan.tts,{cost:plan.custos_ops[0],heal:plan.efeitos_ops[0]})
     }else{add(42300);add(43500)}
-    if(creatures.map(g).spots[p.spot]?.[2]==='zona_sul')add(42400)
    }
    if(i===actor&&m.a==='guided'&&m.name==='Mover'){
     if(p.distance-old.distance>2)add(42600)
@@ -101,15 +129,22 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
     const prior=before.table.find(x=>x.id===c.id)
     const reacted=c.engageReacted===i||Array.isArray(c.engageReacted)&&c.engageReacted.includes(i)
     if(c.engaged===i&&prior?.engaged!==i&&!reacted){c.engageReacted=i;add(708200,{monster:c.id})}
-    if(prior?.engaged===i&&c.engaged!==i&&c.interceptedFrom!==i)add(709900,{monster:c.id})
+   }
+   const prevEngaged=creatures.engaged(before,i)
+   const nowEngagedIds=new Set(creatures.engaged(g,i).map(c=>c.id))
+   for(const prior of prevEngaged){
+    const c=creatures.monsters(g).find(x=>x.id===prior.id)
+    if(c&&!nowEngagedIds.has(c.id)&&c.interceptedFrom!==i)add(709900,{monster:c.id})
    }
    if(here.length&&!g.astral&&!before.astral&&(old.spot!==p.spot||here.some(c=>!c.armyReacted&&before.table.find(x=>x.id===c.id)?.spot!==p.spot)))add(710500)
-   if(p.stats.Espólios>old.stats.Espólios){add(62309);add(90500)}
+   if(p.stats.Espólios>old.stats.Espólios||p._lootGained){add(62309);add(90500)}
    if(before.test?.i===i&&before.liveRoll?.context==='Feitiço'&&m.a==='resolve'&&!m.manual)add(90800)
    if(before.phase===1&&g.phase===2)add(44900)
    if(before.phase===0&&before.turn===i&&(g.phase!==0||g.done.includes(i)&&!before.done.includes(i))){
-    add(90000);add(710700)
-    if(inv.has(92300))tasks.push({type:'doom',spot:p.spot})
+    const doneEnd=new Set(p.endTurnUsed||[])
+    if(!doneEnd.has(90000))add(90000)
+    if(!doneEnd.has(710700))add(710700)
+    if(!doneEnd.has(92300)&&inv.has(92300))tasks.push({type:'doom',spot:p.spot})
    }
    for(const change of healed)if(g.players[change.j].spot===p.spot){
     if(change.key==='Sanidade')add(44000,change)
@@ -121,6 +156,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
    }
   }
   for(const c of creatures.monsters(g)){delete c.interceptedFrom;delete c.armyReacted}
+  for(const p of g.players)delete p._lootGained
   if(tasks.length)(g.afterEffects??=[]).push(tasks)
  }
  function run(g,t,ask){
@@ -285,7 +321,8 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
    for(const c of g.table.filter(c=>c.owner===j&&['maculados','procurados','pactos'].includes(cards[c.key].deck)))
     add('Descartar condição',()=>useCard(g,j,{id:c.id,op:'discard'}))
   }
-  if(id===709900&&enemy)yes('Causar 1 dano a '+creatures.displayName(enemy),()=>powers.damageMonster(g,i,enemy,1))
+  const switchEnemy=id===709900?creatures.monsters(g).find(c=>c.id===t.monster):null
+  if(id===709900&&switchEnemy)yes('Causar 1 dano a '+creatures.displayName(switchEnemy),()=>powers.damageMonster(g,i,switchEnemy,1,false,{disengage:true}))
   if(id===44900&&funds(p))for(const c of local.filter(x=>creatures.exhaustible(x)&&!creatures.info(g,x).epic&&!creatures.info(g,x).locked))
    option(c.id,'Gastar $1 e exaurir '+creatures.displayName(c),()=>{pay(p,1);creatures.setState(c,null,true)})
   if(id===710700&&creatures.engaged(g,i).length)for(let n=2;n<=s.Vida;n++)option(n,'Sofrer '+n+' danos diretos e causar '+(n-1)+' a cada monstro',()=>{
@@ -315,5 +352,5 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
   if(r){const st=kit.state(g,owner,r);if(st)st.usedPhase=stamp(g,'phase')}
   selected[2]()
  }
- return {collect,run,doomDraw,engage}
+ return {collect,collectEffects,endTurnTasks,run,doomDraw,engage}
 }

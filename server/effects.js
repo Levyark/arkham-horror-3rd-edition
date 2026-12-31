@@ -109,13 +109,13 @@ on('patrice-hathaway','scenarioDoom','Pelos Olhos do Observador','over')
 on('wendy-adams-re','observed','Esperteza das Ruas','move')
 on('wendy-adams','evaded','Atalho · antes da ação extra','shortcut')
 // `result` guarda o resultado do teste quando ele difere da quantidade aplicada.
-export function emit(g,i,event,value=1,result=value){
+export function emit(g,i,event,value=1,result=value,extra=[]){
  if(!g.auto||g.players[i].defeated)return
  const p=g.players[i]
- const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source)&&p.gear?.[e.source]?.tradeLockedRound!==g.round)&&
+ const batch=[...responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source)&&p.gear?.[e.source]?.tradeLockedRound!==g.round)&&
    (e.frequency==='always'||ready(g,i,e.title,e.frequency))&&
    (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.stats.Atraso>0)&&
-   (e.condition!=='curse'||p.condition==='Amaldiçoado'))
+   (e.condition!=='curse'||p.condition==='Amaldiçoado')),...extra]
  if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value,...(result!==value?{hits:result}:{})})
 }
 export function eventQueue({event,doom,kit,people,creatures,remove,draw,received,focus,restore,gainClue,analyse,sheetClue,check,cards,spots,locs}){
@@ -181,9 +181,9 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
  }
  function step(g,t,ask){
   const {i,batch}=t,p=g.players[i]
-  // Nenhum efeito de coleta altera a elegibilidade dos demais antes da escolha.
+  // Reações de coleta de effects.js sem opções saem antes da escolha; itens de reactions.js já chegam validados.
   if(!t.chosen&&t.answer===undefined&&batch.length>1&&batch.every(e=>e.trigger==='collect')){
-   for(let j=batch.length-1;j>=0;j--)if(!choices(g,t,batch[j]).length)batch.splice(j,1)
+   for(let j=batch.length-1;j>=0;j--)if(!['bellhop','reaction','docent'].includes(batch[j].result)&&!choices(g,t,batch[j]).length)batch.splice(j,1)
   }
   if(p.defeated)for(const e of [...batch,...(t.chosen?[t.chosen]:[])])if(e.result==='lead')sheetClue(g,i)
   if(!batch.length&&!t.chosen||p.defeated)return
@@ -196,7 +196,18 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   t.chosen=e
   if(op==='loot')p.stats.Espólios++
   else if(op==='bless')condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'))
-  else{
+  else if(op==='bellhop')p.stats.Dinheiro+=p.focus.length
+  else if(op==='reaction'){
+   delete t.chosen;delete t.answer
+   if(batch.length)g.steps.unshift(t)
+   g.steps.unshift(e.step);return
+  }else if(op==='docent'){
+   delete t.chosen;delete t.answer
+   if(batch.length)g.steps.unshift(t)
+   const m=creatures.map(g)
+   const docentSteps=g.players.flatMap((q,j)=>!q.defeated&&(p.spot===q.spot||sameNeighborhood(p.spot,q.spot,m))?[{type:'response',i:j,id:43600,owner:e.owner}]:[])
+   g.steps.unshift(...docentSteps);return
+  }else{
    const options=choices(g,t,e)
    if(options.length&&t.answer===undefined){
     if(e.optional)options.push(['',op==='guitar'&&t.targets?.length?'Concluir seleção':'Passar'])

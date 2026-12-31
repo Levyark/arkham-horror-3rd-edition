@@ -198,8 +198,14 @@ OPERACOES_CANONICAS = {
     "alterar_pista": {
         "id": "alterar_pista",
         "categoria": "investigador",
-        "descricao": "Adiciona, analisa, move ou descarta pistas da ficha ou cenário.",
+        "descricao": "Adiciona, move ou descarta pistas da ficha ou cenário.",
         "eventos_em_cadeia": ["receber_pista"],
+    },
+    "analisar_pista": {
+        "id": "analisar_pista",
+        "categoria": "investigador",
+        "descricao": "Analisa pista(s), colocando pista(s) da ficha do investigador ou do banco na ficha do cenário.",
+        "eventos_em_cadeia": ["apos_analisar"],
     },
     "concentrar": {
         "id": "concentrar",
@@ -645,7 +651,7 @@ MAPA_EFEITOS_HABILIDADE = {
     "adquirir_item": "comprar_carta",
     "alocar_dano_carta": "sofrer_dano_horror",
     "alocar_horror_carta": "sofrer_dano_horror",
-    "analisar_pista": "alterar_pista",
+    "analisar_pista": "analisar_pista",
     "associar_carta": "associar_carta",
     "aumentar_vitrine": "alterar_vitrine",
     "bloquear_ativacao_monstro": "bloquear_ativacao_monstro",

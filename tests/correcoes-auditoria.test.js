@@ -661,3 +661,236 @@ test('Cérebro JS · janela acao é bloqueada quando estado.atrasado é verdadei
  const ok=brain.compilarHabilidade('702300:repetir_acao_bruxa',{cartas:[702300],recursos:{acoes_restantes:2,acoes_realizadas:1},estado:{atrasado:false},evento:{janela:'acao',ator:'proprio'}})[0]
  assert.equal(ok.ok,true)
 })
+
+// Ajustes finos finais dos lotes 59 a 64 (Canivete, analisar_pista, Diário Perdido e §004)
+test('Canivete (709900) · Enorme, Implacável sem reengajar, Relógio Vermelho, Serviçal/Carniceiro e controle de derrota',skip,()=>{
+ // 1) Evadir Enorme (Tumulto Violento 23500) dispara Canivete e causa 1 dano
+ let gEn=monster(mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]]}),ENORME,{engaged:null})
+ gEn=resolve(play(gEn,'guided',{name:'Evadir'}),1)
+ assert.match(gEn.question?.title||'',/Canivete/)
+ gEn=pick(gEn,/Causar 1 dano/)
+ assert.equal(at(gEn).damage,1)
+ assert.equal(view(gEn,0).blocked,false)
+
+ // 2) Evadir Implacável (Caçador Frenético 950900) + Canivete causa 1 dano SEM reengajar antes da ação adicional
+ let gImp=monster(mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]]}),IMPLACAVEL,{engaged:0})
+ gImp=resolve(play(gImp,'guided',{name:'Evadir'}),1)
+ assert.match(gImp.question?.title||'',/Canivete/)
+ gImp=pick(gImp,/Causar 1 dano/)
+ assert.equal(at(gImp).damage,1)
+ assert.equal(at(gImp).engaged,null,'Dano do Canivete em Implacável evadido não pode reengajar antes da ação adicional')
+ assert.equal(view(gImp,0).blocked,false)
+ // Ação adicional: Mover sai livremente do espaço; em outra ramificação, ficar e coletar reengaja depois da ação
+ const dest=view(gImp,0).moves[0].spot
+ const gMoved=play(structuredClone(gImp),'guided',{name:'Mover',spot:dest})
+ assert.equal(gMoved.players[0].spot,dest)
+ assert.equal(at(gMoved).engaged,null)
+ const gStayed=play(gImp,'action',{name:'Coletar recursos'})
+ assert.equal(at(gStayed).engaged,0)
+
+ // 3) O Relógio Vermelho (90900) desengajando e movendo dispara Canivete contra monstro (comum, Enorme ou Implacável) que ficou para trás
+ for(const [tts,engaged] of [[COMUM,0],[ENORME,null],[IMPLACAVEL,0]]){
+  let gClk=hand(mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]],spots:[GAZ,EST]}),90900,0)
+  const startSpot=view(gClk,0).unstable[0]===GAZ?EST:GAZ
+  gClk.players[0].spot=startSpot
+  monster(gClk,tts,{engaged,spot:startSpot})
+  gClk.players[0].stats.Atraso=0
+  gClk=play(gClk,'stat',{key:'Atraso',delta:1})
+  assert.match(gClk.question?.title||'',/Relógio Vermelho/)
+  gClk=pick(gClk,/Remover atraso/)
+  assert.notEqual(gClk.players[0].spot,startSpot)
+  assert.match(gClk.question?.title||'',/Canivete/)
+  gClk=pick(gClk,/Causar 1 dano/)
+  assert.equal(at(gClk).damage,1)
+  assert.equal(at(gClk).engaged,null)
+ }
+
+ // 4) Serviçal do Abismo (954100) arrastando ao falhar Evadir deixa outro monstro para trás → Canivete atinge quem ficou para trás
+ let gAbyss=mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]],spots:[EST,GAZ]})
+ const abyssStart=view(gAbyss,0).unstable[0]===EST?GAZ:EST
+ gAbyss.players[0].spot=abyssStart
+ monster(gAbyss,954100,{id:'abyss',spot:abyssStart,engaged:0})
+ monster(gAbyss,952400,{id:'other',spot:abyssStart,engaged:0})
+ gAbyss=resolve(play(gAbyss,'guided',{name:'Evadir'}),0)
+ while(gAbyss.question&&/Serviçal do Abismo/.test(gAbyss.question.title))gAbyss=pick(gAbyss,/./)
+ assert.notEqual(gAbyss.players[0].spot,abyssStart)
+ assert.match(gAbyss.question?.title||'',/Canivete/)
+ assert.match(gAbyss.question.options[0][1],/Byakhee/)
+ gAbyss=pick(gAbyss,/Causar 1 dano/)
+ assert.equal(at(gAbyss,'other').damage,1)
+ assert.equal(at(gAbyss,'abyss').damage,0)
+
+ // 5) Carniceiro Mergulhante (951500) arrastando para o espaço com maior perdição deixa outro monstro para trás → Canivete atinge quem ficou
+ let gButch=doom(mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]],spots:[EST,GAZ]}),GAZ,2)
+ monster(gButch,COMUM,{id:'butch',spot:EST,engaged:0})
+ monster(gButch,952400,{id:'left',spot:EST,engaged:0})
+ gButch.steps=[{type:'monsterEvent',key:at(gButch,'butch').key,id:'butch',i:0,event:'apos_ataque_monstro',kind:'arrastar_para_maior_perdicao',spot:EST}]
+ gButch=play(gButch,'notes',{text:'arrastar'})
+ assert.equal(gButch.players[0].spot,GAZ)
+ assert.match(gButch.question?.title||'',/Canivete/)
+ assert.match(gButch.question.options[0][1],/Byakhee/)
+ gButch=pick(gButch,/Causar 1 dano/)
+ assert.equal(at(gButch,'left').damage,1)
+ assert.equal(at(gButch,'butch').damage,0)
+
+ // 6) Controle: derrota por ataque não dispara Canivete
+ let gKill=monster(mesa(['jenny-barnes','michael-mcglen'],{assets:[['Canivete'],[]]}),COMUM,{engaged:0,damage:99})
+ gKill=resolve(play(gKill,'guided',{name:'Atacar',id:'m1'}),1)
+ assert.equal(at(gKill),undefined)
+ assert.equal(gKill.question,null)
+})
+
+test('Diário Perdido (90500) · reage ao espólio devolvido por Sangue de Bruxa (702300), inclusive em Ecos das Profundezas',skip,()=>{
+ let g=hand(mesa(['marie-lambeau','michael-mcglen'],{assets:[['Sangue de Bruxa'],[]]}),90500,0,{horror:2})
+ g.players[0].stats.Espólios=1
+ // 1º gasto na rodada: Sangue de Bruxa devolve 1 (saldo 1 → 1) e Diário Perdido cura 1 horror (2 → 1)
+ g=play(g,'stat',{key:'Espólios',delta:-1})
+ assert.equal(g.players[0].stats.Espólios,1)
+ assert.match(g.question?.title||'',/Diário Perdido/)
+ g=pick(g,/^yes/)
+ assert.equal(g.table.find(c=>c.id==='mao-90500').horror,1)
+
+ // 2º gasto na mesma rodada: Sangue de Bruxa já usado → saldo 1 → 0, Diário não reage
+ g=play(g,'stat',{key:'Espólios',delta:-1})
+ assert.equal(g.players[0].stats.Espólios,0)
+ assert.equal(g.question,null)
+
+ // Ecos das Profundezas (echoesLinkTest): gastar espólio com Sangue de Bruxa devolve e aciona Diário Perdido
+ let gEco=hand(mesa(['marie-lambeau','michael-mcglen'],{sc:'echoes_of_the_deep',spots:['Armazém','Observatório'],assets:[['Sangue de Bruxa'],[]]}),90500,0,{horror:1})
+ gEco.track.Pistas=3
+ gEco=play(gEco,'chapter',{step:'echoes29'})
+ gEco.track.Pistas=2
+ gEco.scenarioState.setAsideLinks=[32]
+ gEco.players[0].spot='Observatório'
+ gEco=play(gEco,'chapter',{step:'echoes31Attach'})
+ gEco.players[0].spot='Armazém'
+ gEco.scenarioState.echoesLinkWindow={seat:0,number:32,round:gEco.round}
+ gEco.players[0].stats.Espólios=1
+ gEco=play(gEco,'chapter',{step:'echoesLinkTest',number:32,loot:1})
+ assert.equal(gEco.players[0].stats.Espólios,1)
+ gEco=resolve(gEco,1,{},0)
+ assert.match(gEco.question?.title||'',/Diário Perdido/)
+ gEco=pick(gEco,/^yes/)
+ assert.equal(gEco.table.find(c=>c.id==='mao-90500').horror,0)
+})
+
+test('§004 Coleta simultânea · Daniela/Violino + Carregador do Hotel e Doador Estimado + Violão do Peter',skip,()=>{
+ // 1) Daniela + Carregador do Hotel (Costa de Innsmouth): escolher Daniela antes rende +$2 no total; ordem inversa rende +$1
+ const startDan=()=>{
+  const g=hand(mesa(['daniela-reyes','michael-mcglen'],{sc:'tyrants_of_ruin',spots:['Refinaria Marsh','Gazeta de Arkham']}),62307,0)
+  g.players[0].stats.Dinheiro=0
+  return g
+ }
+ let g1=play(startDan(),'action',{name:'Coletar recursos'})
+ assert.equal(g1.question?.title,'Escolha o próximo efeito')
+ g1=pick(g1,/Amor pelo Trabalho/)
+ g1=pick(g1,/Força/)
+ assert.equal(g1.question,null)
+ assert.equal(g1.players[0].stats.Dinheiro,2)
+ assert.deepEqual(g1.players[0].focus,['Força'])
+
+ let g2=play(startDan(),'action',{name:'Coletar recursos'})
+ g2=pick(g2,/Carregador do Hotel/)
+ assert.match(g2.question?.title||'',/Amor pelo Trabalho/)
+ g2=pick(g2,/Força/)
+ assert.equal(g2.players[0].stats.Dinheiro,1)
+
+ // 2) Violino de Patrice + Carregador do Hotel: escolher Violino antes rende +$1 extra ao dono
+ let gVio=hand(mesa(['patrice-hathaway','michael-mcglen'],{sc:'tyrants_of_ruin',spots:['Refinaria Marsh','Ponta do Falcão'],assets:[['Violino de Patrice'],[]]}),62307,0)
+ gVio.players[0].stats.Dinheiro=0
+ gVio=play(gVio,'action',{name:'Coletar recursos'})
+ assert.equal(gVio.question?.title,'Escolha o próximo efeito')
+ gVio=pick(gVio,/Violino/)
+ gVio=pick(gVio,/Conhecimento/)
+ gVio=pick(gVio,/Conhecimento/) // Patrice aceita focar Conhecimento
+ gVio=pick(gVio,/Passar/) // parceiro passa
+ assert.equal(gVio.question,null)
+ assert.equal(gVio.players[0].stats.Dinheiro,2)
+
+ // 3) Doador Estimado (42400) + Violão do Peter (705200) na Zona Sul: focar Influência primeiro libera 0/2 escolhidos
+ let gPet=hand(mesa(['peter-chamine','michael-mcglen'],{sc:'tyrants_of_ruin',spots:['Pensão da Ma','Igreja Sul'],assets:[['Violão do Peter'],[]]}),42400,0)
+ gPet.players[0].stats.Espólios=1
+ gPet=play(gPet,'action',{name:'Coletar recursos'})
+ assert.equal(gPet.question?.title,'Escolha o próximo efeito')
+ gPet=pick(gPet,/Doador Estimado/)
+ gPet=pick(gPet,/Influência/)
+ assert.match(gPet.question?.title||'',/Violão do Peter · 0\/2 escolhidos/)
+ gPet=pick(gPet,/J0/)
+ gPet=pick(gPet,/J1/)
+ assert.match(gPet.question?.title||'',/Violão do Peter/)
+
+ // 4) Controles: Carregador sozinho paga sem pergunta; Doador sem espólio não entra no seletor de ordem
+ let gSolo=hand(mesa(['michael-mcglen','kate-winthrop'],{sc:'tyrants_of_ruin',spots:['Refinaria Marsh','Gazeta de Arkham']}),62307,0)
+ gSolo.players[0].focus=['Força']
+ gSolo.players[0].stats.Dinheiro=0
+ gSolo=play(gSolo,'action',{name:'Coletar recursos'})
+ assert.equal(gSolo.question,null)
+ assert.equal(gSolo.players[0].stats.Dinheiro,2)
+
+ let gNoLoot=hand(mesa(['peter-chamine','michael-mcglen'],{sc:'tyrants_of_ruin',spots:['Pensão da Ma','Igreja Sul'],assets:[['Violão do Peter'],[]]}),42400,0)
+ gNoLoot.players[0].stats.Espólios=0
+ gNoLoot=play(gNoLoot,'action',{name:'Coletar recursos'})
+ assert.match(gNoLoot.question?.title||'',/Violão do Peter · 0\/1 escolhidos/)
+})
+
+test('§004 Fim de turno · Guerra de Desgaste antes de Motivado libera ação extra sem engajamento e precede próximo turno',skip,()=>{
+ // 1) Guerra de Desgaste antes de Motivado: derrota o monstro engajado (Vida 2), vira Motivado e move na ação extra
+ let g=monster(mesa(['mark-harrigan','jenny-barnes'],{assets:[['Guerra de Desgaste'],['Cobrando Favores']]}),COMUM,{engaged:0,damage:1}) // resta 2 de vida (Carniceiro hp 3)
+ g.players[0].mood='Motivado'
+ g.players[0].used=['Coletar recursos','Concentrar']
+ g=play(g,'next')
+ // Guerra de Desgaste abre ANTES de passar o turno e ANTES de Cobrando Favores de Jenny!
+ assert.equal(g.turn,0)
+ assert.equal(g.test,null)
+ assert.match(g.question?.title||'',/Guerra de Desgaste/)
+ g=pick(g,/Sofrer 3 danos diretos/)
+ assert.equal(at(g),undefined,'Monstro derrotado por Guerra de Desgaste')
+ assert.match(g.question?.title||'',/Motivado/)
+ g=pick(g,/^yes/)
+ assert.equal(g.turn,0)
+ assert.equal(g.players[0].mood,'Fatigado')
+ assert.equal(view(g,0).blocked,false)
+ assert.equal(view(g,0).actionLimit-g.players[0].used.length,1)
+ const dest=view(g,0).moves[0].spot
+ g=play(g,'guided',{name:'Mover',spot:dest})
+ assert.equal(g.players[0].spot,dest)
+ // Ao encerrar de vez, Guerra de Desgaste NÃO reabre no mesmo turno e passa para Jenny (abrindo Cobrando Favores)
+ monster(g,COMUM,{id:'m2',spot:dest,engaged:0})
+ g=play(g,'next')
+ assert.equal(g.turn,1)
+ assert.equal(g.test?.name,'Cobrando Favores')
+
+ // 2) Ordem inversa: Motivado pela oportunidade antes de next continua abrindo Guerra no fim real
+ let gInv=monster(mesa(['mark-harrigan','michael-mcglen'],{assets:[['Guerra de Desgaste'],[]]}),COMUM,{engaged:0})
+ gInv.players[0].mood='Motivado'
+ gInv.players[0].used=['Coletar recursos','Trocar']
+ const opp=view(gInv,0).opportunities.find(o=>o.key==='mood')
+ gInv=play(gInv,'opportunity',{key:opp.key,value:'yes',expected:gInv.revision})
+ gInv=play(gInv,'guided',{name:'Concentrar',key:'Força'})
+ gInv=play(gInv,'next')
+ assert.match(gInv.question?.title||'',/Guerra de Desgaste/)
+})
+
+test('Cérebro JS · analisar_pista usa op dedicada (apos_analisar) sem encadear receber_pista (lotes 59–61)',skip,()=>{
+ const checks=[
+  ['703300:nas_estrelas',{cartas:[703300],recursos:{pistas:1},evento:{janela:'apos_remover_perdicao',ator:'proprio',quantidade:2}}],
+  ['703000:analisar_por_horror',{cartas:[703000],recursos:{pistas:1},evento:{janela:'apos_sofrer_horror',ator:'proprio',horror:1}}],
+  ['565518:analisar_extra_estatua',{cartas:[565518],recursos:{pistas:1},evento:{janela:'apos_analisar',ator:'proprio'}}],
+  ['565701:analisar_tetsuo',{cartas:[565701],recursos:{pistas:1},evento:{janela:'apos_derrotar_monstro',ator:'proprio',tipo_acao:'atacar'}}],
+  ['709100:pista_extra_analise',{cartas:[709100],evento:{janela:'apos_analisar',ator:'proprio',sucessos:2}}],
+ ]
+ for(const [id,ctx] of checks){
+  const [res,err]=brain.compilarHabilidade(id,ctx)
+  assert.equal(err,null,id)
+  assert.equal(res.ok,true,id+': '+JSON.stringify(res.motivos))
+  assert.ok(res.efeitos_ops.some(o=>o.op==='analisar_pista'&&o.origem_tipo==='analisar_pista'),id)
+  assert.ok(res.eventos_em_cadeia.includes('apos_analisar'),id)
+  assert.ok(!res.eventos_em_cadeia.includes('receber_pista'),id+' não pode encadear receber_pista')
+ }
+ // Controle: Princípio Esotérico ganha pista real -> continua em alterar_pista + receber_pista
+ const [esot,eErr]=brain.compilarHabilidade('710100:principio_esoterico',{cartas:[710100],estado:{lado_ativo:'Face'},evento:{janela:'apos_receber_pista',ator:'proprio'}})
+ assert.equal(eErr,null)
+ assert.equal(esot.ok,true)
+ assert.ok(esot.efeitos_ops.some(o=>o.op==='alterar_pista'&&o.origem_tipo==='ganhar_pista'))
+ assert.ok(esot.eventos_em_cadeia.includes('receber_pista'))
+})

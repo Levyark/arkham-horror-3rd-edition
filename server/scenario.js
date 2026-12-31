@@ -1997,7 +1997,10 @@ export function chapter(g, m, ctx) {
       const loot = Math.max(0, Math.min(p.stats.Espólios, Number.isInteger(m.loot) ? m.loot : 0))
       if (!g.preview && g.scenarioState?.echoesLinkWindow) delete g.scenarioState.echoesLinkWindow
       if (g.auto) {
-        if (loot) p.stats.Espólios -= loot
+        if (loot) {
+          if (powers?.spendLoot) powers.spendLoot(g, m.player, loot)
+          else p.stats.Espólios -= loot
+        }
         return begin(g, m.player, { ...m, noAction: true, name: 'Carta ' + num, loot, skill: def.skill, mod: def.mod + loot + (m.mod || 0) })
       }
       return onEchoesLinkSuccess(g, num, { put, take, cards })
@@ -2007,7 +2010,10 @@ export function chapter(g, m, ctx) {
       check(p.spot === 'Docas do Rio', 'Vá às Docas do Rio para fechar o portal.')
       const loot = Math.max(0, Math.min(p.stats.Espólios, Number.isInteger(m.loot) ? m.loot : 0))
       if (g.auto) {
-        if (loot) p.stats.Espólios -= loot
+        if (loot) {
+          if (powers?.spendLoot) powers.spendLoot(g, m.player, loot)
+          else p.stats.Espólios -= loot
+        }
         return begin(g, m.player, { ...m, name: 'Carta 36', loot, skill: 'Conhecimento', mod: -2 + loot + (m.mod || 0) })
       }
       find('36').side = 'back'; g.status = 'Vitória'; g.ending = 'Dentro da Fenda · verso da carta 36'

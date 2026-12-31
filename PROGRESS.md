@@ -6608,3 +6608,62 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos 3D no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: médio para commit/push; alto se for endereçar reações simultâneas (§004).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Commit `74c423c` enviado + ajustes finos finais dos lotes 59–64 (`Canivete`, `analisar_pista`, `Diário Perdido` e §004)
+
+- **Estado:** concluída. Etapa 1 (commit e push dos 17 arquivos lógicos anteriores em `74c423c`) finalizada e enviada a `origin/estado-atual-2026-12-26`. Etapa 2 (último agrupamento lógico fino dos lotes `59–64`) implementada no motor Web e no cérebro compilado (JS e Lua), com regeneração determinística da base oficial e 100% de aprovação nas suítes unitárias, FAQ/64 lotes, contrato, paridade JS/Lua e Playwright Chrome E2E.
+
+### Escopo e alterações
+
+1. **Consolidação anterior (`74c423c`):**
+   - Enviados em commit limpo para `origin/estado-atual-2026-12-26` os 17 arquivos lógicos da rodada anterior (§419.2–§419.5 Atraso, *O Que Puder Ser Feito* `711300`, *Como Desejar* `705700`, *Exército de Um Homem Só* `710500` e limpeza de `nao_exaure`), mantendo todos os arquivos paralelos de efeitos 3D/áudio fora do commit e preservados intactos no working tree.
+2. ***Canivete* (`709900`) em Enorme, desengajamento com movimento e *Implacável* (Lote 64):**
+   - Em [server/reactions.js](server/reactions.js): a detecção de desengajamento para `709900` deixou de inspecionar apenas `c.engaged` no espaço final (`here`) e passou a comparar `creatures.engaged(before, i)` com `creatures.engaged(g, i)` contra monstros ainda presentes no mapa (`creatures.monsters(g)`), excluindo interceptações (`c.interceptedFrom === i`) e derrotas (monstro removido da mesa). A resolução de `709900` localiza o alvo em qualquer espaço do mapa e chama `damageMonster(..., {disengage: true})`.
+   - Em [server/abilities.js](server/abilities.js): `damageMonster` aceita `opts.disengage` (evitando bloqueio por distância em *Implacável* ou perseguição indevida ao causar dano durante desengajamento com movimento, como em *O Relógio Vermelho* `90900`, *Serviçal do Abismo* `954100` e *Carniceiro Mergulhante* `951500`) e guarda o reengajamento automático com `!c.evaded?.includes(i)`, impedindo que monstros *Implacáveis* (como *Caçador Frenético* `950900`) reengajem imediatamente ao sofrer dano do *Canivete* após Evadir.
+3. **Operação canônica dedicada `analisar_pista` no Cérebro JS e Lua (Lotes 59, 60 e 61):**
+   - Em [tools/operacoes_spec.py](tools/operacoes_spec.py): adicionada a operação canônica `analisar_pista` em `OPERACOES_CANONICAS` (`eventos_em_cadeia: ["apos_analisar"]`, total `63` operações canônicas) e atualizado `MAPA_EFEITOS_HABILIDADE["analisar_pista"] = "analisar_pista"`, eliminando o encadeamento incorreto de `receber_pista` em *Nas Estrelas* (`703300`), *O Rei de Amarelo* (`703000`), *Estátua Grotesca* (`565518`), *Tetsuo Mori* (`565701`), *Descobertas Replicáveis* (`709100`) e *Intuição de Caçador* (`60100`), enquanto *Princípio Esotérico* (`710100`, `ganhar_pista`) permanece em `alterar_pista` com `receber_pista`.
+   - Base oficial regenerada de forma determinística com `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte.`, backup `private/base-anterior-2026-12-30-211915`; atualizados [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua), [private/biblioteca/biblioteca.json](private/biblioteca/biblioteca.json), [private/biblioteca/dados.js](private/biblioteca/dados.js) e [private/biblioteca/manifesto.json](private/biblioteca/manifesto.json)).
+4. ***Diário Perdido* (`90500`) com espólio devolvido por *Sangue de Bruxa* (`702300`, Lote 59):**
+   - Em [server/abilities.js](server/abilities.js) e [server/reactions.js](server/reactions.js): `spendLoot` marca a flag transitória `p._lootGained = true` quando *Sangue de Bruxa* devolve `1` espólio após gasto (limpa ao fim de `reactions.collect`), permitindo que *Diário Perdido* (`90500`) e *Querosene* (`62309`) reajam mesmo quando o saldo líquido de `Espólios` não aumenta.
+   - Em [server/scenario.js](server/scenario.js): `echoesLinkTest` e `echoes36Close` (Ecos das Profundezas) passaram a descontar espólios via `powers.spendLoot`, garantindo compatibilidade com *Sangue de Bruxa* e *Diário Perdido*.
+5. **Ordem de reações simultâneas (§004 — Coleta nos Lotes 62–63 e Fim de turno no Lote 64):**
+   - Em [server/reactions.js](server/reactions.js), [server/effects.js](server/effects.js) e [server/engine.js](server/engine.js): criado `responses.collectEffects(g, i)` unificando *Carregador do Hotel* (`62307`, adiado para resolução ordenável `bellhop`), *Doador Estimado* (`42400`), *Docente da Biblioteca* (`43600`, `docent`), *Diário de Eben Hall* (`62301`) e *Acesso ao Santuário Secreto* (`90400`) no mesmo lote simultâneo de `emit(g, i, 'collect', ...)`, permitindo escolher a ordem entre *Amor pelo Trabalho* (Daniela) / *Violino de Patrice* e *Carregador do Hotel*, ou entre *Doador Estimado* e *Violão do Peter* (§004), preservando a UX direta quando há apenas 1 reação elegível e o fluxo de *Tortas e Espelho* (`42300`/`43500`).
+   - Em [server/reactions.js](server/reactions.js), [server/decisions.js](server/decisions.js) e [server/engine.js](server/engine.js): criado `responses.endTurnTasks(g, i)` e o passo `finishTurn` antes de `completeTurn(g)` em `case 'next':`, garantindo que *Guerra de Desgaste* (`710700`), *David Renfield* (`90000`) e *Espectro Dominador* (`92300`) resolvam ainda no turno do investigador (antes de `startTurn` / *Cobrando Favores* do próximo jogador), oferecendo *Motivado · fim do turno* (`103200`) na sequência caso o investigador siga vivo e motivado (liberando a ordem *Guerra* → *Motivado* → ação extra sem engajamento, sem repetir reações de fim de turno via `p.endTurnUsed`, limpo na virada de rodada e em `clear`).
+6. **Testes adicionados:**
+   - 5 novos testes completos em [tests/correcoes-auditoria.test.js](tests/correcoes-auditoria.test.js) (Canivete em Enorme/Implacável/Relógio Vermelho/Serviçal/Carniceiro/controle derrota, *Diário Perdido* + *Sangue de Bruxa* + Ecos, §004 Coleta com Daniela/Violino/Carregador/Doador/Violão, §004 Fim de turno com Guerra/Motivado/Cobrando Favores, e `analisar_pista` vs `alterar_pista` no cérebro JS).
+   - 4 novos vetores de paridade profunda Lua ↔ JS (`hab_nas_estrelas`, `hab_rei_amarelo`, `hab_estatua_grotesca`, `hab_principio_esoterico`) em [tools/test_cobertura_total.py](tools/test_cobertura_total.py).
+   - 3 novos testes E2E no Chrome real em [tests/contrato-faq-ui.spec.js](tests/contrato-faq-ui.spec.js) (§004 *Doador Estimado* → *Violão do Peter* `0/2`, §004 *Guerra de Desgaste* → *Motivado* → ação extra livre, e *Canivete* em *Caçador Frenético* Implacável sem reengajar).
+- **Partes preservadas:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) mantidos intactos e fora dos commits; `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; nenhum commit/push realizado para esta Etapa 2 sem autorização explícita.
+
+### Evidências e validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headless.
+
+| Comando | Resultado |
+| --- | --- |
+| `git commit` (`74c423c`) + `git push origin estado-atual-2026-12-26` (Etapa 1) | 17 arquivos lógicos enviados (`6a94cd6..74c423c`), 0 arquivos de efeitos 3D incluídos, saída `0` |
+| `python tools/gerar_base.py --trocar` | Saída `0`; duas gerações idênticas byte a byte (`orquestrador.json`, `tabletop.lua`, `biblioteca.json`, `dados.js`, `manifesto.json`) |
+| `node --test tests/correcoes-auditoria.test.js` | **33/33**, saída `0` |
+| `npm.cmd test` (duas execuções consecutivas limpas) | **390/390** nas duas rodadas consecutivas, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159** (`0` falhas em 41 tópicos da FAQ e 64 lotes), saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: FB75AF0B023174E40F9282E339D7B6C49B9F5B2F02C9CA04D04DA93D9C7148D8`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43** (inclui paridade Lua↔JS `hab_nas_estrelas`, `hab_rei_amarelo`, `hab_estatua_grotesca`, `hab_principio_esoterico`), saída `0` |
+| `lua tools/test_tabletop.lua` | OK, saída `0` |
+| `npx.cmd playwright test tests/contrato-faq-ui.spec.js` e `tests/operadores-e-paineis.spec.js` | **8/8** e **22/22** (**30/30** no Chrome real), saída `0` |
+| `git diff --check -- server/ tools/ tests/` | Saída `0` |
+
+*Não testado nesta rodada:* Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** envio do commit `74c423c` e fechamento integral do último agrupamento lógico fino dos lotes `59–64` (*Canivete* `709900`, `analisar_pista` vs `alterar_pista` no cérebro JS/Lua, *Diário Perdido* `90500` com *Sangue de Bruxa* `702300`, e ordem §004 para reações simultâneas de coleta e fim de turno), com 100% de validação unitária, de paridade JS/Lua, FAQ, contrato e Playwright Chrome E2E.
+- **Pendências:** as alterações da Etapa 2 estão prontas e validadas no working tree local (16 arquivos lógicos, incluindo [PROGRESS.md](PROGRESS.md)), aguardando autorização explícita para commit/push no branch `estado-atual-2026-12-26` (sem incluir `client/efeitos/*`, `experimental/efeitos-tcg/*` e `tests/efeitos-gatilhos.test.js`). Com este fechamento, a frente lógica principal (base de dados, cérebro JS/Lua, FAQ e auditoria dos 64 lotes) está concluída; restam apenas frentes futuras sob autorização (ex.: cartas de `Nathaniel Cho`/`Bob Jenkins` quando autorizadas, teste físico `M02` no Tabletop Simulator, ou frentes visuais/3D).
+- **Próximo passo seguro recomendado:** (1) se autorizado, consolidar os 16 arquivos lógicos desta etapa em commit limpo e enviar para `origin/estado-atual-2026-12-26`; e (2) escolher a próxima frente do projeto (ex.: revisão/consolidação do mod Lua no Tabletop Simulator físico `M02`, autorização para `Nathaniel Cho` e `Bob Jenkins`, ou retomada da frente visual/efeitos).
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos 3D no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo para commit/push; médio a alto conforme a próxima frente escolhida.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

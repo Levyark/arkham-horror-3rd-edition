@@ -256,6 +256,10 @@ class TestCoberturaTotal(unittest.TestCase):
             {"id": "hab_pe_coelho", "fn": "compilar_habilidade", "a": "565006:rerrolar_um_dado", "b": {"cartas": [565006], "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "sucessos": 0, "falhou": True}}},
             {"id": "hab_acao_atrasado", "fn": "compilar_habilidade", "a": "702300:repetir_acao_bruxa", "b": {"cartas": [702300], "recursos": {"acoes_restantes": 2, "acoes_realizadas": 1}, "estado": {"atrasado": True}, "evento": {"janela": "acao", "ator": "proprio"}}},
             {"id": "hab_acao_em_pe", "fn": "compilar_habilidade", "a": "702300:repetir_acao_bruxa", "b": {"cartas": [702300], "recursos": {"acoes_restantes": 2, "acoes_realizadas": 1}, "estado": {"atrasado": False}, "evento": {"janela": "acao", "ator": "proprio"}}},
+            {"id": "hab_nas_estrelas", "fn": "compilar_habilidade", "a": "703300:nas_estrelas", "b": {"cartas": [703300], "recursos": {"pistas": 1}, "evento": {"janela": "apos_remover_perdicao", "ator": "proprio", "quantidade": 2}}},
+            {"id": "hab_rei_amarelo", "fn": "compilar_habilidade", "a": "703000:analisar_por_horror", "b": {"cartas": [703000], "recursos": {"pistas": 1}, "evento": {"janela": "apos_sofrer_horror", "ator": "proprio", "horror": 1}}},
+            {"id": "hab_estatua_grotesca", "fn": "compilar_habilidade", "a": "565518:analisar_extra_estatua", "b": {"cartas": [565518], "recursos": {"pistas": 1}, "evento": {"janela": "apos_analisar", "ator": "proprio"}}},
+            {"id": "hab_principio_esoterico", "fn": "compilar_habilidade", "a": "710100:principio_esoterico", "b": {"cartas": [710100], "estado": {"lado_ativo": "Face"}, "evento": {"janela": "apos_receber_pista", "ator": "proprio"}}},
             {"id": "spawn_sumo", "fn": "planejar_spawn_monstro", "a": 952900, "b": {"cenario": "feast_for_umordhoth", "iniciais": 3, "espaco_maior_perdicao": "Cemitério"}},
             {"id": "ev_mon_byak", "fn": "resolver_evento_monstro", "a": 952400, "b": "apos_derrotar", "c": {}},
             {"id": "ev_mon_sumo", "fn": "resolver_evento_monstro", "a": 952900, "b": "apos_derrotar", "c": {}},
@@ -318,6 +322,18 @@ class TestCoberturaTotal(unittest.TestCase):
         self.assertFalse(js_out["hab_acao_atrasado"]["res"]["ok"])
         self.assertIn("investigador_atrasado", js_out["hab_acao_atrasado"]["res"]["motivos"])
         self.assertTrue(js_out["hab_acao_em_pe"]["res"]["ok"])
+
+        # Lotes 59–61: analisar_pista usa op dedicada (apos_analisar) sem encadear receber_pista (paridade Lua↔JS)
+        for cid in ("hab_nas_estrelas", "hab_rei_amarelo", "hab_estatua_grotesca"):
+            r = js_out[cid]["res"]
+            self.assertTrue(r["ok"], cid)
+            self.assertTrue(any(o.get("op") == "analisar_pista" for o in r["efeitos_ops"]), cid)
+            self.assertIn("apos_analisar", r["eventos_em_cadeia"], cid)
+            self.assertNotIn("receber_pista", r["eventos_em_cadeia"], cid)
+        esot = js_out["hab_principio_esoterico"]["res"]
+        self.assertTrue(esot["ok"])
+        self.assertTrue(any(o.get("op") == "alterar_pista" and o.get("origem_tipo") == "ganhar_pista" for o in esot["efeitos_ops"]))
+        self.assertIn("receber_pista", esot["eventos_em_cadeia"])
 
     def test_04_todos_92_monstros_spawn_e_eventos(self):
         cases = []

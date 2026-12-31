@@ -7,6 +7,8 @@ import {store} from '../server/store.js'
 
 const DB = process.env.ARKHAM_E2E_DB || 'artifacts/playwright.sqlite'
 const {cards} = JSON.parse(readFileSync('private/game.json', 'utf8'))
+const mundo = JSON.parse(readFileSync('private/biblioteca/mundo.json', 'utf8')).monstros
+const keyOf = tts => Object.keys(cards).find(k => cards[k].tts === tts) || (mundo[tts] ? 'reserve-' : 'tts-') + tts
 const modal = page => page.locator('#modal')
 const btn = (scope, cmd, value) => scope.locator(`[data-cmd="${cmd}"]${value !== undefined ? `[data-v="${value}"]` : ''}`)
 
@@ -20,12 +22,12 @@ function saved(code) {
   }
 }
 
-function seed(heroes, prepare) {
+function seed(heroes, prepare, scenario = 'approach_of_azathoth') {
   for (const h of heroes) if (['bob-jenkins', 'nathaniel-cho'].includes(h)) throw Error('Proibido: ' + h)
   const db = store(DB)
   try {
     const entries = []
-    const {room, token} = db.enter({a: 'create', scenario: 'approach_of_azathoth', name: 'Ana'})
+    const {room, token} = db.enter({a: 'create', scenario, name: 'Ana'})
     entries.push({code: room.game.code, token, seat: 0, name: 'Ana'})
     room.game.players[0].hero = heroes[0]
     for (let i = 1; i < heroes.length; i++) {
@@ -201,6 +203,87 @@ test.describe('UI · F08 Anotações de Pesquisa, trade.starting e move.engaged'
 
     await expect.poll(() => saved(code).roll?.dice?.length).toBe(6)
     expect(saved(code).players[1].stats.Atraso).toBe(1)
+    expectClean(errors)
+  })
+
+  test('§004 Coleta UI · Doador Estimado antes de Violão do Peter eleva convites para 0/2', async ({page}) => {
+    const donorKey = keyOf(42400)
+    const {code, entries} = seed(['peter-chamine', 'michael-mcglen'], g => {
+      g.players[0].spot = 'Pensão da Ma'
+      g.players[1].spot = 'Igreja Sul'
+      g.players[0].assets = ['Violão do Peter']
+      g.players[0].stats.Espólios = 1
+      g.table.push({id: 'mao-42400', key: donorKey, owner: 0, zone: 'Mão', side: 'front', spot: null, angle: 0})
+      return g
+    }, 'tyrants_of_ruin')
+
+    const errors = await openRoom(page, entries[0])
+    await btn(page.locator('.game'), 'quickAction', 'Coletar recursos').click()
+
+    await expect(modal(page)).toContainText(/Escolha o próximo efeito/)
+    await modal(page).locator('[data-cmd="pick"]', {hasText: /Doador Estimado/}).click()
+    await expect(modal(page)).toContainText(/Doador Estimado/)
+    await modal(page).locator('[data-cmd="pick"]', {hasText: /Influência/}).click()
+
+    // Se Pechincha também estiver elegível na vitrine, escolhe Violão do Peter na sequência §004
+    await expect(modal(page)).toContainText(/Escolha o próximo efeito|Violão do Peter · 0\/2 escolhidos/)
+    if (/Escolha o próximo efeito/.test(await modal(page).innerText())) {
+      await modal(page).locator('[data-cmd="pick"]', {hasText: /Violão do Peter/}).click()
+    }
+
+    await expect(modal(page)).toContainText(/Violão do Peter · 0\/2 escolhidos/)
+    expect(saved(code).players[0].focus).toContain('Influência')
+    expectClean(errors)
+  })
+
+  test('§004 Fim de turno UI · Guerra de Desgaste derrota monstro antes de virar Motivado para ação extra', async ({page}) => {
+    const butcherKey = keyOf(951500)
+    const {code, entries} = seed(['mark-harrigan', 'michael-mcglen'], g => {
+      const spot = g.players[0].spot
+      g.players[0].assets = ['Guerra de Desgaste']
+      g.players[0].mood = 'Motivado'
+      g.players[0].used = ['Coletar recursos', 'Concentrar']
+      g.table.push({id: 'm1', key: butcherKey, zone: 'Mapa', spot, owner: null, engaged: 0, exhausted: false, damage: 1, angle: 0, side: 'front'})
+      return g
+    })
+
+    const errors = await openRoom(page, entries[0])
+    await btn(page.locator('.game'), 'next').first().click()
+
+    await expect(modal(page)).toContainText(/Guerra de Desgaste/)
+    await modal(page).locator('[data-cmd="pick"]', {hasText: /Sofrer 3 danos diretos/}).click()
+    await expect(modal(page)).toContainText(/Motivado/)
+    await modal(page).locator('[data-cmd="pick"]', {hasText: /Virar para Fatigado/}).click()
+
+    await expect.poll(() => saved(code).players[0].mood).toBe('Fatigado')
+    const after = saved(code)
+    expect(after.turn).toBe(0)
+    expect(after.table.find(c => c.id === 'm1')).toBeUndefined()
+    expect(after.players[0].limit - after.players[0].used.length).toBe(1)
+    expectClean(errors)
+  })
+
+  test('Canivete UI · evadir Caçador Frenético (Implacável) e causar 1 dano mantém ação adicional livre', async ({page}) => {
+    const hunterKey = keyOf(950900)
+    const {code, entries} = seed(['jenny-barnes', 'michael-mcglen'], g => {
+      const spot = g.players[0].spot
+      g.players[0].assets = ['Canivete']
+      g.table.push({id: 'm1', key: hunterKey, zone: 'Mapa', spot, owner: null, engaged: 0, exhausted: false, damage: 0, angle: 0, side: 'front'})
+      g = apply(g, 0, {a: 'guided', name: 'Evadir'})
+      g.roll.dice = [6, 6, 6]
+      g.roll.hits = 3
+      return g
+    })
+
+    const errors = await openRoom(page, entries[0])
+    await expect(modal(page)).toBeVisible()
+    await btn(modal(page), 'resolve').first().click()
+
+    await expect(modal(page)).toContainText(/Canivete/)
+    await modal(page).locator('[data-cmd="pick"]', {hasText: /Causar 1 dano/}).click()
+
+    await expect.poll(() => saved(code).table.find(c => c.id === 'm1')?.damage).toBe(1)
+    expect(saved(code).table.find(c => c.id === 'm1').engaged).toBeNull()
     expectClean(errors)
   })
 })
