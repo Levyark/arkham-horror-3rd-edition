@@ -58,9 +58,10 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   for(const t of fecha)passos.push(()=>{ausentes.add(t.id);peca().mapa.abertas(rasgos(g).filter(x=>x.id!==t.id));return peca().mapa.anomaliaSome(a.get(t.id)||doLugar(t.spot))})
   const mapa=peca().mapa
   if(mito!=null){
-   const i=mapa.mito[mito]?mito:6,alvos=perd.splice(0).map(em)
+   // A ficha que a cena do mito mostra sai da fila já aqui. Se saísse só na hora da cena, ela apareceria outra vez no fim.
+   const i=mapa.mito[mito]?mito:6,alvos=perd.splice(0).map(em),dela=i===2?pista.shift():i===8?terror.shift():null,alvo=dela?em(dela):null
    if(i===1){const c=chega.shift();passos.push(()=>monstro(c))}
-   else passos.push(()=>mapa.mito[i]({alvos,desviadas,folha:folha(),centro:i===4?estouro&&doLugar(estouro):meio(),alvo:i===2?pista.length?em(pista.shift()):null:i===8&&terror.length?em(terror.shift()):null,titulo:n.story?.headline||texto.split(' · ')[1],marcas:marcas(g),raio:meioRaio()}))
+   else passos.push(()=>mapa.mito[i]({alvos,desviadas,folha:folha(),centro:i===4?estouro&&doLugar(estouro):meio(),alvo,titulo:n.story?.headline||texto.split(' · ')[1],marcas:marcas(g),raio:meioRaio()}))
   }else if(estouro){const alvos=perd.splice(0).map(em);passos.push(()=>mapa.mito[4]({centro:doLugar(estouro),alvos,desviadas,folha:folha(),semFicha:true}))}
   for(const c of chega.slice(0,3))passos.push(()=>monstro(c,true))
   if(perd.length)passos.push(()=>mapa.perdicoes(perd.map(em)))

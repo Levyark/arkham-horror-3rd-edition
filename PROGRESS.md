@@ -6984,3 +6984,27 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** reiniciar o servidor, se Yuri autorizar.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Pista do Mito aparece uma vez só
+
+- **Estado:** concluído, em commit local sem push. Basta recarregar a página. O servidor não mudou nem foi reiniciado.
+- **Causa:** em [mapa-jogo.js](client/efeitos/jogo/mapa-jogo.js), a pista da ficha do Mito só saía da fila quando a cena começava. A fila das pistas avulsas já estava montada com ela, e a cena tocava de novo. A ficha de terror tinha o mesmo defeito. A coreografia em `client/efeitos/mapa.js` estava certa e não mudou.
+
+### Escopo e alterações
+
+- A pista e o terror da ficha do Mito saem da fila antes de ela ser montada.
+- Perdição, monstro, anomalia e explosão de portais já saíam na hora certa. Nada a corrigir.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| [pista-uma-vez.spec.js](tests/pista-uma-vez.spec.js): ficha de pista real, duas pistas juntas e ficha de terror | **1/1**; com o arquivo anterior, a pista toca 2 vezes |
+| `npm.cmd test` | **429/429** |
+
+### Retomada
+
+- **Agnes:** Yuri pediu também para melhorar o gesto de secar a taça na pose de atrasada. Será feito em outra etapa; nada foi alterado aqui.
+- **Servidor:** Yuri escolheu reiniciar depois da partida.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
