@@ -165,7 +165,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    if(id===45300)one('Testar Observação −1',()=>test('Observação',-1),{trigger:'clue'})
    if(id===51300&&g.tokens.some(t=>t.type==='Perdição'&&t.spot===p.spot))one('Remover perdição',()=>remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot)),{trigger:'analysisSuccess'})
    if(id===36700)targets(here.filter(c=>active('monsterDamage')?.value===c.id&&!c.exhausted),c=>{
-    creatures.setState(c,null,true);creatures.queue(g,{type:'harm',i,damage:1,horror:0,source:r.name})
+    powers.charge(g,i,r,1,0,{op:'exhaust',id:c.id,code:'opportunity'})
    },{trigger:'monsterDamage'})
    if(id===36900)targets(here,c=>powers.damageMonster(g,i,c,1),{trigger:'attackDamage',attack:true})
    if(id===88500)targets(here.filter(c=>active('evadedIds')?.value.includes(c.id)),c=>{
@@ -215,9 +215,9 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     const choices=dice.flatMap((n,k)=>(id===44200?[6]:[1,2,3,4,5,6]).filter(v=>n!==v).map(v=>[k+'|'+v,'Dado '+(k+1)+' · '+n+' → '+v]))
     if(!g.liveRoll?.used.includes(r.id))offer(choices,k=>{
      const [j,v]=k.split('|').map(Number)
-     if(id===44200){creatures.queue(g,{type:'harm',i,source:r.name,direct:true,damage:0,horror:1});g.liveRoll.curseAfter=true}
-     else discard()
-     g.liveRoll.used.push(r.id);dice[j]=v;g.roll.changed=[j];g.roll.sequence=g.revision+1;powers.score(g)
+     g.liveRoll.used.push(r.id)
+     if(id===44200){g.liveRoll.curseAfter=true;return powers.charge(g,i,r,0,1,{op:'setDie',die:j,value:v,code:'opportunity'},{direct:true})}
+     discard();dice[j]=v;g.roll.changed=[j];g.roll.sequence=g.revision+1;powers.score(g)
     })
    }
   }

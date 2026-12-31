@@ -26,7 +26,7 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
  }
 
  // ---------- o que mudou ----------
- function prepara(m,pedido){
+ function prepara(m,pedido,pago=null){
   if(m.patch?.lastAction?.code==='undo')return null
   const g=atual(),n=m.patch;if(!g||tocando||!n||g.status!=='game'||n.status&&n.status!=='game')return null
   const acao=n.lastAction?.code;if(acao==='undo')return null
@@ -34,12 +34,15 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   const eram=new Set(antes.map(t=>t.id)),ficam=new Set(depois.map(t=>t.id)),veio=depois.filter(t=>!eram.has(t.id)),foi=antes.filter(t=>!ficam.has(t.id))
   if(veio.length>9||foi.length>9)return null
   const de=(l,tipo)=>l.filter(t=>t.type===tipo),mito=acao==='myth'?n.lastMyth??g.lastMyth:null
-  const meus=[...calvin.passos(g,n,pedido),...stella.passos(g,n,pedido)],delas=cartas.passos(g,m,pedido).filter(d=>!meus.length||!['ataca','golpe'].includes(d.usa)),limpas=new Set(delas.flatMap(d=>d.defesa||[]))
+  // A carta que acabou de ser paga age depois da cena do pagamento, como se tivesse sido usada agora.
+  const usa=pago&&{m:{a:pago.code,id:pago.id,resource:pago.id}},nPago=pago&&{...n,lastAction:{...n.lastAction,code:pago.code}}
+  if(pago?.name==='A Voz do Mensageiro')pedido={...pedido,voz:true}
+  const meus=[...calvin.passos(g,n,pedido),...stella.passos(g,n,pedido)],delas=cartas.passos(g,m,pedido).filter(d=>!meus.length||!['ataca','golpe'].includes(d.usa)),pagas=pago?cartas.passos(g,{...m,patch:nPago},usa).filter(d=>d.nome===pago.name).map(d=>d.faz):[],limpas=new Set(delas.flatMap(d=>d.defesa||[]))
   const some=de(foi,'Perdição').filter(t=>!limpas.has(t.id)),fecha=de(foi,'Anomalia'),abre=de(veio,'Anomalia'),perd=de(veio,'Perdição'),pista=de(veio,'Pista'),terror=de(veio,'Terror')
   // Um monstro pode chegar pela ficha do mito, por uma escolha da mesa ou por outro efeito.
   const chega=novo.table.filter(c=>c.spot&&c.deck==='monstros'&&M.spots[c.spot]&&!g.table.some(x=>x.id===c.id&&x.spot))
-  if(mito==null&&!chega.length&&!some.length&&!fecha.length&&!abre.length&&!perd.length&&!pista.length&&!terror.length&&!meus.length&&!delas.length)return null
-  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),passos=[...meus,...delas.filter(d=>!d.depois).map(d=>d.faz)],tarde=delas.filter(d=>d.depois).map(d=>d.faz)
+  if(mito==null&&!chega.length&&!some.length&&!fecha.length&&!abre.length&&!perd.length&&!pista.length&&!terror.length&&!meus.length&&!delas.length&&!pagas.length)return null
+  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),passos=[...meus,...delas.filter(d=>!d.depois).map(d=>d.faz),...pagas],tarde=delas.filter(d=>d.depois).map(d=>d.faz)
   // Perdições que não puderam pousar porque a vizinhança já tem anomalia.
   const estouro=n.burst&&n.burst.revision!==g.burst?.revision?n.burst.nb:null,citados=estouro?[...M.locs[estouro]||[]]:mito===0?texto.replace(/^Perdição em /,'').split(' · ')[0].split(', ').filter(s=>M.spots[s]):[]
   for(const t of perd){const i=citados.indexOf(t.spot);if(i>=0)citados.splice(i,1)}

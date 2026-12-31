@@ -261,8 +261,9 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     else if(key==='dig'){condition(p,'Amaldiçoado');gainClue(g,i)}
     else if(key==='clueBoard')g.track.Pistas++
     else if(key==='analyse'){
-     if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title})
-     analyse(g,i)
+     // Nas Estrelas: a pista só é analisada depois do horror.
+     if(op==='analyse')g.steps.unshift({type:'harm',i,damage:0,horror:1,source:e.title},{type:'paid',op:'analyse',i,title:e.title})
+     else analyse(g,i)
     }else if(key==='lead')g.log.push({i,text:onTyrants64Analyse(g,cards,creatures)})
     else if(key==='sheet')sheetClue(g,i)
     else if(op==='liturgy'){

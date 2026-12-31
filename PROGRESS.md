@@ -6807,3 +6807,34 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Para desfazer a base:** reverta só o commit da troca e mantenha este.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Custo em dano ou horror antes do efeito da carta
+
+- **Estado:** concluído, em commit local sem push. Precisa reiniciar o servidor e recarregar a página.
+- **Causa:** não era só a apresentação. No Amuleto Roubado, o motor dava a ação extra e só depois cobrava o horror. A cena tocava na mensagem do uso, antes da escolha. A carta diz "sofrer um horror direto **para** realizar uma ação extra": é custo.
+
+### Escopo e alterações
+
+- **Motor:** `charge` e `paid` em [abilities.js](server/abilities.js). A perda entra na fila e o efeito fica em um passo `paid`, que só roda depois dela. Quem cai ao pagar não recebe o efeito. Usam isso: Amuleto Roubado, Ezra Graves, Em Fuga, Estátua Grotesca, Nas Estrelas, A Voz do Mensageiro, Retrato de Sophie, Busca por Isabelle, Punhal Escurecido, Amos Blythe e Terra de Cova.
+- **Pergunta com `pays`:** diz à tela de quem usou a carta que a decisão aberta é o pagamento. Não chega aos outros jogadores.
+- **Cenas:** `pagamento` em [gatilhos.js](client/efeitos/jogo/gatilhos.js), usado por [ponte.js](client/efeitos/jogo/ponte.js), segura a cena enquanto o pagamento está aberto e a solta depois. Vale também após recarregar, porque depende só da pergunta. As cenas de resultado de teste não mudaram.
+- **Ficou de fora:** Cortina de Fumaça (Dexter Drake). Os dados são lançados antes da divisão do horror. A troca acontece dentro da rolagem, e mudar isso pede outra etapa.
+- **Commit e trabalho paralelo:** entraram só os meus trechos. A cena da Diana (`diana-jogo.js`) segue sem commit de outra etapa, por isso [mapa-jogo.js](client/efeitos/jogo/mapa-jogo.js) commitado não a cita; a cópia de trabalho cita.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm.cmd test` | **422/422** |
+| [custo-antes-do-efeito.test.js](tests/custo-antes-do-efeito.test.js) | **9/9**, 24 vezes seguidas |
+| Auditoria da FAQ e do contrato | **180/180**; paridade JS/Lua 61/61 |
+| [custo-cena.spec.js](tests/custo-cena.spec.js): menu, recarga, pagamento, cena, "3 de 3" e segundo jogador | **1/1** |
+| `experience.spec.js` "Dois contextos" | **1/1** |
+
+- **Teste mudado:** `expansion.test.js` esperava a ação extra antes do pagamento.
+
+### Retomada
+
+- **Próximo passo:** carta de monstro que perde a arte; depois, nitidez do mapa.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

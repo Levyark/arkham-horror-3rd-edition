@@ -55,9 +55,9 @@ test('Gabriel, foco dobrado e Amuleto Roubado com substituição de horror diret
  g=play(game('minh-thi-phan-re'),'guided',{name:'Concentrar',key:'Força'})
  assert.equal(view(g,0).skills.Força,catalog.people['minh-thi-phan-re'].skills.Força+2)
  g=play(game('diana-stanley',1),'activate',{id:'base:Amuleto Roubado'})
- assert.equal(view(g,0).actionLimit,3)
+ assert.equal(view(g,0).actionLimit,2,'a ação extra só vem depois do horror')
  const n=g.tokens.length
- g=choose(g,'1');assert.equal(g.tokens.length,n+1)
+ g=choose(g,'1');assert.equal(view(g,0).actionLimit,3);assert.equal(g.tokens.length,n+1)
  assert.equal(g.players[0].stats.Sanidade,catalog.people['diana-stanley'].sanity)
  assert.throws(()=>play(g,'activate',{id:'base:Amuleto Roubado'}))
  g=play(g,'next');assert.equal(view(g,0).actionLimit,2)

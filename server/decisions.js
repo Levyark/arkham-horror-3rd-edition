@@ -7,7 +7,7 @@ import {pieceID} from './random.js'
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
 import {onVictimDefeated,acceptShotsAlliance,refuseShotsAlliance,findOrDrawGangMonster,resolveBound122Appeal,spawnBystander,findCodex,addCodex,backCodex,spreadTerror} from './scenario.js'
 import {EPIC_TTS,SPIRIT_TTS,LODGE_TTS} from './scenarios-data.js'
-export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,damageMonster,people,heal,roll,put,shuffle,event,completeTurn}){
+export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,paid,damageMonster,people,heal,roll,put,shuffle,event,completeTurn}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
  const assignable=r=>r.hp>r.damage||r.san>r.horror
@@ -109,7 +109,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
  }
  function ask(g,t,d){
   g.steps.unshift(t)
-  g.question={nonce:randomUUID(),...d}
+  g.question={nonce:randomUUID(),...d,...(t.pays?{pays:t.pays}:{})}
  }
  // Guia 432.7. Manter a dívida secreta enquanto houver uma janela de
  // rerrolagem. Dados avulsos não podem ser alterados como um teste.
@@ -133,7 +133,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
   if(choice?.startsWith('voice')){
    check(!t.used&&kit.has(g,i,'A Voz do Mensageiro'))
    t.used=true;t.repeat=choice.slice(5)
-   g.steps.unshift({type:'harm',i,source:'A Voz do Mensageiro',damage:0,horror:1},t)
+   g.steps.unshift({type:'harm',i,source:'A Voz do Mensageiro',damage:0,horror:1,pays:{i,id:'base:A Voz do Mensageiro',name:'A Voz do Mensageiro',code:'reroll'}},t)
    return
   }
   if(t.repeat){
@@ -346,6 +346,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     if(!g.players[t.i].defeated)continueCast(g,t)
     continue
    }
+   if(t.type==='paid'){paid(g,t);continue}
    if(t.type==='harm'){
     if(g.players[t.i].defeated||!(t.damage||t.horror))continue
     if(t.horror&&g.players[t.i].hero==='diana-stanley'&&!t.replaced){

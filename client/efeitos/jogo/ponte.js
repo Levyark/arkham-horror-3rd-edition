@@ -3,6 +3,7 @@
 // Se os efeitos não carregarem, ou estiverem desligados, o jogo segue igual, sem eles.
 import {board as tabuleiro,colors} from '/board.js'
 import {connectTable as conecta,settings} from '/platform.js'
+import {pagamento} from './gatilhos.js'
 export {colors}
 
 const busca=new URLSearchParams(location.search),teste=busca.has('teste')
@@ -12,15 +13,18 @@ let palco=null,pedido=null,emCena=false
 
 export function connectTable(entrada,aoReceber,aoCair){
  const fila=[]
+ let pergunta=null
  const recebe=m=>{
   // Imagens, dados e avisos passam direto. Só o estado do jogo espera a vez.
   if(!m.patch&&!m.reset&&m.switched==null)return aoReceber(m)
   if(emCena)return fila.push(m)
+  const p=pagamento(pergunta,m,pedido);pergunta=p.pergunta
   let cena=null
-  try{cena=m.patch&&!m.reset&&palco?.prepara(m,pedido)}catch(e){console.error('Efeito ignorado',e)}
+  try{cena=m.patch&&!m.reset&&palco?.prepara(m,p.pedido,p.pago)}catch(e){console.error('Efeito ignorado',e)}
   if(!cena){
    // Sem cena própria, a carta usada nesta tela faz a animação comum.
-   if(m.patch?.lastAction?.code==='activate'&&pedido?.m.a==='activate')m.used={id:pedido.m.id}
+   if(p.pago?.code==='activate')m.used={id:p.pago.id}
+   else if(!p.espera&&m.patch?.lastAction?.code==='activate'&&pedido?.m.a==='activate')m.used={id:pedido.m.id}
    return aoReceber(m)
   }
   m.scene=true

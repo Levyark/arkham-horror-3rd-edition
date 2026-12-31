@@ -1265,7 +1265,8 @@ export function view(g,i,opts={}){
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))
  visible.question=g.question??null
  const q=g.question
- if(q&&q.seat!==i&&!(q.type==='pick'&&!q.personal&&i===0))visible.question={seat:q.seat,type:'waiting'}
+ if(q&&q.seat!==i&&!(q.type==='pick'&&!q.personal&&i===0))visible.question={seat:q.seat,type:'waiting',...(q.pays?.i===i?{pays:q.pays}:{})}
+ else if(q?.pays&&q.pays.i!==i){const {pays:_,...rest}=q;visible.question=rest}
  visible.rumor=g.rumor?{id:g.rumor.id,name:g.rumor.name,kind:g.rumor.kind,count:g.rumor.count,effect:g.rumor.effect,surcharge:surcharge(g,i)}:null
  visible.resources=powers.view(g,i)
  visible.opportunities=opportunities.view(g,i)

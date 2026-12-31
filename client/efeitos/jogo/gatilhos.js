@@ -27,6 +27,16 @@ export function reparte(dados,soma){
  return {valores:base,extras:mais}
 }
 
+// “Sofra X para fazer Y”: enquanto a escolha de como pagar está aberta, a cena da carta espera.
+// `pays`, na pergunta do servidor, diz que carta está sendo paga, por isso vale também depois de recarregar a página.
+// Devolve o pedido que as cenas devem ver e, quando o pagamento terminou, a carta que ele liberou.
+export function pagamento(antes,m,pedido){
+ const n=m.patch||{},acao=n.lastAction?.code,agora='question' in n?n.question:m.reset||m.removed?.includes('question')?null:antes
+ const abriu=agora?.pays,pagou=!abriu&&acao!=='undo'&&!m.reset&&antes?.pays||null
+ if(abriu)return {pergunta:agora,pedido:acao==='answer'&&pedido?{...pedido,voz:false}:null,pago:null,espera:true}
+ return {pergunta:agora,pedido,pago:pagou&&!n.players?.[pagou.i]?.defeated?pagou:null,espera:false}
+}
+
 // ehRua diz se um espaço do mapa em jogo é uma rua.
 export function criarGatilhos(ehRua=()=>false){
  let vigor=null,relogio='',manto='',mapa=''

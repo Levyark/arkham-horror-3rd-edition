@@ -488,7 +488,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   noMapa.refaz();posiciona()
  }
  // Devolve a cena que mostra o que esta mensagem trouxe, se houver uma.
- const prepara=(m,pedido)=>peca&&settings.motion!=='off'?noMapa.prepara(m,pedido):null
+ const prepara=(m,pedido,pago)=>peca&&settings.motion!=='off'?noMapa.prepara(m,pedido,pago):null
  const semPaineis=v=>{document.body.classList.toggle('cenaCheia',v);const a=cheio;return mov.anima(v?700:800,k=>cheio=mistura(a,v?1:0,k),suave)}
  // Onde está uma carta da interface agora. Precisa ser medido antes de os painéis saírem.
  const naTela=id=>{const r=[...document.querySelectorAll('#tray [data-v],#modal[open] [data-card],#modal[open] .reader img')].find(b=>b.dataset.v===id||b.dataset.card===id)?.getBoundingClientRect();return r?.width&&r.bottom>0&&r.top<innerHeight?r:null}

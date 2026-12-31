@@ -122,6 +122,22 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else restore(g,target,mind?'Sanidade':'Vida',amount)
  }
  const losses=(i,damage,horror,source,extra={})=>({type:'harm',i,damage,horror,source,...extra})
+ // “Sofra X para fazer Y”: a perda vai primeiro. O efeito fica em um passo à parte e só acontece depois de paga.
+ // `pays` diz à tela de quem usou a carta que a decisão aberta é o pagamento dela.
+ const charge=(g,i,r,damage,horror,then,extra={},source=r.name)=>creatures.queue(g,losses(i,damage,horror,source,{...extra,pays:{i,id:r.id,name:r.name,code:then.code||'activate'}}),{type:'paid',i,title:r.name,...then})
+ function paid(g,t){
+  const {i}=t
+  if(g.players[i].defeated)return
+  if(t.op==='amulet')grant(g,i,t.title,'actions',1)
+  else if(t.op==='flee'){
+   for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
+   grant(g,i,t.title,'hidden',1,'round')
+  }else if(t.op==='ezra')draw(g,'aliados',i,'Mão')
+  else if(t.op==='analyse')analyse(g,i)
+  else if(t.op==='exhaust'){const c=creatures.monsters(g).find(c=>c.id===t.id);if(c)creatures.setState(c,null,true)}
+  else if(t.op==='setDie'&&g.roll&&g.liveRoll){g.roll.dice[t.die]=t.value;g.roll.changed=[t.die];g.roll.sequence=g.revision+1;score(g)}
+  else if(t.op==='reroll'&&g.roll?.i===i&&g.liveRoll)finishReroll(g,i,t.m,t.card,t.ids,t.max)
+ }
  function defeatMonster(g,i,c,attack=false){
   const info=creatures.info(g,c)
   const bounds=g.table.filter(x=>x.attached===c.id)
@@ -454,14 +470,10 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(r.op==='pay'){pay(p,ids.length);max=ids.length}
    if(r.op==='mateo')spendLoot(g,i,1)
    if(r.tts===45000)spendLoot(g,i,1)
-   if(r.tts===89400)creatures.queue(g,losses(i,1,0,r.name))
    if([88900,89700].includes(r.tts))l.doomAfter=(l.doomAfter||0)+1
-   if(r.op==='portrait')creatures.queue(g,losses(i,1,0,r.name))
-   if(r.op==='voice')creatures.queue(g,losses(i,0,1,r.name))
    if(['many','isabelle','pact','voice'].includes(r.op))max=a.dice.length
    if(['district','localDoom','team','doomPlus','districtPlus'].includes(r.op))max=value(g,i,r)
    if(['all','mateo','portrait'].includes(r.op)&&ids.length===a.dice.length)max=a.dice.length
-   if(r.op==='isabelle')creatures.queue(g,losses(i,1,1,'Custo de rerrolagem'))
    if(r.op==='pact'&&!g.table.some(c=>c.owner===i&&cards[c.key].deck==='pactos'))draw(g,'pactos',i,'Mão')
    use(g,i,r);if(r.op!=='pay')l.used.push(r.id)
   }else if(g.test||m.cost){
@@ -474,6 +486,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     trigger(g,i,'focusSpent')
    }
   }
+  // O dado só é lançado depois de pagar. A conferência em uma cópia recusa agora o que falharia depois.
+  const harm=r&&(r.tts===89400||r.op==='portrait'?[1,0]:r.op==='voice'?[0,1]:r.op==='isabelle'?[1,1]:null)
+  if(harm){
+   const card={op:r.op,tts:r.tts}
+   finishReroll(structuredClone(g),i,m,card,ids,max)
+   charge(g,i,r,...harm,{op:'reroll',code:'reroll',m,card,ids,max},{},r.op==='isabelle'?'Custo de rerrolagem':r.name)
+  }else finishReroll(g,i,m,r,ids,max)
+ }
+ function finishReroll(g,i,m,r,ids,max){
+  const a=g.roll,l=g.liveRoll,p=g.players[i]
   const eligiblePlus=r?.op==='doomPlus'?a.dice.filter(n=>n<6).length:0
   if(r?.op==='doomPlus'){check(eligiblePlus>=max,'Menos dados elegíveis (< 6) do que perdições no espaço · resolva pela mesa.','unsupported_rule');check(ids.length===max,'Escolha a quantidade de dados indicada na carta.','invalid_target')}else check(ids.length<=max,'Escolha a quantidade de dados indicada na carta.','invalid_target')
   const changed=m.research||['plus','doomPlus','districtPlus'].includes(r?.op)
@@ -755,19 +777,17 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    check(c&&c.net==null);c.net=i;creatures.setState(c,null,true)
   }else if(op==='camera'){
    spendLoot(g,i,2);p.myth=(p.myth||0)+1;g.mythDetail=event(g,'camera')
-  }else if(op==='amulet'){grant(g,i,r.name,'actions',1);creatures.queue(g,losses(i,0,1,r.name,{direct:true}))}
+  }else if(op==='amulet')charge(g,i,r,0,1,{op:'amulet'},{direct:true})
   else if(op==='fund')p.stats.Dinheiro+=3+2*Number(kit.has(g,i,'Senso de Moda Impecável'))
   else if(op==='recruit'){pay(p,2+list(g,i).filter(a=>a.type==='Aliado').length);draw(g,'aliados',i,'Mão')}
-  else if(op==='flee'){
-   for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
-   grant(g,i,r.name,'hidden',1,'round');creatures.queue(g,losses(i,0,1,r.name))
-  }else if(op==='life'||op==='mind')heal(g,i,r,m,1)
+  else if(op==='flee')charge(g,i,r,0,1,{op:'flee'})
+  else if(op==='life'||op==='mind')heal(g,i,r,m,1)
   else if(op==='delphinia'){spendLoot(g,i,1);focus(g,i,m,true)}
   else if(op==='serum'){
    restore(g,i,'Vida',99);restore(g,i,'Sanidade',99);focus(g,i,m,true)
    kit.discard(g,i,r)
   }else if(op==='ezra'){
-   spendLoot(g,i,2);creatures.queue(g,losses(i,0,1,r.name,{direct:true}));draw(g,'aliados',i,'Mão')
+   spendLoot(g,i,2);charge(g,i,r,0,1,{op:'ezra'},{direct:true})
   }else if(op==='job'||op==='bag'){
    g.test={i,name:r.name,spot:p.spot,ability:{op,resource:r.id}}
    roll(g,i,r.skill||'Observação',op==='bag'?-1:0,r.name,m)
@@ -789,13 +809,13 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }else if(op==='focus')focus(g,i,m)
   else if(op==='restore')restore(g,i,'Sanidade')
   else if(op==='analyse'||op==='statue'){
-   if(op==='statue')creatures.queue(g,losses(i,0,1,r.name))
-   analyse(g,i)
+   if(op==='statue')charge(g,i,r,0,1,{op:'analyse'})
+   else analyse(g,i)
   }else check(false,'Operação não suportada para este componente.','unsupported_rule')
   use(g,i,r)
   const window=g.triggers?.[i]?.[when]
   if(window)(window.used??=[]).push(r.id)
-  return r.name+' · efeito aplicado'
+  return r.name+(g.steps?.some(t=>t.type==='paid'&&t.title===r.name)?' · sofre a perda e depois usa o efeito':' · efeito aplicado')
  }
  function buy(g,i,c,m,half=false,reputation=0){
   let price=kit.definition(c.key)?.price
@@ -811,5 +831,5 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   pay(g.players[i],price)
   return price
  }
- return {weapons,score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,gainClue,sheetClue,analyse,cleanse,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,resolveAbility,buy,spendLoot,resumeTest}
+ return {weapons,score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,gainClue,sheetClue,analyse,cleanse,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,charge,paid,resolveAbility,buy,spendLoot,resumeTest}
 }
