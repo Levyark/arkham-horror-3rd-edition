@@ -6719,3 +6719,47 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Restrições e esforço:** preservar os arquivos paralelos de efeitos 3D no working tree; manter o verso `"Nathanael Cho"` de `993200` como está até o usuário decidir corrigir; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo para commit/push; médio a alto para sincronizar o `Release 1.3` do TTS.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Recompensas de encontro, janela de encontro e gestos no celular
+
+- **Estado:** concluído no projeto local, em quatro commits sem push (`66e1f94`, `a4adaf8`, `c08772a`, `f89e990`). O servidor aberto às 23:28 de 30/12 ainda roda o código anterior; reinicie para valer a parte do servidor.
+- **Causa:** a base estava certa para Leo de Luca (31600). A janela oferecia um teste avulso sem ligação com o encontro. Depois dele, o botão guiado sumia e "Concluir encontro" devolvia a carta sem aplicar nada. Valia para qualquer encontro resolvido por esse caminho.
+
+### Escopo e alterações
+
+- **A.** [encounter-actions.js](server/encounter-actions.js) gera o texto dos botões e o que mudou. [encounters.js](server/encounters.js), [engine.js](server/engine.js) e [programs.js](server/programs.js) aproveitam o teste avulso quando é o mesmo teste, pedem confirmação para devolver carta não resolvida e seguem com os demais efeitos quando falta pista ou compra.
+- **B.** A resolução fica com quem fez o encontro (`encounterSeat`), esteja a carta com quem estiver.
+- **C.** [app.js](client/app.js), [turn.js](client/turn.js) e [styles.css](client/styles.css): lugar, texto, o que está em jogo, botão principal e **Opções** recolhido no fim. O fim mostra o que mudou.
+- **D.** `touchCamera` em [board.js](client/board.js). Está nesse arquivo porque o servidor só entrega os arquivos da lista lida ao iniciar. O mouse não mudou.
+- **Base nova pronta, sem troca:** `private/base-recompensas`, com a mudança do parser em `artifacts/janela-encontro/encontros_parser.patch`. Os dois precisam entrar juntos, senão `tests/base-gerada.test.js` falha. Muda 35600.1, 71700.3, 961300.2, 975400.1 e 975600.1. **Depende do sim de Yuri.**
+- **Commits e trabalho paralelo:** entraram só os trechos desta etapa. Os commits C e D usam a seleção no mapa (`picking`, `choice`), que continua sem commit de outra etapa. Commite essa etapa antes de enviar ou de abrir os commits isolados.
+
+### Evidências
+
+- Varredura de 696 cartas e 1.928 trechos; 16.639 combinações, 13.438 guiadas, 1.857 janelas e 2.259 botões. Nenhum botão recusado pelo motor e nenhuma recompensa compilada ausente no fim.
+- Imagens antes e depois em `artifacts/janela-encontro/`. Cópia dos arquivos anteriores em `artifacts/janela-encontro/antes-2026-12-31/`.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm.cmd test` | **410/410** |
+| `tests/recompensas-encontros.test.js` no código antigo | 13 de 15 falham, como esperado |
+| Motor com `AH_BASE_DIR=private/base-recompensas` | **47/47** |
+| [janela-encontro.spec.js](tests/janela-encontro.spec.js) em 360×780, 412×915 e 1440×900 | **12/12** |
+| [toque-mapa.spec.js](tests/toque-mapa.spec.js), toque emulado em 360×780 e 412×915 | **18/18** |
+| Cliente novo com servidor antigo, caminho guiado do encontro | passou |
+| Demais specs no Chrome | 11 falhas, listadas abaixo |
+
+- **Falham também no código anterior (9):** `fluxos-criticos` #88, limite de cinco assentos, Recife e encontro extra da Casa Alta; `experience` Fissura Temporal, Ruas (intermitente) e Aliança; `operadores` travelMove; `noites` Carta 46. Quase todos procuram na janela uma escolha que passou para o mapa.
+- **Mesma causa, sem reprodução no anterior (2):** `noites` shots46Pacify, que depende dos dados, e `ux-melhorias`, com o mesmo seletor `#connect button` do limite de cinco assentos.
+- **Não concluídos:** `miniaturas-e-variantes-lote4` (não terminou no tempo; no código anterior também não passou) e `miniatures-performance` (não executado).
+- **Não testado:** aparelho real e Firefox para Android.
+
+### Retomada
+
+- **Pendências:** sim de Yuri para trocar a base; dúvida em 97500.1 (Cidade dos Gugs), se inspecionar é opcional; atualizar os specs acima para a seleção no mapa.
+- **Próximo passo:** reiniciar o servidor quando ninguém estiver jogando e testar os gestos no celular de Yuri.
+- **Restrições:** sem push sem consulta; não abrir `private/rooms.sqlite`; preservar os efeitos e as fichas de cenário em andamento.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
