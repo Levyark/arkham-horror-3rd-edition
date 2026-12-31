@@ -260388,13 +260388,13 @@
     "title": "O Mundo Subterrâneo (97500)",
     "source": "tools/encontros_spec.py",
     "locator": "enc:97500",
-    "digest": "6da248b12e4cbee90e3134e5b2e2626aa4b9dd1c3be976ebf9b5a01d159721e3",
+    "digest": "46e664b4784dcb59b7a4f9c288697a96af2a2b195413bef00984a33a4d8a3f4d",
     "mentions": [],
     "scenarios": [
      "o-lamento-dos-mortos"
     ],
     "tts": 97500,
-    "text": "Tipo: evento · Baralho: Baralho de Eventos de O Lamento dos Mortos · Modo: espaço · Retorno: descarte_eventos\n[1] Cidade dos Gugs (nenhuma) · Imediato\n[2] Vale de Pnath (teste) · Desfecho oculto (Regra 443.10)\n[3] Criptas de Zin (teste) · Desfecho oculto (Regra 443.10)"
+    "text": "Tipo: evento · Baralho: Baralho de Eventos de O Lamento dos Mortos · Modo: espaço · Retorno: descarte_eventos\n[1] Cidade dos Gugs (custo_opcional) · Desfecho oculto (Regra 443.10)\n[2] Vale de Pnath (teste) · Desfecho oculto (Regra 443.10)\n[3] Criptas de Zin (teste) · Desfecho oculto (Regra 443.10)"
    },
    {
     "id": "enc:97600",

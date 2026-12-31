@@ -21,8 +21,8 @@ label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #fps{color:#adccbe;font-size:13px;font-variant-numeric:tabular-nums}
 #dica{position:fixed;top:62px;left:18px;margin:0;color:#c5d3ca;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
 #lote,#pessoa{position:fixed;right:16px;bottom:12px;width:224px;max-height:calc(100vh - 84px);overflow-y:auto;scrollbar-width:thin;display:grid;gap:3px}
-#pessoa{right:auto;left:16px;width:190px}
-#pessoa .quem{display:flex;gap:3px;margin-bottom:4px}#pessoa .quem button{flex:1;text-align:center}#pessoa .quem [aria-pressed=true]{border-color:var(--ouro);color:var(--ouro)}
+#pessoa{right:auto;left:16px;width:190px}#pessoa{grid-template-columns:minmax(0,1fr)}
+#pessoa .quem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:4px}#pessoa .quem button{text-align:center;padding:.18em .2em}#pessoa .quem [aria-pressed=true]{border-color:var(--ouro);color:var(--ouro)}
 #lote h2,#pessoa h2{margin:0;font:600 12.5px 'Segoe UI',sans-serif;color:var(--ouro);text-shadow:0 1px 4px #000}
 #lote button,#pessoa button{text-align:left;padding:.18em .75em;font-size:13.5px;line-height:1.35;background:#122427d9}
 #legenda{position:fixed;left:24px;top:62px;display:grid;gap:2px;text-shadow:0 2px 8px #000,0 0 2px #000;pointer-events:none;animation:surge .35s ease-out}
@@ -31,7 +31,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @keyframes surge{from{opacity:0;transform:translateY(10px)}}
 #aviso{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:#2b1512f2;border:1px solid #b5624a;border-radius:4px;padding:.7em 1.1em}
 #carregando{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;background:#040a0c;color:var(--ouro);font:21px Georgia,serif}
-@media(max-width:760px){#lote{left:12px;right:12px;bottom:46px;width:auto;max-height:none;display:flex;overflow-x:auto}#lote h2,#pessoa h2{display:none}#pessoa{left:12px;right:12px;top:auto;bottom:88px;width:auto;display:flex;overflow-x:auto}#pessoa button{white-space:nowrap}#lote button{white-space:nowrap;padding:.6em .8em}#legenda{top:auto;bottom:128px;left:14px}#legenda b{font-size:20px}nav{right:16px;top:58px}#dica{top:auto;bottom:6px;left:12px;right:12px;text-align:center;font-size:12px}kbd{display:none}button{padding:.5em .65em}.principal{margin-left:0}}
+@media(max-width:760px){#lote{left:12px;right:12px;bottom:46px;width:auto;max-height:none;display:flex;overflow-x:auto}#lote h2,#pessoa h2{display:none}#pessoa{left:12px;right:12px;top:auto;bottom:88px;width:auto;display:flex;overflow-x:auto}#pessoa button{white-space:nowrap}#pessoa .quem{display:flex;flex:none;margin:0}#lote button{white-space:nowrap;padding:.6em .8em}#legenda{top:auto;bottom:128px;left:14px}#legenda b{font-size:20px}nav{right:16px;top:58px}#dica{top:auto;bottom:6px;left:12px;right:12px;text-align:center;font-size:12px}kbd{display:none}button{padding:.5em .65em}.principal{margin-left:0}}
 #pular{position:fixed;right:20px;bottom:18px;z-index:3;font-size:13px;color:#f5e8d2b0;text-shadow:0 1px 4px #000;pointer-events:none}
 body:has(#pular:not([hidden])) :is(nav,#ajustes,#lote,#pessoa,#dica){opacity:0;pointer-events:none;transition:opacity .4s}
 body:has(#legenda:not([hidden])) #dica{visibility:hidden}

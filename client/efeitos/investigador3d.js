@@ -7,12 +7,17 @@ import {curva,limita,mistura} from './movimento.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 // escala: metros do modelo na mesa. recuo: distância dos pés ao meio do retrato. passo: metros por segundo da caminhada. vira e ergue, em radianos.
 export const INVESTIGADORES={
- 'Agnes Baker':{arquivo:'agnes',escala:1.42,recuo:.55,vira:.42,ergue:.56,altura:1.62,passo:1.15,magia:[.2,1,.62],especial:{carta:'Tempestade de Espíritos',clipe:'tempestade'}},
- 'Calvin Wright':{arquivo:'calvin',escala:1.27,recuo:.55,vira:.36,ergue:.56,altura:1.82,passo:1.15,magia:[.42,1,.46],arma:'Punhal Espiritual',tomba:.6,voz:{dor:'dor-ele',riso:'riso-ele',morte:'morte-ele'}},
- 'Stella Clark':{arquivo:'stella',escala:1.3,recuo:.55,vira:.36,ergue:.56,altura:1.8,passo:1.1,magia:[1,.7,.32],alerta:'alerta',senta:'atrasada'}
+ 'Agnes Baker':{arquivo:'agnes',escala:1.42,recuo:.55,vira:.42,ergue:.56,altura:1.62,passo:1.15,magia:[.2,1,.62],especial:{carta:'Tempestade de Espíritos',clipe:'tempestade'},senta:'atrasada'},
+ 'Calvin Wright':{arquivo:'calvin',escala:1.27,recuo:.55,vira:.36,ergue:.56,altura:1.82,passo:1.15,magia:[.42,1,.46],arma:'Punhal Espiritual',tomba:.6,voz:{dor:'dor-calvin',riso:'riso-ele',morte:'morte-ele'},senta:'atrasada'},
+ 'Stella Clark':{arquivo:'stella',escala:1.3,recuo:.55,vira:.36,ergue:.56,altura:1.8,passo:1.1,magia:[1,.7,.32],alerta:'alerta',senta:'atrasada'},
+ 'Zoey Samaras':{arquivo:'zoey',escala:1.4,recuo:.55,vira:.36,ergue:.56,altura:1.64,passo:1.15,magia:[1,.8,.4],arma:'Faca de Chefe de Cozinha',cabo:[.064,.290],senta:'atrasada'},
+ 'Peter “Chaminé”':{arquivo:'peter',escala:1.22,recuo:.55,vira:.30,ergue:.56,altura:1.86,passo:1.03,magia:[1,.72,.35],tomba:.6,voz:{dor:'dor-ele',riso:'riso-ele',morte:'morte-ele'},senta:'atrasada'},
+ 'Diana Stanley':{arquivo:'diana',escala:1.38,recuo:.55,vira:.32,ergue:.56,altura:1.68,passo:1.1,magia:[.60,.34,1.05],cabo:[.05,.292],senta:'atrasada'}
 }
+// A versão promocional é a mesma pessoa.
+INVESTIGADORES['Peter "Chaminé" (Promocional)']=INVESTIGADORES['Peter “Chaminé”']
 const DEPOIS={loucura:'louca',morte:null}      // o que vem quando o clipe acaba; os demais voltam ao repouso
-const FIRMES=new Set(['defende','morte','loucura','louca','tempestade','entrada','ataca','fim','amigo','mensageiro','chuva','brumas','dirige']) // estes não são interrompidos por uma reação
+const FIRMES=new Set(['defende','morte','loucura','louca','tempestade','entrada','ataca','fim','amigo','mensageiro','chuva','brumas','dirige','crucifixo','enfeitica','chamado','pechincha','andarilho','sonhos','toca','amuleto','raios','obscuro','proibida']) // estes não são interrompidos por uma reação
 
 export function criarInvestigadores3D({cena,estudio}){
  const guardados=new Map()
@@ -28,12 +33,15 @@ export function criarInvestigadores3D({cena,estudio}){
  function monta(g,d,eco){
   const uni=estudio.uniformes([0,-3.7,0,7.4/d.altura]),raiz=new T.Group(),pose=new T.Group(),mixer=new T.AnimationMixer(g.scene),clipes={}
   raiz.add(pose);pose.add(g.scene);raiz.visible=false;pose.scale.setScalar(d.escala)
-  estudio.vesteTudo(g.scene,uni,m=>/^(cabelo|roupa|trapo)$/.test(m.name)?m.name:'')
+  // O corpo e o rosto da Diana sabem se apagar: sob o capuz fechado sobra só o escuro.
+  estudio.vesteTudo(g.scene,uni,m=>d.arquivo==='diana'&&/^(corpo|rosto)$/.test(m.name)?m.name==='corpo'?'capuz':'sumido':/^(cabelo|roupa|trapo)$/.test(m.name)?m.name:'')
   for(const c of g.animations){const a=clipes[c.name]=mixer.clipAction(c);if(!/^(repouso|louca|anda|alerta|atrasada|dirige)$/.test(c.name)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}}
   cena.add(raiz)
   const osso=n=>g.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)),ossos={}
   for(const [k,n] of Object.entries({maoD:'wrist.R',dedoD:'finger3-1.R',maoE:'wrist.L',dedoE:'finger3-1.L',cotoveloD:'lowerarm01.R',cotoveloE:'lowerarm01.L',peito:'peito',cabeca:'cabeca',quadril:'quadril',arma:'arma'}))ossos[k]=osso(n)
-  const ferro=[];g.scene.traverse(o=>{if(o.isMesh&&o.material.name==='punhal')ferro.push(o)})
+  const ferro=[],cruzes=[],cao=[],brasas=[],joias=[];g.scene.traverse(o=>{if(!o.isMesh)return;if(/^(punhal|faca)$/.test(o.material.name))ferro.push(o);if(o.material.name==='crucifixo')cruzes.push(o);if(/^duque/.test(o.material.name))cao.push(o);if(o.material.name==='amuleto')joias.push(o);if(o.material.name==='tabaco')brasas.push(o.material)})
+  // A lâmina larga da faca espelha a luz de uma vez só. Um fio mais fosco evita o clarão.
+  for(const m of ferro)if(m.material.name==='faca'){m.material.roughnessMap=null;m.material.roughness=.46}
   const e=new T.Euler(),q=new T.Quaternion(),onde=k=>ossos[k].getWorldPosition(V())
   let carta=null,atual=null,nome='',pronto=false,base='repouso'
   const toca=(n,{passa=.18,vel=1}={})=>{
@@ -43,19 +51,25 @@ export function criarInvestigadores3D({cena,estudio}){
   }
   mixer.addEventListener('finished',x=>{if(x.action!==atual)return;const n=nome in DEPOIS?DEPOIS[nome]:base;if(n)toca(n,{passa:n==='louca'?.12:.35})})
   const corpo={
-   eco,u:uni,dados:d,raiz,pose,peitoral:ossos.peito,vira:d.vira,ergue:d.ergue,recuo:d.recuo,destaque:null,
+   eco,u:uni,dados:d,raiz,pose,osso,peitoral:ossos.peito,vira:d.vira,ergue:d.ergue,recuo:d.recuo,destaque:null,
    get vivo(){return pronto},tem:n=>!!clipes[n],get clipe(){return nome},get tempo(){return atual?.time||0},
    maoD:()=>onde('maoD').lerp(onde('dedoD'),.85),maoE:()=>onde('maoE').lerp(onde('dedoE'),.85),
    cotoveloD:()=>onde('cotoveloD'),cotoveloE:()=>onde('cotoveloE'),cabeca:()=>onde('cabeca').add(V(0,.09*d.escala,0)),
    // A arma que ele leva na mão: mostrar ou guardar, e um ponto da lâmina, do cabo (0) à ponta (1).
-   temArma:ferro.length>0,arma(v){for(const m of ferro)m.visible=v},lamina:(k=1)=>ossos.arma?ossos.arma.localToWorld(V(0,mistura(.04,.33,k),0)):corpo.maoD(),
+   temArma:ferro.length>0,arma(v){for(const m of ferro)m.visible=v},lamina:(k=1)=>ossos.arma?ossos.arma.localToWorld(V(0,mistura(...(d.cabo||[.04,.33]),k),0)):corpo.maoD(),
+   // O crucifixo que a Zoey leva na outra mão e o meio dele.
+   cruz(v){for(const m of cruzes)m.visible=v},meioDaCruz:()=>{const o=osso('cruz');return o?o.localToWorld(V(...(d.meioCruz||[0,.07,0]))):corpo.maoE()},
+   // O Duque anda junto com o Peter, no mesmo esqueleto. Sem ele entre os recursos, fica de fora.
+   cao:cao.length>0,comCao:cao.length>0,get duque(){return !!cao[0]?.visible},poeDuque(v){corpo.comCao=v&&cao.length>0;for(const m of cao)m.visible=v},doCao:m=>cao.includes(m)||joias.includes(m),brasas,
+   // O amuleto que a Diana só tira do manto na hora de usar, e o pavio da vela dela.
+   joia(v){for(const m of joias)m.visible=v},meioDaJoia:()=>osso('terco3').localToWorld(V(0,-.09,0)),pavio:()=>{const o=osso('vela');return o?o.localToWorld(V(0,.125,0)):corpo.maoE()},vela:{forca:1,cor:null,tam:1},
    // Um ponto preso ao corpo: altura em metros do modelo, frente e lado.
    local:(x,y,z)=>pose.localToWorld(V(x,y,z)),
    pingente:()=>ossos.peito.getWorldPosition(V()).add(V(0,.02,.17).multiplyScalar(d.escala).applyQuaternion(pose.quaternion)),
    prepara(c){
     carta=c;pronto=false;atual=null;nome='';base='repouso';corpo.solta();mixer.stopAllAction()
-    for(const k of ['uDestaque','uSemCor','uSeco','uGolpe','uDissolve','uEsconde','uChique'])uni[k].value=0
-    uni.uOlhos.value=1;corpo.arma(true);uni.uContra.value.setRGB(0,0,0);uni.uForma.value=1;uni.uCorForma.value.setRGB(...d.magia);corpo.vira=d.vira;corpo.ergue=d.ergue;corpo.destaque=null
+    for(const k of ['uDestaque','uSemCor','uSeco','uGolpe','uDissolve','uEsconde','uChique','uVazio'])uni[k].value=0
+    uni.uOlhos.value=1;corpo.arma(true);corpo.cruz(true);corpo.poeDuque(true);corpo.joia(false);Object.assign(corpo.vela,{forca:1,cor:null,tam:1});uni.uContra.value.setRGB(0,0,0);uni.uForma.value=1;uni.uCorForma.value.setRGB(...d.magia);corpo.vira=d.vira;corpo.ergue=d.ergue;corpo.destaque=null
     return corpo
    },
    async nasce(mov,{ao}={}){
@@ -77,6 +91,7 @@ export function criarInvestigadores3D({cena,estudio}){
    // preso: quando existe, é ele quem põe o corpo no lugar (ao volante, por exemplo).
    preso:null,solta(){corpo.preso=null;pose.scale.setScalar(d.escala)},
    // Passos no lugar: quem chama desloca o corpo. ritmo acompanha a velocidade.
+   get peNoChao(){return nome==='anda'?Math.floor(2*atual.time/atual.getClip().duration):-1},
    anda(ritmo){
     if(!pronto||!clipes.anda)return
     if(!ritmo){if(nome==='anda')toca(base,{passa:.3});return}

@@ -7,6 +7,7 @@ import {pieceID} from './random.js'
 // do passo atual. As alocações e os IDs de recursos são exclusivos do dono.
 import {onVictimDefeated,acceptShotsAlliance,refuseShotsAlliance,findOrDrawGangMonster,resolveBound122Appeal,spawnBystander,findCodex,addCodex,backCodex,spreadTerror} from './scenario.js'
 import {EPIC_TTS,SPIRIT_TTS,LODGE_TTS} from './scenarios-data.js'
+import {isPublicResource,recordCardUse,recordHarmDetail,recordMonsterAttack} from './metrics.js'
 export function decisions({remove,responses,locs,labels,status,reckoner,draw,cards,useCard,resolveMyth,mythos,finishEvent,partner,rumor,handleEffects,doom,creatures,kit,check,defeat,trigger,cast,continueCast,paid,damageMonster,people,heal,roll,put,shuffle,event,completeTurn}){
  const social=['exchange','copy','follow','intercept','prey','silas']
  const waiting=Symbol('aguardar')
@@ -20,9 +21,14 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
   const rows=answer.rows??[],used=new Set()
   check(Array.isArray(rows)&&rows.length<=items.length,'Alocação inválida.')
   let damage=t.damage,horror=t.horror,blackCat=0,dogHit=false
+  let absorbedDamage=0,absorbedHorror=0,preventedDamage=0,preventedHorror=0
+  const attackerInit=t.attack&&creatures.monsters(g).find(x=>x.id===t.id)
+  if(t.attack)recordMonsterAttack(g,i,attackerInit?creatures.displayName(attackerInit):'Monstro')
   if(answer.cancelAttack){
    const pat=items.find(r=>r.name==='Patavinas')
    check(t.attack&&pat,'Esta carta não pode evitar o ataque.')
+   recordCardUse(g,i,pat.name,pat.type||'Item',{pub:true,discarded:1})
+   recordHarmDetail(g,i,{preventedDamage:t.damage,preventedHorror:t.horror})
    kit.discard(g,i,pat)
    for(const c of creatures.engaged(g,i))creatures.setState(c,null,true)
    creatures.report(g,p.name+' evitou os ataques')
@@ -31,9 +37,10 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
   if(answer.avoid){
    const amulet=items.find(r=>r.name==='Amuleto da Mamãe'&&!r.spent)
    check(amulet&&!t.direct,'Prevenção indisponível.')
-   if(answer.avoid==='damage'&&damage)damage--
-   else if(answer.avoid==='horror'&&horror)horror--
+   if(answer.avoid==='damage'&&damage){damage--;preventedDamage++}
+   else if(answer.avoid==='horror'&&horror){horror--;preventedHorror++}
    else check(false,'Não há perda desse tipo.')
+   recordCardUse(g,i,amulet.name,amulet.type||'Item',{pub:isPublicResource(g,i,amulet)})
    const st=kit.state(g,i,amulet);st.roundUsed=g.round;st.usedPhase=stamp(g,'phase')
   }
   const applied=[]
@@ -51,6 +58,9 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
    if(coat||elder)state.roundUsed=g.round
    state.usedPhase=stamp(g,'phase')
    damage-=d;horror-=h
+   absorbedDamage+=actualD;absorbedHorror+=actualH
+   if(coat)preventedDamage++
+   if(elder)preventedHorror++
    state.damage=r.damage+actualD;state.horror=r.horror+actualH
    if(actualH&&r.name==='Gato Preto'&&t.spell)blackCat++
    if(actualD&&r.name==='Cão de Rua')dogHit=true
@@ -71,12 +81,17 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
   }
   p.stats.Vida=Math.max(0,p.stats.Vida-damage)
   p.stats.Sanidade=Math.max(0,p.stats.Sanidade-horror)
-  for(const {r,state,actualH} of applied){
+  if(absorbedDamage||absorbedHorror||preventedDamage||preventedHorror){
+   recordHarmDetail(g,i,{absorbedDamage,absorbedHorror,preventedDamage,preventedHorror})
+  }
+  for(const {r,state,actualH,d,h} of applied){
    if(actualH&&r.tts===91700){
     const token=g.tokens.find(x=>x.type==='Perdição'&&x.spot===p.spot)
     if(token)remove(g,token)
    }
-   if(r.name!=='Até o Fim dos Tempos'&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san)){
+   const disc=r.name!=='Até o Fim dos Tempos'&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san)
+   recordCardUse(g,i,r.name,r.type||'Carta',{pub:disc||isPublicResource(g,i,r),count:1,absorbedDamage:d,absorbedHorror:h,discarded:disc?1:0})
+   if(disc){
     kit.discard(g,i,r)
     if(r.type==='Aliado')onVictimDefeated(g,cards)
    }
@@ -224,6 +239,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
      break
     }
     mark(g,i,'Cruzado')
+    recordCardUse(g,i,'Cruzado','Talento',{pub:true})
     g.steps.unshift({type:'harm',i,source:'Cruzado',direct:true,damage:1,horror:1},{type:'counterTest',i,id,skill:creatures.info(g,c).attackSkill})
     continue
    }
@@ -237,9 +253,14 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     }
     if(a){
      const r=kit.list(g,i).find(r=>r.tts===89300)
+     const disc=r.horror+1>=r.san
+     recordCardUse(g,i,r.name,r.type||'Aliado',{pub:disc||isPublicResource(g,i,r),absorbedHorror:1,discarded:disc?1:0})
      kit.state(g,i,r).horror=r.horror+1
-     if(r.horror+1>=r.san)kit.discard(g,i,r)
+     if(disc)kit.discard(g,i,r)
      g.steps.shift()
+    }else{
+     const pru=kit.list(g,i).find(r=>r.tts===64200)
+     recordCardUse(g,i,pru?.name||'Prudence Douglas','Aliado',{pub:isPublicResource(g,i,pru)})
     }
     damageMonster(g,i,targets.find(c=>c.id===t.answer),1)
     continue
@@ -317,6 +338,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
      }
      const chosen=cost.find(r=>r.id===t.answer)
      check(chosen,'Carta de custo indisponível.')
+     recordCardUse(g,i,'Molly Maxwell','Aliado',{pub:true})
      kit.discard(g,i,chosen)
      t.revealed=Array.from({length:2},()=>{draw(g,'feiticos',i,'Mesa');return g.table.at(-1).id})
      const options=t.revealed.map(id=>[id,cards[g.table.find(c=>c.id===id).key].name])
@@ -335,6 +357,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
      const p=g.players[t.i]
      if(t.token==null&&!t.extra)p.myth=(p.myth||0)+1
      else g.mythDetail='Efeito substituído'
+     recordCardUse(g,t.i,'Atraída pelas Brumas','Talento',{pub:true})
      doom(g,p.spot);harm(g,t.i,0,1,'Atraída pelas Brumas',{direct:true})
     }
     continue
@@ -1161,12 +1184,13 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
     creatures.step(g,t,(title,values)=>{
      if(values.length===0)return
      const options=values.map(x=>Array.isArray(x)?x:[x,x])
-     if(options.length===1)return options[0][0]
+     if(options.length===1&&(!t.board||t.type==='activate'&&Array.isArray(values[0])))return options[0][0]
      if(t.answer!==undefined){
       check(options.some(([v])=>v===t.answer),'Opção inválida.')
       return t.answer
      }
-     ask(g,t,{type:'pick',title,options,seat:g.leader})
+     const monsterStep=t.board&&['order','attack'].includes(t.type)?t.type:null
+     ask(g,t,{type:'pick',title,options,seat:g.leader,...(monsterStep?{monsterStep}:{})})
      throw waiting
     })
    }catch(e){if(e!==waiting)throw e}

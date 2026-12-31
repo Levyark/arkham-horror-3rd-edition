@@ -21,6 +21,6 @@ export async function begin(page){
 // O fim do encontro mostra o que mudou e espera um toque.
 export async function finish(page){
  const modal=page.locator('#modal')
- await modal.locator('.encounterChanges,.encounterWindow>p').first().waitFor()
- await modal.locator('.encounterActions [data-cmd=close]').click()
+ await modal.locator('.encounterActions [data-v=readEnd]').click()
+ await modal.locator('[data-v=readEnd]').waitFor({state:'hidden'})
 }

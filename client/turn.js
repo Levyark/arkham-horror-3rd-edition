@@ -316,7 +316,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    <div class="row">${open('resources','Recursos')}${open('codex','Códice')}${btn('open','Teste livre','dice')}${btn('clear','Limpar ações')}</div>
    <small>Ajustar concentrações · limite ${esc(g.focusLimit)}</small><div class="row">${skills.map(([k])=>btn('focus',badge(k)+k,k,p.focus.includes(k)?'active':'')).join('')}</div>`]
  }
- function monsters(g,i){
+ function monsters(g,i,onMap=false){
   const turn=i===0||i===g.turn
   const done=g.monsterRound===g.round
   const control=g.phase===1&&turn?(done?btn('next','Prosseguir para encontros','','primary'):btn('monsters','Resolver fase dos monstros','','primary')):''
@@ -326,7 +326,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${i===0&&g.auto&&g.expanded&&C.reserve?.length?`<details><summary>Reserva das expansões · regra da mesa</summary>
     <p>Coloque um monstro avulso. O baralho de Azathoth fica intacto. Para encobertos, o servidor sorteia uma das faces disponíveis.</p>
     <label>Monstro<select id="reserveName">${opts(C.reserve)}</select></label>
-    <label>Espaço<select id="reserveSpot">${options(Object.keys(mapOf(g).adjacent).map(k=>[k,k]),g.players[i].spot)}</select></label>
+    ${onMap?'':`<label>Espaço<select id="reserveSpot">${options(Object.keys(mapOf(g).adjacent).map(k=>[k,k]),g.players[i].spot)}</select></label>`}
     ${btn('reserve','Colocar no mapa')}</details>`:''}
    ${g.phase===1?(done?'<p>'+esc(g.monsterReport)+'</p>':'<p>O líder escolhe a ordem e resolve empates. Cada investigador distribui as próprias perdas antes do ataque seguinte.</p>'):''}
    <div class="monsterList">${enemies(g).map(c=>`<div>${cardButton(c)}<section><h3>${enemyName(c)}</h3>${esc(c.spot)} · ${state(g,c)}${c.monster.elusive?' · Elusivo':c.monster.observer?' · Sem restrição de ações':''}
@@ -335,7 +335,13 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
     ${g.table.filter(card=>card.attached===c.id).map(card=>btn('card','Associado · '+esc(card.name),card.id)).join('')}
     ${btn('piece','Posicionar',c.id)}</section></div>`).join('')}</div>`]
  }
- function codex(g,i){
+ function scarSpaces(g){
+  const m=mapOf(g)
+  const used=new Set(g.tokens.filter(t=>t.scar).map(t=>m.spots[t.spot]?.[2]))
+  if(!byNumber(g,22)&&!byNumber(g,24))return []
+  return Object.entries(m.locs).filter(([nb])=>!used.has(nb)).flatMap(([,list])=>list)
+ }
+ function codex(g,i,onMap=false){
   const has=n=>byNumber(g,n),p=g.players[i],sid=g.scenario||'approach_of_azathoth',m=mapOf(g)
   const action=(v,label)=>btn('chapter',label,v)
   const s=[]
@@ -347,8 +353,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   if(sid==='veil_of_twilight'){
    const open=(g.tokens||[]).filter(t=>t.scar&&!t.healed)
    const healed=(g.tokens||[]).filter(t=>t.scar&&t.healed)
-   const usedNbs=new Set((g.tokens||[]).filter(t=>t.scar).map(t=>m.spots[t.spot]?.[2]))
-   const freeSpaces=Object.entries(m.locs).filter(([nb])=>!usedNbs.has(nb)).flatMap(([,list])=>list)
+   const freeSpaces=onMap?[]:scarSpaces(g)
    if(has(20)&&(g.track.Pistas+g.track.Perdição>=2||!g.auto)){
     s.push(`<fieldset class="lodgePick"><legend>Quem aceita Pacto Obscuro e se une à Loja?</legend>${g.players.map((q,j)=>q.defeated?'':`<label><input type="checkbox" name="lodgeJoin" value="${j}">${esc(q.name)}</label>`).join('')}</fieldset>`+action('veil20','#20 · Resolver proposta de Carl Sanford'))
    }
@@ -527,7 +532,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
     if(hasColor('Azul'))s.push(btn('chapter','#93 → #96 Purgar Vítimas','ithaquaChoosePath:93:96'))
     if(hasColor('Branco'))s.push(btn('chapter','#93 → #98 Selar Ithaqua','ithaquaChoosePath:93:98'))
    }
-   if(has(94)?.side==='front'&&g.track.Pistas>=1)s.push(`<select id="ithaquaSpot">${options(Object.values(m.locs).flat().map(x=>[x,x]))}</select>`+action('ithaqua94Place','#94 · Pôr marcador azul'))
+   if(has(94)?.side==='front'&&g.track.Pistas>=1)s.push((onMap?'':`<select id="ithaquaSpot">${options(Object.values(m.locs).flat().map(x=>[x,x]))}</select>`)+action('ithaqua94Place','#94 · Pôr marcador azul'))
    if(has(94)?.side==='front'&&(faceUpBy('Azul').length>=3||!g.auto)){
     s.push(btn('chapter','#94 → #100 Estilhaçar a Pedra','ithaquaChoosePath:94:100'))
     if(hasColor('Verde'))s.push(btn('chapter','#94 → #96 Purgar Vítimas','ithaquaChoosePath:94:96'))
@@ -570,7 +575,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   }
   const hidden=g.tokens.filter(t=>t.type==='Oculto'),here=hidden.find(t=>t.spot===p.spot)
   if(!has(6)&&!has(7)&&!hidden.length&&(has(3)||has(5))&&(g.track.Pistas>=3||!g.auto))s.push(action('markers','#4 · Distribuir marcadores'))
-  if(has(3)&&g.track.Perdição>=3)s.push('<select id="street">'+opts(g.leaderStreets)+'</select>'+action('early','#3 · Cultista e carta 5'))
+  if(has(3)&&g.track.Perdição>=3)s.push((onMap?'':'<select id="street">'+opts(g.leaderStreets)+'</select>')+action('early','#3 · Cultista e carta 5'))
   if(has(5)&&g.track.Perdição>=7)s.push(action('future','#5 · Preparar O Futuro'))
   if(has(6)?.side==='front')s.push(action('ritual','#6 · Interromper ritual (5 pistas)'))
   if(has(7)?.side==='back')s.push(action('protect','#7 · Proteger Arkham (3 pistas)'))
@@ -582,5 +587,5 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${hidden.length?'<p>Marcadores ocultos · '+hidden.map(t=>esc(t.spot)).join(', ')+'</p>':''}
    ${g.status==='game'&&s.length?'<div class="row">'+s.join('')+'</div>':''}</div>`
  }
- return {badge,tray,floatingActions,skillTray,actions,monsters,state,codex,objective}
+ return {badge,tray,floatingActions,skillTray,actions,monsters,state,codex,scarSpaces,objective}
 }

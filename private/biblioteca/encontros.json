@@ -11775,6 +11775,11 @@
         "tipo": "espolio",
         "acao": "receber",
         "quantidade": 2
+       },
+       {
+        "tipo": "concentrar",
+        "acao": "gastar",
+        "quantidade": 1
        }
       ],
       "interacao": {
@@ -11788,6 +11793,11 @@
         "tipo": "espolio",
         "acao": "receber",
         "quantidade": 2
+       },
+       {
+        "tipo": "concentrar",
+        "acao": "gastar",
+        "quantidade": 1
        }
       ]
      },
@@ -40674,7 +40684,13 @@
         "quantidade": 1
        }
       ],
-      "falha": []
+      "falha": [
+       {
+        "tipo": "concentrar",
+        "acao": "gastar",
+        "quantidade": 2
+       }
+      ]
      },
      "texto_seguro": "O gato de Miriam Beecher está correndo freneticamente pela loja ([Observação]).",
      "texto_integral": "O gato de Miriam Beecher está correndo freneticamente pela loja ([Observação]). Se passar, você desvia de uma estante que está caindo e percebe o comportamento estranho do gato; receba uma pista de sua vizinhança. Se falhar, uma enorme urna funerária amazônica cai em cima de você; descarte duas fichas de concentração."
@@ -48056,7 +48072,23 @@
         "tipo": "espolio",
         "acao": "receber",
         "quantidade": 1
-       },
+       }
+      ],
+      "interacao": {
+       "tipo": "custo_opcional",
+       "custos": [
+        {
+         "tipo": "dano",
+         "quantidade": 1
+        }
+       ],
+       "prompt": "Você decide inspecionar a região próxima de onde você viu o portal, apesar do calor residual.",
+       "recusa": "Não inspecionar"
+      },
+      "desfecho_oculto": true
+     },
+     "desfechos": {
+      "se_pagar": [
        {
         "tipo": "dano",
         "quantidade": 1
@@ -48067,30 +48099,9 @@
         "quantidade": 1
        }
       ],
-      "interacao": {
-       "tipo": "nenhuma"
-      },
-      "desfecho_oculto": false
+      "se_recusar": []
      },
-     "desfechos": {
-      "imediato": [
-       {
-        "tipo": "espolio",
-        "acao": "receber",
-        "quantidade": 1
-       },
-       {
-        "tipo": "dano",
-        "quantidade": 1
-       },
-       {
-        "tipo": "receber_pista",
-        "origem": "vizinhanca",
-        "quantidade": 1
-       }
-      ]
-     },
-     "texto_seguro": "Um gug passa por um portal tremulante aberto na lateral de uma construção, mas o portal se fecha de repente e decepa uma de suas garras. Receba um espólio. Você decide inspecionar a região próxima de onde você viu o portal, apesar do calor residual. Se o fizer, você sofre um dano e recebe uma pista de sua vizinhança.",
+     "texto_seguro": "Um gug passa por um portal tremulante aberto na lateral de uma construção, mas o portal se fecha de repente e decepa uma de suas garras. Receba um espólio. Você decide inspecionar a região próxima de onde você viu o portal, apesar do calor residual.",
      "texto_integral": "Um gug passa por um portal tremulante aberto na lateral de uma construção, mas o portal se fecha de repente e decepa uma de suas garras. Receba um espólio. Você decide inspecionar a região próxima de onde você viu o portal, apesar do calor residual. Se o fizer, você sofre um dano e recebe uma pista de sua vizinhança."
     },
     {
@@ -56274,6 +56285,11 @@
         "vida": 0,
         "sanidade": 2,
         "alvo": "proprio"
+       },
+       {
+        "tipo": "concentrar",
+        "acao": "gastar",
+        "quantidade": 1
        }
       ],
       "se_recusar": []
@@ -73190,7 +73206,8 @@
         "tipo": "mover",
         "destino": "espaco",
         "quantidade": 1,
-        "opcional": true
+        "opcional": true,
+        "alvo": "outro_investigador"
        }
       ],
       "interacao": {
@@ -73417,7 +73434,8 @@
         "tipo": "mover",
         "destino": "espaco",
         "quantidade": 1,
-        "opcional": true
+        "opcional": true,
+        "alvo": "outro_investigador"
        }
       ],
       "falha": []

@@ -15,8 +15,24 @@ test('Expansões em Azathoth mantêm as pilhas do cenário e todas as imagens p�
  for(const [deck,count] of Object.entries({aliados:20,feiticos:18,especiais:86,itens:34,ruas:16,anomalias:12,monstros:12,manchetes:13,eventos:20,pactos:8,procurados:6,maculados:6}))
   assert.equal(g.piles[deck].length,count,deck)
  for(const d of Object.keys(catalog.locs))assert.ok(g.piles[d].length>=20)
- assert.equal(publicArt.size,17)
+ assert.equal(publicArt.size,43)
  for(const file of publicArt.values())assert.ok(existsSync(file),file)
+ assert.equal(Object.keys(catalog.scenarios).length,13)
+ for(const sc of Object.values(catalog.scenarios)){
+  assert.deepEqual(sc.faces.map(f=>f.side),['front','back'],sc.id)
+  for(const f of sc.faces){
+   assert.ok(publicArt.has('/art/'+f.image),sc.id+' '+f.image)
+   assert.ok(existsSync(publicArt.get('/art/'+f.image)),sc.id+' '+f.image)
+  }
+ }
+ for(const sid of Object.keys(catalog.scenarios)){
+  const gl=lobby('SC',sid)
+  join(gl,'Um')
+  const gs=apply(gl,0,{a:'start',expanded:true})
+  const sh=gs.table.find(c=>c.zone==='Cenário')
+  assert.ok(sh,sid+' ficha em jogo')
+  assert.ok(existsSync(cardFile(image(gs,0,sh))),sid+' imagem in-game')
+ }
  assert.ok(Object.values(catalog.people).every(h=>h.tts))
  assert.ok(Object.values(catalog.assets).every(a=>a.tts))
 })

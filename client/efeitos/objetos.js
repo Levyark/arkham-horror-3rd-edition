@@ -337,10 +337,10 @@ export function criarObjetos(cena,comum){
    m.bind(o.skeleton,o.bindMatrix);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.frustumCulled=false;m.renderOrder=21.5;m.visible=false;o.parent.add(m)
    // Só a camada da frente aparece: primeiro a profundidade, depois a cor.
    const z=new T.SkinnedMesh(o.geometry,m.material.clone());z.material.uniforms=m.material.uniforms;z.material.colorWrite=false;z.material.depthWrite=true;z.bind(o.skeleton,o.bindMatrix);z.position.copy(o.position);z.quaternion.copy(o.quaternion);z.scale.copy(o.scale);z.frustumCulled=false;z.renderOrder=21.4;z.visible=false;o.parent.add(z)
-   return [m,z]
+   m.userData.cao=z.userData.cao=!!corpo.doCao?.(o);return [m,z]
   }).flat()
   const giro=new T.Matrix4(),pe=new T.Matrix4()
-  const d={u:U,malhas:copias,mostra(v){for(const m of copias)m.visible=v},
+  const d={u:U,malhas:copias,mostra(v){for(const m of copias)m.visible=v&&(corpo.comCao!==false||!m.userData.cao)},
    // Desloca o espectro: gira em torno do pé e leva até p.
    leva(de,p,{escala=1,quat}={}){U.uPe.value=p.y;U.uMat.value.compose(p,quat||new T.Quaternion(),V(escala,escala,escala)).multiply(pe.makeTranslation(-de.x,-de.y,-de.z))},
    solta(){U.uMat.value.identity();d.mostra(false)}}

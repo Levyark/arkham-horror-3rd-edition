@@ -110,7 +110,7 @@ export function criarLote4({fx,mov,part,amb,obj3,obj4,camera,numero}){
   u.uDestaque.value=monstro.u.uDestaque.value=1;aparece(amb.penumbra,0,.35,600,curva.suave)
   const volta=vivo?chega(eu,corpo,emPe()?.93:.55,1000,1.05):()=>{}
   await investe(monstro,vitima)
-  const peito=peitoDe(vitima,corpo);toca('garras',{x:eu.x});toca('dor',{x:eu.x,atraso:.08});corpo?.reage('dano');mov.sacode(.75);mov.congela(80);desvia(.014,500);clareia(.12,[1,.2,.12],260)
+  const peito=peitoDe(vitima,corpo);toca('garras',{x:eu.x});toca(corpo?.dados.voz?.dor||'dor',{x:eu.x,atraso:.08});corpo?.reage('dano');mov.sacode(.75);mov.congela(80);desvia(.014,500);clareia(.12,[1,.2,.12],260)
   const garra=amb.cortes.pega(naTela(peito,.05,0,.5),1.9,[1.6,.12,.08],1);garra.quaternion.copy(olha);mov.anima(520,k=>{garra.material.uniforms.uK.value=k;if(k===1)garra.visible=false})
   estilhaco(peito,[1.3,.08,.05],34,3.6,{tam:.024});aparece(u.uGolpe,1,0,420)
   // Cada batida acende tudo de vermelho.

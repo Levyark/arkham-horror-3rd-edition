@@ -30,8 +30,11 @@ export function remember(session){
  settings.rooms=JSON.stringify(saves)
  history.replaceState(null,'','#'+session.code)
 }
+let artVer=0
+export const setArtVersion=v=>{artVer=Number(v)||0}
+export const getArtVersion=()=>artVer
 export const invitation=code=>location.origin+'/#'+code
-export const artURL=name=>'/art/'+encodeURIComponent(name)
+export const artURL=name=>'/art/'+encodeURIComponent(name)+(artVer>1?'?v='+artVer:'')
 export const isArtURL=url=>url.startsWith('/art/')
 // Repete uma busca que falhou, com intervalo crescente. Quem já chegou não é pedido de novo.
 // Voltar à tela, à rede ou à mesa tenta na hora; com a tela escondida, espera.

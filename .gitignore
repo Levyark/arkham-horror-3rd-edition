@@ -8,6 +8,8 @@ private/*
 !private/inventory.json
 !private/manchetes.json
 !private/rules.json
+private/art-pack/
+private/bin/
 !private/biblioteca/
 private/biblioteca/*
 !private/biblioteca/*.json

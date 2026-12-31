@@ -7,6 +7,7 @@ import {section,clue,bandFor} from './sections.js'
 import {expansionSection,sectionText} from './programs.js'
 import {encounterActions,portrait,outcome} from './encounter-actions.js'
 import {scenarioSpec,districtOf,onBanquetAdoradorCard,isSanfordEncounter,triggerSanford,silenceDeviceAfterEncounter,onDeadPhylacteryCard,onKeyElderCard,onIthaqua94AfterEncounter,onPale87AfterEncounter,onEchoesAfterEncounter} from './scenario.js'
+import {recordEncounter} from './metrics.js'
 export {section}
 const traits={common:'Comum',curiosity:'Curiosidade',tome:'Tomo'}
 const costs={Atraso:'Ficar atrasado',Pistas:'Gastar 1 pista',Pacto:'Receber Pacto Obscuro','Pacto Obscuro':'Receber Pacto Obscuro',Maculado:'Ficar Maculado',Fatigado:'Ficar Fatigado',Horror:'Sofrer horror',Dano:'Sofrer dano','Atraso+Maculado':'Ficar atrasado e Maculado',Aceitar:'Aceitar'}
@@ -175,6 +176,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  }
  function prompt(g,bare=false){
   const {i,steps,spot,notes,rolled}=g.story,e=steps[0],p=g.players[i]
+  if(!e&&g.story.waitForReader)return {i,spot,notes,id:g.story.id,text:g.story.text,op:'readEnd',changes:g.story.before?outcome(g.story.before,portrait(g,i,cards,kit,g.story.id)):[],options:[['readEnd','Leitura finalizada']]}
   const same=['test','pay'].includes(e.op)&&sameTest(rolled,e)
   const testing=()=>same?rolled.asked?[['passed','Passei'],['failed','Falhei']]:[['rolled','Usar o resultado']]:null
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
@@ -343,6 +345,8 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  function finish(g,manual=false){
   const s=g.story,c=card(g)
   releaseSpells(g,s)
+  if(c&&!manual)c._encRecorded=true
+  recordEncounter(g,s.i,s.terror?'Baralho de Terrores':(c?cards[c.key]?.deck||s.spot:s.spot),{headline:!!s.headline,manual})
   let banquetNote=null
   if(c){
    if(manual&&!s.got){
@@ -582,6 +586,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     powers.received(g,put(g,pile.splice(j,1)[0],'Mão',s.i));break
    }
    case 'retire':
+    if(s.waitForReader){s.retireAfterReading=true;s.steps=[];return}
     finish(g);g.log.push({i:s.i,text:retire(g,s.i)});return
    case 'exhaustedSpawn':
     s.notes.push(g.piles.monstros.length?draw(g,'monstros',s.i,'Mapa',true,{spot:s.spot,exhausted:true}):'Baralho de monstros vazio')
@@ -654,7 +659,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    s.steps.shift();s.notes.push(describe(e))
    if(g.steps?.length)return
   }
-  finish(g)
+  if(!s.waitForReader||s.headline)finish(g)
  }
  function receive(g,i,c){
   c.zone='Mão';c.owner=i;powers.received(g,c)
@@ -688,6 +693,12 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  function choose(g,i,m){
   const s=g.story
   check(s?.i===i&&!g.test&&!g.question,'Aguarde a resolução do encontro.')
+  if(s.waitForReader&&!s.steps.length){
+   check(m.a==='storyChoice'&&m.value==='readEnd'&&m.expected===g.revision,'Confirme o fim da leitura.')
+   finish(g)
+   if(s.retireAfterReading)g.log.push({i:s.i,text:retire(g,s.i)})
+   return 'Leitura finalizada'
+  }
   if(m.a==='storyManual'){finish(g,true);return}
   const p=g.players[i],e=s.steps[0],key=m.value,context=s.headline?'Manchete':'Encontro'
   check(e&&m.expected===g.revision,'A mesa mudou. Confira as opções atualizadas.')

@@ -5,6 +5,7 @@ import {funds,pay} from './funds.js'
 import {skills} from './library.js'
 import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
 import {dispatch,oncePerRound} from './brain-web.js'
+import {isPublicResource,recordCardUse} from './metrics.js'
 export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,put,shuffle,doom,event,powers,check,useCard}){
  const group=(g,a,b)=>a===b||sameNeighborhood(a,b,creatures.map(g))
  const step=(i,id,extra={})=>({type:'response',i,id,...extra})
@@ -350,6 +351,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
   check(selected,'Opção de reação encerrada.')
   if(limited(id))mark(g,i,'response'+id)
   if(r){const st=kit.state(g,owner,r);if(st)st.usedPhase=stamp(g,'phase')}
+  recordCardUse(g,owner,source,r?.type||'Habilidade',{pub:isPublicResource(g,owner,r),ability:!r||r.type==='Habilidade'})
   selected[2]()
  }
  return {collect,collectEffects,endTurnTasks,run,doomDraw,engage}

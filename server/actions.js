@@ -3,6 +3,7 @@ import {funds,pay} from './funds.js'
 import {emit,stamp} from './effects.js'
 import {onEchoesLinkSuccess,findCodex,virtualAttackTargets,applyVirtualDamage,onSilenceDeviceSuccess,addCodex,backCodex,findOrDrawGangMonster,keyWhisperCheck,spawnBystander,districtOf,spawnEpic,RLYEH_BRANCHES} from './scenario.js'
 import {EPIC_TTS} from './scenarios-data.js'
+import {recordMonsterDamage,recordMonsterEvade,recordMoveSteps,recordWardDoom} from './metrics.js'
 export function actions({people,check,creatures,remove,kit,powers,cards,put,take,onAttackEngage}){
  function reasons(g,i,name,{allowEngaged=false,additional=false,repeat=false}={}){
   const p=g.players[i],granted=g.bonusAction?.seat===i&&g.bonusAction.name===name
@@ -51,6 +52,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    const cost=Math.min(move.cost,funds(p))
    pay(p,cost)
    creatures.relocate(g,i,move.spot);powers.trigger(g,i,'moved')
+   recordMoveSteps(g,i,move.path.length||1)
    const before=p.distance||0;p.distance=before+move.path.length
    if(move.steps>2){
     const tr=kit.list(g,i,false).find(r=>r.transport&&!r.tradeLocked)
@@ -156,6 +158,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    }
    const tokens=g.tokens.filter(t=>t.type==='Perdição'&&t.spot===p.spot).slice(0,count)
    for(const token of tokens)remove(g,token)
+   recordWardDoom(g,i,tokens.length)
    if(hits>=2)emit(g,i,'wardTest',hits)
    if(tokens.length>=2){p.stats.Espólios++;emit(g,i,'loot');emit(g,i,'ward',tokens.length)}
    if(g.scenario==='dead_cry_out'&&creatures.unstable(g).includes(p.spot)&&findCodex(g,cards,143)?.side==='front'&&g.track.Pistas>=1){
@@ -171,6 +174,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    if(typeof t.id==='string'&&(t.id.startsWith('token:')||t.id==='fortress:obannion')){
     if(boxing){const cash=g.roll.dice.filter(x=>x===4).length;if(cash)p.stats.Dinheiro+=cash}
     const damage=boxing?g.roll.dice.reduce((n,x)=>n+(x===6?2:x===2?1:0),0):hits
+    if(damage>0)recordMonsterDamage(g,i,t.id==='fortress:obannion'?'Fortaleza O’Bannion':'Alvo do Cenário',damage,false,false)
     return applyVirtualDamage(g,t.id,damage,cards)
    }
    const c=creatures.monsters(g).find(c=>c.id===t.id&&c.spot===p.spot&&(creatures.engaged(g,i).includes(c)||c.exhausted||g.astral?.i===i))
@@ -201,6 +205,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
    for(const id of ids){
     const c=enemies.find(c=>c.id===id);check(c,'Monstro não engajado.')
     creatures.evade(g,c,i)
+    recordMonsterEvade(g,i,creatures.displayName(c))
     creatures.events.enqueue(g,i,c,'apos_evadir')
     if(creatures.info(g,c).cultist)powers.trigger(g,i,'human',id)
    }

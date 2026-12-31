@@ -1,5 +1,6 @@
 // Leva o efeito próprio de cada carta para a partida: a carta sai da mão, age na mesa e volta.
 // Quem decide que carta agiu é gatilhos.js. Aqui só se encena o resultado que o servidor já mandou.
+import {aSos} from './a-sos.js'
 import * as T from 'three'
 import {artURL,settings} from '/platform.js'
 import {speed} from '/presentation.js'
@@ -14,7 +15,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),CHAO=.022
 const PESSOA=V(-4.2,CHAO,.1),MONSTRO=V(0,CHAO,-1.72),MONTE=V(4.35,.25,.62),DIREITA=V(.7,CHAO,.62),ESQUERDA=V(-.7,CHAO,.62),OUTRO=V(2.5,CHAO,-1.75)
 const FOV=36
 // Nestas, a ação é em volta da pessoa. A carta fica mais longe dela.
-const PERTO=new Set(['analgesicos','coelho','pagina','pergaminho','tomo','escritura','casaco','coragem','fe','lupa','kit','contos','estatua','roupas','chave','cigarreira','manto','colete','alquimia','relogio','codice','pele','astral','portal','vigor','pedra','verdadeira','mapa','camera','enciclopedia','elixir','mascara','disfarce','sorte','pimenta'])
+const PERTO=new Set(['analgesicos','coelho','pagina','pergaminho','tomo','escritura','casaco','coragem','fe','lupa','kit','contos','estatua','roupas','chave','cigarreira','manto','colete','alquimia','relogio','codice','pele','astral','portal','vigor','pedra','verdadeira','mapa','camera','enciclopedia','elixir','mascara','disfarce','sorte','pimenta','induzir','fera','clarividencia','enfeitica','encantoDados','obscuro'])
 const SEM_CARTA=new Set(['golpe','fere','horror','morre','enlouquece'])
 
 export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,doLugar,assenta,acomoda,gira,naTela,daInterface,carregaCarta,medida,rota,ondeFichas,peca,estado,eu,ocupa,semPaineis,ausentes}){
@@ -31,6 +32,18 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
  const guarda=c=>{if(!c)return;peca().cartas.delete(c);c.descarta()}
  const surge=(c,ms=320)=>{c.u.uDissolve.value=1;return mov.anima(ms,k=>c.u.uDissolve.value=1-k)},some=(c,ms=260)=>{const a=c.u.uDissolve.value;return mov.anima(ms,k=>c.u.uDissolve.value=Math.max(a,k))}
 
+ // O verso do baralho de vizinhança não chega a esta tela. Este é um desenho próprio, com o nome do lugar.
+ const versos=new Map()
+ function versoDe(nome){
+  if(versos.has(nome))return versos.get(nome)
+  const w=512,h=716,c=Object.assign(document.createElement('canvas'),{width:w,height:h}),x=c.getContext('2d'),f=x.createRadialGradient(w/2,h*.44,30,w/2,h/2,h*.62);f.addColorStop(0,'#2b5a55');f.addColorStop(1,'#0a1a1c');x.fillStyle=f;x.fillRect(0,0,w,h)
+  x.strokeStyle='#c9a661';for(const [m,l] of [[22,7],[36,2]]){x.lineWidth=l;x.strokeRect(m,m,w-2*m,h-2*m)}
+  x.save();x.translate(w/2,h*.44);for(let i=0;i<24;i++){x.rotate(Math.PI/12);x.lineWidth=i%2?2:5;x.beginPath();x.moveTo(0,118);x.lineTo(0,i%2?138:158);x.stroke()}
+  x.lineWidth=5;x.beginPath();x.arc(0,0,108,0,7);x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(-84,0);x.quadraticCurveTo(0,-84,84,0);x.quadraticCurveTo(0,84,-84,0);x.stroke();x.beginPath();x.arc(0,0,27,0,7);x.stroke();x.fillStyle='#c9a661';x.beginPath();x.arc(0,0,12,0,7);x.fill();x.restore()
+  x.textAlign='center';let t=44;do x.font=`700 ${t--}px "IM Fell English SC",Georgia,serif`;while(x.measureText(nome).width>w-110);x.fillText(nome,w/2,h*.83)
+  const r=new T.CanvasTexture(c);r.colorSpace=T.SRGBColorSpace;r.anisotropy=8;versos.set(nome,r);return r
+ }
+
  // ---------- câmera ----------
  // A vista do ensaio, medida para caber na tela de quem joga.
  function daMesa(){
@@ -42,6 +55,10 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
   const t=Math.tan(FOV*Math.PI/360),asp=medida.w/medida.h,d=Math.max(9,(Math.abs(a.x-b.x)+5)/(2*t*asp),(Math.abs(a.z-b.z)+5)/(2*t)*.95)
   vista.alvo.copy(a).lerp(b,.5).setY(.4);vista.pos.copy(V(0,.82,.57).normalize().multiplyScalar(d)).add(vista.alvo);vista.fov=FOV
  }
+ // O espírito fica no mesmo canto do espaço que a pessoa ocuparia.
+ const lugarDaAlma=n=>doLugar(n).add([...monstros.values()].some(m=>m.lugar===n&&!m.chegando)?V(-1.02,0,.3):V()).setY(CHAO)
+ // Quem chega a um espaço com investigadores para ao lado deles.
+ const vaga=(n,fora)=>doLugar(n).add([...pessoas.values()].some(o=>o!==fora&&o.lugar===n&&o.corpo?.vivo)?V(1.75,0,-.45):V()).setY(CHAO)
  const olha=(v,ms)=>{const a=vista.k;if(peca().fx.calmo){vista.k=v;return Promise.resolve()}return mov.anima(ms,k=>vista.k=a+(v-a)*k,curva.entraSai)}
 
  // ---------- quem participa ----------
@@ -58,43 +75,56 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
 
  // ---------- a cena ----------
  async function encena(d){
-  const {fx,obj,part}=peca(),g=estado(),i=d.outro!=null&&['cura','kit','contos','elixir'].includes(d.usa)?d.outro:d.quem,emprestadas=[],viagem=d.usa==='astral'||d.usa==='portal'
+  const {fx,obj,part}=peca(),g=estado(),i=d.outro!=null&&['cura','kit','contos','elixir'].includes(d.usa)?d.outro:d.quem,emprestadas=[],viagem=['astral','portal','projecao'].includes(d.usa),anda=d.usa==='astral'||d.usa==='portal'
+  // Estes alcançam o mapa inteiro: um monstro distante fica onde está, e a vista abrange os dois.
+  const alcanca=['banimento','atrair','cacador'].includes(d.usa)
   for(let n=0;n<40&&pessoas.get(i)?.andando;n++)await mov.espera(100)
   if(d.usa==='tempestade'&&vivo(i)?.corpo.dados.especial)return especial(d,vivo(i))
-  const q=vivo(i),p=g.players[i],aqui=(q?q.pos.clone():doLugar(p.spot)).setY(0),movidos=[]
+  const q=vivo(i),p=g.players[i],alma=!!q&&g.astral?.i===i&&d.usa!=='projecao',local=alma?p.spot:q?.lugar??p.spot
+  // Quem está projetado age pelo espírito, no espaço distante. O corpo empresta a pose e fica fora de vista.
+  const outros=alma?doLugar(q.lugar):null,volta3=alma&&fx.espectro.empresta()
+  if(alma)assenta(q,doLugar(local))
+  const aqui=(q?q.pos.clone():doLugar(p.spot)).setY(0),movidos=[]
   fx.sucesso=d.limite??5
   poeZero(aqui.add(zero).sub(PESSOA).setY(0))
   ocupa({pessoa:q?.quem,foco:PESSOA.clone().lerp(MONSTRO,.4)})
-  let vitima=q?.carta,carta=null,monstro=null
+  let vitima=q?.carta,carta=null,monstro=null;const juntos=aSos(mov,pessoas,local,q)
   try{
    if(!q){ausentes().add('p'+i);vitima=await retrato(i,PESSOA);emprestadas.push(vitima);surge(vitima)}
    const corpo=q?.corpo||null
-   if(q){gira(q,corpo.dados.vira,350);if(d.usa==='roupas'||d.usa==='alquimia'||d.usa==='intervencao'||d.usa==='astral')obj.duplo(corpo)}
+   if(q){gira(q,corpo.dados.vira,350);if(d.usa==='roupas'||d.usa==='alquimia'||d.usa==='intervencao'||d.usa==='astral'||d.usa==='projecao')obj.duplo(corpo)}
    // O monstro da vez vai para a marca dele. Os outros abrem espaço.
-   const fila=[...monstros.values()].filter(m=>m.corpo?.vivo&&!m.chegando&&m.lugar===(q?.lugar??p.spot)).sort((a,b)=>(b.quem===d.alvo?.id)-(a.quem===d.alvo?.id))
+   const fila=[...monstros.values()].filter(m=>m.corpo?.vivo&&!m.chegando&&m.lugar===local).sort((a,b)=>(b.quem===d.alvo?.id)-(a.quem===d.alvo?.id))
    if(!viagem)fila.forEach((m,n)=>{const a=m.pos.clone(),b=MONSTRO.clone().setY(0).add(V(n*1.7,0,-n*.9));movidos.push(m);mov.anima(420,k=>{assenta(m,a.clone().lerp(b,k));m.carta.casa=b.clone()},curva.suave)})
-   if(d.alvo){
+   const distante=alcanca&&d.alvo&&d.alvo.spot!==local,marca=distante?doLugar(d.alvo.spot).setY(CHAO):MONSTRO
+   if(d.alvo&&d.usa!=='presa'){
     const m=corpoDe(d.alvo)
     if(m)monstro=m.carta
-    else{monstro=await cartaDoMonstro(d.alvo,MONSTRO);if(monstro){emprestadas.push(monstro);ausentes().add(d.alvo.id);surge(monstro)}}
+    else{monstro=await cartaDoMonstro(d.alvo,marca);if(monstro){emprestadas.push(monstro);ausentes().add(d.alvo.id);surge(monstro)}}
    }
    const longe=viagem&&doLugar(d.destino).setY(CHAO)
-   if(viagem)dosDois(PESSOA,longe);else daMesa()
+   if(viagem)dosDois(PESSOA,longe);else if(distante)dosDois(PESSOA,marca);else daMesa()
    const chega=olha(1,760)
    // A carta deixa a mão, sobe e pousa na mesa.
    if(!SEM_CARTA.has(d.usa)||d.usa==='golpe'){
     const url=d.usa==='golpe'?artURL(C.people[p.hero].portrait):await imagem(d).catch(()=>'')
     if(url)carta=await nova(url,{dados:{nome:d.nome}});if(carta)emprestadas.push(carta)
    }
-   if(carta)await sai(carta,d,viagem?PESSOA.clone().add(V(1.9,0,1.1)):PERTO.has(d.usa)?DIREITA:ESQUERDA)
+   // A carta da presa não sai da mão. Ela estava presa ao monstro.
+   if(carta&&d.usa==='presa'){carta.u.uDissolve.value=1;carta.casa=DIREITA.clone()}
+   else if(carta)await sai(carta,d,viagem?PESSOA.clone().add(V(1.9,0,1.1)):PERTO.has(d.usa)?DIREITA:ESQUERDA)
    await chega
-   if(carta||SEM_CARTA.has(d.usa))await faz(d,{carta,monstro,vitima,corpo,q,longe,emprestadas})
+   if(carta||SEM_CARTA.has(d.usa))await faz(d,{carta,monstro,vitima,corpo,q,longe,emprestadas,movidos,local})
    if(carta)await volta(carta,d,part)
   }finally{
-   if(viagem&&q){q.lugar=d.destino;assenta(q,q.carta.pos.clone().setY(0));q.carta.quat.copy(DEITADA);q.carta.escala=1}
-   const vem=movidos.filter(m=>m.corpo.vivo),sair=emprestadas.map(c=>some(c));if(q?.corpo.vivo)gira(q,luta(q),380)
+   if(anda&&q){q.lugar=d.destino;assenta(q,q.carta.pos.clone().setY(0));q.carta.quat.copy(DEITADA);q.carta.escala=1}
+   // O monstro que mudou de espaço já está de pé no lugar novo.
+   const m=['banimento','atrair'].includes(d.usa)&&corpoDe(d.alvo)
+   if(m){const antes=m.lugar;m.lugar=d.destino;assenta(m,m.carta.pos.clone().setY(0));if(!movidos.includes(m))movidos.push(m);for(const o of [...pessoas.values(),...monstros.values()])if(o!==m&&o!==q&&o.corpo?.vivo&&!o.andando&&!movidos.includes(o)&&(o.lugar===antes||o.lugar===m.lugar))movidos.push(o)}
+   juntos();const vem=movidos.filter(m=>m.corpo.vivo),sair=emprestadas.map(c=>some(c));if(q?.corpo.vivo)gira(q,luta(q),380)
    // Com o corpo de volta ao zero do tabuleiro, cada um retoma o próprio posto.
-   await Promise.all([olha(0,620),...sair,...vem.map(m=>acomoda(m,460)),q?.corpo.vivo?acomoda(q,viagem?460:300):0])
+   await Promise.all([olha(0,620),...sair,...vem.map(m=>acomoda(m,460)),q?.corpo.vivo&&!alma?acomoda(q,anda?460:300):0])
+   if(alma){volta3();assenta(q,outros);acomoda(q)}
    for(const c of emprestadas)guarda(c)
    poeZero(V());ocupa(false);fx.sucesso=5
   }
@@ -116,12 +146,12 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
   await carta.vai(mov,{pos:fim,quat:cam.quaternion.clone(),escala:.7},340,curva.entra,{arco:.2})
  }
 
- async function faz(d,{carta,monstro,vitima,corpo,q,longe,emprestadas}){
+ async function faz(d,{carta,monstro,vitima,corpo,q,longe,emprestadas,movidos,local}){
   const {fx,cena,comum}=peca(),hp=d.alvo?.monster?.hp||1,golpe={dano:d.dano,mata:d.mata,desgaste:Math.min(1,((d.alvo?.damage||0)+(d.dano||0))/hp)*.95},conta={valores:d.valores,extras:d.extras}
-  const precisa=['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','casaco','colete','amuleto','fe','analgesicos','coragem','pele','manto','fere','horror','mapa','pimenta','mascara','disfarce']
+  const precisa=['arruinar','banimento','atrair','cacador','fera','ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','casaco','colete','amuleto','fe','analgesicos','coragem','pele','manto','fere','horror','mapa','pimenta','mascara','disfarce']
   if(precisa.includes(d.usa)&&!monstro){
    // Sem um monstro à vista, quem ataca é uma sombra sem rosto.
-   if(['ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','manto','mapa','pimenta','mascara','disfarce'].includes(d.usa))return
+   if(['arruinar','banimento','atrair','cacador','fera','ataca','golpe','vigor','tempestade','secagem','aprisionar','nevoas','manto','mapa','pimenta','mascara','disfarce'].includes(d.usa))return
    monstro=new Carta(cena,comum,{frente:null,verso:null});monstro.visivel(false);monstro.poe({pos:MONSTRO,quat:DEITADA});monstro.casa=MONSTRO.clone();peca().cartas.add(monstro);emprestadas.push(monstro)
   }
   switch(d.usa){
@@ -159,6 +189,47 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
    case 'mascara':return fx.mascara(carta,monstro,vitima,corpo)
    case 'disfarce':return fx.disfarce(carta,monstro,vitima,corpo,conta)
    case 'enciclopedia':{let o=null;if(d.outro!=null){o=await retrato(d.outro,OUTRO);emprestadas.push(o);await surge(o)}return fx.enciclopedia(carta,vitima,corpo,o)}
+   case 'arruinar':return fx.arruinar(carta,monstro,vitima,corpo)
+   case 'banimento':return fx.banimento(carta,monstro,vitima,corpo,{destino:vaga(d.destino)})
+   case 'atrair':{
+    const l=rota(d.alvo.spot,d.destino).map(n=>doLugar(n).setY(CHAO));if(!l.length)return
+    // Se ele para no espaço de quem conjura, fica ao lado, e não em cima.
+    l[l.length-1]=d.destino===local?PESSOA.clone().add(V(2.15,0,-.55)):vaga(d.destino);return fx.atrair(carta,monstro,vitima,corpo,{rota:l})
+   }
+   case 'induzir':{
+    let o=null,co=null
+    if(d.outro!=null){
+     const a=vivo(d.outro)
+     if(a&&a.lugar===local&&!a.andando){const de=a.pos.clone(),ate=OUTRO.clone().setY(0);movidos.push(a);await mov.anima(420,k=>assenta(a,de.clone().lerp(ate,k)),curva.suave);o=a.carta;co=a.corpo}
+     else{o=await retrato(d.outro,OUTRO);emprestadas.push(o);await surge(o)}
+    }
+    return fx.induzir(carta,vitima,corpo,o,co,{evita:d.evita})
+   }
+   case 'fera':return fx.fera(carta,monstro,vitima,corpo,{valores:d.valores,...golpe})
+   case 'clarividencia':{
+    let o=null;const url=d.topo&&await carregaCarta(d.topo).catch(()=>'')
+    if(url){o=await nova(url,{verso:versoDe(d.topo.name)});o.visivel(false);emprestadas.push(o)}
+    return fx.clarividencia(carta,vitima,corpo,o,{curta:d.curta})
+   }
+   case 'projecao':{
+    const onde=()=>lugarDaAlma(d.destino);await fx.projecao(carta,q?.quem??'p'+d.quem,vitima,corpo,{destino:onde(),onde})
+    if(!corpo)fx.espectro.apaga();return
+   }
+   case 'enfeitica':{
+    if(!fx.armaEnfeitica)return
+    // As peças de papelão do mesmo espaço saem da frente.
+    for(const c of estado().table)if(c.spot&&c.spot===local&&!corpoDe(c))ausentes().add(c.id)
+    // Na faca da Zoey o encanto aparece na mão dela. Nas outras armas, na carta da arma.
+    if(d.naFaca&&corpo?.tem('enfeitica'))return fx.armaEnfeitica(carta,vitima,corpo)
+    const url=await imagem({id:d.armaCarta,nome:d.arma}).catch(()=>'');let a=null
+    if(url){a=await nova(url);a.poe({pos:V(-1.35,CHAO,.05),quat:DEITADA,giro:0});a.casa=a.pos.clone();emprestadas.push(a);await surge(a)}
+    return fx.armaEnfeitica(carta,vitima,corpo,{arma:a,outra:true})
+   }
+   case 'encantoDados':return fx.encantoDados?.(carta,{valores:d.valores,quais:d.quais,novos:d.novos,corpo})
+   // As perdições do espaço dela emprestam os símbolos.
+   case 'obscuro':return fx.conhecimentoObscuro?.(carta,vitima,corpo?.tem('obscuro')?corpo:null,{valores:d.valores,quais:d.quais,novos:d.novos,fontes:d.espaco?ondeFichas(estado().tokens.filter(t=>t.type==='Perdição'&&t.spot===d.espaco).map(t=>t.id)):[]})
+   case 'cacador':return fx.cacador(carta,monstro,vitima,corpo)
+   case 'presa':return fx.presa(carta,d.alvo.spot===local?MONSTRO.clone():doLugar(d.alvo.spot).setY(CHAO),vitima,corpo,{pista:d.pista})
    case 'estatua':return fx.estatua(carta,vitima,corpo)
    case 'intervencao':{const o=await retrato(d.outro,OUTRO);emprestadas.push(o);await surge(o);return fx.intervencao(carta,vitima,corpo,o,{valores:d.valores,ajuda:d.ajuda,lugar:V(2.5,0,-.52)})}
    case 'roupas':{const url=await carregaCarta(d.item);if(!url)return;const o=await nova(url);o.visivel(false);emprestadas.push(o);return fx.roupas(carta,vitima,corpo,o,{preco:d.item.price||d.preco*2,monte:MONTE})}
@@ -206,5 +277,5 @@ export function criarCartasDoJogo({C,M,mov,pessoas,monstros,vista,zero,poeZero,d
   return l.map(d=>({...d,de:d.id&&naTela(d.id.replace(/^base:/,''))})).map(d=>({...d,faz:roda(d)}))
  }
  const demo=(d)=>roda({...d,de:null})()
- return Object.assign(cartas,{passos,demo})
+ return Object.assign(cartas,{passos,demo,lugarDaAlma})
 }

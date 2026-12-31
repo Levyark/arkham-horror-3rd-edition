@@ -234,6 +234,14 @@ export {runa,tela}
 
 // Número que salta do alvo.
 export function criarNumeros(cena,camera){
+ // O texto nunca sai da tela: perto da borda, ele para. depth é a distância até a câmera, em linha reta para a frente.
+ const q=new T.Vector3()
+ const dentro=s=>{
+  const depth=-q.copy(s.position).applyMatrix4(camera.matrixWorldInverse).z;if(depth<.5)return
+  const t=Math.tan(camera.fov*Math.PI/360)*depth,y=1-.42*s.scale.y/t,x=1-.46*s.scale.x/(t*camera.aspect);q.copy(s.position).project(camera)
+  if(Math.abs(q.x)<=x&&Math.abs(q.y)<=y||x<0||y<0||Math.abs(q.x)>2.5||Math.abs(q.y)>2.5)return
+  q.x=Math.max(-x,Math.min(x,q.x));q.y=Math.max(-y,Math.min(y,q.y));s.position.copy(q.unproject(camera))
+ }
  return function numero(mov,texto,pos,cor='#ff5a3c',tam=1){
   const el=document.createElement('canvas');el.width=512;el.height=256
   const c=el.getContext('2d');c.textAlign='center';c.textBaseline='middle'
@@ -247,6 +255,7 @@ export function criarNumeros(cena,camera){
    const e=k<.14?k/.14*1.35:k<.26?1.35-.35*(k-.14)/.12:1
    s.scale.set(1.9*tam*e,.95*tam*e,1)
    s.position.copy(pos).addScaledVector(cima,curva.sai(k)*.75)
+   dentro(s)
    s.material.opacity=k>.72?1-(k-.72)/.28:1
    if(k===1){cena.remove(s);t.dispose();s.material.dispose()}
   })

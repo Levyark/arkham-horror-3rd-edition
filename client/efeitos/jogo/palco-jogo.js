@@ -21,19 +21,27 @@ import {criarMapa} from '../mapa.js'
 import {criarObjetos6} from '../objetos6.js'
 import {criarCalvin} from '../calvin.js'
 import {criarStella} from '../stella.js'
+import {criarApetrechos,criarObjetosZoey} from '../objetos10.js'
+import {criarZoey} from '../zoey.js'
+import {criarObjetosPeter} from '../objetos11.js'
+import {criarPeter} from '../peter.js'
+import {criarObjetosDiana} from '../objetos12.js'
+import {criarDiana} from '../diana.js'
 import {criarObjetos} from '../objetos.js'
 import {criarObjetos3} from '../objetos3.js'
 import {criarObjetos4} from '../objetos4.js'
 import {criarObjetos8} from '../objetos8.js'
+import {criarObjetos9} from '../objetos9.js'
 import {criarLote2} from '../cartas-lote2.js'
 import {criarLote3} from '../cartas-lote3.js'
 import {criarLote4} from '../cartas-lote4.js'
 import {criarLote5} from '../cartas-lote5.js'
 import {criarLote6} from '../cartas-lote6.js'
+import {criarLote7} from '../cartas-lote7.js'
 import {criarMapaDoJogo} from './mapa-jogo.js'
 import {criarCartasDoJogo} from './cartas-jogo.js'
 import {NUM_LUZES,luzes} from '../glsl.js'
-import {som,toca} from '../som.js'
+import {som,toca,tocaPasso} from '../som.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const E=1.33,PISO=.19,ABRE=40            // uma unidade dos efeitos vale 1,33 do tabuleiro; altura do tampo; abertura da câmera do jogo
@@ -113,7 +121,8 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   criarStella({fx,mov,part,amb,esp,cena,comum,camera,lente:lente.u,numero,estudio,compila:o=>compila(o,camera,cena)})
   Object.assign(corpos.modelos['Byakhee Ágil'],{frente:0,ergue:.22,vira:-2.5,sobe:1.02,escala:.225})
   Object.assign(corpos.modelos['Tíndalos Alfa'],{frente:0,ergue:.1,vira:-2.5,escala:.3})
-  const p={obj6,cena,camera,camB,comum,part,amb,lente,fx,estudio,corpos,gente,esp,sol,numero,textura,mapa,cartas:new Set(),anel:new T.RingGeometry(.5,.56,64)}
+  const apetrechos=criarApetrechos({estudio,compila:o=>compila(o,camera,cena)})
+  const p={vizinhos:n=>(M.adjacent[n]||[]).filter(v=>M.spots[v]),obj6,apetrechos,cena,camera,camB,comum,part,amb,lente,fx,estudio,corpos,gente,esp,sol,numero,textura,mapa,cartas:new Set(),anel:new T.RingGeometry(.5,.56,64)}
   fx.enquadra=posiciona
   let ocultos=[]
   fx.esconde=v=>{
@@ -146,15 +155,28 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   const obj3=criarObjetos3(cena,comum,obj.oficina);await respira()
   const obj4=await criarObjetos4(cena,comum,obj.oficina);await respira()
   const obj8=await criarObjetos8(cena,comum,obj.oficina,{mao:p.obj6.maos[0].geometry});await respira()
+  const obj9=criarObjetos9(cena,comum,obj.oficina,{mao:p.obj6.maos[0].geometry});await respira()
   if(!vivo)return
   criarLote2({fx,mov,part,amb,magia,obj,sol,esp,camera,lente:lente.u,numero})
   criarLote3({fx,mov,part,amb,obj,obj3,sol,esp,cena,camera,numero})
   criarLote4({fx,mov,part,amb,obj3,obj4,camera,numero})
   criarLote5({fx,mov,part,amb,obj3,obj4,sol,cena,camera,lente:lente.u,numero})
   criarLote6({fx,mov,part,amb,obj,obj3,obj4,obj8,sol,cena,camera,lente:lente.u,numero})
+  criarLote7({fx,mov,part,amb,obj,obj3,obj4,obj9,esp,sol,camera,lente:lente.u,numero})
+  const oz=criarObjetosZoey(cena,comum);await respira();criarZoey({fx,mov,part,amb,obj6:p.obj6,oz,velas:()=>obj.velas,apetrechos:p.apetrechos,camera,numero})
+  const op=criarObjetosPeter(cena,comum);await respira();criarPeter({fx,mov,part,amb,obj6:p.obj6,op,camera,lente:lente.u,numero})
+  const od=await criarObjetosDiana(cena,comum,{textura:()=>p.textura(artURL('cultistas.webp'))});await respira();criarDiana({fx,obj6:p.obj6,mov,part,amb,sol,esp,od,camera,lente:lente.u,numero})
+  for(const q of pessoas.values())if(q.corpo?.dados.arquivo==='zoey')oz.encanto(q.corpo)
   p.textura(artURL('Pista.webp')).then(t=>obj4.ficha.u.uArte.value=t).catch(()=>{}) // sem a arte, vale o desenho próprio
-  for(const o of [obj,obj3,obj4,obj8]){for(const m of o.prontos())await compila(m,camera,cena);await respira()}
-  if(vivo)Object.assign(p,{obj,obj3,obj4,obj8,completa:true})
+  for(const o of [obj,obj3,obj4,obj8,obj9,oz,op,od]){for(const m of o.prontos())await compila(m,camera,cena);await respira()}
+  if(vivo){Object.assign(p,{obj,obj3,obj4,obj8,obj9,completa:true});projetado()}
+ }
+ // Quem está em Projeção Astral deixa o corpo parado e o espírito no outro espaço, até a ação acabar.
+ function projetado(){
+  const e=peca?.fx.espectro;if(!e||ocupado)return
+  const a=g.astral,q=a&&pessoas.get(a.i)
+  if(!a||!q?.corpo?.vivo||q.chegando){if(e.ativo&&!a)e.volta();return}
+  e.liga(q.quem,q.carta,q.corpo,()=>cartas.lugarDaAlma(a.spot))
  }
  function* corposDaMesa(){
   for(const p of g?.players||[])yield [p=>p.gente,C.people[p.hero]?.name]
@@ -195,8 +217,8 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   if(!ms)return assenta(q,p)
   const a=q.pos.clone();return mov.anima(ms,k=>assenta(q,a.clone().lerp(p,k)),suave)
  }
- // Como espera quem tem poses próprias: sentado quando está atrasado, de guarda com um monstro por perto.
- function postura(q){const d=q.corpo?.dados;if(d?.alerta)q.corpo.espera(q.atrasada&&d.senta?d.senta:q.luta?d.alerta:'repouso')}
+ // Como espera quem tem poses próprias: com a sua distração quando está atrasado, de guarda com um monstro por perto.
+ function postura(q){const d=q.corpo?.dados;if(d?.alerta||d?.senta)q.corpo.espera(q.atrasada&&d.senta?d.senta:q.luta&&d.alerta?d.alerta:'repouso')}
  function paraDeAndar(q){if(!q.andando)return;q.vez++;q.andando=false;q.corpo.anda(0);gira(q,q.corpo.dados.vira,300)}
  function assenta(q,p){
   q.pos.copy(p);q.carta.pos.copy(p).setY(q.monstro?0:-.012);q.carta.casa=q.carta.pos.clone();q.anel.position.set(p.x,.014,p.z)
@@ -258,6 +280,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
    if(q)q.dados={dano:c.damage||0,vida:c.monster.hp}
   }
   for(const id of [...monstros.keys()])if(!naMesa.has(id)&&id!=='mostra')tira(monstros,id)
+  projetado()
  }
 
  // ---------- caminhada ----------
@@ -278,7 +301,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   // Quanto mais longe, mais depressa. As pernas usam o mesmo ritmo, para o pé não escorregar.
   const ritmo=mistura(1.65,2.15,limita((longe-3)/9)),vel=passo*ritmo,ac=.26,ms=(longe/vel+ac)*1000,z0=zero.clone()
   const p=V(),d=V(),minha=q.quem==='p'+eu
-  let k0=0,pisa=0
+  let k0=0,ultimoPe=-1
   q.andando=true
   if(minha){viaja(1);chega(q.lugar);api.center(q.lugar);enquadraLuta(q.lugar)}
   await mov.anima(ms,(_,k)=>{
@@ -289,7 +312,8 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
    c.getPointAt(s,p);p.add(z0).sub(zero);c.getTangentAt(Math.min(.999,s+.004),d)
    assenta(q,p);q.corpo.anda(Math.max(.3,v)*ritmo*.93)
    const rumo=Math.atan2(d.x,d.z),a=q.corpo.vira,falta=Math.atan2(Math.sin(rumo-a),Math.cos(rumo-a));q.corpo.vira=a+falta*(1-Math.exp(-(k-k0)*ms/1000*11));k0=k
-   if(t>pisa&&t<T1-.12){pisa=t+.482/ritmo;toca('pousa',{x:p.x,v:.34,vel:1.25})}
+   const pe=q.corpo.peNoChao
+   if(pe>=0&&pe!==ultimoPe&&t<T1-.12){ultimoPe=pe;tocaPasso(q.corpo,p.x)}
    if(minha){
     // A câmera desce, acompanha pela frente e chega junto.
     passeio.k=suave(limita(t/.6))*(1-suave(limita((t-T1+.6)/.6)))*limita(T1/1.6)
@@ -398,7 +422,11 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   m.customProgramCacheKey=()=>'mesaComClarao';m.needsUpdate=true
  }
  function preparaMesa(){
-  if(!tampo)tampo={luzes:mesa.children.filter(o=>o.isLight).map(l=>[l,l.intensity]),fundo:mesa.background.clone()}
+  if(!tampo){
+   tampo={luzes:mesa.children.filter(o=>o.isLight).map(l=>[l,l.intensity]),fundo:mesa.background.clone()}
+   // O tampo é uma caixa enorme de poucos triângulos. Cortados pela câmera de perto, eles perdem a profundidade e cobrem o mapa.
+   for(const o of mesa.children)if(o.isMesh&&o.geometry.type==='BoxGeometry'){const q=o.geometry.parameters;o.geometry=new T.BoxGeometry(q.width,q.height,q.depth,24,1,24)}
+  }
   const k=mistura(1,.17,limita(peca.comum.uPenumbra.value))
   for(const [l,i] of tampo.luzes)l.intensity=i*k
   mesa.background.copy(tampo.fundo).multiplyScalar(k)
@@ -436,7 +464,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
  function chamaDaMao(dt){
   const {fx,part,comum}=peca,q=[...pessoas.values()].find(q=>q.corpo?.dados.especial)
   if(fx.cine.ativo)return
-  const c=q?.corpo,quer=c?.vivo&&/repouso|conjura/.test(c.clipe)&&!c.u.uForma.value&&q.luta?.62:0
+  const c=q?.corpo,quer=c?.vivo&&/repouso|conjura/.test(c.clipe)&&!c.u.uForma.value&&c.u.uDissolve.value<.4&&q.luta?.62:0
   forcaChama+=(quer-forcaChama)*(1-Math.exp(-dt*6));fx.chama.material.uniforms.uForca.value=forcaChama*(1-comum.uPenumbra.value*.3)
   if(forcaChama<.01)return
   fx.chama.quaternion.copy(peca.camera.quaternion);fx.chama.scale.setScalar(.4+forcaChama*.1)
@@ -449,8 +477,8 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
   comum.uTempo.value=lente.u.uTempo.value=mov.tempo
   for(const c of peca.cartas)c.atualiza(dt)
   sol.passo(dt);corpos.passo(dt)
-  for(const q of pessoas.values())q.corpo?.passo(passou)
-  esp.passo(passou);peca.fx.stella.passo(passou);peca.mapa.passo();chamaDaMao(dt)
+  for(const q of pessoas.values())if(q.corpo){q.corpo.passo(passou);peca.apetrechos.passo(q.corpo,passou)}
+  esp.passo(passou);peca.fx.espectro?.passo(!!peca.fx.oculto);peca.fx.stella.passo(passou);noMapa.passo();peca.mapa.passo();chamaDaMao(dt)
   for(const q of [...pessoas.values(),...monstros.values()])if(q.anel)q.anel.material.opacity=.9*(q.corpo.vivo?1-comum.uPenumbra.value*.6:Math.max(0,1-q.corpo.u.uDissolve.value*1.4))
   mede();posiciona()
   lente.u.uVinheta.value=mistura(.25,1,cheio*(peca.fx.cine.ativo?1:0))

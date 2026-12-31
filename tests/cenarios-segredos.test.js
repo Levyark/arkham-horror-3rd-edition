@@ -263,6 +263,10 @@ test('A Chave e o Portal · #150→#156 derrota, #151→#152→#153 (expande map
 
   // Revelar marcador verde -> #154 e #155
   const green = g.tokens.find(t => t.chapter === 153 && t.secret === 'Verde')
+  // Isolar a ação do Códice. Um monstro enorme pode restringir o espaço
+  // mesmo com engaged nulo, dependendo do sorteio na Cidade dos Gugs.
+  const enemyIds = new Set(view(g, 0).table.filter(c => c.monster && c.spot === green.spot).map(c => c.id))
+  for (const c of g.table.filter(c => enemyIds.has(c.id))) c.spot = 'A Inominável'
   for (const c of g.table) {
     if (c.zone === 'Mapa' && c.engaged != null) { c.engaged = null; c.exhausted = true }
   }

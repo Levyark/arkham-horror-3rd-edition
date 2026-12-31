@@ -14,6 +14,8 @@ import {criarLote4} from './cartas-lote4.js'
 import {criarLote5} from './cartas-lote5.js'
 import {criarLote6} from './cartas-lote6.js'
 import {criarObjetos8} from './objetos8.js'
+import {criarLote7} from './cartas-lote7.js'
+import {criarObjetos9} from './objetos9.js'
 import {criarMapa} from './mapa.js'
 import {criarObjetos4} from './objetos4.js'
 import {criarObjetos3} from './objetos3.js'
@@ -26,6 +28,13 @@ import {criarEspiritos} from './espiritos.js'
 import {criarTempestade} from './tempestade.js'
 import {criarObjetos6} from './objetos6.js'
 import {criarCalvin} from './calvin.js'
+import {criarApetrechos,criarObjetosZoey} from './objetos10.js'
+import {criarZoey} from './zoey.js'
+import {criarStella} from './stella.js'
+import {criarObjetosPeter} from './objetos11.js'
+import {criarPeter} from './peter.js'
+import {criarObjetosDiana} from './objetos12.js'
+import {criarDiana} from './diana.js'
 import {NUM_LUZES} from './glsl.js'
 import {som,toca} from './som.js'
 
@@ -40,6 +49,15 @@ const FICHAS={
  'Faca':{estilo:'faca',dano:1},
  'Pistola Automática .45':{estilo:'automatica',dano:2},
  'Derringer .41':{estilo:'derringer',dano:1},
+ 'Faca Enfeitiçada':{estilo:'encantada',dano:2},
+ 'Arruinar':{usa:'arruinar'},
+ 'Banimento':{usa:'banimento'},
+ 'Atrair Monstro':{usa:'atrair'},
+ 'Induzir Coragem':{usa:'induzir'},
+ 'A Fera Interior':{usa:'fera',dano:3},
+ 'Clarividência':{usa:'clarividencia'},
+ 'Projeção Astral':{usa:'projecao'},
+ 'Intuição de Caçador':{usa:'cacador'},
  'Pedra de Proteção':{usa:'pedra'},
  'Mágica Verdadeira':{usa:'verdadeira'},
  'Mapa de Arkham':{usa:'mapa'},
@@ -86,6 +104,15 @@ const FICHAS={
 }
 // As cartas com efeito próprio, na ordem do painel. As do lote mais novo vêm primeiro.
 const LOTE=[
+ ['Faca Enfeitiçada','As runas acendem e a lâmina quebra a defesa'],
+ ['Arruinar','O monstro racha, vira pedra e desmorona'],
+ ['Banimento','Fitas negras e um redemoinho o levam para longe'],
+ ['Atrair Monstro','A isca fisga e o fio de luz o arrasta'],
+ ['Induzir Coragem','O calor da água barra o horror de um aliado'],
+ ['A Fera Interior','Lua cheia, cinco dados e o golpe das garras'],
+ ['Clarividência','O olho se abre e revela a carta de cima'],
+ ['Projeção Astral','O espírito sai do corpo e age em outro lugar'],
+ ['Intuição de Caçador','A flecha marca a presa e a carta volta quando ela cai'],
  ['Pedra de Proteção','A estrela verde acende e refaz os dados'],
  ['Mágica Verdadeira','A mão de fogo soma três dados e dobra cada 6'],
  ['Mapa de Arkham','As ruas se desenham e o monstro perde você de vista'],
@@ -139,14 +166,51 @@ const LOTE=[
 // Quem pode estar na mesa. reacoes: o painel da esquerda, com o nome, a legenda e, se for uma carta da pessoa, o efeito dela.
 const COMUNS=[['Recebe dano','O monstro ataca e tira um ponto de vida'],['Sofre horror','O monstro tira um ponto de sanidade'],['Enlouquece','A sanidade chega a zero'],['Morre','A vida chega a zero']]
 const GENTE={
- 'Agnes Baker':{retrato:'agnes-baker.webp',reacoes:[['Tempestade de Espíritos','A versão da Agnes, em tela cheia'],...COMUNS]},
+ 'Agnes Baker':{retrato:'agnes-baker.webp',reacoes:[['Tempestade de Espíritos','A versão da Agnes, em tela cheia'],['Atrasada','Ela seca as taças enquanto espera',{faz:'atrasada'}],...COMUNS]},
  'Calvin Wright':{retrato:'calvin-wright.webp',reacoes:[
   ['Atacar com o Punhal','A lâmina arranca o espírito do alvo',{carta:'Punhal Espiritual',faz:'ataca'}],
   ['Defender com o Punhal','Os espíritos da lâmina arrancam as perdições',{carta:'Punhal Espiritual',faz:'defende'}],
   ['Até o Fim dos Tempos','O golpe vem de muito longe. A bolha aguenta',{carta:'Até o Fim dos Tempos',faz:'fim'}],
   ['Acerto de Contas','A bolha pulsa e solta um dano e um horror',{carta:'Até o Fim dos Tempos',faz:'acerto'}],
   ['Amigo de Verdade','As feridas trocam de corpo',{faz:'amigo'}],
-  ['A Voz do Mensageiro','Um horror pelos dados de novo',{carta:'A Voz do Mensageiro',faz:'voz'}],...COMUNS]}
+  ['A Voz do Mensageiro','Um horror pelos dados de novo',{carta:'A Voz do Mensageiro',faz:'voz'}],
+  ['Atrasado','Ele olha a roupa e os machucados',{faz:'atrasada'}],...COMUNS]},
+ 'Zoey Samaras':{retrato:'zoey-samaras.webp',reacoes:[
+  ['Atacar com a Faca','Ela trincha o monstro como manda a cozinha',{carta:'Faca de Chefe de Cozinha',faz:'zAtaca'}],
+  ['Defender com a Faca','As perdições viram picadinho na tábua',{carta:'Faca de Chefe de Cozinha',faz:'zDefende'}],
+  ['Crucifixo da Zoey','A sombra da cruz cai sobre o monstro',{carta:'Crucifixo da Zoey',faz:'zCruz'}],
+  ['Crucifixo · último uso','A cruz se parte na mão dela',{carta:'Crucifixo da Zoey',faz:'zQuebra'}],
+  ['Arma Enfeitiçada','As runas acendem na lâmina e o fantasma acorda',{carta:'Arma Enfeitiçada',faz:'zEnfeitica'}],
+  ['Arma Enfeitiçada · rerrolar','A fumaça recolhe os dados e joga de novo',{carta:'Arma Enfeitiçada',faz:'zRerrola'}],
+  ['Atender ao Chamado','A bênção desce por um vitral',{faz:'zChamado'}],
+  ['Atrasada','Ela corta legumes na tábua',{faz:'atrasada'}],...COMUNS]},
+ 'Stella Clark':{retrato:'stella-clark.webp',reacoes:[
+  ['A Trabalho','Ela dirige o caminhão até outro espaço',{faz:'sTrabalho'}],
+  ['Caminhão de Entrega','Alguém aceita a carona',{carta:'Caminhão de Entrega',faz:'sCarona'}],
+  ['Rota de Entregas','Três cartas entregues viram concentração',{faz:'sRota'}],
+  ['Faça Chuva ou Faça Sol','A tempestade se abre e cai um sucesso',{carta:'Faça Chuva ou Faça Sol',faz:'sChuva'}],
+  ['Atraída pelas Brumas','A casa do outro lado da água chama por ela',{faz:'sBrumas'}],
+  ['Atraída pelas Brumas · versão curta','A névoa leva a ficha do mito embora',{faz:'sBrumas2'}],
+  ['Defender','Ela devolve as perdições ao remetente',{faz:'sDefende'}],
+  ['Atrasada','Ela se senta e descansa',{faz:'atrasada'}],...COMUNS]},
+ 'Peter “Chaminé”':{retrato:'peter-chamine.webp',reacoes:[
+  ['Atacar com o Duque','O Duque morde e segura, o violão termina',{faz:'pAtaca'}],
+  ['Atacar sem o Duque','Só ele e o violão',{faz:'pSo'}],
+  ['Defender','Uma nota grave parte as perdições',{faz:'pDefende'}],
+  ['Pechincha','Meio dólar de conversa e o item sai de graça',{faz:'pPechincha'}],
+  ['Andarilho','A estrada chama e ele vai',{faz:'pAndarilho'}],
+  ['Andarilho · versão curta','Só as pegadas dos dois até o destino',{faz:'pVolta'}],
+  ['Sonhos Sombrios','O espelho se quebra e o outro rosto olha de volta',{faz:'pSonhos'}],
+  ['Violão do Peter','A música devolve sanidade a quem ouve',{faz:'pViolao'}],
+  ['Atrasado','Ele se ajoelha e faz carinho no Duque',{faz:'atrasada'}],...COMUNS]},
+ 'Diana Stanley':{retrato:'diana-stanley.webp',reacoes:[
+  ['Atacar com o punhal','A vela cega, a lâmina crava e rasga',{faz:'dAtaca'}],
+  ['Amuleto Roubado','Um horror compra mais uma ação',{faz:'dAmuleto'}],
+  ['Chame a Tempestade','O raio atravessa o mapa e risca a perdição no chão',{faz:'dRaios'}],
+  ['Conhecimento Obscuro','Os encapuzados cercam os dados',{carta:'Conhecimento Obscuro',faz:'dObscuro'}],
+  ['Práticas Proibidas','Ela crava o horror no chão e ele brota como perdição',{faz:'dProibida'}],
+  ['Defender','Um círculo de cera prende as perdições',{faz:'dDefende'}],
+  ['Atrasada','O manto fecha e só os olhos aparecem',{faz:'atrasada'}],...COMUNS]}
 }
 const VIDA=6,SANIDADE=6
 const VIDAS={'Byakhee Ágil':3,'Serviçal do Abismo':4,'Tíndalos Alfa':3}
@@ -188,6 +252,16 @@ criarLote4({fx,mov,part,amb,obj3,obj4,camera,numero})
 criarLote5({fx,mov,part,amb,obj3,obj4,sol,cena,camera,lente:lente.u,numero})
 const obj6=await criarObjetos6(cena,comum,n=>textura('/art/'+encodeURIComponent(n))),obj8=await criarObjetos8(cena,comum,obj.oficina,{mao:obj6.maos[0].geometry})
 criarLote6({fx,mov,part,amb,obj,obj3,obj4,obj8,sol,cena,camera,lente:lente.u,numero})
+// Compila para o mesmo tipo de tela em que o objeto vai aparecer, senão ele compila de novo no primeiro uso.
+let ensaio=null
+function compila(o){
+ if(ajustes.qualidade==='low')return renderer.compileAsync(o,camera,cena)
+ ensaio??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})
+ const antes=renderer.getRenderTarget();renderer.setRenderTarget(ensaio)
+ try{return renderer.compileAsync(o,camera,cena)}finally{renderer.setRenderTarget(antes)}
+}
+const oz=criarObjetosZoey(cena,comum),apetrechos=criarApetrechos({estudio,compila}),op=criarObjetosPeter(cena,comum),od=await criarObjetosDiana(cena,comum,{textura:()=>textura('/art/cultistas.webp')})
+const obj9=criarObjetos9(cena,comum,obj.oficina,{mao:obj6.maos[0].geometry});criarLote7({fx,mov,part,amb,obj,obj3,obj4,obj9,esp,sol,camera,lente:lente.u,numero})
 
 // ---------- carregamento ----------
 function textura(url){
@@ -301,8 +375,8 @@ function diante(d,x,y){
 
 // ---------- ações ----------
 // Estas não precisam de um monstro na mesa.
-const SOZINHAS=new Set(['Pedra de Proteção','Mágica Verdadeira','Câmera','Enciclopédia','Elixir de Cura','Amuleto da Sorte','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Página Secreta','Códice de Outro Mundo','Pé de Coelho','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Palavras de Cura','Chave Prateada','Cigarreira da Sorte','Processo Alquímico','Intervenção','Relógio de Bolso','Viagem Astral','Encontrar Portal'])
-const PERTO=new Set(['Pedra de Proteção','Mágica Verdadeira','Mapa de Arkham','Câmera','Enciclopédia','Pimenta-do-reino','Elixir de Cura','Máscara Pálida','Amuleto da Sorte','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Casaco de Couro','Coragem Líquida','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Derringer .41','Chave Prateada','Cigarreira da Sorte','Manto Esfarrapado','Colete à Prova de Balas','Processo Alquímico','Relógio de Bolso','Códice de Outro Mundo','Proteção de Pele','Viagem Astral','Encontrar Portal','Perda de Vigor'])
+const SOZINHAS=new Set(['Induzir Coragem','Clarividência','Projeção Astral','Pedra de Proteção','Mágica Verdadeira','Câmera','Enciclopédia','Elixir de Cura','Amuleto da Sorte','Caminhão de Entrega','Faça Chuva ou Faça Sol','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Página Secreta','Códice de Outro Mundo','Pé de Coelho','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Palavras de Cura','Chave Prateada','Cigarreira da Sorte','Processo Alquímico','Intervenção','Relógio de Bolso','Viagem Astral','Encontrar Portal'])
+const PERTO=new Set(['Induzir Coragem','Clarividência','Projeção Astral','A Fera Interior','Pedra de Proteção','Mágica Verdadeira','Mapa de Arkham','Câmera','Enciclopédia','Pimenta-do-reino','Elixir de Cura','Máscara Pálida','Amuleto da Sorte','Caminhão de Entrega','Faça Chuva ou Faça Sol','Punhal Espiritual','Até o Fim dos Tempos','A Voz do Mensageiro','Amuleto de Fé','Analgésicos','Pé de Coelho','Página Secreta','Pergaminho Místico','Tomo Místico','Escritura do Oculto','Casaco de Couro','Coragem Líquida','Lupa','Kit de Primeiros Socorros','Contos de Fadas dos Irmãos Grimm','Estátua Grotesca','Roupas Chiques','Derringer .41','Chave Prateada','Cigarreira da Sorte','Manto Esfarrapado','Colete à Prova de Balas','Processo Alquímico','Relógio de Bolso','Códice de Outro Mundo','Proteção de Pele','Viagem Astral','Encontrar Portal','Perda de Vigor'])
 const serve=c=>!!c&&(!!monstro||SOZINHAS.has(c.dados.nome))
 const livre=()=>mesa.findIndex(c=>!c)
 const pode={
@@ -365,6 +439,28 @@ const acoes={
   if(f.usa==='chave'||f.usa==='cigarreira')return fx[f.usa](c)
   if(f.usa==='alquimia')return fx.alquimia(c,investigador,eu)
   if(f.usa==='intervencao')return comOutro(o=>fx.intervencao(c,investigador,eu,o,{lugar:V(2.5,0,-.52)}))
+  if(f.usa==='induzir')return comOutro(o=>fx.induzir(c,investigador,eu,o,null,{evita:2}),{p:V(2.4,CHAO,-1.35)})
+  if(f.usa==='clarividencia'){const t=nova(baralho[0]||c.dados);t.visivel(false);try{await fx.clarividencia(c,investigador,eu,t)}finally{solta(t)}return}
+  if(f.usa==='projecao'){await fx.projecao(c,'eu',investigador,eu,{destino:V(2.6,CHAO,-.9)});await mov.espera(2200);return fx.espectro.volta()}
+  if(f.usa==='banimento'||f.usa==='atrair'){
+   // Depois da cena, o monstro volta para o lugar dele na mesa.
+   const m=monstro,casa=lugares.monstro.clone(),longe=V(3.3,casa.y,-1.9);fichaMonstro.malha.visible=false
+   if(f.usa==='banimento')await fx.banimento(c,m,investigador,eu,{destino:longe})
+   else{await m.vai(mov,{pos:longe},400);m.casa=longe.clone();await fx.atrair(c,m,investigador,eu,{rota:[V(1.6,casa.y,-1.85),casa]})}
+   await mov.espera(700);m.casa=null;await m.vai(mov,{pos:casa},500);m.casa=casa;fichaMonstro.malha.visible=true;return
+  }
+  if(f.usa==='arruinar'){const m=monstro;fichaMonstro.malha.visible=false;await fx.arruinar(c,m,investigador,eu);monstro=null;exausto=false;solta(m);return}
+  if(f.usa==='fera'){
+   const m=monstro,resta=Math.max(0,vidaMonstro-f.dano),mata=!resta;if(mata)fichaMonstro.malha.visible=false
+   await fx.fera(c,m,investigador,eu,{dano:f.dano,mata,desgaste:(1-resta/VIDAS[m.dados.nome])*.95,aoAcertar(){vidaMonstro=resta;fichaMonstro.escreve(resta,420)}})
+   if(mata){monstro=null;exausto=false;solta(m)}
+   return
+  }
+  if(f.usa==='cacador'){
+   // Marca, espera um instante e mostra o fim: a presa cai e a carta volta.
+   const m=monstro,lugar=lugares.monstro.clone();await fx.cacador(c,m,investigador,eu);await mov.espera(500);fichaMonstro.malha.visible=false;await fx.derrotar(m);monstro=null;exausto=false;solta(m)
+   c.casa=lugares.mesa[i].clone();return fx.presa(c,lugar,investigador,eu,{pista:true})
+  }
   if(f.usa==='pedra'||f.usa==='sorte')return fx[f.usa](c)
   if(f.usa==='verdadeira'||f.usa==='camera')return fx[f.usa](c,investigador,eu)
   if(f.usa==='enciclopedia')return comOutro(o=>fx.enciclopedia(c,investigador,eu,o),{p:V(2.4,CHAO,-1.35)})
@@ -519,9 +615,9 @@ async function garante(nome,comMonstro){
  if(postos.length)await mov.espera(160)
  return i
 }
-// As ações do Calvin. Cada efeito recebe a carta, quem age e o que mudar na mesa.
+// As ações do Calvin, da Zoey, do Peter e da Stella. Cada efeito recebe a carta, quem age e o que mudar na mesa.
 async function doCalvin({carta:nome,faz}){
- const i=await garante(nome,faz==='ataca'),c=nome&&mesa[i],eu=heroi?.vivo?heroi:null
+ const i=await garante(nome,/ataca|zCruz|zQuebra|pSo/i.test(faz)),c=nome&&mesa[i],eu=heroi?.vivo?heroi:null
  const perde=()=>{sanidade=Math.max(0,sanidade-1);fichaSanidade.escreve(sanidade,420)}
  if(faz==='ataca'){
   const m=monstro,resta=Math.max(0,vidaMonstro-2)
@@ -531,11 +627,95 @@ async function doCalvin({carta:nome,faz}){
   if(!resta){monstro=null;exausto=false;solta(m)}
   return
  }
+ if(faz==='atrasada'){if(!eu)return;eu.espera('atrasada');const volta=fx.mapa.olhar(investigador.pos.clone(),...(ajustes.quem==='Diana Stanley'?[[.1,2.5,3.3],[.1,.5,.1]]:[[.2,4.4,2.5],[0,.95,-.25]]),{ms:900,fov:36});await mov.espera(ajustes.quem==='Diana Stanley'?8300:6400);if(eu.vivo)eu.espera('repouso');return volta(900)}
+ if(/^[dpsz][A-Z]/.test(faz)&&!eu)return
+ if(/^d[A-Z]/.test(faz))return daDiana(faz,c,eu)
+ if(/^s[A-Z]/.test(faz))return daStella(faz,c,eu)
+ if(/^p[A-Z]/.test(faz))return doPeter(faz,eu)
+ if(['zAtaca','zCruz','zQuebra'].includes(faz)){
+  const m=monstro,dano=faz==='zAtaca'?2:1,resta=Math.max(0,vidaMonstro-dano),conta={dano,desgaste:(1-resta/VIDAS[m.dados.nome])*.95,mata:!resta,aoAcertar(){vidaMonstro=resta;fichaMonstro.escreve(resta,360)}}
+  if(exausto){exausto=false;await fx.apronta(m)}
+  if(!resta)fichaMonstro.malha.visible=false
+  if(faz==='zAtaca')await fx.facaAtaca(m,investigador,eu,{...conta,encantada:eu.encanto>0})
+  else{eu.semCruz=false;await fx.crucifixo(c,m,investigador,eu,{...conta,vida:faz==='zCruz'?2:0});if(eu.semCruz){await mov.espera(900);eu.semCruz=false;eu.cruz(true)}}
+  if(!resta){monstro=null;exausto=false;solta(m)}
+  return
+ }
+ if(faz==='zDefende')return fx.facaDefende(investigador,eu,{fichas:[V(-2.75,CHAO,-1.05),V(-2.35,CHAO,-.05)]})
+ if(faz==='zEnfeitica')return fx.armaEnfeitica(c,investigador,eu)
+ if(faz==='zRerrola')return fx.encantoDados(c,{valores:[2,5,1,3,4],quais:[0,2,3],novos:[6,4,5],corpo:eu})
+ if(faz==='zChamado')return fx.chamado(investigador,eu)
  if(faz==='defende')return fx.punhalDefende(c,investigador,eu,{fichas:[V(-2.55,CHAO,-1.25),V(-1.75,CHAO,-.35)]})
  if(faz==='fim')return fx.fimDosTempos(c,investigador,eu,{dano:1,horror:1,cheia:ajustes.cenas,anexos:[...todas]})
  if(faz==='acerto')return fx.fimAlivia(c,investigador,eu)
  if(faz==='voz'){await fx.vozDoMensageiro(c,investigador,eu,{aoPerder:perde});if(!sanidade)await enlouquece();return}
  if(faz==='amigo')return comOutro((o,ele)=>fx.amigoDeVerdade(investigador,eu,o,ele,{dano:1,horror:1,aoTrocar(){vida=Math.max(1,vida-1);fichaVida.escreve(vida,420);sanidade=Math.min(SANIDADE,sanidade+1);fichaSanidade.escreve(sanidade,420);feridas()}}),{nome:Object.keys(GENTE).find(n=>n!==ajustes.quem),p:V(.9,CHAO,-.35)})
+}
+// A Diana. Na tempestade, o espaço escolhido é o lado do monstro.
+async function daDiana(faz,c,eu){
+ const casa=lugares.investigador,aqui=(...l)=>l.map(([x,z])=>casa.clone().add(V(x,0,z)).setY(CHAO))
+ if(faz==='dAmuleto')return fx.amuletoRoubado(investigador,eu,{aoGanhar(){sanidade=Math.max(0,sanidade-1);fichaSanidade.escreve(sanidade,420)}})
+ if(faz==='dDefende')return fx.dianaDefende(investigador,eu,{fichas:aqui([1.35,.9],[1.75,-.2]),espolio:true})
+ if(faz==='dProibida')return fx.praticasProibidas(investigador,eu,{fichas:aqui([1.15,.55],[-.95,.85])})
+ if(faz==='dObscuro')return fx.conhecimentoObscuro(c,investigador,eu,{valores:[4,2,6,3],quais:[0,3],novos:[5,4],fontes:aqui([.9,.7],[-.8,.8])})
+ if(faz==='dAtaca'){
+  const m=monstro,resta=Math.max(0,vidaMonstro-1)
+  if(exausto){exausto=false;await fx.apronta(m)}
+  if(!resta)fichaMonstro.malha.visible=false
+  await fx.dianaAtaca(m,investigador,eu,{dano:1,desgaste:(1-resta/VIDAS[m.dados.nome])*.95,mata:!resta,aoAcertar(){vidaMonstro=resta;fichaMonstro.escreve(resta,360)}})
+  if(!resta){monstro=null;exausto=false;solta(m)}
+  return
+ }
+ if(faz==='dRaios'){
+  const m=monstro,resta=Math.max(0,vidaMonstro-2),p=V(m?.pos.x??.4,CHAO,(m?.pos.z??-.6)+1.35)
+  if(exausto){exausto=false;if(m)await fx.apronta(m)}
+  if(m&&!resta)fichaMonstro.malha.visible=false
+  await fx.chameATempestade(investigador,eu,{destino:p,ficha:p,alvos:m?[{alvo:m,dano:2,desgaste:(1-resta/VIDAS[m.dados.nome])*.95,mata:!resta}]:[],aoAcertar(){if(m){vidaMonstro=resta;fichaMonstro.escreve(resta,360)}}})
+  await mov.espera(500);fx.mapa.recolhe();if(m&&!resta){monstro=null;exausto=false;solta(m)}
+ }
+}
+// O Peter e o Duque. Sem o Duque, ele luta só com o violão.
+async function doPeter(faz,eu){
+ const aqui=(...l)=>l.map(([x,z])=>lugares.investigador.clone().add(V(x,0,z)).setY(CHAO))
+ if(faz==='pAtaca'||faz==='pSo'){
+  const m=monstro,dano=faz==='pAtaca'?2:1,resta=Math.max(0,vidaMonstro-dano)
+  if(exausto){exausto=false;await fx.apronta(m)}
+  if(!resta)fichaMonstro.malha.visible=false
+  eu.poeDuque(faz==='pAtaca')
+  try{await fx.duplaAtaca(m,investigador,eu,{dano,desgaste:(1-resta/VIDAS[m.dados.nome])*.95,mata:!resta,aoAcertar(){vidaMonstro=resta;fichaMonstro.escreve(resta,360)}})}finally{eu.poeDuque(true)}
+  if(!resta){monstro=null;exausto=false;solta(m)}
+  return
+ }
+ if(faz==='pDefende')return fx.violaoDefende(investigador,eu,{fichas:aqui([1.55,.75],[1.95,-.3]),espolio:true})
+ if(faz==='pPechincha'){
+  const d=dados.baralho.find(d=>d.nome==='Cigarreira da Sorte')||dados.baralho.find(d=>!d.magia),item=new Carta(cena,comum,{frente:d.tFrente,verso:d.tVerso,arte:[0,.5,1,1],foil:.35});todas.add(item)
+  item.poe({pos:lugares.investigador.clone().add(V(3,2,-2)),quat:DEITADA,escala:.05});item.casa=item.pos.clone();item.semSombra=true
+  try{return await fx.pechincha(item,investigador,eu,{preco:2})}finally{solta(item)}
+ }
+ if(faz==='pAndarilho'||faz==='pVolta')return fx.andarilho(investigador,eu,{nome:'Praça da Independência',caminho:[V(-1.4,0,.5),V(.6,0,-.1),V(2.6,0,.35)],cheia:faz==='pAndarilho'&&ajustes.cenas})
+ if(faz==='pSonhos')return fx.sonhosSombrios(investigador,eu,{nome:'Influência',cheia:ajustes.cenas})
+ if(faz==='pViolao')return comOutro((o,ela)=>fx.violaoDoPeter(investigador,eu,{alvos:[{pos:investigador.pos.clone(),corpo:eu,cor:eu.dados.magia.map(v=>v*1.6),peito:()=>eu.pingente()},{pos:o.pos.clone(),corpo:ela,cor:ela?.dados.magia.map(v=>v*1.6),peito:ela&&(()=>ela.pingente()),carta:o}]}),{nome:'Agnes Baker',p:V(-1.95,CHAO,-.35)})
+}
+// A Stella precisa do caminhão e do cais, que chegam depois da mesa.
+async function daStella(faz,c,eu){
+ const casa=lugares.investigador,ficha=n=>textura('/art/'+encodeURIComponent(n)+'.webp').catch(()=>null)
+ if(!ajustes.corpos)return
+ await fx.trazCorreio(ajustes.qualidade==='low')
+ // Ela vai de um lado ao outro da mesa e volta, com quem aceitar a carona.
+ const passeia=async(destino,{titulo,o,corpo}={})=>{
+  const anda=(q,p)=>{q.pos.set(p.x,p===casa?casa.y:CHAO+(q===o?.03:.05),p.z)},lado=V(-1.15,0,.35)
+  const viagem=(de,ate,o0,o1,titulo)=>fx.passeioDeCaminhao(investigador,eu,{titulo,pontos:[de.clone(),V(-1.5,CHAO,.25),V(.2,CHAO,.1),ate.clone()].sort((a,b)=>(a.x-b.x)*Math.sign(ate.x-de.x)),aoMover:p=>anda(investigador,p),passageiros:corpo?.vivo?[{corpo,de:o0.clone(),ate:o1.clone(),aoMover:p=>anda(o,p)}]:[]})
+  const p0=o?.pos.clone(),p1=destino.clone().add(lado)
+  try{await viagem(casa,destino,p0,p1,titulo);await mov.espera(500);await viagem(destino,casa,p1,p0)}
+  finally{eu.solta?.();corpo?.solta?.();anda(investigador,casa)}
+ }
+ if(faz==='sTrabalho')return passeia(V(1.8,CHAO,-.05),{titulo:'A Trabalho!'})
+ if(faz==='sCarona')return comOutro((o,corpo)=>passeia(V(1.8,CHAO,-.05),{o,corpo}),{nome:'Agnes Baker',p:V(-2.45,CHAO,.2)})
+ if(faz==='sRota')return fx.rotaDeEntregas(investigador,eu,{nome:'Influência',icone:await ficha('Influência')})
+ if(faz==='sChuva')return fx.chuvaOuSol(investigador,eu,{icone:await ficha('Determinação')})
+ if(faz==='sBrumas')return fx.brumas(investigador,eu,{cheia:ajustes.cenas})
+ if(faz==='sBrumas2')return fx.brumas(investigador,eu,{cheia:false,lado:1})
+ if(faz==='sDefende')return fx.devolve(investigador,eu,{fichas:[V(-2.95,CHAO,.75),V(-2.5,CHAO,-.25)]})
 }
 // Um segundo investigador entra na mesa só enquanto a ação dura.
 // nome: se for alguém com modelo 3D, vem de corpo inteiro.
@@ -766,7 +946,7 @@ function passo(real){
   part.emite(1,()=>({p:V(sorteia(6),sorteia(.3,3.4),sorteia(3.6)),v:V(sorteia(.12),sorteia(.02,.12),sorteia(.1)),vida:sorteia(4,7),tam:sorteia(.012,.028),cor:[.7,.55,.32],tipo:BRILHO,turb:.05}))
  }
  for(const c of todas)c.atualiza(dt)
- sol.passo(dt);corpos.passo(dt);heroi?.passo(passou);amigo?.passo(passou);esp.passo(passou);chamaDaMao(dt)
+ sol.passo(dt);corpos.passo(dt);heroi?.passo(passou);amigo?.passo(passou);for(const c of [heroi,amigo])if(c)apetrechos.passo(c,passou);fx.zoey?.passo([heroi].filter(c=>c?.vivo&&c.dados.arquivo==='zoey'));fx.peter?.passo([heroi].filter(c=>c?.vivo&&c.dados.arquivo==='peter'));esp.passo(passou);fx.stella.passo(passou);fx.espectro.passo();chamaDaMao(dt)
  const a=mesa.findIndex(c=>c?.dados.nome==='Amuleto do Símbolo Ancestral'),ca=mesa[a]
  fichaAmuleto.malha.visible=a>=0&&ca.pos.y<.1
  if(a>=0)fichaAmuleto.malha.position.set(lugares.mesa[a].x+.42,.05,lugares.mesa[a].z+.8)
@@ -815,6 +995,10 @@ try{
  // Defender: as perdições no mapa, com a arte das fichas do jogo.
  fx.mapa=await criarMapa({fx,mov,part,amb,magia,sol,cena,comum,camera,lente:lente.u,numero,imagem:n=>textura('/art/'+encodeURIComponent(n))})
  criarCalvin({fx,mov,part,amb,sol,esp,obj6,cena,comum,camera,lente:lente.u,numero})
+ criarStella({fx,mov,part,amb,esp,cena,comum,camera,lente:lente.u,numero,estudio,compila})
+ criarZoey({fx,mov,part,amb,obj6,oz,velas:()=>obj.velas,apetrechos,camera,numero})
+ criarPeter({fx,mov,part,amb,obj6,op,camera,lente:lente.u,numero})
+ criarDiana({fx,obj6,mov,part,amb,sol,esp,od,camera,lente:lente.u,numero})
  const [retrato,coracao,cerebro]=await Promise.all([textura('/art/'+GENTE[ajustes.quem].retrato),imagem('/art/Vida.webp'),imagem('/art/Sanidade.webp')])
  for(const [n,g] of Object.entries(GENTE))retratos[n]=await textura('/art/'+g.retrato).catch(()=>retrato);retratos.outro??=retrato
  investigador=new Carta(cena,comum,{frente:retrato,verso:retrato,largura:1.75,altura:1.75,moldura:1})
@@ -832,7 +1016,7 @@ try{
  estudio.sombras(ajustes.qualidade==='low')
  for(const g of prontas)estudio.acende(g,true)
  if(heroi||prontas.length)await pessoas.carrega(ajustes.quem,ajustes.qualidade==='low').then(c=>obj.duplo(c),()=>{})
- const prontos=[...amb.prontos(),...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...obj8.prontos(),...fx.mapa.prontos(),...esp.malhas]
+ const prontos=[...amb.prontos(),...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...obj8.prontos(),...obj9.prontos(),...oz.prontos(),...op.prontos(),...od.prontos(),...fx.mapa.prontos(),...esp.malhas]
  for(const m of prontos)m.visible=true
  for(const m of sol.malhas)m.count=1
  await renderer.compileAsync(cena,camera)
@@ -841,9 +1025,9 @@ try{
  for(const g of prontas)estudio.acende(g,false)
  comeca()
  // Os outros investigadores carregam depois, com a mesa já no ar.
- if(ajustes.corpos)setTimeout(()=>{for(const n of Object.keys(GENTE))pessoas.carrega(n,ajustes.qualidade==='low').catch(()=>{})},1500)
+ if(ajustes.corpos)setTimeout(()=>{for(const n of Object.keys(GENTE))pessoas.carrega(n,ajustes.qualidade==='low').catch(()=>{});fx.trazCorreio(ajustes.qualidade==='low')},1500)
  new ResizeObserver(tamanho).observe($('palco'))
  $('carregando').hidden=true
- if(teste)window.cena={obj3,obj4,obj6,quem:n=>pede('pessoa',n),T,async recolhe(){await Promise.all(mesa.map(async(c,i)=>{if(!c)return;mesa[i]=null;c.auraAlvo=0;await c.vai(mov,{pos:c.pos.clone().add(V(0,.4,3.4))},420,k=>k*k);solta(c)}))},residuo:()=>({quais:obj6.prontos().map((m,i)=>m.visible?i:-1).filter(i=>i>=0),visiveis:[...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...fx.mapa.prontos(),...esp.malhas].filter(m=>m.visible).length,penumbra:+comum.uPenumbra.value.toFixed(2),cine:fx.cine.k,onda:+lente.u.uOnda.value.w.toFixed(3),retrato:investigador.pos.distanceTo(lugares.investigador).toFixed(2),escala:heroi?.raiz.scale.x,ritmo:monstro?.corpo3d?.ritmo}),som,fx,monstros:()=>monstros,agnes:()=>heroi,corpos,camera,monstro:()=>monstro,passo,desenha,pede,tudo,mov,estado:()=>({mao:mao.map(c=>c.dados.nome),mesa:mesa.map(c=>c?.dados.nome||null),monstro:monstro?.dados.nome||null,vidaMonstro,vida,sanidade,sanidadeAmuleto,exausto,esperando,sequencia,desenhos:renderer.info.render.calls,texturas:renderer.info.memory.textures,geometrias:renderer.info.memory.geometries}),ajustes,aplica,tela:(p)=>{const q=V(...p).project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]}}
+ if(teste)window.cena={oz,heroi:()=>heroi,obj3,obj4,obj6,obj9,quem:n=>pede('pessoa',n),T,async recolhe(){await Promise.all(mesa.map(async(c,i)=>{if(!c)return;mesa[i]=null;c.auraAlvo=0;await c.vai(mov,{pos:c.pos.clone().add(V(0,.4,3.4))},420,k=>k*k);solta(c)}))},residuo:()=>({quais:obj6.prontos().map((m,i)=>m.visible?i:-1).filter(i=>i>=0),visiveis:[...magia.prontos(),...obj.prontos(),...obj3.prontos(),...obj4.prontos(),...obj6.prontos(),...obj8.prontos(),...obj9.prontos(),...oz.prontos(),...op.prontos(),...od.prontos(),...fx.stella.prontos(),fx.stella.caminhao,fx.stella.ilha,...fx.mapa.prontos(),...esp.malhas].filter(m=>m.visible).length,penumbra:+comum.uPenumbra.value.toFixed(2),cine:fx.cine.k,onda:+lente.u.uOnda.value.w.toFixed(3),retrato:investigador.pos.distanceTo(lugares.investigador).toFixed(2),escala:heroi?.raiz.scale.x,ritmo:monstro?.corpo3d?.ritmo}),som,fx,monstros:()=>monstros,agnes:()=>heroi,corpos,camera,monstro:()=>monstro,passo,desenha,pede,tudo,mov,estado:()=>({mao:mao.map(c=>c.dados.nome),mesa:mesa.map(c=>c?.dados.nome||null),monstro:monstro?.dados.nome||null,vidaMonstro,vida,sanidade,sanidadeAmuleto,exausto,esperando,sequencia,desenhos:renderer.info.render.calls,texturas:renderer.info.memory.textures,geometrias:renderer.info.memory.geometries}),ajustes,aplica,tela:(p)=>{const q=V(...p).project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]}}
  else requestAnimationFrame(t=>{ultimo=t;quadro(t)})
 }catch(e){console.error(e);$('carregando').textContent='Não foi possível abrir a cena. '+e.message}

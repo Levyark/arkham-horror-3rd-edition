@@ -65,6 +65,10 @@ for (const sc of SCENARIOS) {
     await expect(page.locator('#unstable img[src^="data:"]')).toHaveCount(1, { timeout: 10000 })
 
     // Resolver eventual decisão inicial de investigador (ex.: A Trabalho de Stella Clark)
+    if (sc.hero === 'stella-clark') {
+      await page.locator('#mapPrompt').getByRole('button', { name: 'Passar' }).click()
+      await expect(page.locator('#mapPrompt')).toHaveCount(0)
+    }
     for (let k = 0; k < 5; k++) {
       const modalOpen = await page.locator('#modal[open]').count()
       if (!modalOpen) break

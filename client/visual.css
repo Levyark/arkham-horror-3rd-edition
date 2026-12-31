@@ -280,21 +280,21 @@ kbd{background:#1a2928;border-color:var(--brass);box-shadow:0 2px #6d5128;font-f
 .die b{font-family:var(--text)}
 
 /* Entrada e preparação */
-.home{background:linear-gradient(90deg,#050a0cf2 0,#071013c9 34%,#07121466 68%,#050a0c99),linear-gradient(0deg,#050a0c,transparent 40%),url('/art/city.webp') center/cover fixed}
+.home{background:linear-gradient(90deg,#050a0cf2 0,#071013c9 34%,#07121466 68%,#050a0c99),linear-gradient(0deg,#050a0c,transparent 40%),var(--city-bg,url('/art/city.webp')) center/cover fixed;padding:2.8vh 7vw}
 .welcome{text-align:left;width:min(470px,100%)}
-h1{font-size:clamp(62px,8.4vw,124px);line-height:.82;letter-spacing:-.01em;text-transform:none;color:#f8e8c6;text-shadow:0 2px 0 #3e2d14,0 8px 40px #000}
+h1{font-size:clamp(54px,7.2vw,108px);line-height:.84;letter-spacing:-.01em;text-transform:none;color:#f8e8c6;text-shadow:0 2px 0 #3e2d14,0 8px 40px #000;margin:14px 0 8px}
 h1 span{font-size:1em;letter-spacing:-.01em;padding-left:.32em}
 .welcome .rule{justify-content:flex-start}
 .welcome .rule::before{display:none}
 .welcome .rule::after{width:70%;transform:none;background:linear-gradient(90deg,var(--gold),transparent)}
-.welcome nav{width:100%;margin:5vh 0 3vh;gap:0}
-.welcome nav button{font:24px/1.2 var(--title);text-align:left;letter-spacing:0;padding:15px 20px}
+.welcome nav{width:100%;margin:2.4vh 0 1.4vh;gap:0}
+.welcome nav button{font:22px/1.2 var(--title);text-align:left;letter-spacing:0;padding:12px 20px}
 .welcome nav button:not(.primary){background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
 .welcome nav button:not(.primary):hover,.welcome nav button:not(.primary):focus-visible{color:var(--gold);background:linear-gradient(90deg,#e2bd7820,transparent);padding-left:28px}
 .welcome nav button{transition:padding .2s,color .2s,background .2s}
 .welcome .links{justify-content:flex-start;margin-left:-8px}
 .links button{color:var(--soft)}
-.lobby{background:linear-gradient(#0a1214e8,#0a1214f5),url('/art/city.webp') center/cover fixed}
+.lobby{background:linear-gradient(#0a1214e8,#0a1214f5),var(--city-bg,url('/art/city.webp')) center/cover fixed}
 .lobby>header{background:#0b1416f2;border-bottom-color:var(--brass)}
 .party aside,.party>div{border-radius:5px;border-color:var(--line);background:#0d181ae8;box-shadow:0 14px 50px #0008}
 .party aside{border-color:var(--brass)}

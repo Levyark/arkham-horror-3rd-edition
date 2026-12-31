@@ -1,4 +1,5 @@
 import {funds,pay as spendCash} from './funds.js'
+import {recordAbilityUse} from './metrics.js'
 import {surcharge} from './rumors.js'
 import {onTyrants64Analyse,sameNeighborhood,tyrants64Target} from './scenario.js'
 // As instâncias persistidas contêm apenas dados. Predicados e operações ficam no servidor.
@@ -175,7 +176,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   }
   if(['early','analyse'].includes(op)&&s.Pistas)options.push(['analyse','Analisar 1 pista'])
   if(op==='shop')for(const c of g.table)if(c.zone==='Vitrine'&&kit.definition(c.key)?.price+surcharge(g,i)<=2)options.push([c.id,cards[c.key].name])
-  if(op==='anywhere'){const m=creatures.map(g);for(const x of Object.keys(m.spots))if(m.spots[x][2]!=='futuro'&&creatures.isSpace(x,g))options.push([x,x])}
+  if(op==='anywhere'){const m=creatures.map(g);for(const x of Object.keys(m.spots))if(m.spots[x][2]!=='futuro'&&creatures.isSpace(x,g)&&x!==creatures.closedSpot(g))options.push([x,x])}
   if(['move','shortcut'].includes(op))for(const m of creatures.moves(g,i,op==='move'?1:2))options.push([m.spot,m.spot])
   return options
  }
@@ -194,9 +195,9 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   }
   const e=t.chosen||batch.shift(),op=e.result
   t.chosen=e
-  if(op==='loot')p.stats.Espólios++
-  else if(op==='bless')condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'),kit.health(g,i))
-  else if(op==='bellhop')p.stats.Dinheiro+=p.focus.length
+  if(op==='loot'){p.stats.Espólios++;recordAbilityUse(g,i,e.source||e.title,'Habilidade',{pub:true})}
+  else if(op==='bless'){condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'),kit.health(g,i));recordAbilityUse(g,i,e.source||e.title,'Habilidade',{pub:true})}
+  else if(op==='bellhop'){p.stats.Dinheiro+=p.focus.length;recordAbilityUse(g,i,e.source||e.title,'Aliado',{pub:false,ability:false})}
   else if(op==='reaction'){
    delete t.chosen;delete t.answer
    if(batch.length)g.steps.unshift(t)
@@ -233,6 +234,8 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
    }
    if(key){
     check(options.some(([v])=>v===key))
+    const label=e.source||e.title
+    if(label&&!label.startsWith('Carta '))recordAbilityUse(g,i,label,p.assets.includes(e.source)?'Talento':'Habilidade',{pub:true,ability:!p.assets.includes(e.source)})
     if(e.frequency!=='always')mark(g,i,e.title,e.frequency)
     if(p.assets.includes(e.source)){(p.gear??={})[e.source]={...(p.gear[e.source]||{}),usedPhase:stamp(g,'phase')}}
     if(e.cost==='$1')spendCash(p,1)

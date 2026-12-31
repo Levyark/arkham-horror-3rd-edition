@@ -1,10 +1,10 @@
 import {resourcePath} from './paths.js'
 // Projeção em memória. Nunca alteramos o catálogo importado, os arquivos do mod ou
-// as pilhas de salas existentes. Só as fichas e os bens iniciais têm uma URL pública.
+// as pilhas de salas existentes. Só as fichas (investigadores e cenários) e os bens iniciais têm URL pública.
 import {existsSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {SCENARIO_SPECS,ADORADOR_TTS,LODGE_TTS,SPIRIT_TTS,OBANNION_TTS,SHELDON_TTS,DEEP_ONE_TTS,MOON_BEAST_TTS,THRALL_TTS,EPIC_SET,BASE_DISTRICT_LABELS,loadScenarioCatalog} from './scenarios-data.js'
-const artRoot=resourcePath('private/biblioteca')+'/'
+const artRoot=process.env.AH_ART_ROOT?resolve(process.env.AH_ART_ROOT,'biblioteca')+'/':resourcePath('private/biblioteca')+'/'
 const root=(process.env.AH_BASE_DIR?resolve(process.env.AH_BASE_DIR):resourcePath('private/biblioteca'))+'/'
 const read=name=>JSON.parse(readFileSync(root+name+'.json','utf8'))
 export const installed=['biblioteca','habilidades','encontros','mundo'].every(n=>existsSync(root+n+'.json'))
@@ -13,8 +13,19 @@ export const world=installed?read('mundo'):{monstros:{},condicoes:{},manchetes:{
 export const scenarioPools={}
 export const scripts=installed?read('encontros').cartas:{}
 export const publicArt=new Map()
+export const cardArtStems=new Map()
+export let bibCards={}
 const images=new Map()
-export const cardFile=file=>images.get(file)||resourcePath('private/cards/'+file)
+let externalCardResolver=null
+export const setCardResolver=fn=>{externalCardResolver=typeof fn==='function'?fn:null}
+const defaultCardRoot=()=>process.env.AH_ART_ROOT?resolve(process.env.AH_ART_ROOT,'cards')+'/':resourcePath('private/cards')+'/'
+export const cardFile=file=>{
+ if(externalCardResolver){
+  const hit=externalCardResolver(file)
+  if(hit?.path)return hit.path
+ }
+ return images.get(file)||defaultCardRoot()+file
+}
 const printed=Object.values(skills.cartas)
 const lookup=(kind,name)=>printed.find(x=>x.tipo_carta===kind&&x.nome===name)?.tts
 const heroes=[
@@ -29,6 +40,7 @@ function art(t,side,visible=false){
  if(!/^[a-z0-9_-]+$/i.test(path))throw Error('Imagem inválida · '+t.tts)
  const name='tts-'+t.tts+'-'+side+'.png'
  const file=artRoot+'faces/'+path+'.png'
+ cardArtStems.set('tts-'+t.tts+'-'+side,path)
  if(visible)publicArt.set('/art/'+name,file)
  else images.set(name,file)
  return name
@@ -36,6 +48,7 @@ function art(t,side,visible=false){
 export function integrate(catalog,cards,decks){
  if(!installed)return decks
  const data=read('biblioteca').cards
+ bibCards=data
  const expanded=structuredClone(decks)
  const active=new Set(Object.values(cards).map(c=>c.tts))
  // Marcar cartas de monstros épicos do arquivo (#19, #28, #39, #40)
@@ -110,10 +123,37 @@ export function integrate(catalog,cards,decks){
  catalog.allSpots=allSpots
  catalog.extraMyth={8:{name:'Espalhar Terror',text:'Espalhe terror na vizinhança do espaço instável colocando uma ficha de terror e anexando a carta de cima do baralho de terrores à vizinhança.',count:0,image:'mito-8.webp'}}
  const isExpansionMonster=()=>false
+ const exposeSheet=(key,tts,sheet)=>{
+  const c=cards[key]
+  return [['Face','front','Frente'],['Back','back','Verso']].map(([side,keySide,label])=>{
+   const existing=c?.[keySide]
+   const libStem=sheet?.sides?.[side]?.image
+   if(existing){
+    const name=existing.endsWith('.webp')?`tts-${tts}-${side}.webp`:existing
+    const stem=existing.replace(/\.[^.]+$/,'')
+    cardArtStems.set(`tts-${tts}-${side}`,stem)
+    if(existsSync(cardFile(existing))){
+     publicArt.set('/art/'+name,cardFile(existing))
+     return {side:keySide,label,image:name,tts}
+    }
+    publicArt.set('/art/'+name,defaultCardRoot()+existing)
+    return {side:keySide,label,image:name,tts}
+   }
+   if(libStem)cardArtStems.set(`tts-${tts}-${side}`,libStem)
+   const name=art(sheet,side,false)
+   if(!name)return null
+   publicArt.set('/art/'+name,cardFile(name))
+   return {side:keySide,label,image:name,tts}
+  }).filter(Boolean)
+ }
  for(const [id,spec] of Object.entries(SCENARIO_SPECS)){
-  if(spec.useBaseGameDecks)continue
   const sheet=data[spec.sheetTts]
+  if(spec.useBaseGameDecks){
+   if(catalog.scenarios[id]&&sheet)catalog.scenarios[id].faces=exposeSheet(spec.sheetKey,spec.sheetTts,sheet)
+   continue
+  }
   cards[spec.sheetKey]={tts:spec.sheetTts,deck:'cenario',name:spec.name,front:art(sheet,'Face'),back:art(sheet,'Back')}
+  if(catalog.scenarios[id]&&sheet)catalog.scenarios[id].faces=exposeSheet(spec.sheetKey,spec.sheetTts,sheet)
   const eventos=[],setAsideEvents=[],innsmouthEvents=[],kingsportEvents=[]
   const asideEvSet=new Set(spec.setAsideEvents||[])
   const innSet=new Set(spec.innsmouthEvents||[])

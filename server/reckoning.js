@@ -1,4 +1,5 @@
 import {condition} from './effects.js'
+import {recordReckoning} from './metrics.js'
 import {scenarioReckoning,executeScenarioReckoning} from './scenario.js'
 // Guia 204.12c. A lista contém somente os efeitos presentes ao retirar
 // a ficha. A fila em pausa aguarda todas as decisões do efeito escolhido.
@@ -9,6 +10,7 @@ export const debts={
 export function reckoning({status,cards,kit,creatures,rumor,draw,useCard,defeat,mythos,spots,locs,put,shuffle,remove}){
  const available=(g,i)=>g.players[i]&&!g.players[i].defeated
  function begin(g){
+  recordReckoning(g)
   const effects=[]
   for(const e of scenarioReckoning(g,cards,creatures))effects.push(e)
   if(g.rumor&&!['strike','market'].includes(g.rumor.kind))effects.push({kind:'rumor',id:g.rumor.id,title:g.rumor.name})

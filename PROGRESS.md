@@ -6046,6 +6046,15 @@ Revisão documental sobre 12f29c6. Nenhuma alteração no Web, no motor, no cér
 - **Restou.** Desvios pequenos e breves: o cotovelo do Calvin no ataque (151°) e a barra das saias alguns centímetros abaixo do chão ao ajoelhar ou deitar.
 - **Não testado.** Desempenho na placa de vídeo de Yuri. Sem commit.
 
+## 2026-12-30 — Efeitos: Diana Stanley em 3D
+
+- **Pedido de Yuri.** Animar a Diana a partir do modelo que Yuri gerou: Amuleto Roubado (curta), Chame a Tempestade com raios que riscam a perdição no chão, Conhecimento Obscuro, Práticas Proibidas, punhal e vela na pose de espera, e a pose de atrasada encolhida no manto, com o rosto vazio e olhos de desenho. O resto segue o padrão dos outros investigadores.
+- **Arquivos novos.** `client/efeitos/diana.js`, `client/efeitos/objetos12.js`, `client/efeitos/jogo/diana-jogo.js`, 25 sons em `client/efeitos/sons/` e, fora do Git, `diana.glb`, `diana-eco.glb` e `diana.blend` em `private/art/investigadores/` e `private/art/cultistas.webp`.
+- **Arquivos alterados.** `client/efeitos/investigador3d.js`, `palco3d.js` (o rosto que some e a luz da vela), `objetos10.js`, `som.js`, `sons/CREDITOS.md`, `jogo/mapa-jogo.js`, `jogo/palco-jogo.js`, `jogo/gatilhos.js`, `jogo/cartas-jogo.js`, `tests/efeitos-gatilhos.test.js` e, na cena de teste, `cena.js`, `servidor.mjs` e `LEIA-ME.md` de `experimental/efeitos-tcg/`. Nenhuma regra nem arquivo do servidor mudou.
+- **Como funciona.** Chame a Tempestade e Práticas Proibidas mostram elas mesmas as perdições que nascem, por isso o mapa não repete a queda dessas fichas (`fichas` em cada passo de `diana-jogo.js`). Se a perdição não couber no espaço, a cena mostra a anomalia engolindo a ficha. Sem arma, o ataque dela usa o punhal ritual.
+- **Validação.** `node --test tests/efeitos-gatilhos.test.js`: 30/30. Em partidas reais, em Chrome sem tela: atacar, defender, Amuleto Roubado, Práticas Proibidas, Conhecimento Obscuro e Chame a Tempestade. As cenas também foram vistas em tela em pé, qualidade econômica, movimento reduzido e em `ABRIR_CENA`. O modelo passou pelas medidas da revisão anatômica.
+- **Não testado.** `npm test` completo neste computador, sons ouvidos por alguém e desempenho na placa de vídeo de Yuri. Sem commit.
+
 ## 30/12/2026 · Unificação integral dos 116 overrides de encontros na fonte compilada e publicação no GitHub
 
 **Estado.** Concluída, consolidada em commit local e enviada ao repositório remoto privado `Levyark/arkham-horror-3rd-edition` (`origin/estado-atual-2026-12-26`) conforme autorização explícita do usuário. A etapa anterior foi consolidada no commit local `cac7e93` (*Corrigir logica do motor Web e parser da base compilada (88 cartas)*). Nesta etapa, todos os **116 overrides declarativos** que antes existiam exclusivamente em [server/programs.js](server/programs.js) foram auditados, migrados para a fonte oficial do compilador de encontros e aposentados (`116 → 0`), garantindo que [private/biblioteca/encontros.json](private/biblioteca/encontros.json) (JS), [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) (Lua/TTS), [private/biblioteca/orquestrador.json](private/biblioteca/orquestrador.json) e [private/biblioteca/arkham.sqlite](private/biblioteca/arkham.sqlite) compartilhem a mesma verdade sem remendos paralelos no Web.
@@ -6720,6 +6729,78 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
 
+
+## 30/12/2026 · Commit `db4034a` enviado + fichas de cenário (frente e verso) ao selecionar cenário no Arkham Web
+
+- **Estado:** concluída. O commit `db4034a` (10 arquivos lógicos de *Bob Jenkins* e *Nathaniel Cho*, sem arquivos de efeitos 3D) foi enviado para `origin/estado-atual-2026-12-26` (`eef7169..db4034a`). Em seguida, implementou-se a exibição imediata da **frente** e do **verso** da ficha de cenário ao selecionar o cenário no Arkham Web (modal **Criar partida privada** e **Lobby**).
+
+### Escopo e alterações
+
+- [server/library.js](server/library.js): expostas as `26` faces das fichas dos `13` cenários (`13 × 2`) em `publicArt` e no campo `catalog.scenarios[id].faces` via `exposeSheet(...)`, mantendo intacta a resolução privada `images` usada pelo WebSocket in-game (`cardFile`). Para `approach_of_azathoth` (`40403`), reutilizou-se o par `.webp` existente em `private/cards/` (`1500×1200`, ~`482 KB` / `333 KB`); os outros `12` cenários reutilizam os PNGs já presentes em `private/biblioteca/faces/`. `publicArt.size` passou de `17` para `43`.
+- [server/main.js](server/main.js): estendido o cabeçalho `Cache-Control: private,max-age=86400` para caminhos explicitamente públicos em `private/cards/` e `private/biblioteca/faces/` (além de `private/art/`), evitando re-download ao trocar cenário ou re-renderizar o lobby.
+- [client/app.js](client/app.js): adicionados `createScenario`, `scenarioSheets(sc)` e `zoomScenarioSheet(scId, side)` (com `<dialog id="sheetZoom">` separado para ampliar e alternar `Frente`/`Verso` sem fechar o modal `#connect` nem perder `#name`/`#scenario`). As fichas aparecem imediatamente ao abrir **Criar partida privada**, atualizam em tempo real no evento `change` de `#scenario` e aparecem no **Lobby** para anfitrião e convidados (atualizando ao trocar `#lobbyScenario`). O modal **Entrar em partida** permanece compacto.
+- [client/styles.css](client/styles.css): adicionados estilos responsivos para `.scenarioSheets`, `.scenarioSheet`, `.scenarioSheetImg`, `dialog:has(#connect):has(.scenarioSheets)` (`width: min(980px, 96vw)` no desktop, `1` coluna em `max-width: 640px`), `.sheetZoom` e destaque `.sheetZoom .dialoghead button.active`.
+- [tests/library-web.test.js](tests/library-web.test.js): atualizado `publicArt.size` para `43` e adicionada validação de `faces` (`front`/`back` existentes em `publicArt` e disco) e da imagem in-game via `cardFile(image(...))` para todos os `13` cenários.
+- [tests/fichas-cenario-ui.spec.js](tests/fichas-cenario-ui.spec.js): novo teste Playwright Chrome E2E validando **Entrar** compacto, **Criar partida** com `Azathoth se Aproxima` → `Banquete para Umôrdhoth` → `Sonhos de R'lyeh`, preservação de `#name`, ampliação `#sheetZoom` (`Frente` ↔ `Verso` e `Escape`), sincronização no **Lobby** entre 2 abas (`Sonhos de R'lyeh` → `Véu do Crepúsculo`), viewport móvel `390×844` sem rolagem horizontal e abertura da ficha no Códice após iniciar a partida.
+
+*Preservados sem alterações:* todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`), o catálogo base de cartas `cards['cenario']` e a listagem compacta do menu **Cenários** da tela inicial.
+
+### Evidências
+
+- Todos os `13` cenários (`approach_of_azathoth`, `feast_for_umordhoth`, `veil_of_twilight`, `echoes_of_the_deep`, `shots_in_the_dark`, `silence_of_tsathoggua`, `bound_to_serve`, `dead_cry_out`, `key_and_the_gate`, `tyrants_of_ruin`, `the_pale_lantern`, `ithaquas_children`, `dreams_of_rlyeh`) retornam `Face` (História / Espaço Inicial / Acerto de Contas) e `Back` (Baralho de Monstros / Repositório do Mito / Preparação) verificados em disco e no navegador.
+- Capturas visuais inspecionadas em `artifacts/fichas-cenario/` (`01-create-azathoth.png`, `02-zoom-verso.png`, `03-lobby-veil.png`, `04-lobby-mobile.png`, `05-create-mobile.png`): moldura opaca após término da animação `unfold`, fichas lado a lado no desktop, empilhadas no celular `390×844`, botão ativo `Verso` destacado no zoom e zero cortes/sobreposições.
+
+### Validação
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test tests/library-web.test.js` | **43/43**, saída `0` |
+| `npx.cmd playwright test tests/fichas-cenario-ui.spec.js` (porta `4195`, DB isolado `artifacts/playwright-fichas-cenario.sqlite`) | **1/1** no Chrome real em `11,9s` (`0` erros de console/página/HTTP) |
+| `npx.cmd playwright test tests/mobile.spec.js` (porta `4202` interna, `390×844` e `844×390`) | **1/1** (`overflowX: 0`, `collisions: []` em todos os viewports), saída `0` |
+| `npm.cmd test` | **392/392**, saída `0` |
+| `git diff --check -- client/app.js client/styles.css server/library.js server/main.js tests/library-web.test.js tests/fichas-cenario-ui.spec.js` | Saída `0` |
+
+*Não testado nesta rodada:* navegador não-Chrome (Firefox/WebKit) e Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** envio de `db4034a` e implementação/validação visual e E2E da exibição de frente e verso das fichas de cenário ao selecionar o cenário em **Criar partida privada** e no **Lobby** do Arkham Web.
+- **Pendências:** os **7 arquivos** desta etapa ([server/library.js](server/library.js), [server/main.js](server/main.js), [client/app.js](client/app.js), [client/styles.css](client/styles.css), [tests/library-web.test.js](tests/library-web.test.js), [tests/fichas-cenario-ui.spec.js](tests/fichas-cenario-ui.spec.js) e [PROGRESS.md](PROGRESS.md)) estão validados no working tree local aguardando autorização explícita para commit/push em `origin/estado-atual-2026-12-26` (sem incluir `client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`).
+- **Próximo passo seguro recomendado:** se autorizado, commitar e enviar os 7 arquivos desta etapa para `origin/estado-atual-2026-12-26`; e, quando desejar retomar o TTS, diagnosticar/sincronizar o `brnctl` e o `Global.LuaScript` no `Release 1.3 Experimental (Versão 5).json` (seguido de teste físico `M02`).
+- **Restrições e esforço:** preservar arquivos paralelos de efeitos 3D/áudio; manter o verso `"Nathanael Cho"` de `993200` intacto até nova orientação; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo para commit/push.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-30 · Destinos no tabuleiro e leitura à distância · primeira validação
+
+- Stella Clark, **A Trabalho**. O servidor já entregava uma decisão pessoal com os nomes dos espaços como valores e uma opção de passar. A interface só iluminava movimentos com `destinations`. Agora o cliente agrupa os valores recebidos por posição, preserva a chave original e o identificador da decisão e envia a escolha ao servidor. O clique em Cemitério moveu Stella sem gastar ação. A decisão reapareceu ao recarregar e o outro participante não recebeu os botões.
+- [client/map-choice.js](client/map-choice.js), [app.js](client/app.js), [board.js](client/board.js), [effects.js](client/effects.js) e [styles.css](client/styles.css) usam marcadores e texto projetado sobre os espaços. Inclui encontros, oportunidades, empates por espaço, efeitos de movimentação, feitiços, Andarilho, reserva e escolhas de Códice. Em [server/engine.js](server/engine.js) a vista informa os espaços do mapa em jogo e o local fechado. [abilities.js](server/abilities.js) valida o mapa da partida para feitiços e [effects.js](server/effects.js) exclui a barreira dos destinos de A Trabalho. [main.js](server/main.js) serve o módulo do cliente.
+- Primeira passada de regressão em 13 fluxos no Playwright deu 11 aprovados. A #26 ainda usava o seletor anterior no teste. A carona do Armazém tinha o próprio espaço entre as opções e o círculo interceptava o arrasto. A #26 passou ao clicar no mapa e a carona passou após liberar o centro sobre a miniatura. Nova execução com carona e os cinco casos de [mapa-escolhas.spec.js](tests/mapa-escolhas.spec.js) deu **6/6**, saída 0, porta 4298, SQLite isolado. Inclui toque em 390 × 844, passar com palco 3D, dois espaços de perdição em sequência e cancelamento/prévia de Chame a Tempestade. `npm.cmd test` deu **393/393**.
+- Retomada em andamento para conferir enquadramento, rótulos e repetir os fluxos em conjunto. Preservados os trabalhos paralelos nas fichas de cenário, efeitos e sons. Sem commit ou publicação.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-30 · Seleção no mapa e nitidez · conclusão da etapa Web
+
+- **Resultado** — no lobby normal de Azathoth, Stella com a miniatura 3D chegou às Docas do Rio por clique em **A Trabalho**, com 2 de 2 ações. A opção Passar manteve o local original. A decisão só oferece botões ao participante autorizado. Os controles da barra preservam alternativas não espaciais e, quando há valores compostos, deixam confirmar qual investigador ou custo se aplica ao mesmo destino. O movimento comum continua por arrasto.
+- **Leitura** — o tabuleiro ocupa mais da vista inicial. Ajustei a filtragem das texturas dos tiles até o limite da GPU (máximo 16) e projetei nomes em texto de tela, sem depender da resolução da imagem impressa. A camada evita colisões, liga legendas deslocadas ao ponto correspondente e mostra um círculo por destino. Em áreas densas, o nome pode aparecer só ao passar o mouse, usar o teclado ou aproximar a câmera. A textura original foi preservada. [Antes](artifacts/mapa-antes.png), [depois](artifacts/mapa-depois.png), [Stella na mesa 3D](artifacts/mapa-partida.png) e [toque](artifacts/mapa-toque.png) são capturas locais de partidas distintas.
+- **Complementos** — [turn.js](client/turn.js) dispensa os seletores de espaço na reserva e no Códice quando há mapa. O cliente usa os locais livres do Véu sem depender de seletores ocultos. Incluí a colocação de cultistas. Conservei a alternativa textual caso a inicialização 3D falhe e os controles manuais de ajuste de peças e fichas. Em O Lamento dos Mortos, o tile do Caminho Oculto mudava de canto enquanto as coordenadas dos alvos continuavam na posição inicial. Agora a cópia do mapa da sala acompanha as coordenadas fornecidas pelo servidor e atualiza os rótulos e as peças.
+- **Testes** — `node --test tests/mapa-escolhas.test.js` **2/2** e `npm.cmd test` **395/395** (0 falhas, 0 ignorados). A criação de sala nos testes agora aciona o botão principal, pois as duas prévias da ficha de cenário também têm botões. Playwright com SQLite isolado deu **23/23** na execução conjunta na porta 4298, incluindo A Lanterna Fria com servidor próprio 4201, carona, movimentos pagos, barreira vermelha, reserva, Molly, Andarilho, Véu, Ithaqua e Stella. Após o ajuste do Caminho Oculto, porta 4299, **9/9** em [mapa-escolhas.spec.js](tests/mapa-escolhas.spec.js) e nos dois fluxos dead144Sever. São **26 casos distintos** com seis repetições. Conferidos o clique no quarto canto e o alinhamento entre o alvo e a projeção 3D com palco pronto (tolerância de 2 px). Saídas 0. `git diff --check` sem erros no escopo. Testes de navegador focados, sem percorrer individualmente todas as cartas ou dispositivos físicos.
+- **Retomada** — alterações locais sem commit ou push. Permanecem as mudanças paralelas nas fichas de cenário, nos efeitos e no áudio. Nathaniel e Bob fora. Se solicitado, ampliar a validação para escolhas compostas em partidas de seis jogadores nos mapas mais densos. Sugestão de modelo para esse teste, Astra 6.3 com esforço médio.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Servidor Web + túnel Cloudflare reabertos para playtest externo
+
+- **Estado:** ativa (daemons em execução).
+- **Escopo:** iniciado `node server/main.js` apenas em `127.0.0.1:4173` (banco padrão `private/rooms.sqlite`) e túnel rápido Cloudflare (`C:\Program Files (x86)\cloudflared\cloudflared.exe tunnel --url http://127.0.0.1:4173 --no-autoupdate`). URL pública temporária informada apenas no chat (não gravada em arquivos versionáveis).
+- **Validação:** `GET /` (`200`, `700 B`), `GET /catalog.json` (`200`, `246257 B`), `GET /art/tts-40403-Face.webp` (`200`, `482802 B`) tanto em `http://127.0.0.1:4173` quanto pelo túnel HTTPS, e handshake `wss://<túnel>/mesa` (`WSS OPEN OK`).
+- **Observação para etapa futura:** as imagens em `publicArt` usam caminhos absolutos do Windows (`resourcePath(...)` com `\`), então a regex `/^private\/(art|cards|biblioteca\/faces)\//` em [server/main.js](server/main.js) não aplica `Cache-Control: private,max-age=86400` a elas (retornou `no-cache`). Não alterado agora para não reiniciar o servidor ativo; vale corrigir antes da próxima rodada remota.
+- **Retomada:** daemons ativos nesta sessão; encerre-os quando terminar o playtest. Nenhuma alteração adicional feita em código ou `git`.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
 ## 2026-12-31 · Recompensas de encontro, janela de encontro e gestos no celular
 
 - **Estado:** concluído no projeto local, em quatro commits sem push (`66e1f94`, `a4adaf8`, `c08772a`, `f89e990`). O servidor aberto às 23:28 de 30/12 ainda roda o código anterior; reinicie para valer a parte do servidor.
@@ -6956,6 +7037,11 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
 
+## 31/12/2026 — Passos dos investigadores 3D e Duque — concluída
+- Em client/efeitos, som.js, investigador3d.js, jogo/palco-jogo.js e peter.js passam a usar 4 variações por personagem em sons/passo-*.ogg. Caminhada por meio ciclo de anda (0,967–1,067 s por ciclo nos seis GLB). Andarilho também usa a passada de Peter e as patas seguem corpo.duque. Monstros, cartas e regras preservados.
+- Verificação local: node --check nos módulos alterados, registro de som em Node (6 passos por personagem, 12 eventos com Duque, 28 arquivos presentes), escuta dos brutos e prévia Passos-Arkham em private/audio-arkham-e754734. Sem partida ao vivo. Reiniciar servidor quando conveniente para publicar novas rotas de áudio. Próxima etapa: voz do Calvin. 
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
 ## 2026-12-31 · Sumo Sacerdote some depois do Manto Esfarrapado
 
 - **Estado:** concluído, em commit local sem push. A correção do sumiço vale ao recarregar a página. O aviso no histórico e a ativação com Discreta esperam o próximo reinício do servidor, que depende de autorização de Yuri.
@@ -7006,5 +7092,165 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 
 - **Agnes:** Yuri pediu também para melhorar o gesto de secar a taça na pose de atrasada. Será feito em outra etapa; nada foi alterado aqui.
 - **Servidor:** Yuri escolheu reiniciar depois da partida.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+## 31/12/2026 — Voz experimental de Calvin e entrega de áudio
+
+- Em client/efeitos, investigador3d.js e som.js usam dor-calvin1/2.ogg para a dor do Calvin. Em cartas-lote4.js, Analgésicos respeita a voz da miniatura. Mantidos os áudios de morte e riso. Créditos em sons/CREDITOS.md.
+- Voz privada criada com autorização. Fonte: private/art/calvin-wright-front.webp e calvin-wright-back.webp, seção A História. Frase literal e história adaptada em primeira pessoa, para avaliação fora da partida. Em private/audio-arkham-e754734, prévias e Arkham-Passos-e-Calvin.zip. A narração (66,47 s) tem uma emenda audível em "queimando", perto de 17 s.
+- Verificação: node --check em som, investigador3d, jogo/palco-jogo, peter e cartas-lote4. Registro do som em Node com Peter sozinho e acompanhado e duas reações de dano. FFmpeg decodificou os 30 OGG e os 4 MP3. Escuta de prévias, ZIP íntegro, 65 entradas. Sem validação em partida ou reinício do servidor. Próximo passo: após a partida, reiniciar para expor os arquivos novos e conferir os níveis no jogo.
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 31/12/2026 · Estatísticas completas da partida e cronômetro pausável no Arkham Web
+
+- **Estado:** concluída (sem commit/push e sem reiniciar o servidor ativo `PID 2912` para não interromper partida em curso).
+
+### Escopo e alterações
+
+- [server/metrics.js](server/metrics.js): novo módulo determinístico de estatísticas completas da partida (`createMetrics`, `ensureMetrics`, `accrueTime`, `recordRoll`, `recordCardUse`, `recordAbilityUse`, `recordMonsterSpawn`, `recordMonsterDamage`, `recordMonsterEvade`, `recordMonsterAttack`, `recordHarmDetail`, `recordMyth`, `recordEncounter`, `recordRumor`, `recordReckoning`, `recordPortalBurst`, `recordShopBuy`, `recordMoveSteps`, `recordWardDoom`, `recordAnalyseClues`, `syncPeaks`, `diffMetrics` e `projectMetrics`).
+  - Rastreia tempo total, por fase (`Ação`/`Monstros`/`Encontros`/`Mito`), por rodada, por investigador e pausas (`pauseCount`/`pausedMs`); testes, taxa de sucesso, distribuição das faces `1–6`, rerrolagens, testes salvos por rerrolagem, sequências de sucessos/falhas, melhor rolagem, testes por proficiência e por contexto, bênção/maldição; usos e absorção/descarte/compra de cada carta e habilidade; monstros surgidos/derrotados/épicos/evadidos/ataques/dano causado/maior golpe; dano e horror sofridos/absorvidos/prevenidos/curados; economia (`$`, pistas, espólios, concentração, atrasos, compras, trocas); Mito (tipos e reabastecimentos), tabuleiro (perdição, picos simultâneos, anomalias, explosões, terror, acertos de contas, códice, encontros, manchetes, rumores, locais mais visitados) e métricas de mesa (comandos, desfazer, cessões de vez, exceções manuais, chat).
+  - Privacidade: enquanto `status === 'game'`, cartas privadas na mão de outros jogadores ficam filtradas em `projectMetrics(g, viewerSeat)` e são exibidas integralmente no relatório final (`Vitória`/`Derrota`). Partidas antigas sem `g.metrics` retornam projeção `{ legacy: true }` sem quebrar.
+  - Determinismo: nenhum `Date.now()` entra em `apply()`/`setup()`, preservando 100% da reprodução determinística (`replayCommand`).
+- [server/history.js](server/history.js) e [server/engine.js](server/engine.js): comando `pause` (qualquer humano em partida ativa, inclusive com decisão/teste/encontro aberto; bloqueado para bots; excluído do histórico de `undo`). `tick()` congela `elapsed` e timers de fase/rodada/jogador quando `g.paused === true`, acumula `pausedMs` durante pausas e registra `startedAt`/`endedAt`. `undo` reverte métricas da jogada desfeita preservando `paused`, `elapsed`, `metrics.time` e incrementando `table.undos`.
+- [server/abilities.js](server/abilities.js), [server/actions.js](server/actions.js), [server/decisions.js](server/decisions.js), [server/windows.js](server/windows.js), [server/reactions.js](server/reactions.js), [server/effects.js](server/effects.js), [server/partners.js](server/partners.js), [server/encounters.js](server/encounters.js), [server/rumors.js](server/rumors.js), [server/reckoning.js](server/reckoning.js): ganchos semânticos de rolagem, rerrolagem, cartas, habilidades, reações, compras, combate, dano/horror absorvido e prevenido, encontros, rumores e Acertos de Contas.
+- [client/stats.js](client/stats.js), [client/app.js](client/app.js), [client/effects.js](client/effects.js), [client/styles.css](client/styles.css), [server/main.js](server/main.js):
+  - Botão `⏸`/`▶` de pausa/retomada ao lado do relógio no topo (`#top`), nos painéis **Partida** (`timeline`), **Estatísticas** e **Sala** (`admin`), além do atalho de teclado `P`.
+  - Janela **Estatísticas da partida** (`panel === 'stats'`, atalho `G`, acessível na tela de **Vitória/Derrota**, no Códice pós-partida, em **Partida**, em **Ferramentas** e em **Sala**) com 6 abas (`Resumo`, `Tempo`, `Testes e Dados`, `Cartas e Habilidades`, `Combate e Tabuleiro`, `Investigadores`), destaques/condecorações da partida, histograma de faces `1–6`, barras de tempo por fase/rodada/jogador e botão **Copiar resumo** para compartilhar.
+- [tests/estatisticas-e-pausa.test.js](tests/estatisticas-e-pausa.test.js) e [tests/estatisticas-e-pausa-ui.spec.js](tests/estatisticas-e-pausa-ui.spec.js): cobertura unitária (pausa, tempo por fase/rodada/jogador, undo, persistência SQLite, bots, testes/dados/rerrolagens/cartas/combate/Mito, privacidade anti-vazamento e salas legadas) e Playwright Chrome E2E desktop + mobile `390×844`.
+
+*Preservados:* todos os arquivos de trabalho paralelo (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`, `client/map-choice.js`, `private/biblioteca/*`) e o servidor/túnel em execução (sem reinício durante partida ativa).
+
+### Validação
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test tests/estatisticas-e-pausa.test.js` | **3/3**, saída `0` |
+| `npx.cmd playwright test tests/estatisticas-e-pausa-ui.spec.js` (porta `4197`, DB isolado `artifacts/playwright-stats-e2e.sqlite`) | **1/1** em `12,0s` (`0` erros de console/página/HTTP; capturas conferidas em `artifacts/estatisticas/`) |
+| `npx.cmd playwright test tests/mobile.spec.js` (porta `4202` interna, `390×844` e `844×390`) | **1/1** (`overflowX: 0`, `collisions: []`), saída `0` |
+| `npm.cmd test` | **432/432**, saída `0` (`18,8s`, inclui `platform.test.js` replay determinístico e `library-web.test.js` privacidade) |
+| `git diff --check` nos 20 arquivos alterados/criados desta etapa | Saída `0` |
+
+*Não testado nesta rodada:* navegador não-Chrome (Firefox/WebKit) e reinício do servidor ao vivo (`PID 2912`).
+
+### Retomada
+
+- **Último passo concluído:** implementação e validação unitária, E2E e visual do sistema de estatísticas da partida e do cronômetro pausável.
+- **Pendências:** aguardar encerramento da partida ativa para reiniciar o servidor (`node server/main.js`) e expor as novidades (incluindo `/stats.js`) no link ao vivo; commit/push somente quando autorizado.
+- **Próximo passo seguro recomendado:** após o término da partida em andamento, reiniciar o servidor local (mantendo o túnel ou abrindo novo) e, se desejado, consolidar os arquivos autorizados em commit limpo.
+- **Restrições e esforço:** não reiniciar o servidor enquanto houver partida ativa sem autorização; preservar o trabalho paralelo de efeitos 3D/áudio; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Resolução no tabuleiro e leitura dos encontros · implementação Web
+
+- [app.js](client/app.js) mantém uma pilha de navegação para janelas abertas dentro de outras. A seta volta à anterior e só restaura campos quando a revisão da mesa continua igual. O novo fluxo Web sinaliza a condução assistida ao servidor. Em [encounters.js](server/encounters.js), ao acabar um encontro guiado, o servidor conserva a carta, o texto e o resultado até **Leitura finalizada**. Sem novos passos executáveis, o jogador não repete o custo ao recarregar. O destino continua com a rotina original de conclusão. Manchetes e resolução manual têm fluxos próprios.
+- [monsters.js](server/monsters.js) e [decisions.js](server/decisions.js) reaproveitam a fila de ativação, deslocamento, ataques e preparação. Destinos e monstros pendentes usam [map-choice.js](client/map-choice.js). O aviso de omissão permite recusar a passagem manual. Em [engine.js](server/engine.js), a verificação do Códice reutiliza as ações de cenário após decisões, testes e encontros. Em Azathoth a #3 oferece ruas empatadas, a #4 distribui os marcadores e a #5 prepara O Futuro.
+- Primeira execução de `npm.cmd test` **432/432** e primeira rodada Playwright **4/4** em [mapa-escolhas.spec.js](tests/mapa-escolhas.spec.js), saídas 0. Pagamento de $1 em 964600, recarga e descarte único, aviso e movimento do Byakhee Ágil 952400, retorno ao Códice e rua da #3. Continuação com cenários das expansões e regressões. Sem reinício do servidor da partida, commit ou push.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Fluxos assistidos · validação final local
+
+- **Janelas e encontros** — seta de retorno em navegação interna, preservação da rolagem e dos campos na mesma revisão. Prévia de dados e confirmação de exceção mantêm seus retornos dedicados. Leitura final com saldo das mudanças, inclusive antes da aposentadoria da Estação 963400. O servidor rejeita confirmação de outro jogador, repetida ou de revisão anterior. Não foi alterado o destino original dos eventos com ou sem pista.
+- **Monstros** — realce laranja com nome ou quantidade no espaço. A ação oferecida respeita o estágio do monstro. Primeiro as ativações, com rotas calculadas pelo motor e efeitos próprios, depois os ataques na ordem da regra, distribuição e preparação. Em uma mesa com Jenny, Byakhee Ágil e Declan Pearce, a distribuição de dano e horror foi confirmada antes do segundo ataque, que permaneceu pendente após recarga. [Captura local](artifacts/fluxos-ataque.png). A tentativa de encerrar sem resolver oferece aviso e confirmação. As projeções são atualizadas ao mudar a vista para evitar interceptar o arrasto.
+- **Códice** — `codexTrigger` em [engine.js](server/engine.js) verifica limiares conhecidos nos 13 cenários, reaproveita a validação de `chapter` e interrompe a sequência em decisões. Escolhas de facção ou caminho são sinalizadas, ações voluntárias continuam disponíveis no Códice. Exemplo verificado em Azathoth com 7 perdições, saída das cartas antigas e entrada de #8/#9. Há cobertura por cenário, sem validação individual de todas as transições. O modo assistido é solicitado pelo Web. Sem mudança intencional do protocolo de partidas antigas sem esse sinal nem do Lua.
+- **Resultados** — [fluxos-assistidos.test.js](tests/fluxos-assistidos.test.js) **16/16**. Playwright em Chrome, porta 4317 e banco isolado `artifacts/fluxos-4317.sqlite`, **11 casos distintos aprovados em execuções sucessivas**. Seis regressões em [experience.spec.js](tests/experience.spec.js) de Botica, Estação, bairros, Fissura Temporal e ruas e **5/5** finais com `-g "Fluxo ·"` em [mapa-escolhas.spec.js](tests/mapa-escolhas.spec.js). [menus.js](tests/menus.js) aguarda a leitura. Corrigidas esperas do teste de rota, da distribuição e da consulta SQLite durante gravação. Na suíte, duas execuções deram 447/448 por sorteios distintos. Isolada a verificação de fim de partida com Mito em branco em [estatisticas-e-pausa.test.js](tests/estatisticas-e-pausa.test.js) e desocupado o alvo da #153 na preparação de [cenarios-segredos.test.js](tests/cenarios-segredos.test.js). Último `npm.cmd test` **448/448**, saída 0, nenhum ignorado. Verificação de espaços no código sem erros. O diário conserva um espaço final preexistente no registro paralelo do áudio.
+- **Retomada** — sem reiniciar o servidor ao vivo, sem commit ou push. Preservar o trabalho paralelo, inclusive áudio e efeitos, e deixar Nathaniel e Bob fora. Após o término da partida, recarregar o servidor e clientes juntos quando autorizado. Próxima validação sugerida com Astra 6.3 alto, seis assentos, empate de vários monstros e escolhas de Códice encadeadas. Sem teste físico do TTS nesta etapa.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · inventário e teste de transcrição (etapas 1 e 2)
+
+- **O que foi feito:** localizadas as imagens em inglês do mod (save EN Fan Update 2.0) e ligadas às 1.352 cartas da base, frente e verso, sem carta em dúvida ou sem par. Testada a transcrição em 32 cartas (43 faces) de todos os tipos. Tudo está em `private/ingles/`, fora do Git; comece por `private/ingles/RESUMO.md`.
+- **Evidências:** `inventario.json` traz arquivo, folha, linha, coluna, resolução, confiança e motivo por carta. No teste, o OCR do Windows errou 181 de 4.315 palavras (4,2%), perdeu todos os ícones de regra e alguns modificadores "–1". Duas leituras diretas da imagem, comparadas por programa, não tiveram nenhuma palavra diferente; a segunda deixou de fora um ícone de moldura. As duas foram do mesmo leitor.
+- **Achado para a base (não corrigido):** 990503, Colégio Hall: em inglês o teste é obrigatório; em português, "Você pode fazer ligações". O caso do Sheldon aleatório (25200) já estava no Guia. O inglês impresso usa "Jefferies" e "Jeffries"; só a 100500 foi conferida na imagem.
+- **Pendências:** transcrever as 1.209 cartas restantes em cerca de 20 lotes e decidir se um modelo mais simples serve, testando-o antes contra `teste/transcricoes.json`. A opção de idioma no jogo não foi começada. `private/ingles/recortes/` ocupa 5,4 GB e pode ser refeita pelos scripts.
+- **Restrições:** jogo, base, gerador e servidor não foram alterados; sem reinício, commit ou push. As pastas do mod e do Analisador de Imagens são só para leitura.
+- **Próximo passo:** com o ok do Yuri, fazer o primeiro lote pelo método descrito no resumo.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Reinício do servidor local e novo túnel público
+
+- Encerrado o processo anterior do servidor (`PID 2912`, `node server\main.js` na porta `4173`) e cancelado o túnel público anterior (`task-2877`).
+- Reiniciado o servidor Arkham Web em `http://127.0.0.1:4173` (`HOST=127.0.0.1`, `PORT=4173`, `private/rooms.sqlite` preservado) e aberto novo túnel rápido do Cloudflare (`cloudflared.exe tunnel --url http://127.0.0.1:4173 --no-autoupdate`, sem registrar a URL temporária neste arquivo).
+- Verificação executada com Node `fetch` + `WebSocket`: local e público responderam `200` em `/`, `/catalog.json`, `/stats.js` e `/art/tts-40403-Face.webp` (tamanhos idênticos: `700B`, `246257B`, `28736B`, `482802B`), e handshake `wss://<novo-túnel>/mesa` retornou `WSS OPEN OK`.
+- Sem alterações de código, sem commit e sem push; arquivos paralelos preservados.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · teste do Sonnet 5.6 (aprovado) e início dos lotes
+
+- **Pedido:** Yuri escolheu testar o Sonnet nas 32 cartas antes dos lotes; se acertasse tudo, ele faria os lotes.
+- **Resultado:** 43 faces lidas direto das imagens e gravadas antes de abrir a referência; comparação por programa sem nenhuma palavra lida errado em 4.307, e sem erro em número, custo, teste, modificador, negação ou ícone de regra. Só convenções de registro diferem. Detalhe e limites em `private/ingles/teste-sonnet/RESULTADO.md`.
+- **Restrições:** só `private/ingles/` e este diário foram escritos; jogo, base, gerador e servidor intactos; sem commit ou push.
+- **Próximo passo:** lotes de cerca de 60 cartas, começando pelos eventos, duas leituras por carta, registro em `private/ingles/lotes/`.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Rotação de chave da sala `EDD013608B`
+
+- Rotacionado apenas o hash SHA-256 da chave de acesso (`keys[0]`, assento `0`, `Nessuninja`) da sala `EDD013608B` (`silence_of_tsathoggua`, rodada 22) em `private/rooms.sqlite`, sem alterar o estado da partida nem código.
+- Validado handshake `resume` via WebSocket público com resposta `WELCOME OK: EDD013608B seat=0` (token temporário e URL do túnel não registrados neste arquivo).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · lote 1 dos eventos (54 de 328)
+
+- **Mudou:** `private/ingles/lotes/` (lote01 com as duas leituras e `final.txt`, `feitos.md` para retomar, `comparar.py`, `alarme.py`, `pt.py`, `assinatura.py`) e `private/ingles/diferencas.md`.
+- **Testes:** 10.725 palavras, nenhuma diferença entre as duas leituras; o comparador acusou dois erros plantados de propósito; o alarme do OCR não trouxe palavra de regra diferente, só palavras que o OCR deixou de ler; ícones, valores em $, marcas de perdição e números de carta iguais aos da base em português.
+- **Achado (não corrigido):** na carta 990408 a base em português tem no Lar de São Erasmo a frase de abertura de outra carta.
+- **Limite:** as duas leituras são do mesmo modelo; um erro igual nas duas não aparece.
+- **Restrições:** jogo, base, gerador e servidor não alterados por este trabalho; sem commit ou push.
+- **Próximo passo:** lote 2 (`private/ingles/lotes/feitos.md` explica os comandos).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · lote 2 dos eventos (108 de 328)
+
+- Lote 2 (54 cartas, 9.865 palavras) lido duas vezes e comparado por script: nenhuma diferença, nenhuma carta duvidosa. O alarme do OCR só apontou palavras que o OCR deixou de ler; ícones, perdição, $ e número batem com a base em português.
+- Arquivos (fora do Git): private/ingles/lotes/lote02/ (final.txt), lotes/feitos.md (registro para retomar), private/ingles/diferencas.md (seção do lote 2, sem correção aplicada).
+- Testes do jogo: não rodados (nada do jogo, base, gerador ou servidor foi alterado). Sem commit.
+- Pendências: lotes 3 a 6 (215 eventos) e depois os demais tipos. Próximo passo: lote 3; relatar após o lote 5.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · lote 3 dos eventos (162 de 328)
+
+- Lote 3 (54 cartas, 10.325 palavras) lido duas vezes e comparado por script: nenhuma diferença, nenhuma carta duvidosa. O alarme do OCR só apontou palavras que o OCR deixou de ler; ícones, perdição, $ e número batem com a base em português.
+- Arquivos (fora do Git): private/ingles/lotes/lote03/ (final.txt), lotes/feitos.md, private/ingles/diferencas.md (seção do lote 3; destaque 990605, frase em português com sentido invertido; nada corrigido).
+- Testes do jogo: não rodados (nada do jogo, base, gerador ou servidor foi alterado). Sem commit.
+- Pendências: lotes 4 a 6 (161 eventos) e depois os demais tipos. Próximo passo: lote 4; relatar após o lote 5.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Textos em inglês · lote 4 dos eventos (216 de 328)
+
+- Lote 4 (54 cartas, 10.568 palavras) lido duas vezes e comparado por script: nenhuma diferença, nenhuma carta duvidosa. O alarme do OCR só apontou palavras que o OCR deixou de ler; ícones, perdição, $ e número batem com a base em português.
+- Ressalva de método: a segunda leitura usa imagens em cinza e ordem embaralhada e não consulta o arquivo da primeira, mas é feita na mesma conversa, onde a primeira ainda pode estar no contexto. Não é uma releitura totalmente cega.
+- Base em português diverge na regra (não corrigido): 53000 (inglês vida, português sanidade), 53400 (três feitiços contra quatro), 97500 ("may" virou obrigatório). Não verifiquei se o efeito aplicado pelo jogo segue o texto. Detalhes em private/ingles/diferencas.md.
+- Testes do jogo: não rodados (nada do jogo, base, gerador ou servidor foi alterado). Sem commit.
+- Próximo passo: lotes 5 e 6 (112 eventos) e depois os demais tipos; relatar após o lote 5.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Sistema de Artes Próprias (BYOA), Multiplayer Nativo e Página do Mod (GitHub)
+
+- **Escopo e alterações:**
+  - **Artes próprias (BYOA):** criados [server/zip.js](server/zip.js) (extrator ZIP em streaming puro Node com ZIP64, proteção anti-*Zip Slip* e allowlist de extensões) e [server/assets.js](server/assets.js) (manifesto das 7 categorias, aliases `tts-<CardID>-Face/Back`, resolução extension-agnostic `.webp`/`.png`/`.jpg` com precedência `private/art-pack/` sobre pastas legadas, jobs assíncronos de `.zip`/pasta, lote/troca individual e guia `.txt`/`.json`). Atualizados [server/library.js](server/library.js) (resiliente sem `cards/`/`faces/`, `setCardResolver`), [server/main.js](server/main.js) (boot sem `private/art`, rotas `/api/assets/*` e `/api/host/*`, correção de `Cache-Control` no Windows), [client/platform.js](client/platform.js) (`?v=` apenas quando `artVersion > 1`) e [client/board.js](client/board.js) (fallback 3D procedural quando faltam `.obj`).
+  - **Multiplayer nativo e reconexão:** criado [server/multiplayer.js](server/multiplayer.js) (túnel Cloudflare 1-clique com download automático opcional de `cloudflared` para `private/bin/`, modo Rede Local/VPN sob demanda para LAN/Radmin/Tailscale/ZeroTier e encerramento limpo). Atualizados [server/store.js](server/store.js) (`issueRejoin`, `claimRejoin` de uso único/TTL 15 min, `listRooms` sem `keys`, `reopenHost`) e [server/session.js](server/session.js) (`claimRejoin`, `issueRejoin` apenas anfitrião, MIME real em `image`).
+  - **Interface, QR Code e launcher:** criado [client/setup.js](client/setup.js) (QR Code SVG ISO/IEC 18004 v1–v8 offline, painel **Gerenciar Artes** com dropzone/progresso/checklist/troca individual, **Jogar com Amigos**, **Como começar** em 3 passos, salas salvas no PC e backup JSON de acessos). Atualizados [client/app.js](client/app.js) (`hashchange` para `#rejoin=...`, `home()` e `--city-bg` atualizados ao vivo em `onArtUpdated`, botões **Amigos** e **Artes**), [client/styles.css](client/styles.css), [client/visual.css](client/visual.css) e [INICIAR_JOGO.cmd](INICIAR_JOGO.cmd) (`npm install` automático na primeira execução, sem exigir importação prévia).
+  - **Empacotamento modular:** criado [tools/empacotar_artes.py](tools/empacotar_artes.py) e gerados em `artifacts/pacotes-artes/` (fora do Git): `arkham-web-artes-essenciais.zip` (2.002 arquivos, **536,9 MB**; cartas deduplicadas de 4.125,0 MB → 486,3 MB em WebP), `arkham-web-manuais-pdf.zip` (7 PDFs, **18,4 MB**), `arkham-web-miniaturas-3d-eco.zip` (46 GLBs, **287,8 MB**) e `arkham-web-miniaturas-3d-completo.zip` (124 GLBs, **1.173,5 MB**).
+  - **Página do mod e segurança:** reforçado [.gitignore](.gitignore) (`private/art-pack/`, `private/bin/`), criado [GUIA_ARTES_E_MULTIPLAYER.md](GUIA_ARTES_E_MULTIPLAYER.md) e atualizados [README.md](README.md), [ROADMAP.md](ROADMAP.md), [RELATORIO-FUNCIONALIDADES.md](RELATORIO-FUNCIONALIDADES.md) e [LIMITACOES.md](LIMITACOES.md). Todas as rotas de gestão (`/api/assets/*` e `/api/host/*`) exigem loopback sem cabeçalhos de proxy/túnel (`403` remoto).
+- **Validação:**
+  - `node --test tests/artes-byoa.test.js tests/multiplayer-nativo.test.js`: **5/5** (saída `0`).
+  - `npm.cmd test`: **453/453** na primeira execução completa; após o polimento visual de CSS/UI houve 1 intermitência isolada em `tests/expansion.test.js:375` (reexecutado em seguida com **30/30**, saída `0`).
+  - Túnel Cloudflare nativo testado ponta a ponta (`start` → `online` → `stop` → `stopped`; sem gravar URL temporária neste arquivo). Barreira `403` com `cf-connecting-ip` validada em `tests/artes-byoa.test.js`.
+  - Playwright Chrome: `tests/artes-e-multiplayer-ui.spec.js` (**3/3**, incluindo boot com zero artes, upload real de 536,9 MB → `2008/2008 (100%)` sem reiniciar, reconexão `#rejoin=...` em 2 contextos e mobile `390×844` sem overflow), `tests/mobile.spec.js` (**1/1**, `overflowX: 0`, `collisions: []`), `tests/fichas-cenario-ui.spec.js` (**1/1**) e `tests/estatisticas-e-pausa-ui.spec.js` (**1/1**). Capturas inspecionadas em `artifacts/byoa-mp/`.
+  - `git diff --check -- ':!PROGRESS.md' ':!private/biblioteca/*'`: conferir saída no registro de commit/push.
+- **Publicação:** consolidação autorizada na branch `estado-atual-2026-12-26` (incluindo entregas locais validadas de fichas de cenário, estatísticas/pausa, fluxos assistidos e efeitos 3D/áudio, mantendo 100% de artes/PDFs/GLBs/saves fora do Git), atualização de descrição e tópicos no GitHub (`Levyark/arkham-horror-3rd-edition`).
+- **Pendências:** testes manuais com amigos em rede real/4G e em navegadores não-Chromium (Firefox/Safari).
+- **Retomada:** próximo passo natural é testar o `INICIAR_JOGO.cmd` em outro PC com o `.zip` gerado e avançar nas traduções/suporte bilíngue em inglês.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

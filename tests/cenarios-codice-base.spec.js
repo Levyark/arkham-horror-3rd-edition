@@ -45,8 +45,8 @@ test.describe('Jogo base · Azathoth', () => {
     await button(modal(page), 'close').click()
     await press(button(page.locator('#top'), 'stat', 'board|Perdição|1'))
     await openCodex(page)
-    await modal(page).locator('#street').selectOption(streets.at(-1))
     await step(page, 'early').click()
+    await mapSpot(page,streets.at(-1)).click()
     await expect.poll(() => card(saved(entry), 5)?.side).toBe('front')
     const game = saved(entry)
     expect(card(game, 3)).toBeUndefined()
@@ -154,14 +154,17 @@ function veilProbeStart(game) {
 async function chooseProbeDestination(page, entry) {
   await expect.poll(() => saved(entry).question?.destinations).toEqual(expect.arrayContaining(places))
   expect(saved(entry).question.destinations).not.toContain('Caverna Negra')
-  await button(page.locator('#last'), 'open', 'decision').click()
-  await modal(page).getByRole('button', { name: places[0], exact: true }).click()
+  await mapSpot(page,places[0]).click()
   await expect.poll(() => saved(entry).players[0].spot).toBe(places[0])
 }
 
+function mapSpot(page,name){
+  return page.locator('.mapLabels').getByRole('button',{name,exact:true})
+}
 async function pickScars(page) {
-  await modal(page).locator('#scarSpot1').selectOption(places[0])
-  await modal(page).locator('#scarSpot2').selectOption(places[1])
+  await mapSpot(page,places[0]).click()
+  await expect(mapSpot(page,places[0])).toHaveCount(0)
+  await mapSpot(page,places[1]).click()
 }
 
 test.describe('Jogo base · Véu', () => {
@@ -171,8 +174,8 @@ test.describe('Jogo base · Véu', () => {
     await step(page, 'veilHeal').click()
     await expect.poll(() => healed(saved(entry)).map(token => token.spot)).toEqual(['Caverna Negra'])
     expect(saved(entry).track.Pistas).toBe(0)
-    await pickScars(page)
     await step(page, 'veil22Eureka').click()
+    await pickScars(page)
     await expect.poll(() => card(saved(entry), 23)?.side).toBe('front')
     const game = saved(entry)
     expect(card(game, 22)).toBeUndefined()
@@ -201,8 +204,8 @@ test.describe('Jogo base · Véu', () => {
     test('veil24Choice · ' + choice + ' na Loja tem consequências distintas', async ({ page }) => {
       const entry = seed(veil, game => chapter(veilBranch(game, true), 'veilHeal'))
       await resume(page, entry)
-      if (choice === 'permanecer') await pickScars(page)
       await step(page, stepName).click()
+      if (choice === 'permanecer') await pickScars(page)
       await expect.poll(() => card(saved(entry), choice === 'permanecer' ? 26 : 27)?.side).toBe('front')
       const game = saved(entry)
       expect(card(game, 24)).toBeUndefined()
@@ -251,8 +254,8 @@ test.describe('Jogo base · Véu', () => {
       return game
     })
     await resume(page, entry)
-    await modal(page).locator('#scarSpot26').selectOption(places[0])
     await step(page, 'veilTrigger26').click()
+    await mapSpot(page,places[0]).click()
     await expect.poll(() => card(saved(entry), 27)?.side).toBe('front')
     const game = saved(entry)
     expect(card(game, 28, 'Mapa')).toMatchObject({ spot: 'Sociedade Histórica', monster: { hp: 10 } })
@@ -267,10 +270,8 @@ test.describe('Jogo base · Véu', () => {
     })
     await resume(page, entry)
     await expect(step(page, 'veil22Eureka')).toBeVisible()
-    const triggerSelector = step(page, 'veilTrigger26').locator('xpath=preceding-sibling::select[1]')
-    await triggerSelector.selectOption(places[1])
-    await expect(triggerSelector).toHaveValue(places[1])
     await step(page, 'veilTrigger26').click()
+    await mapSpot(page,places[1]).click()
     await expect.poll(() => card(saved(entry), 27)?.side).toBe('front')
     expect(scars(saved(entry)).filter(token => !token.healed).map(token => token.spot)).toEqual([places[1]])
   })

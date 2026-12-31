@@ -4,6 +4,7 @@ import * as T from 'three'
 import {GLTFLoader} from '/GLTFLoader.js'
 import {OrbitControls} from '/OrbitControls.js'
 import {OBJLoader} from '/OBJLoader.js'
+import {mapLabels} from './map-choice.js'
 
 export const colors=['#efbd60','#60d8cc','#ec8397','#9bb5fe','#bd91eb','#a4cc68']
 // Um pouco mais de detalhe nas imagens vistas de longe: sem isso, a redução troca as letras por um borrão.
@@ -20,9 +21,10 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  const roadTags=new Set(M.tiles.filter(t=>t.model==='road.obj').map(t=>t.tag))
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,180)
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})
- let density=0
- const coarse=()=>matchMedia('(pointer: coarse)').matches
  const el=renderer.domElement;el.setAttribute('aria-label','Mesa tridimensional');root.prepend(el)
+ const namesLayer=mapLabels(root,M,projectSpot,pieceBoxes)
+ let choice=null,labelsDirty=true,density=0
+ const coarse=()=>matchMedia('(pointer: coarse)').matches
  renderer.shadowMap.type=T.PCFShadowMap
  const distTilesInit=M.tiles.filter(t=>t.model==='district.obj')
  const minInitX=Math.min(...distTilesInit.map(t=>t.x)),maxInitX=Math.max(...distTilesInit.map(t=>t.x))
@@ -57,6 +59,10 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    animationSample=null
    renderProbe(renderer,scene,camera,timing)
   }else renderer.render(scene,camera)
+  if(labelsDirty){
+   namesLayer.layout(controls.getDistance())
+   labelsDirty=false
+  }
   if(!previewTarget)return
   const {canvas,spot,until}=previewTarget
   if(!canvas.isConnected||performance.now()>until){previewTarget=null;return}
@@ -75,6 +81,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  }
  function preview(canvas,spot){previewTarget={canvas,spot,until:performance.now()+2300};render()}
  controls.addEventListener('change',()=>{
+  labelsDirty=true
   const ox=controls.target.x,oz=controls.target.z
   const nx=T.MathUtils.clamp(ox,clampMinX,clampMaxX),nz=T.MathUtils.clamp(oz,clampMinZ,clampMaxZ)
   if(nx!==ox||nz!==oz){controls.target.x=nx;controls.target.z=nz;camera.position.x+=nx-ox;camera.position.z+=nz-oz}
@@ -83,12 +90,13 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  function quality(){const low=settings.quality==='low';renderer.shadowMap.enabled=shadowOverride??!low;renderer.setPixelRatio(low?1:Math.min(coarse()?DENSITY[density]:1.65,devicePixelRatio));resize()}
  // Se o aparelho não acompanha, desenha menos pontos até o fim da partida.
  function lighten(){if(settings.quality==='low'||!coarse()||density===DENSITY.length-1||devicePixelRatio<=1.25)return false;density++;quality();return true}
- function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
+ function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;labelsDirty=true;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
  function view(mode){
   root.dataset.view=mode
   const clip=root.querySelector("#motionClip");if(clip)clip.hidden=true
-  preset=mode;resize();const iso=mode==='iso',distance=Math.max(39,mapSpanX*1.05,mapSpanZ*1.3,66/camera.aspect)*(iso?1.13:1)
+  preset=mode;resize();const iso=mode==='iso',distance=Math.max(39,mapSpanZ*1.29,mapSpanX*1.36/camera.aspect)*(iso?1.07:1)
   controls.target.copy(target);camera.position.copy(target).add(new T.Vector3(iso?.105:0,iso?.86:1,iso?.52:.001).normalize().multiplyScalar(distance));controls.update();render()
+  if(choice)namesLayer.layout(controls.getDistance())
  }
  function center(spot){if(!M.spots[spot])return;preset='';const [x,z]=M.spots[spot];controls.target.set(x,0,z);camera.position.set(x,14,z+7);controls.update();render()}
  // No celular, ir até o investigador mantém o giro e a inclinação escolhidos.
@@ -99,6 +107,16 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   controls.target.set(x,0,z);camera.position.copy(controls.target).add(away);controls.update();render()
  }
  function projectSpot(spot,y=.22,pt=M.spots[spot]){if(!pt)return null;camera.updateMatrixWorld();const v=new T.Vector3(pt[0],y,pt[1]).project(camera),r=el.getBoundingClientRect();return {x:r.left+(v.x+1)*r.width/2,y:r.top+(1-v.y)*r.height/2}}
+ // Retângulos de tela das peças e fichas, para os nomes não passarem por cima.
+ function pieceBoxes(){
+  return pieces.children.map(o=>{
+   const token=!!o.userData.type,p=o.userData.destination||o.position,at=[p.x,p.z]
+   const low=projectSpot(null,.2,at),top=projectSpot(null,token?.4:3,at),side=projectSpot(null,.2,[p.x+(token?.65:.95),p.z])
+   const r=Math.hypot(side.x-low.x,side.y-low.y),y0=Math.min(top.y,low.y)-r*.5,y1=low.y+r*.7
+   return {x:(low.x+top.x)/2,y:(y0+y1)/2,width:2*r,height:y1-y0}
+  })
+ }
+ function names(){namesLayer.setEnabled(settings['map-names']!=='no');labelsDirty=true;render()}
  function projectPiece(key){
   const obj=[...pieces.children,...spread.children].find(o=>o.userData.key===key)
   return obj?projectSpot(null,obj.position.y+.18,[obj.position.x,obj.position.z]):null
@@ -193,8 +211,37 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   }
   return underworldAdded
  }
+ function proceduralTileCanvas(tile){
+  const c=document.createElement('canvas'),q=c.getContext('2d')
+  const isRoad=tile.model==='road.obj'
+  c.width=512;c.height=512
+  q.fillStyle=isRoad?'#262925':'#112426';q.fillRect(0,0,512,512)
+  q.strokeStyle=isRoad?'#9f8457':'#d4b273';q.lineWidth=14;q.strokeRect(18,18,476,476)
+  q.fillStyle='#f4e4bf';q.textAlign='center';q.textBaseline='middle'
+  const words=String(tile.label||tile.tag||'').split(/\s+/)
+  const lines=[]
+  let cur=''
+  for(const w of words){
+   const next=cur?cur+' '+w:w
+   if(next.length>15&&cur){lines.push(cur);cur=w}else cur=next
+  }
+  if(cur)lines.push(cur)
+  q.font='bold '+(isRoad?38:44)+'px Georgia,serif'
+  lines.forEach((l,i)=>q.fillText(l,256,256+(i-(lines.length-1)/2)*52))
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
+  return tex
+ }
+ function buildFallbackTile(tile){
+  const isRoad=tile.model==='road.obj'
+  const g=isRoad?shape('BoxGeometry',2.7,.14,3.7):shape('CylinderGeometry',5.05,5.15,.16,6)
+  const mat=new T.MeshStandardMaterial({map:proceduralTileCanvas(tile),roughness:.9})
+  const m=new T.Mesh(g,mat)
+  m.receiveShadow=true;m.castShadow=true
+  return m
+ }
  for(const tile of M.tiles){
-  const url=artURL(tile.guid+'.webp');const mat=material(0xffffff,url)
+  const url=artURL(tile.guid+'.webp');const mat=material(0xffffff,url,url,tile.label||tile.tag)
+  mat.map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
   if(tile.model==='token'){
    const group=new T.Group()
    const plane=new T.Mesh(shape('PlaneGeometry',tile.w||5,tile.h||5),mat)
@@ -205,13 +252,14 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    terrain.add(group);tileObjs.set(tile.tag,group);loadedTiles++;el.dataset.tiles=terrain.children.filter(c=>c.visible).length;render()
    continue
   }
-  models[tile.model]??=new Promise(done=>insist(async()=>{done(await objloader.loadAsync(artURL(tile.model)));return true},()=>el.isConnected))
+  models[tile.model]??=objloader.loadAsync(artURL(tile.model)).catch(()=>null)
   models[tile.model].then(model=>{
    if(disposed)return
-   const obj=model.clone();obj.traverse(m=>{if(m.isMesh){m.material=mat;m.receiveShadow=true;m.castShadow=true}})
-   obj.rotation.y=tile.angle*Math.PI/180;obj.scale.set(1.15,1,1.15);obj.position.set(tile.x,.03,tile.z);obj.visible=isTileVisible(tile);terrain.add(obj);tileObjs.set(tile.tag,obj);el.dataset.tiles=terrain.children.filter(c=>c.visible).length;render()
+   const obj=model?model.clone():buildFallbackTile(tile)
+   if(model)obj.traverse(m=>{if(m.isMesh){m.material=mat;m.receiveShadow=true;m.castShadow=true}})
+   obj.rotation.y=tile.angle*Math.PI/180;obj.scale.set(model?1.15:1,1,model?1.15:1);obj.position.set(tile.x,.03,tile.z);obj.visible=isTileVisible(tile);terrain.add(obj);tileObjs.set(tile.tag,obj);el.dataset.tiles=terrain.children.filter(c=>c.visible).length;render()
    if(++loadedTiles>=M.tiles.length)for(const k of Object.keys(models))delete models[k]
-  }).catch(()=>warn('Malha ausente · use a lista de locais'))
+  }).catch(()=>{if(disposed)return;const obj=buildFallbackTile(tile);obj.rotation.y=tile.angle*Math.PI/180;obj.position.set(tile.x,.03,tile.z);obj.visible=isTileVisible(tile);terrain.add(obj);tileObjs.set(tile.tag,obj);loadedTiles++;render()})
  }
  const halo=mesh(scene,shape('RingGeometry',1.14,1.28,48),new T.MeshBasicMaterial({color:0xffda87,side:T.DoubleSide}),.26);halo.rotation.x=-Math.PI/2;halo.visible=false;halo.castShadow=false
  const ring=halo.clone();scene.add(ring)
@@ -321,13 +369,30 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  const marks=new T.Group();scene.add(marks)
  const markerMaterials=[0x63edbc,0xffc057].map(color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.9,side:T.DoubleSide}))
  function showMoves(active=true){
+  if(choice)active=true
   showing=active;marks.clear()
+  // O seletor de efeitos já desenha seu próprio círculo na camada clicável.
+  if(choice){el.dataset.destinations=routes.length;render();return}
   if(active)for(const {spot,cost} of routes){
+   if(!M.spots[spot])continue
    const [x,z]=M.spots[spot],disc=new T.Mesh(shape('RingGeometry',1.24,1.41,48),markerMaterials[+!!cost])
    disc.rotation.x=-Math.PI/2;disc.position.set(x,.37,z);marks.add(disc)
   }
   el.dataset.destinations=marks.children.length
   render()
+ }
+ function setChoice(next){
+  choice=next
+  namesLayer.setChoice(next);labelsDirty=true
+  routes=choice?choice.spots.map(spot=>({spot,cost:0})):game?.routes||[]
+  if(choice){
+   const rect=root.getBoundingClientRect()
+   if(choice.spots.some(s=>{
+    const pt=projectSpot(s)
+    return pt&&(pt.x<rect.left+15||pt.x>rect.right-15||pt.y<rect.top+15||pt.y>rect.bottom-53)
+   }))view('top')
+  }
+  showMoves(!!choice||!!game?.question?.destinations)
  }
  function update(g,me=seat){
   updateFigureEvents(g)
@@ -347,6 +412,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   const hpc=g.scenarioState?.hiddenPathCoords
   if(hpc&&tileObjs.has('hidden_path')){
    const hpObj=tileObjs.get('hidden_path')
+   M.spots['Caminho Oculto']=M.spots.hidden_path=[hpc.x,hpc.z,'umbrais']
    hpObj.position.set(hpc.x,.06,hpc.z)
    hpObj.rotation.y=hpc.angle*Math.PI/180
   }
@@ -355,14 +421,16 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    inspected=null;selector.hidden=true
   }
   const changed=game?.revision!==g.revision
-  seat=me;game={revision:g.revision,question:g.question,auto:g.auto}
-  routes=g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]
+  seat=me;game={revision:g.revision,question:g.question,auto:g.auto,routes:g.question?.destinations?.map(spot=>({spot,cost:0}))||g.moves||[]}
+  namesLayer.setPlaces(g.mapSpaces||Object.keys(M.adjacent));labelsDirty=true
+  if(!choice)routes=game.routes
   if(changed||showing)showMoves(!!g.question?.destinations||!!drag?.obj.userData.hero)
   const entries=[...g.players.flatMap((p,i)=>p.defeated?[]:[{key:'p'+i,spot:g.astral?.i===i?g.astral.origin:p.spot,angle:p.angle,hero:p.hero,color:colors[i]}]),...g.table.filter(c=>c.spot).map(c=>({...c,key:c.id,color:c.exhausted?'#7c8485':c.engaged!=null?colors[c.engaged]:'#cc5344'})),...g.tokens.map(t=>({...t,key:t.id}))]
   const cards=g.table.filter(c=>c.owner==null&&['Cenário','Vitrine','Códice'].includes(c.zone))
   if(g.eventTop)cards.push(g.eventTop)
-  const sig=JSON.stringify([entries,cards,g.burst])
+  const sig=JSON.stringify([entries,cards,g.burst,hpc])
   if(sig===signature){idle();return}
+  pieceBoxes.version=(pieceBoxes.version||0)+1
   signature=sig;pieces.clear();figureVersion++;delete el.dataset.model
   layOut(cards)
   const [x,z]=M.spots[g.unstable[0]]
@@ -795,7 +863,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  el.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch')return
   const obj=hit(e);if(e.button!==0)return
-  if(!obj){mouseMissDown=showing?{x:e.clientX,y:e.clientY}:null;return}
+  if(!obj||choice&&obj.userData.key!=='p'+seat){mouseMissDown=showing?{x:e.clientX,y:e.clientY}:null;return}
   mouseMissDown=null
   if(obj.userData.fixed){
    controls.enabled=false;el.setPointerCapture(e.pointerId)
@@ -833,7 +901,9 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
    return
   }
   obj.position.copy(origin);ring.visible=false;hit(e);const dest=nearest();drag=null;showMoves(!!game.question?.destinations);if(e.type==='pointercancel')return
-  if(moved){if(dest)move(obj.userData.key,dest,e.altKey)}else select(obj.userData.key)
+  if(moved){if(dest)move(obj.userData.key,dest,e.altKey)}
+  else if(choice){const place=routeAtCursor();if(place)choice.choose(place)}
+  else select(obj.userData.key)
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
  el.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch')return;const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
@@ -857,6 +927,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  }
  function dispose(){
   if(disposed)return
+  namesLayer.dispose()
   disposed=true
   clearTimeout(idleTimer)
   cancelAnimationLoop()
@@ -882,7 +953,8 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   for(const m of markerMaterials)m.dispose()
   renderer.dispose()
  }
- return {lighten,showMoves,settled:()=>!animations.size&&!moving.size,inspect,idle,dispose,rebuild:g=>{
+ names()
+ return {names,lighten,showMoves,setChoice,settled:()=>!labelsDirty&&!animations.size&&!moving.size,inspect,idle,dispose,rebuild:g=>{
   signature='';inspected=null;selector.hidden=true
   pruneFigures(new Set([...g.players.filter(p=>!p.defeated).map(p=>p.hero),...departing.keys()]),settings.figures||'on')
   update(g)

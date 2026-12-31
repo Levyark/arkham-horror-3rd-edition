@@ -42,7 +42,7 @@ export function openSession(db,send,readPicture){
     check(msg.protocol==null||msg.protocol===protocol,'Versão de protocolo incompatível.')
     if(msg.lang!=null)peer.lang=normalizeLang(msg.lang)
     peer.role=msg.role==='bot'?'bot':'human'
-    const session=db.enter(msg)
+    const session=msg.a==='claimRejoin'?db.claimRejoin(msg.code,msg.rejoinCode):db.enter(msg)
     room=session.room
     peer.seat=session.seat
     peer.keyHash=room.keys[session.seat]
@@ -106,13 +106,22 @@ export function openSession(db,send,readPicture){
     db.save(room,copy)
     broadcast(room,true)
     return
+   }else if(msg.a==='issueRejoin'){
+    check(peer.role!=='bot','Um bot não pode gerar links de reconexão.','not_authorized')
+    const mine=ownedSeats(room,peer.keyHash)
+    check(mine.includes(0),'Apenas o anfitrião pode gerar links de reconexão.','not_authorized')
+    return send({rejoinIssued:db.issueRejoin(room.game.code,msg.seat??0)})
    }else if(msg.a==='preview'){
     return send({plan:preview(room.game,peer.seat,msg.command),revision:room.game.revision,request:msg.request})
    }else if(msg.a==='image'){
     const file=image(room.game,peer.seat,msg)
-    let data=''
-    try{data=readPicture(file)}catch{}
-    return send({picture:msg.id,data,png:file?.endsWith('.png'),side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
+    let data='',mime=file?.endsWith('.png')?'image/png':'image/webp'
+    try{
+     const pic=readPicture(file)
+     if(typeof pic==='string')data=pic
+     else if(pic){data=pic.data||'';if(pic.mime)mime=pic.mime}
+    }catch{}
+    return send({picture:msg.id,data,mime,png:mime==='image/png',side:room.game.table.find(t=>t.id===msg.id)?.side??'front'})
    }else{
     const isBot=peer.role==='bot'
     const mine=isBot?[peer.seat]:ownedSeats(room,peer.keyHash)

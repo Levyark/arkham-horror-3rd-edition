@@ -1,5 +1,7 @@
 // Toca as gravações de /sons. Cada som tem variações, sorteadas sem repetir a última, e sai do lado da mesa onde acontece.
 const LISTA={ // nome: [variações, volume]
+ 'passo-agnes':[4,.30],'passo-calvin':[4,.34],'passo-stella':[4,.31],'passo-zoey':[4,.28],
+ 'passo-peter':[4,.31],'passo-diana':[4,.25],'passo-duque':[4,.17],
  desliza:[3,.8],pega:[3,.6],pousa:[2,.8],brilho:[1,.8],carrega:[1,.75],corte:[1,.7],revela:[1,.95],bate:[1,.85],queima:[1,.75],acerta:[3,.55],
  feitico:[1,.7],lanca:[1,.7],'acerta-magia':[1,.9],'revolver-arma':[1,.7],revolver:[2,.9],
  'thompson-arma':[1,.8],thompson:[4,.72],'thompson-eco':[1,1],capsula:[3,.7],
@@ -32,6 +34,7 @@ const LISTA={ // nome: [variações, volume]
  holofote:[1,.95],lantejoulas:[1,.75],microfone:[1,.8],banda:[1,.75],etiqueta:[1,.8],risca:[1,.85],preco:[1,.9],
  dor:[2,.8],loucura:[1,.95],riso:[1,.75],morte:[1,.95],
  // Calvin: o punhal, a bolha, o amigo e o Mensageiro
+ 'dor-calvin':[2,.85],
  'dor-ele':[2,.85],'riso-ele':[1,.8],'morte-ele':[1,.95],'punhal-alma':[1,.8],'punhal-corta':[1,.95],'alma-arranca':[1,1],'alma-puxa':[1,.85],'punhal-bebe':[1,.95],'punhal-crava':[1,1],'punhal-gira':[1,.9],'maos-sobem':[1,.85],'maos-apertam':[1,.9],
  'fim-acorda':[1,.95],'fim-vento':[1,.6],'fim-urro':[1,1.1],'fim-golpe':[1,1.1],'fim-vai':[1,.85],'bolha-nasce':[1,.85],'bolha-segura':[1,.95],'bolha-some':[1,.8],'amigo-fio':[1,.8],'amigo-aperta':[1,.9],'amigo-passa':[1,.8],'voz-peito':[1,.9],'voz-horror':[1,.85],'voz-fala':[1,1.1],'voz-dados':[1,.85],
  // os dez itens de expansão
@@ -41,6 +44,25 @@ const LISTA={ // nome: [variações, volume]
  'pilha-cai':[2,.85],'folhas-voam':[1,.85],'folhas-dobram':[1,.85],estudo:[1,.9],'lata-voa':[1,.7],'pimenta-sacode':[2,.8],espirro:[3,1],'monstro-cansa':[1,.9],
  'frasco-pega':[1,.75],'frasco-abre':[1,.9],'elixir-verte':[1,.9],'elixir-cura':[1,.85],'frasco-some':[1,.8],'mascara-surge':[1,.8],'mascara-veste':[1,.9],
  'porta-surge':[1,.9],'porta-abre':[1,.95],'porta-engole':[1,.95],'porta-bate':[1,1.05],'bussola-pega':[1,.75],'bussola-abre':[1,.9],'bussola-gira':[1,.95],'bussola-para':[1,.95],'bussola-fecha':[1,.85],
+ 'encanta-saca':[1,0.9],'encanta-murmura':[1,0.7],runa:[2,0.75],couraca:[1,0.9],'couraca-racha':[1,0.9],'couraca-quebra':[1,1],'encanta-corta':[1,0.9],
+ 'ruina-chama':[1,0.9],'ruina-lanca':[1,0.9],'ruina-queima':[1,0.9],'ruina-racha':[1,0.9],'ruina-pedra':[1,0.9],'ruina-desmorona':[1,1.05],'ban-livro':[1,0.9],
+ 'ban-fitas':[1,0.9],'ban-vento':[1,0.9],'ban-engole':[1,1.05],'ban-cospe':[1,0.9],'isca-gira':[1,0.9],'isca-lanca':[1,0.9],'isca-morde':[1,0.9],
+ 'linha-estica':[1,0.9],'linha-puxa':[1,0.9],'isca-solta':[1,0.7],tigela:[1,0.9],'agua-brilha':[1,0.9],'horror-avanca':[1,0.9],'calor-fecha':[1,0.9],
+ 'horror-bote':[1,0.9],'calor-barra':[1,0.9],'calor-some':[1,0.9],lua:[1,0.85],uivo:[1,1],pata:[1,0.9],'garra-rasga':[3,1],
+ bola:[1,0.9],'bola-acende':[1,0.9],'olho-abre':[1,0.9],'olhar-desce':[1,0.9],'carta-revela':[1,0.9],'olho-fecha':[1,0.9],'proj-volta':[1,0.9],
+ 'proj-sai':[1,0.9],'proj-passo':[3,0.6],'proj-chega':[1,0.9],aurora:[1,0.75],'arco-surge':[1,0.9],'arco-verga':[1,0.9],'flecha-solta':[1,0.9],
+ 'flecha-voa':[1,0.9],'flecha-acerta':[1,0.9],marca:[1,0.9],'marca-estoura':[1,0.9],'carta-volta':[1,0.8],
+ 'faca-afia':[1,0.75],'faca-estoca':[2,0.95],'faca-rasga':[1,0.95],'sangue-pinga':[1,0.7],'faca-pica':[4,0.8],'varre-tabua':[1,0.8],'faca-finca':[1,1],
+ 'cruz-ergue':[1,0.8],'cruz-luz':[1,0.85],'cruz-marca':[1,0.9],'cruz-fulge':[1,1],'cruz-quebra':[1,0.95],'encanto-velas':[1,0.85],'encanto-risca':[1,0.85],
+ 'encanto-desperta':[1,1],sino:[1,0.9],coro:[1,0.8],vitral:[1,0.8],
+ // Peter e o Duque: o cachorro, o violão, a pechincha, a estrada e o espelho
+ 'duque-late':[3,.85],'duque-rosna':[1,.9],'duque-morde':[1,1],'duque-uiva':[1,.8],'duque-gane':[1,.8],'duque-corre':[1,.8],'duque-ofega':[1,.5],'duque-sacode':[1,.6],
+ 'violao-bate-corda':[1,.9],'violao-grande':[1,1],'violao-toca':[1,.95],'violao-bate':[1,1.05],'violao-torto':[1,.75],'violao-toc':[1,.7],'violao-estrada':[1,.8],
+ assobio:[1,.7],'assobio-canta':[1,.6],'pechincha-chega':[1,.85],resmunga:[1,.6],'aperto-mao':[1,.95],'moeda-gira':[1,.8],'moeda-palma':[1,.9],
+ 'estrada-tarde':[1,.75],'passos-estrada':[1,.7],pegadas:[1,.85],'espelho-chama':[1,.85],'espelho-quarto':[1,.8],'vidro-toca':[1,.85],'vidro-racha':[1,1.1],'vidro-range':[1,.85],'espelho-carne':[1,.9],'espelho-sabe':[1,.85],'vidro-cai':[1,1],
+ // Diana: o amuleto, a tempestade, os encapuzados, o horror cravado no chão e o círculo de cera
+ 'amuleto-tira':[1,.8],'amuleto-paga':[1,.95],'amuleto-guarda':[1,.7],'chama-vento':[1,.85],'chama-trovao':[1,.9],'chama-ergue':[1,.9],'raio-corpo':[1,1.1],'raio-chia':[1,.9],'raio-lanca':[1,1],'chama-cala':[1,.8],'raio-mundo':[1,1.25],'raio-risca':[1,.95],'chama-longe':[1,.9],'perdicao-brota':[1,1],
+ 'culto-chega':[1,.8],'culto-murmura':[1,.8],'culto-abre':[1,.95],'perdicao-sobe':[1,.8],'proibida-chega':[1,.95],'proibida-agarra':[1,.9],'proibida-crava':[1,1.05],'cera-desce':[1,.7],'cera-traca':[1,.8],'cera-acende':[1,.9],'cera-crava':[1,1],
  'mar-sobe':[1,.9],'mar-engole':[1,.95],'mar-joga':[1,.9],
  // mapa: defender, anomalias e fichas do mito
  'mito-tira':[1,.75],'mito-vira':[1,.9],'mito-voa':[1,.75],'mito-parte':[1,.95],vazio:[1,.85],'ficha-pousa':[1,.85],'perdicao-voa':[1,.75],'perdicao-cai':[1,1],espinhos:[1,.85],'perdicao-engole':[1,1],'portal-suga':[1,.9],'portal-explode':[1,1.1],
@@ -49,7 +71,7 @@ const LISTA={ // nome: [variações, volume]
  'sombra-asas':[1,.85],poco:[1,.95],'monstro-sobe':[1,1],'monstro-pousa':[1,.85],'terror-sobe':[1,.95],'terror-urra':[1,1.1],'terror-pousa':[1,.85],
  'caminhao-chega':[1,.8],buzina:[1,.7],'buzina-curta':[1,.6],motor:[1,.6],'caminhao-freia':[1,.7],'caminhao-porta':[1,.75],carimbo:[2,.95],'rota-fim':[1,.85],'correio-leva':[1,.8],chuva:[1,.75],trovao:[2,1],sol:[1,.95],'brumas-mar':[1,.85],'brumas-chama':[1,.8],'brumas-nome':[1,.85],'brumas-janela':[1,.95],
 }
-const FORTES=new Set(['revela','espingarda','explosao','aperta','escudo-repele','tranca','esfarela','guincho','tempestade-cai','tempestade-estoura','tempestade-lanca','vigor-golpe','tempo-para','pele-segura','portal-fecha','portao-fecha','alquimia-fim','colete-rasga','muralha-golpe','idolo-olhos','fe-luz','calor','alma-arranca','punhal-crava','fim-urro','fim-golpe','voz-fala'])
+const FORTES=new Set(['revela','espingarda','explosao','aperta','escudo-repele','tranca','esfarela','guincho','tempestade-cai','tempestade-estoura','tempestade-lanca','vigor-golpe','tempo-para','pele-segura','portal-fecha','portao-fecha','alquimia-fim','colete-rasga','muralha-golpe','idolo-olhos','fe-luz','calor','alma-arranca','punhal-crava','fim-urro','fim-golpe','voz-fala','cruz-fulge','encanto-desperta','faca-finca','raio-mundo','raio-corpo','perdicao-brota','cera-crava'])
 let ctx,saida,fundo,laco
 const prontos=new Map(),ultima={}
 export const som={
@@ -82,6 +104,13 @@ function ambiente(){
 for(const e of ['pointerdown','keydown'])document.addEventListener(e,()=>{preparaSom();ctx?.resume().then(ambiente).catch(()=>{})},{passive:true})
 
 const mudo={para(){}}
+// Cada amostra do Duque já contém duas patas, defasadas do pé do Peter.
+export function tocaPasso(corpo,x,volume=1){
+ const nome='passo-'+corpo.dados.arquivo
+ if(!LISTA[nome])return toca('pousa',{x,v:.34*volume,vel:1.25})
+ toca(nome,{x,v:volume})
+ if(corpo.duque)toca('passo-duque',{x,v:volume,atraso:.069})
+}
 // x: posição na mesa. var: escolhe a variação. vel: afinação. atraso em segundos.
 export function toca(nome,{v=1,x=0,vel=1,atraso=0,variacao}={}){
  const [n,volume]=LISTA[nome]||[]

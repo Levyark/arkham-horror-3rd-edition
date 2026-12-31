@@ -2,6 +2,7 @@ import {skills} from './library.js'
 import {funds,pay} from './funds.js'
 import {grant,mark,ready,condition,stamp} from './effects.js'
 import {surcharge} from './rumors.js'
+import {isPublicResource,recordCardUse} from './metrics.js'
 import {randomInt} from './random.js'
 import {compile} from './brain-web.js'
 import {cityOf,districtOf,sameNeighborhood} from './scenario.js'
@@ -277,6 +278,9 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
  return {view:(g,i)=>offers(g,i).map(({run,...data})=>data),resolve,activate(g,i,m){
   const selected=offers(g,i).find(o=>o.key===m.key)
   check(selected&&m.expected===g.revision,'A oportunidade expirou. Confira o turno e o alvo.')
-  return selected.run(m.value,m)
+  const resObj=kit.list(g,i,false).find(r=>r.name===selected.name)
+  const out=selected.run(m.value,m)
+  recordCardUse(g,i,selected.name,resObj?.type||(selected.key==='mood'?'Condição':'Habilidade'),{pub:isPublicResource(g,i,resObj),ability:!resObj&&selected.key!=='mood'})
+  return out
  }}
 }

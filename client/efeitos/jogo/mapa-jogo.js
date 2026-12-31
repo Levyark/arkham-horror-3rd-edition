@@ -5,6 +5,9 @@ import {speed} from '/presentation.js'
 import {Carta} from '../carta.js'
 import {criarCalvinDoJogo,DEMOS_DO_CALVIN} from './calvin-jogo.js'
 import {criarStellaDoJogo,DEMOS_DA_STELLA} from './stella-jogo.js'
+import {criarZoeyDoJogo,DEMOS_DA_ZOEY} from './zoey-jogo.js'
+import {criarPeterDoJogo,DEMOS_DO_PETER} from './peter-jogo.js'
+import {criarDianaDoJogo,DEMOS_DA_DIANA} from './diana-jogo.js'
 
 const DEMOS=[['solta-Tíndalos Alfa','Tíndalos Alfa · surge, caça e cai'],['defende1','Defender · 1 perdição'],['defende2','Defender · 2 perdições'],['anomalia','Anomalia aparece'],['fecha','Anomalia removida'],
  ['mito0','Espalhe a Perdição'],['mito4','Explosão de Portais'],['mito1','Faça Aparecer um Monstro'],['mito2','Faça Aparecer uma Pista'],['mito3','Leia uma Manchete'],['mito5','Acerto de Contas'],['mito8','Espalhe Terror'],['mito6','Em Branco']]
@@ -13,8 +16,10 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
  const ausentes=new Set(),chegadas=new Map(),CHAO=.03
  const calvin=criarCalvinDoJogo({C,mov,pessoas,monstros,peca,eu,ocupa,gira,carregaCarta,ausentes}),stella=criarStellaDoJogo({C,M,mov,pessoas,peca,eu,ocupa,gira,doLugar,rota,lugarDe,assenta,recebe})
  let calaAnel=0,tocando=false
+ const zoey=criarZoeyDoJogo({C,mov,pessoas,monstros,peca,eu,ocupa,gira,carregaCarta,ausentes,cartas,atual,tocando:()=>tocando}),peter=criarPeterDoJogo({C,mov,pessoas,monstros,peca,eu,ocupa,gira,carregaCarta,ausentes,atual,doLugar})
  const area=l=>M.spots[l]?.[2]||l
  const folha=()=>noPiso(-18.45,1.7)
+ const diana=criarDianaDoJogo({C,mov,pessoas,monstros,peca,eu,ocupa,gira,carregaCarta,ausentes,cartas,atual,doLugar,folha})
 
  // O tabuleiro reparte as peças de um espaço em roda. A conta é a mesma dele, para a ficha pousar onde a peça vai ficar.
  function lugares({tokens,table,players,astral}){
@@ -37,17 +42,19 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   // A carta que acabou de ser paga age depois da cena do pagamento, como se tivesse sido usada agora.
   const usa=pago&&{m:{a:pago.code,id:pago.id,resource:pago.id}},nPago=pago&&{...n,lastAction:{...n.lastAction,code:pago.code}}
   if(pago?.name==='A Voz do Mensageiro')pedido={...pedido,voz:true}
-  const meus=[...calvin.passos(g,n,pedido),...stella.passos(g,n,pedido)],delas=cartas.passos(g,m,pedido).filter(d=>!meus.length||!['ataca','golpe'].includes(d.usa)),pagas=pago?cartas.passos(g,{...m,patch:nPago},usa).filter(d=>d.nome===pago.name).map(d=>d.faz):[],limpas=new Set(delas.flatMap(d=>d.defesa||[]))
+  const meus=[...calvin.passos(g,n,pedido),...stella.passos(g,n,pedido),...zoey.passos(g,n),...peter.passos(g,n,pedido),...diana.passos(g,n,pedido)],delas=cartas.passos(g,m,pedido).filter(d=>!meus.length||!['ataca','golpe'].includes(d.usa)),pagas=pago?[...diana.passos(g,nPago,usa),...cartas.passos(g,{...m,patch:nPago},usa).filter(d=>d.nome===pago.name).map(d=>d.faz)]:[],limpas=new Set(delas.flatMap(d=>d.defesa||[]))
   const some=de(foi,'Perdição').filter(t=>!limpas.has(t.id)),fecha=de(foi,'Anomalia'),abre=de(veio,'Anomalia'),perd=de(veio,'Perdição'),pista=de(veio,'Pista'),terror=de(veio,'Terror')
   // Um monstro pode chegar pela ficha do mito, por uma escolha da mesa ou por outro efeito.
   const chega=novo.table.filter(c=>c.spot&&c.deck==='monstros'&&M.spots[c.spot]&&!g.table.some(x=>x.id===c.id&&x.spot))
   if(mito==null&&!chega.length&&!some.length&&!fecha.length&&!abre.length&&!perd.length&&!pista.length&&!terror.length&&!meus.length&&!delas.length&&!pagas.length)return null
-  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),passos=[...meus,...delas.filter(d=>!d.depois).map(d=>d.faz),...pagas],tarde=delas.filter(d=>d.depois).map(d=>d.faz)
+  const a=lugares(g),d=lugares(novo),em=t=>(d.get(t.id)||doLugar(t.spot)).clone(),texto=String(n.mythDetail??''),mostradas=new Set(meus.flatMap(f=>f.fichas||[])),passos=[...meus.map(f=>f.fichas?()=>f(f.fichas.map(id=>em(depois.find(t=>t.id===id)))):f),...delas.filter(d=>!d.depois).map(d=>d.faz),...pagas.map(f=>f.fichas?()=>f([]):f)],tarde=delas.filter(d=>d.depois).map(d=>d.faz)
   // Perdições que não puderam pousar porque a vizinhança já tem anomalia.
   const estouro=n.burst&&n.burst.revision!==g.burst?.revision?n.burst.nb:null,citados=estouro?[...M.locs[estouro]||[]]:mito===0?texto.replace(/^Perdição em /,'').split(' · ')[0].split(', ').filter(s=>M.spots[s]):[]
   for(const t of perd){const i=citados.indexOf(t.spot);if(i>=0)citados.splice(i,1)}
   const desvio=Math.max(0,(n.track?.Perdição??g.track.Perdição)-g.track.Perdição),desviadas=citados.slice(0,desvio).map(doLugar)
 
+  // As que a cena de uma carta já mostra não caem outra vez.
+  for(let i=perd.length;i--;)if(mostradas.has(perd[i].id))perd.splice(i,1)
   for(const id of limpas)ausentes.add(id)
   const porLugar=Map.groupBy(some,t=>t.spot)
   for(const [spot,l] of porLugar){
@@ -96,6 +103,9 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   const corpo=q?.corpo?.vivo?q.corpo:null,p=corpo?q.pos.clone():doLugar(spot);ocupa({foco:p})
   if(calvin.comPunhal(atual(),q))return calvin.defende(q,p,fichas.map(f=>f.clone()),espolio)
   if(stella.ehDela(q))return stella.defende(q,p,fichas.map(f=>f.clone()),espolio)
+  if(zoey.ehDela(q))return zoey.defende(q,p,fichas.map(f=>f.clone()),espolio)
+  if(peter.ehDele(q))return peter.defende(q,p,fichas.map(f=>f.clone()),espolio)
+  if(diana.ehDela(q))return diana.defende(q,p,fichas.map(f=>f.clone()),espolio)
   if(corpo)gira(q,.2,500)
   await peca().mapa.defende({p,corpo,fichas:fichas.map(f=>f.clone()),espolio});ocupa(false)
   if(corpo)gira(q,q.luta?1.12:.42,500)
@@ -125,7 +135,7 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
    }
   }
  }
- function estado(g){if(g.status==='game'&&peca())peca().mapa.abertas(rasgos(g));if(painel){painel.hidden=g.status!=='game';const dele=calvin.ehEle(g,eu())?DEMOS_DO_CALVIN:stella.ehEle(g,eu())?DEMOS_DA_STELLA:[];if(dele.length!==comEle.length||dele[0]!==comEle[0]){comEle=dele;botoes()}}}
+ function estado(g){if(g.status==='game'&&peca())peca().mapa.abertas(rasgos(g));if(painel){painel.hidden=g.status!=='game';const dele=calvin.ehEle(g,eu())?DEMOS_DO_CALVIN:stella.ehEle(g,eu())?DEMOS_DA_STELLA:zoey.ehEle(g,eu())?DEMOS_DA_ZOEY:peter.ehEle(g,eu())?DEMOS_DO_PETER:diana.ehEle(g,eu())?DEMOS_DA_DIANA:[];if(dele.length!==comEle.length||dele[0]!==comEle[0]){comEle=dele;botoes()}}}
 
  // ---------- painel de demonstração ----------
  // Mostra cada efeito no lugar do investigador, sem mexer na partida.
@@ -135,6 +145,9 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
   const g=atual(),{mapa}=peca(),spot=g.players[eu()].spot,nb=M.locs[area(spot)]?area(spot):Object.keys(M.locs)[0],aqui=doLugar(spot),centro=doLugar(nb).setY(CHAO),q=pessoas.get(eu()),i=+nome.match(/\d/)?.[0]
   const junto=(...l)=>l.map(([x,z])=>(q?.pos||aqui).clone().add(new T.Vector3(x,0,z)).setY(CHAO)),espacos=(M.locs[nb]||[]).map(l=>doLugar(l).add(new T.Vector3(.75,0,.55)).setY(CHAO))
   if(nome.startsWith('calvin-')){await encena([async()=>{await calvin.demo(nome.slice(7),g);await mov.espera(350)}]);return}
+  if(nome.startsWith('zoey-')){await encena([async()=>{await zoey.demo(nome.slice(5),g);await mov.espera(350)}]);return}
+  if(nome.startsWith('peter-')){await encena([async()=>{await peter.demo(nome.slice(6),g);await mov.espera(350)}]);return}
+  if(nome.startsWith('diana-')){await encena([async()=>{await diana.demo(nome.slice(6),g);await mov.espera(350)}]);return}
   if(nome.startsWith('stella-')){await encena([async()=>{await stella.demo(nome.slice(7),g);await mov.espera(350)}]);return}
   const faz={defende:()=>defende(spot,i>1?junto([1.2,.75],[1.75,-.25]):junto([1.3,.55]),q,i>1),anomalia:()=>mapa.anomaliaNasce(centro),fecha:()=>mapa.anomaliaSome(centro)}[nome.replace(/\d/,'')]
   const fichas=[()=>mapa.mito[0]({alvos:[espacos[0]]}),()=>{const c=g.table.find(c=>c.spot&&c.deck==='monstros');return monstro({name:'',spot:M.locs[nb].find(l=>l!==spot),imagem:c})},()=>mapa.mito[2]({alvo:centro}),()=>mapa.mito[3]({titulo:'Portas estranhas se abrem em Arkham'}),()=>mapa.mito[4]({centro,alvos:espacos}),()=>mapa.mito[5]({centro:meio(),marcas:marcas(g),raio:meioRaio()}),()=>mapa.mito[6](),null,()=>mapa.mito[8]({alvo:centro})]
@@ -151,5 +164,5 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
  // O painel é ferramenta de ensaio. Na partida comum ele não aparece.
  if(new URLSearchParams(location.search).has('teste'))montaPainel()
  const onde=ids=>{const l=lugares(atual());return ids.map(id=>l.get(id)).filter(Boolean).map(p=>p.clone())},refaz=()=>{const g=atual();if(g?.status==='game')peca().mapa.abertas(rasgos(g))}
- return {prepara,arruma,ensaia:l=>encena(l.map(d=>()=>cartas.demo(d))),estado,demo,onde,refaz,ausentes,ver:atual,get tocando(){return tocando},fim(){painel?.remove();painel=null}}
+ return {prepara,arruma,passo(){zoey.passo();peter.passo(()=>tocando)},ensaia:l=>encena(l.map(d=>()=>cartas.demo(d))),estado,demo,onde,refaz,ausentes,ver:atual,get tocando(){return tocando},fim(){painel?.remove();painel=null}}
 }

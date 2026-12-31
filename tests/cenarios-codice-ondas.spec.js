@@ -419,8 +419,8 @@ test.describe('Ondas Tenebrosas · Filhos de Ithaqua', () => {
     const playerNb = m.spots[saved(entry).players[0].spot][2]
     const target = Object.keys(m.spots).find(sp => m.spots[sp][2] !== playerNb && m.locs[m.spots[sp][2]])
     await resume(page, entry)
-    await modal(page).locator('#ithaquaSpot').selectOption(target)
     await step(page, 'ithaqua94Place').click()
+    await page.locator('.mapLabels').getByRole('button',{name:target,exact:true}).click()
     await expect.poll(() => saved(entry).tokens.some(t => t.ithaquaColor === 'Azul' && t.spot === target)).toBe(true)
     expect(saved(entry).track.Pistas).toBe(1)
   })

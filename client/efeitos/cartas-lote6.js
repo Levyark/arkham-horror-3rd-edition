@@ -32,6 +32,8 @@ export function criarLote6({fx,mov,part,amb,obj,obj3,obj4,obj8,sol,cena,camera,l
    await mov.anima(170,(_,k)=>{d.m.position.y=d.p.y+.13*Math.sin(k*Math.PI)});d.m.position.copy(d.p)}))
  }
 
+ Object.assign(fx.pecas,{relanca,laco,pisca})
+
  // ---------- Pedra de Proteção ----------
  // A pedra bebe um espólio, as marcas acendem e o halo verde da ilustração arranca os dados da mesa.
  fx.pedra=async(carta,{valores=[2,5,1,3],quais=[0,2,3],novos=[6,4,5],aoRerrolar}={})=>{

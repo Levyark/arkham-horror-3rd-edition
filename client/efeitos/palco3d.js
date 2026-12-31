@@ -21,6 +21,8 @@ function reflexo(renderer){
  const g=new T.PMREMGenerator(renderer),r=g.fromScene(c,.04).texture;g.dispose();caixa.dispose();return r
 }
 
+// Tecidos e peles sem furos. Os demais tipos são recortados pela transparência da textura.
+const CHEIOS=new Set(['roupa','capuz','sumido'])
 export function criarPalco3D({cena,renderer,comum}){
  const u=v=>({value:v}),acesos=new Set()
  let base,luz
@@ -49,21 +51,28 @@ export function criarPalco3D({cena,renderer,comum}){
 
  function veste(m,uni,tipo=''){
   // trapo é a roupa rasgada: além de tecido, tem furos.
-  const asa=tipo==='asa',roupa=tipo==='roupa'||tipo==='trapo',recorte=!!tipo&&tipo!=='roupa'
+  const asa=tipo==='asa',roupa=tipo==='roupa'||tipo==='trapo',recorte=!!tipo&&!CHEIOS.has(tipo),some=tipo==='capuz'?1:tipo==='sumido'?2:0
   m.envMap=base;m.envMapIntensity=.62
   if(recorte){m.alphaTest=tipo==='cabelo'?.4:.5;m.transparent=false;m.side=T.DoubleSide;m.shadowSide=T.DoubleSide}
-  const antes=`uniform float uTempo,uPenumbra,uDestaque,uSemCor,uSeco,uGolpe,uDissolve,uForma,uOlhos,uEsconde,uChique;uniform vec3 uCorQueima,uCorForma,uContra,uContraDir;varying vec3 vMundo,vMolde;${luzes}${ruido3}`
+  const antes=`uniform float uTempo,uPenumbra,uDestaque,uSemCor,uSeco,uGolpe,uDissolve,uForma,uOlhos,uEsconde,uChique,uVazio;uniform vec4 uVela,uMolde;uniform vec3 uVelaCor;uniform vec3 uCorQueima,uCorForma,uContra,uContraDir;varying vec3 vMundo,vMolde;${luzes}${ruido3}`
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,uni)
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uMolde;varying vec3 vMundo,vMolde;')
     .replace('#include <project_vertex>','#include <project_vertex>\nvMolde=position*uMolde.w+uMolde.xyz;vMundo=(modelMatrix*vec4(transformed,1.)).xyz;')
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+antes)
     .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-     float zQueima=0.;
+     float zQueima=0.,zVaz=0.;
      // Sob um casaco fechado, só a cabeça e os pés aparecem.
      if(uEsconde>0.&&vMolde.y<2.42&&vMolde.y>-2.75&&ruido3(vMolde*3.)<uEsconde*1.05)discard;
      if(uDissolve>0.){float d=dissolucao(vMolde),c=uDissolve*1.02;if(d<c)discard;zQueima=smoothstep(c+.075,c,d);}`)
     .replace('#include <map_fragment>',`#include <map_fragment>
+     ${some===2?`zVaz=smoothstep(0.,.12,uVazio*1.12-ruido3(vMolde*3.));`:some===1?`// A textura diz o que some: 1 é pele e forro do capuz, 0,5 é cabelo e 0,25 é o vestido, que toma a cor do manto.
+     if(uVazio>0.){float zM=texture2D(metalnessMap,vMetalnessMapUv).b,zE=smoothstep(0.,.12,uVazio*1.12-ruido3(vMolde*3.));
+      // Só some o cabelo de dentro do capuz. O que cai para fora vira uma dobra escura, e os retalhos nos ombros voltam a ser manto.
+      vec2 zR=vec2(abs(vMolde.x-uMolde.x),vMolde.y-uMolde.y)/uMolde.w;bool zPano=zR.x>.125&&zR.x<.45;vec3 zTinta=vec3(.055,.024,.014);
+      if(zM>.38&&zM<.7){if(zE>.5&&zR.y>1.455&&!zPano)discard;zM=.25;if(!zPano)zTinta*=.3;}
+      if(zPano&&zM>.7)zM=.25;
+      zVaz=smoothstep(.72,.9,zM)*zE;diffuseColor.rgb=mix(diffuseColor.rgb,zTinta,step(.12,zM)*step(zM,.38)*zE);}`:''}
      {float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l)*vec3(.75,.95,.95),uSemCor*.85);
       if(uSeco>0.){float r=nuvem3(vMolde*2.3),f=1.-abs(ruido3(vMolde*vec3(9.,6.,9.)+r*4.)*2.-1.);
@@ -84,6 +93,8 @@ export function criarPalco3D({cena,renderer,comum}){
      vec3 zC=vec3(0);
      for(int i=0;i<6;i++){vec3 d=uLuzPos[i].xyz-vMundo;float r=uLuzPos[i].w*1.35;zC+=uLuzCor[i]*pow(max(0.,1.-dot(d,d)/(r*r)),2.)*(.25+.75*max(dot(zN,normalize(d)),0.)${asa?'+.45*max(dot(-zN,normalize(d)),0.)':''});}
      outgoingLight+=diffuseColor.rgb*zC*1.9;
+     ${some?`// A vela que ela leva ilumina a mão, o manto e o rosto.
+     if(uVela.w>0.){vec3 d=uVela.xyz-vMundo;float l=length(d);outgoingLight+=diffuseColor.rgb*uVelaCor*uVela.w*(.18+.82*max(dot(zN,d/max(l,.001)),0.))/(1.+l*l*14.)*smoothstep(2.4,.4,l);}`:''}
      ${asa?`// A pele fina das asas deixa passar a luz de trás.
      #if NUM_DIR_LIGHTS > 0
      for(int i=0;i<2;i++)outgoingLight+=diffuseColor.rgb*vec3(1.2,.52,.3)*dot(directionalLights[i].color,vec3(.33))*max(dot(-normal,directionalLights[i].direction),0.)*.2*zPen*(1.-uSeco*.7);
@@ -93,6 +104,7 @@ export function criarPalco3D({cena,renderer,comum}){
      // Luz de contorno, para o corpo se destacar de um fundo claro ou colorido.
      {float c=dot(zN,uContraDir);outgoingLight+=uContra*(zF*1.5*smoothstep(-.5,.6,c)+diffuseColor.rgb*max(c+.15,0.)*1.1);}
      outgoingLight=mix(outgoingLight,vec3(1.,.08,.04)*(dot(outgoingLight,vec3(.4))+.12+zF*.8),uGolpe*.72);
+     ${some?'outgoingLight*=1.-zVaz;':''}
      // Ainda se formando: sombra densa com a borda acesa.
      if(uForma>0.){float f=smoothstep(uForma*1.5-.5,uForma*1.5,nuvem3(vMolde*1.6+vec3(0.,-uTempo*.5,0.)));
       outgoingLight=mix(outgoingLight*.05+uCorForma*(zF*1.5+pow(max(1.-abs(f*2.-1.),0.),6.)*.9),outgoingLight,f);}
@@ -106,13 +118,13 @@ export function criarPalco3D({cena,renderer,comum}){
 
  // Os uniformes de um corpo. molde leva a medida do modelo para a faixa em que os ruídos foram desenhados.
  const uniformes=(molde=[0,0,0,1])=>({uTempo:comum.uTempo,uPenumbra:comum.uPenumbra,uLuzPos:comum.uLuzPos,uLuzCor:comum.uLuzCor,uMolde:u(new T.Vector4(...molde)),
-  uDestaque:u(0),uSemCor:u(0),uSeco:u(0),uGolpe:u(0),uDissolve:u(0),uForma:u(0),uOlhos:u(1),uEsconde:u(0),uChique:u(0),uCorQueima:u(new T.Color(1,.36,.07)),uCorForma:u(new T.Color(.18,1,.6)),
+  uDestaque:u(0),uSemCor:u(0),uSeco:u(0),uGolpe:u(0),uDissolve:u(0),uForma:u(0),uOlhos:u(1),uEsconde:u(0),uChique:u(0),uVazio:u(0),uVela:u(new T.Vector4(0,0,0,0)),uVelaCor:u(new T.Color(1,.6,.25)),uCorQueima:u(new T.Color(1,.36,.07)),uCorForma:u(new T.Color(.18,1,.6)),
   uContra:u(new T.Color(0,0,0)),uContraDir:u(new T.Vector3(0,.4,-1).normalize())})
  // Veste cada malha e prepara a sombra. Na sombra, a dissolução também precisa abrir buracos.
  function vesteTudo(raiz,uni,tipoDe){
   raiz.traverse(o=>{
    if(!o.isMesh)return
-   const tipo=tipoDe(o.material),recorte=!!tipo&&tipo!=='roupa'
+   const tipo=tipoDe(o.material),recorte=!!tipo&&!CHEIOS.has(tipo)
    veste(o.material,uni,tipo)
    o.customDepthMaterial=new T.MeshDepthMaterial({map:recorte?o.material.map:null,alphaTest:recorte?o.material.alphaTest:0,side:recorte?T.DoubleSide:T.FrontSide})
    o.customDepthMaterial.onBeforeCompile=s=>{

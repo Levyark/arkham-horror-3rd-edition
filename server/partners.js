@@ -1,4 +1,5 @@
 import {mark,ready} from './effects.js'
+import {recordAbilityUse} from './metrics.js'
 
 // A transferência move fichas existentes. Não cria um novo evento de dano.
 export function partners({kit,people,creatures,check,spend,restrictions,powers}){
@@ -8,6 +9,7 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
   check(Number.isInteger(m.damage)&&Number.isInteger(m.horror)&&(m.damage||m.horror),'Informe a troca de fichas.')
   check(m.player!==i||m.ally,'Escolha outra ficha ou um aliado.')
   spend(g,i,'Amigo de Verdade')
+  recordAbilityUse(g,i,'Amigo de Verdade','Habilidade',{pub:true})
   const task={type:'exchange',i,target:m.player,damage:m.damage,horror:m.horror}
   if(m.ally){
    check(allies(g,m.player).length,'Nenhum aliado compatível.')
@@ -87,6 +89,7 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
    const seat=Number(answer),q=g.players[seat]
    check(q&&eligible(seat),'Destinatário indisponível.')
    mark(g,i,source)
+   recordAbilityUse(g,i,source,'Habilidade',{pub:true})
    if(q.stats.Atraso){
     q.stats.Atraso=0;q.wasDelayed=false
     g.log.push({i:seat,text:source+' · levantou e pulou a ação adicional'})
@@ -107,6 +110,7 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
    if(carson){
     check(p.focus.includes(answer),'Escolha uma concentração.')
     p.focus.splice(p.focus.indexOf(answer),1);mark(g,i,source)
+    recordAbilityUse(g,i,source,'Habilidade',{pub:true})
     if(p.stats.Atraso){
      p.stats.Atraso=0;p.wasDelayed=false
      g.log.push({i,text:source+' · levantou e pulou a ação adicional'})
@@ -115,6 +119,7 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
     g.bonusAction={seat:i,name:action,source,copied:true};return
    }
    p.stats.Atraso=1
+   recordAbilityUse(g,i,source,'Talento',{pub:true,ability:false})
    g.bonusAction={seat:i,name:action,source,copied:true,allowDelayed:true,...(Number.isInteger(t.pool)&&t.pool>0?{dicePool:t.pool+1}:{})}
    return
   }
@@ -123,12 +128,14 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
   if(t.type==='intercept'){
    if(c.spot!==p.spot||c.engaged!==t.target)return
    if(answer===undefined)return prompt(i,'Escudo do Mal · proteger '+g.players[t.target].name,[['yes','Engajar o monstro']])
+   recordAbilityUse(g,i,'Escudo do Mal','Habilidade',{pub:true})
    creatures.setState(c,i)
    c.interceptedFrom=t.target
   }
   if(t.type==='prey'){
    if(answer===undefined)return prompt(i,'Sangue Maculado · substituir a presa',g.players.flatMap((q,j)=>q.defeated?[]:[[String(j),q.name]]))
    mark(g,i,'Sangue Maculado')
+   recordAbilityUse(g,i,'Sangue Maculado','Habilidade',{pub:true})
    g.steps[0].forced=+answer
    g.steps.splice(1,0,{type:'silas',i,id:t.id})
   }

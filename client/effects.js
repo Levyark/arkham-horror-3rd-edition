@@ -1,9 +1,10 @@
 import {settings} from './platform.js'
+import {spatialOptions} from './map-choice.js'
 const $=id=>document.getElementById(id)
-export const keys={r:'dice',b:'decks',m:'myth',c:'library',f:'actions',e:'resources',t:'tokens',n:'monsters',x:'codex',i:'unstable',h:'shortcuts','?':'shortcuts',v:'injury'}
-const labels={dice:'Rolar dados',decks:'Baralhos',myth:'Mito',library:'Compêndio',actions:'Ações',resources:'Recursos e efeitos',tokens:'Peças',monsters:'Monstros',codex:'Códice',unstable:'Espaço instável',shortcuts:'Atalhos',injury:'Dano e horror'}
+export const keys={r:'dice',b:'decks',m:'myth',c:'library',f:'actions',e:'resources',t:'tokens',n:'monsters',x:'codex',i:'unstable',h:'shortcuts','?':'shortcuts',v:'injury',g:'stats'}
+const labels={dice:'Rolar dados',decks:'Baralhos',myth:'Mito',library:'Compêndio',actions:'Ações',resources:'Recursos e efeitos',tokens:'Peças',monsters:'Monstros',codex:'Códice',unstable:'Espaço instável',shortcuts:'Atalhos',injury:'Dano e horror',stats:'Estatísticas da partida'}
 export function shortcuts(){
- const entries=[['W A S D','Deslocar a câmera'],['1 / 2','Superior / Isométrica'],['Espaço','Meu local'],['Alt + arrastar','Ajustar posição com confirmação'],['Esc','Fechar janela'],...Object.entries(keys).filter(([k])=>k!=='?').map(([k,v])=>[k.toUpperCase(),labels[v]])]
+ const entries=[['W A S D','Deslocar a câmera'],['1 / 2','Superior / Isométrica'],['Espaço','Meu local'],['P','Pausar / retomar cronômetro'],['Alt + arrastar','Ajustar posição com confirmação'],['Esc','Fechar janela'],...Object.entries(keys).filter(([k])=>k!=='?').map(([k,v])=>[k.toUpperCase(),labels[v]])]
  return ['Atalhos da mesa','<div class="hotkeys">'+entries.map(([k,label])=>`<div><kbd>${k}</kbd> ${label}</div>`).join('')+'</div><p>Arraste para girar, use o botão direito para deslocar e a roda para ampliar. Clique com o botão direito em um espaço para colocar uma peça.</p>']
 }
 export function effects(C,{btn,esc,img,options,opts,cardImage}){
@@ -36,7 +37,7 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
    if(r.tts===88600)fields+=removeDie(g,r.name)
   }
   if(op==='dream')fields+=select('action',[['clue','Fazer aparecer'],...(p.stats.Pistas?[['analyse','Analisar']]:[])],'Pista')
-  if(['tempest','liturgy','astral'].includes(op))fields+=select('place',Object.keys(C.adjacent).filter(s=>op!=='astral'||s!==p.spot).map(s=>[s,s]),'Destino')
+  if(['tempest','liturgy','astral'].includes(op))fields+=$('world')?.classList.contains('mapReady')?'<small>Escolha o destino no mapa ao lançar.</small>':select('place',(g.mapSpaces||Object.keys(C.adjacent)).filter(s=>op!=='astral'||s!==p.spot).map(s=>[s,s]),'Destino')
   if(['extraDie','carson'].includes(op))fields+=select('focus',p.focus.map(s=>[s,s]),'Gastar')
   if(r.targetIDs)fields+=select('monster',r.targetIDs.map(id=>{const c=g.table.find(x=>x.id===id);return [id,c.name.split(' - ')[0]+' · '+c.spot]}),'Monstro')
   if(['focus','serum','delphinia'].includes(op)){
@@ -60,7 +61,11 @@ export function effects(C,{btn,esc,img,options,opts,cardImage}){
  }
  function panel(g,i){
   const items=[...g.resources,...g.talents].sort((a,b)=>Number(fast(b))-Number(fast(a)))
-  const choices=opportunities(g).map(o=>`<article class="resource lit"><b class="sigil">✦</b><div><small>DISPONÍVEL AGORA</small><h3>${esc(o.name)}</h3><p>${esc(o.hint)}</p><div class="activation">${o.options.length>1?select('choice',o.options,'Escolha'):''}${btn('opportunity',o.options.length>1?'Confirmar':esc(o.options[0][1]),o.key,'primary')}</div></div></article>`).join('')
+  const choices=opportunities(g).map(o=>{
+   const spatial=$('world')?.classList.contains('mapReady')&&spatialOptions(o.options,C.scenarios?.[g.scenario]?.map||C,g.tokens)
+   const label=spatial?'Escolher no mapa':o.options.length>1?'Confirmar':esc(o.options[0][1])
+   return `<article class="resource lit"><b class="sigil">✦</b><div><small>DISPONÍVEL AGORA</small><h3>${esc(o.name)}</h3><p>${esc(o.hint)}</p><div class="activation">${!spatial&&o.options.length>1?select('choice',o.options,'Escolha'):''}${btn('opportunity',label,o.key,'primary')}</div></div></article>`
+  }).join('')
   const mood=g.players[i].mood
   return ['Recursos · rodada '+g.round,`<div class="row">${btn('open','Dano e horror','injury')}${btn('open',g.test?'Voltar ao teste':'Ações','actions')}${btn('open','Dados','dice')}</div>${g.auto?'':'<p>Ative a automação na sala para usar os efeitos.</p>'}${mood?`<p>Condição · <b>${esc(mood)}</b></p>`:""}${choices}${before(g)}<details><summary>Condição · ${esc(g.players[i].condition||'nenhuma')}</summary><p>Use quando a carta indicar. Receber a condição oposta remove a atual.</p><div class="row">${btn('condition','Abençoado','Abençoado')}${btn('condition','Amaldiçoado','Amaldiçoado')}${btn('condition','Remover')}</div></details>${items.map(r=>entry(g,i,r)).join('')||'<p>Nenhum recurso.</p>'}`]
  }

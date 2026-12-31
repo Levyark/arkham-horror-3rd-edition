@@ -370,9 +370,22 @@ export function creatures(catalog,cards,doom,initial,kit){
   if(choices.size===1)relocate(g,i,[...choices][0])
   if(choices.size>1)g.steps.unshift({type:'pickMove',i,title:'Serviçal do Abismo · um espaço em direção ao instável',spaces:[...choices]})
  }
- function phase(g){
+ function activationIds(g){
+  return monsters(g).filter(c=>ready(c)&&c.bribed!==g.round&&(!huge(c)||!g.players.some(p=>!p.defeated&&p.spot===c.spot))).map(c=>c.id)
+ }
+ function attackQueue(g){
+  const attacks=[]
+  for(let n=0;n<g.players.length;n++){
+   const i=(g.leader+n)%g.players.length
+   for(const x of engaged(g,i))if(x.bribed!==g.round)attacks.push({type:'attack',id:x.id,i})
+  }
+  return attacks
+ }
+ function phase(g,board=false,first){
   g.monsterReport=''
-  queue(g,{type:'order',ids:monsters(g).filter(c=>ready(c)&&c.bribed!==g.round&&(!huge(c)||!g.players.some(p=>!p.defeated&&p.spot===c.spot))).map(c=>c.id)},{type:'attacks'},{type:'prepare'})
+  const ids=activationIds(g)
+  if(board&&first!=null&&!(ids.length?ids.includes(first):first===attackQueue(g)[0]?.id))throw Error('Monstro indisponível.')
+  queue(g,{type:'order',ids,...(board?{board,answer:first}:{})},{type:'attacks',board,confirmed:ids.length?null:first},{type:'prepare'})
   return 'Ativação dos monstros'
  }
  function reckon(g){
@@ -471,15 +484,13 @@ export function creatures(catalog,cards,doom,initial,kit){
    const left=t.ids.map(id=>all.find(x=>x.id===id)).filter(x=>x&&ready(x))
    if(!left.length)return
    const id=choose('Qual monstro ativar agora?',left.map(x=>[x.id,label(x)+' · '+x.spot]))
-   prepend({type:'activate',id},{type:'order',ids:t.ids.filter(k=>k!==id)})
+   prepend({type:'activate',id,board:t.board},{type:'order',board:t.board,ids:t.ids.filter(k=>k!==id)})
    return
   }
   if(t.type==='attacks'){
-   const attacks=[]
-   for(let n=0;n<g.players.length;n++){
-    const i=(g.leader+n)%g.players.length
-    for(const x of engaged(g,i))if(x.bribed!==g.round)attacks.push({type:'attack',id:x.id,i})
-   }
+   const attacks=attackQueue(g)
+   if(t.board)for(const attack of attacks)attack.board=true
+   if(t.confirmed&&attacks[0]?.id===t.confirmed)attacks[0].answer=t.confirmed
    prepend(...attacks);return
   }
   if(t.type==='prepare'){
@@ -528,6 +539,7 @@ export function creatures(catalog,cards,doom,initial,kit){
    }
   }else if(t.type==='attack'){
    if(!engaged(g,t.i).includes(c)||g.players[t.i].defeated)return
+   if(t.board)choose('Atacar '+g.players[t.i].name,[[c.id,'Atacar '+g.players[t.i].name]])
    prepend({type:'harm',i:t.i,id:c.id,source:label(c),damage:m.damage,horror:m.horror,attack:true})
   }else if(t.type==='spawn'){
    let options
@@ -548,7 +560,7 @@ export function creatures(catalog,cards,doom,initial,kit){
    if(!ready(c)||huge(c)&&g.players.some(p=>p.spot===c.spot&&!p.defeated))return
    if(c.bribed===g.round)return
    if(t.lure!=null){
-    prepend({type:'walk',id:c.id,dest:g.players[t.lure].spot,left:2})
+    prepend({type:'walk',board:t.board,id:c.id,dest:g.players[t.lure].spot,left:2})
     return
    }
    const silas=g.players.findIndex((p,i)=>!p.defeated&&people[p.hero].identity==='silas-marsh'&&availableUse(g,i,'Sangue Maculado'))
@@ -568,7 +580,7 @@ export function creatures(catalog,cards,doom,initial,kit){
       if(Number.isFinite(min)||m.speed==='direto'){
        const dest=choose('Espectador mais próximo',bys.filter(b=>dist(b.spot)===min).map(b=>b.spot))
        if(m.speed==='direto'){c.spot=dest;c.bystanderTarget=bys.find(b=>b.spot===dest)?.id;report(g,label(c)+' → '+dest)}
-       else prepend({type:'walk',id:c.id,dest,left:m.speed,forced:t.forced})
+       else prepend({type:'walk',board:t.board,id:c.id,dest,left:m.speed,forced:t.forced})
        return
       }
      }
@@ -587,7 +599,7 @@ export function creatures(catalog,cards,doom,initial,kit){
       const distances=routes(c.spot,()=>false,madj)
       if(Number.isFinite(distances.get(bomb.spot)?.length??Infinity)||m.speed==='direto'){
        if(m.speed==='direto'){c.spot=bomb.spot;g.tokens=g.tokens.filter(x=>x!==bomb);report(g,label(c)+' destruiu a bomba (#112)!')}
-       else prepend({type:'walk',id:c.id,dest:bomb.spot,left:m.speed,forced:t.forced})
+       else prepend({type:'walk',board:t.board,id:c.id,dest:bomb.spot,left:m.speed,forced:t.forced})
        return
       }
      }
@@ -601,9 +613,10 @@ export function creatures(catalog,cards,doom,initial,kit){
    const distance=s=>distances.get(s)?.length??Infinity
    const min=Math.min(...options.map(distance))
    if(!options.length||(!Number.isFinite(min)&&m.speed!=='direto'))return
-   const dest=choose('Destino em empate',options.filter(s=>distance(s)===min))
+   const nearest=options.filter(s=>distance(s)===min)
+   const dest=nearest.length===1&&m.speed!=='direto'?nearest[0]:choose(nearest.length===1?'Mover para':'Destino em empate',nearest)
    if(m.speed==='direto'){at(c,dest);report(g,label(c)+' → '+dest)}
-   else prepend({type:'walk',id:c.id,dest,left:m.speed,forced:t.forced})
+   else prepend({type:'walk',board:t.board,id:c.id,dest,left:m.speed,forced:t.forced})
   }else if(t.type==='walk'){
    if(!ready(c)||!t.left||c.spot===t.dest||!t.pursuit&&huge(c)&&g.players.some(p=>!p.defeated&&p.spot===c.spot))return
    const madj=mctx.monsterAdjacent||mctx.adjacent
@@ -611,7 +624,7 @@ export function creatures(catalog,cards,doom,initial,kit){
    const options=madj[c.spot]?.filter(s=>paths.get(s)?.length===len-1)
    if(!options?.length)return
    const dest=choose('Caminho até '+t.dest,options)
-   prepend({...t,left:t.left-1})
+   prepend({...t,answer:undefined,left:t.left-1})
    if(t.pursuit&&t.left>1&&dest!==t.dest)c.spot=dest
    else{
     at(c,dest)
@@ -623,5 +636,5 @@ export function creatures(catalog,cards,doom,initial,kit){
    report(g,label(c)+' → '+dest)
   }
  }
- return {map:ctxOf,routes,displayName,evade,reengage,mostDoom,drag,adjacent:catalog.adjacent,closedSpot,isSpace:(s,g)=>!!(g?ctxOf(g).adjacent[s]:catalog.allSpots?.[s]||catalog.adjacent[s]),monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,canExhaust,exhaustible,spawn,phase,reckon,closestStreets,closestSpaces,queue,step,report}
+ return {attackQueue,activationIds,map:ctxOf,routes,displayName,evade,reengage,mostDoom,drag,adjacent:catalog.adjacent,closedSpot,isSpace:(s,g)=>!!(g?ctxOf(g).adjacent[s]:catalog.allSpots?.[s]||catalog.adjacent[s]),monsters,engaged,blocks,unstable,info,moves,journey,relocate,engage,setState,canExhaust,exhaustible,spawn,phase,reckon,closestStreets,closestSpaces,queue,step,report}
 }

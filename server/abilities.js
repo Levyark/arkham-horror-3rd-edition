@@ -6,6 +6,7 @@ import {skills,world} from './library.js'
 import {monsterOps} from './brain-web.js'
 import {EPIC_TTS} from './scenarios-data.js'
 import {findCodex,onBoundClueIntercept,onMonsterDefeated,parentNb,tyrants64Target} from './scenario.js'
+import {isPublicResource,normalizeContext,recordAnalyseClues,recordCardUse,recordMonsterDamage,recordRoll,recordShopBuy} from './metrics.js'
 const dice=n=>Array.from({length:Math.max(1,Math.min(60,n))},()=>randomInt(1,7))
 export const spentTrigger=(t,key)=>(t?.used||[]).filter(k=>k===key).length>=(t?.times||1)
 // Um feitiço que troca a proficiência de um ataque ou evasão continua sendo parte dessa ação.
@@ -24,6 +25,10 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!g.auto||g.preview||!r||r.lender!=null||r.id?.startsWith('hero:')||r.id?.startsWith('enchantment:'))return
   const st=kit.state(g,i,r)
   if(st)st.usedPhase=stamp(g,'phase')
+ }
+ const trackResource=(g,i,r)=>{
+  if(!r||g.preview)return
+  recordCardUse(g,i,r.name,r.type||'Carta',{pub:isPublicResource(g,i,r),ability:r.type==='Habilidade'||r.id?.startsWith('hero:')})
  }
  const use=(g,i,r)=>{if(r.lender!=null)return;markUsed(g,i,r);if(r.period)kit.state(g,i,r).periodUsed=stamp(g,r.period);if(r.once)kit.state(g,i,r).roundUsed=g.round}
  const trigger=(g,i,event,value=true)=>{
@@ -81,6 +86,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
  // Único caminho para analisar pistas em posse. Só a ação de Analisar passa `action`.
  function analyse(g,i,n=1,{action=false,hits=n}={}){
   g.players[i].stats.Pistas-=n
+  recordAnalyseClues(g,i,n)
   const lead=n&&tyrants64Target(g,cards,creatures)
   if(lead)(g.steps??=[]).unshift(...Array.from({length:n},()=>({type:'effects',i,batch:[{title:'Carta 64 · destino da pista',result:'lead',frequency:'always'}]})))
   const harmed=!lead&&sheetClue(g,i,n)
@@ -171,14 +177,16 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    n++
    for(const [j,p] of g.players.entries())if(p.spot===c.spot){
     const lita=list(g,j,false).find(r=>r.name==='Lita Chantler'&&!r.tradeLocked)
-    if(lita)markUsed(g,j,lita)
+    if(lita){markUsed(g,j,lita);trackResource(g,j,lita)}
    }
   }
   c.damage+=n
   if(info.concealed)return false
+  const monsterName=c.name||cards[c.key].name
   trigger(g,i,'monsterDamage',c.id)
   if(attack)trigger(g,i,'attackDamage',c.id)
   if(c.damage<info.hp){
+   recordMonsterDamage(g,i,monsterName,n,false,!!info.epic)
    if(far&&!c.exhausted&&info.keywords?.includes('perseguidor')){
     creatures.setState(c)
     creatures.queue(g,{type:'walk',id:c.id,dest:g.players[i].spot,left:info.speed,pursuit:true})
@@ -187,6 +195,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    if(c.engaged==null&&!c.exhausted&&!info.elusive&&!g.astral&&!c.evaded?.includes(i)&&c.spot===g.players[i].spot)creatures.setState(c,i)
    return false
   }
+  recordMonsterDamage(g,i,monsterName,n,true,!!info.epic)
   defeatMonster(g,i,c,attack)
   if(attack){
    const ops=monsterOps(cards[c.key].tts,'apos_derrotar',c.damage)
@@ -371,6 +380,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     check(focusSource?.options.some(([key])=>key===m.beforeFocus),'Concentração indisponível antes do teste.')
     const [key,drop]=m.beforeFocus.split('|')
     focus(g,i,{key,drop});use(g,i,helper)
+    if(!g.preview)trackResource(g,i,helper)
    }
    const smoke=kit.talent(g,i).find(r=>r.op==='smoke'&&!r.spent)
    if(smoke&&skill!=='Conhecimento')replacements.push({id:smoke.id,name:smoke.name,skill:'Conhecimento',cost:'1 horror'})
@@ -385,6 +395,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     check(effect,'A substituição não está mais disponível.')
     const source=get(g,i,effect.id)
     skill=effect.skill;use(g,i,source)
+    if(!g.preview)trackResource(g,i,source)
     if(source.op==='smoke')creatures.queue(g,losses(i,0,1,source.name))
    }
   }
@@ -407,18 +418,20 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(fixedPool!=null)l.names.push('O Que Puder Ser Feito · '+fixedPool+' dado(s)')
   const totalCount=Math.max(1,Math.min(60,fixedPool!=null?fixedPool+manualMod:base+mod+l.bonus))
   if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod:fixedPool!=null?manualMod:mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:totalCount}}
-  for(const id of l.selected)markUsed(g,i,get(g,i,id))
-  if(l.names.includes('Mente Analítica'))markUsed(g,i,list(g,i,false).find(r=>r.name==='Mente Analítica'&&!r.tradeLocked))
-  if(l.adjust)markUsed(g,i,list(g,i,false).find(r=>r.name==='Tudo Faz Sentido'&&!r.tradeLocked))
-  if(p.condition!=='Abençoado'&&kit.has(g,i,'Benção Sombria'))markUsed(g,i,list(g,i,false).find(r=>r.name==='Benção Sombria'&&!r.tradeLocked))
-  if(skill!=='Livre'&&kit.has(g,i,'Coragem de Veterano')&&['Força','Determinação','Influência','Observação'].includes(skill))markUsed(g,i,list(g,i,false).find(r=>r.name==='Coragem de Veterano'&&!r.tradeLocked))
-  if(skill!=='Livre'&&g.auto&&(p.study||p.studyActive)){p.study=0;p.studyActive=0}
+  for(const id of l.selected){const res=get(g,i,id);markUsed(g,i,res);trackResource(g,i,res)}
+  if(l.names.includes('Mente Analítica')){const res=list(g,i,false).find(r=>r.name==='Mente Analítica'&&!r.tradeLocked);markUsed(g,i,res);trackResource(g,i,res)}
+  if(l.adjust){const res=list(g,i,false).find(r=>r.name==='Tudo Faz Sentido'&&!r.tradeLocked);markUsed(g,i,res);trackResource(g,i,res)}
+  if(p.condition!=='Abençoado'&&kit.has(g,i,'Benção Sombria')){const res=list(g,i,false).find(r=>r.name==='Benção Sombria'&&!r.tradeLocked);markUsed(g,i,res);trackResource(g,i,res)}
+  if(skill!=='Livre'&&kit.has(g,i,'Coragem de Veterano')&&['Força','Determinação','Influência','Observação'].includes(skill)){const res=list(g,i,false).find(r=>r.name==='Coragem de Veterano'&&!r.tradeLocked);markUsed(g,i,res);trackResource(g,i,res)}
+  if(skill!=='Livre'&&g.auto&&(p.study||p.studyActive)){recordCardUse(g,i,'Enciclopédia','Item',{pub:false});p.study=0;p.studyActive=0}
+  if(walker)recordCardUse(g,i,'Andarilho','Talento',{pub:true})
   delete l.options
   g.liveRoll=l
   g.roll={i,skill,dice:dice(totalCount),initialCount:totalCount,mod:fixedPool!=null?manualMod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
   l.one=g.roll.dice.includes(1)
   if(l.faces)g.roll.faces=l.faces
   score(g)
+  l._meta={initialDice:[...g.roll.dice],initialHits:g.roll.hits,rerolls:0,rerolledDice:0,blessed:p.condition==='Abençoado'||kit.has(g,i,'Benção Sombria'),cursed:p.condition==='Amaldiçoado'}
  }
  function finishRoll(g,i){
   if(!g.liveRoll||g.roll.skill==='Livre'&&g.test?.name!=='Carta 57')return
@@ -440,7 +453,24 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
     else creatures.queue(g,losses(i,1,1,'Derrotado'))
    }else if(!g.roll.hits&&p.assets.includes('Campeão'))champion(p,false)
   }
-  if(p.condition==='Abençoado'&&!g.roll.hits||p.condition==='Amaldiçoado'&&g.roll.hits)p.condition=null
+  const hadBless=p.condition==='Abençoado',hadCurse=p.condition==='Amaldiçoado'
+  if(hadBless&&!g.roll.hits||hadCurse&&g.roll.hits)p.condition=null
+  if(!g.liveRoll._recorded){
+   g.liveRoll._recorded=true
+   recordRoll(g,i,{
+    skill:g.roll.skill,
+    context:normalizeContext(g.liveRoll.context,g.test),
+    dice:g.roll.dice,
+    hits:g.roll.hits,
+    rerolls:g.liveRoll._meta?.rerolls||0,
+    rerolledDice:g.liveRoll._meta?.rerolledDice||0,
+    initialHits:g.liveRoll._meta?.initialHits,
+    blessed:!!g.liveRoll._meta?.blessed,
+    cursed:!!g.liveRoll._meta?.cursed,
+    blessLost:hadBless&&!g.roll.hits,
+    curseCleared:hadCurse&&!!g.roll.hits,
+   })
+  }
   if(!g.roll.hits)emit(g,i,'failed')
   if(g.liveRoll.curseAfter)condition(p,'Amaldiçoado',kit.has(g,i,'Benção Sombria'))
   if(g.liveRoll.one||g.roll.dice.includes(1))emit(g,i,'one')
@@ -519,8 +549,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   if(!changed)l.rerolled=true
   a.sequence=g.revision+1;a.changed=ids;l.one||=a.dice.includes(1)
-  if(!r&&m.cost&&m.cost!=='manual'&&m.cost!=='Pistas'&&ids.length===1&&!p.focus.length&&kit.has(g,i,'Nove de Paus'))a.dice.push(...dice(1))
+  if(!r&&m.cost&&m.cost!=='manual'&&m.cost!=='Pistas'&&ids.length===1&&!p.focus.length&&kit.has(g,i,'Nove de Paus')){a.dice.push(...dice(1));recordCardUse(g,i,'Nove de Paus','Talento',{pub:true})}
   score(g)
+  if(l._meta){l._meta.rerolls++;l._meta.rerolledDice+=ids.length}
+  if(r)trackResource(g,i,r)
+  if(m.research){const notesCard=list(g,i,false).find(x=>x.op==='research');if(notesCard)trackResource(g,i,notesCard)}
  }
 
  function actionName(r){
@@ -554,11 +587,13 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    const book=list(g,i,false).find(x=>x.tts===89500&&!x.spent)
    check(book&&cost>0&&!blood,'O Livro exige horror a pagar e só pode ser usado uma vez por rodada.')
    use(g,i,book)
+   if(!g.preview)trackResource(g,i,book)
   }
   use(g,i,r)
-  if(r.op==='tempest')check(creatures.isSpace(m.place),'Escolha o espaço da tempestade.')
+  if(!g.preview)trackResource(g,i,r)
+  if(r.op==='tempest')check(creatures.isSpace(m.place,g),'Escolha o espaço da tempestade.')
   if(['liturgy','astral'].includes(r.op)){
-   check(creatures.isSpace(m.place)&&m.place!==creatures.closedSpot(g),'Escolha um espaço acessível.')
+   check(creatures.isSpace(m.place,g)&&m.place!==creatures.closedSpot(g),'Escolha um espaço acessível.')
    if(r.op==='astral')check(m.place!==p.spot,'Escolha outro espaço.')
    else if(!g.preview)doom(g,m.place)
   }
@@ -750,14 +785,17 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
      a.dice.push(...dice(n));g.liveRoll.used.push(r.id)
     }
     a.sequence=g.revision+1;score(g);g.liveRoll.one||=a.dice.includes(1)
+    if(g.liveRoll._meta){g.liveRoll._meta.rerolls++;g.liveRoll._meta.rerolledDice+=(m.indices?.length||1)}
+    trackResource(g,i,r)
     if(op==='extraDie'&&!a.hits)creatures.queue(g,{type:'effects',i,batch:[{...effect(p.hero,'failed','twice'),title:r.name}]})
     use(g,i,r)
    }else if(op==='cat'||op==='blast'){
-    if(op==='cat'){g.roll.extra+=2;score(g)}
+    if(op==='cat'){g.roll.extra+=2;score(g);if(g.liveRoll?._meta){g.liveRoll._meta.rerolls++;g.liveRoll._meta.rerolledDice++}}
     else{
      for(const c of creatures.engaged(g,i))damageMonster(g,i,c,5,true)
      if(g.test&&!creatures.monsters(g).some(c=>c.id===g.test.id)){g.test=null;g.liveRoll=null}
     }
+    trackResource(g,i,r)
     kit.discard(g,i,r)
    }else reroll(g,i,{...m,resource:r.id})
    return r.name+' · '+g.roll.hits+' sucesso(s)'
@@ -767,10 +805,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    check(index>=0)
    p.witchRepeat=m.action
    p.used[index]=r.name
+   trackResource(g,i,r)
    return 'Repetição liberada · '+m.action
   }
   if(when==='action')spend(g,i,actionName(r))
-  if(op==='specter'){doom(g,p.spot);condition(p,'Fatigado');kit.discard(g,i,r);return 'Espectro descartado'}
+  if(op==='specter'){doom(g,p.spot);condition(p,'Fatigado');trackResource(g,i,r);kit.discard(g,i,r);return 'Espectro descartado'}
   const state=kit.state(g,i,r)
   if(op==='net'){
    const c=targets(g,i,r).find(c=>c.id===m.target)
@@ -813,6 +852,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    else analyse(g,i)
   }else check(false,'Operação não suportada para este componente.','unsupported_rule')
   use(g,i,r)
+  trackResource(g,i,r)
   const window=g.triggers?.[i]?.[when]
   if(window)(window.used??=[]).push(r.id)
   return r.name+(g.steps?.some(t=>t.type==='paid'&&t.title===r.name)?' · sofre a perda e depois usa o efeito':' · efeito aplicado')
@@ -825,10 +865,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   else if(m.discount){
    const card=get(g,i,m.discount)
    check(card?.when==='shop'&&!card.spent&&!reputation,'Descontos não são cumulativos no mesmo item.')
-   price=Math.ceil(price/2);use(g,i,card)
+   price=Math.ceil(price/2);use(g,i,card);trackResource(g,i,card)
   }
   if(reputation)price=Math.max(1,price-reputation)
   pay(g.players[i],price)
+  recordShopBuy(g,i,cards[c.key]?.name,price)
   return price
  }
  return {weapons,score,canUse,actionName,restore,talents,finishRoll,trigger,received,clue,gainClue,sheetClue,analyse,cleanse,focus,heal,damageMonster,defeatMonster,view,roll,reroll,cast,continueCast,activate,charge,paid,resolveAbility,buy,spendLoot,resumeTest}

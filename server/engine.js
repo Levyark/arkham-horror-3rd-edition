@@ -6,6 +6,7 @@ import {encounters} from './encounters.js'
 import {bandFor} from './sections.js'
 import {partners} from './partners.js'
 import {snapshot,record,undo,historyView} from './history.js'
+import {createMetrics,diffMetrics,projectMetrics,recordEncounter,recordMonsterSpawn,recordMyth,recordPortalBurst,recordRoll,syncPeaks} from './metrics.js'
 import {rumors,surcharge} from './rumors.js'
 import {condition,emit,expire,eventQueue,stamp} from './effects.js'
 import {inventory,validateVariantDef} from './resources.js'
@@ -28,7 +29,9 @@ const read=name=>JSON.parse(readFileSync(resourcePath(`private/${name}.json`),'u
 export const catalog=read('catalog')
 const {people,spots,locs,labels,myth,adjacent}=catalog
 const mythInfo=i=>myth[i]||catalog.extraMyth?.[i]||{name:'Marcador branco'}
-const {cards,decks}=read('game')
+const gameData=read('game')
+export const cards=gameData.cards
+const decks=gameData.decks
 // A mesa continua utilizável em uma instalação sem a biblioteca de estudo.
 if(existsSync(resourcePath('private/manchetes.json'))){
  const titles=read('manchetes')
@@ -280,6 +283,7 @@ function doomOrders(g,nb,places){
 function finishEvent(g,key,kind,order){
  for(const spot of order)doom(g,spot)
  if(kind==='burst'){
+  recordPortalBurst(g)
   g.burst={nb:cards[key].nb,revision:g.revision+1}
   g.piles.eventos.push(...shuffle([key,...g.discards.eventos.splice(0)]))
  }
@@ -305,7 +309,7 @@ function event(g,kind){
 function setup(g){
  const sid=scenarioId(g),spec=scenarioSpec(g),pool=scenarioPools[sid]
  g.scenario=sid
- Object.assign(g,{status:'game',turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(g.expanded?expanded:decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0,scenarioMarkers:0,scenarioState:{},terrorAttached:{}})
+ Object.assign(g,{status:'game',paused:false,turn:g.leader,track:{Perdição:0,Pistas:0,Terror:0},tokens:[],table:[],piles:structuredClone(g.expanded?expanded:decks),discards:{},bag:[],drawn:[],notes:'',done:[],retired:[],test:null,ending:null,monsterRound:0,scenarioMarkers:0,scenarioState:{},terrorAttached:{}})
  if(pool){
   const distSource=g.expanded?pool.districtsExpanded:pool.districts
   for(const [area,list] of Object.entries(distSource))g.piles[area]=[...list]
@@ -325,9 +329,11 @@ function setup(g){
  }
  for(const [d,a] of Object.entries(g.piles)){g.discards[d]=[];if(!['arquivo','especiais','condicoes'].includes(d))shuffle(a)}
  g.piles.manchetes.length=13;g.initialCount=g.players.length;g.players.forEach((_,i)=>equip(g,i))
+ g.metrics=createMetrics(g)
  for(const sm of spec.startingMonsters){
   const key=take(g,'monstros',c=>sm.guid?c.guid===sm.guid:c.tts===sm.tts)
   put(g,key,'Mapa',null,sm.spot)
+  recordMonsterSpawn(g,cards[key].hidden?cards[key].backName:cards[key].name,!!cards[key].epic)
  }
  for(const bSpot of spec.startingBystanders||[])spawnBystander(g,bSpot,put)
  for(const tok of spec.startingTokens||[]){
@@ -348,6 +354,7 @@ function setup(g){
  startTurn(g)
  const bagItems=spec.mythCounts.flatMap((cnt,i)=>Array(cnt).fill(i))
  if(spec.mythTerror)for(let t=0;t<spec.mythTerror;t++)bagItems.push(8)
+ syncPeaks(g,cards)
  g.bag=shuffle(bagItems);return `Preparação concluída (${spec.name}). ${msg}`
 }
 const phases=['Ação','Monstros','Encontros','Mito']
@@ -418,9 +425,11 @@ function draw(g,d,p,zone,bottom=false,options={}){
  if(monster&&g.auto&&options.spot){
   c.spot=options.spot;creatures.setState(c,null,!!options.exhausted)
   if(!options.exhausted)creatures.engage(g,c)
+  recordMonsterSpawn(g,cards[k].hidden?cards[k].backName:cards[k].name,!!cards[k].epic)
   return (options.exhausted?'Monstro exausto':'Aparecimento')+' · '+cards[k].name+' em '+c.spot
  }
- if(monster&&g.auto){creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
+ if(monster&&g.auto){recordMonsterSpawn(g,cards[k].hidden?cards[k].backName:cards[k].name,!!cards[k].epic);creatures.spawn(g,c);return 'Aparecimento · '+cards[k].name}
+ if(monster)recordMonsterSpawn(g,cards[k].hidden?cards[k].backName:cards[k].name,!!cards[k].epic)
  if(zone==='Mão')powers.received(g,c)
  return zone==='Mão'?`Compra privada · ${labels[d]}`:`${labels[d]} · ${cards[k].name}${monster?' · Ajuste o local de aparecimento':''}`
 }
@@ -435,6 +444,7 @@ function mythos(g,p,extra=false){
 function resolveMyth(g,p,i,extra=false){
  // Salas antigas podem estar aguardando uma escolha com ficha já sorteada.
  if(i==null){
+  let reshuffled=false
   if(!g.bag.length){
    const c127=findCodex(g,cards,127)
    if(c127?.side==='back'){
@@ -442,12 +452,14 @@ function resolveMyth(g,p,i,extra=false){
     g.drawn=g.drawn.filter(x=>x!==7)
     g.piles.arquivo.push(c127.key);g.table.splice(g.table.indexOf(c127),1)
    }
+   reshuffled=g.drawn.length>0
    g.bag=shuffle(g.drawn.splice(0))
   }
   i=g.bag.pop()
   if(i!==7||findCodex(g,cards,127)?.side!=='front')g.drawn.push(i)
   g.lastMyth=i;g.lastMythName=mythInfo(i).name
   if(!extra)g.players[p].myth=(g.players[p].myth||0)+1
+  recordMyth(g,p,g.lastMythName,reshuffled)
  }
  let detail=''
  if(g.auto){
@@ -591,6 +603,9 @@ function useCard(g,i,m){
  else check(false,'Operação de carta não suportada.','unsupported_rule')
  if(c.stored)g.piles.itens.push(...c.stored)
  if(c.encounter&&g.roll?.i===i&&!g.test&&g.liveRoll){powers.finishRoll(g,i);g.liveRoll=null}
+ if(c.encounter&&!c._encRecorded&&!g.story&&['discard','gain','retry'].includes(op)){
+  recordEncounter(g,c.encounterSeat??i,labels[d]||d)
+ }
  if(c.encounter&&!g.story&&['discard','gain','retry'].includes(op))onEchoesAfterEncounter(g,i,c.encounter,cards,mapOf(g,catalog))
  if(c.observed&&c.owner===i)emit(g,i,'observed')
  g.table.splice(g.table.indexOf(c),1);return `${labels[d]} · ${({retry:'evento reinserido',gain:'pista recebida',top:'ao topo',bottom:'ao fundo',discard:'descarte'})[op]}`
@@ -691,6 +706,82 @@ function review(g,i,m,opts={}){
   g._manualException={name:name||m.a,issues:[...issues],reason:explicitReason||issues.join(' '),reasonSource:explicitReason?'explicit':'review',command:m.a}
  }
 }
+// Só transições obrigatórias. Revelações, viagens e ações pagas continuam com o jogador.
+function codexTrigger(g){
+ if(!g.auto||g.status!=='game'||g.story||g.test||g.question||g.steps?.length||g.bonusAction||g.astral||g.suspended||g.afterEffects?.length)return
+ const has=n=>findCodex(g,cards,n)
+ const front=n=>has(n)?.side==='front',back=n=>has(n)?.side==='back'
+ const {Perdição:d,Pistas:p}=g.track
+ // As ações de chapter continuam responsáveis pela aplicação e validação de cada carta.
+ switch(scenarioId(g)){
+ case 'feast_for_umordhoth':
+  if(has(11)&&(d>=8||g.scenarioMarkers>=5))return {step:'banquet11'}
+  if(has(10)&&p>=3)return {step:'banquet10'}
+  return
+ case 'veil_of_twilight':
+  if(has(20)&&p+d>=2)return {choice:'Quem aceita o pacto da Loja?'}
+  if(has(22)&&d>=6||has(24)&&d>=6)return {choice:'Escolher cicatriz · #26'}
+  if(has(23)&&d>=8||has(26)&&d>=9)return {step:'veilTrigger26'}
+  return
+ case 'echoes_of_the_deep':
+  if(has(29)&&p>=3)return {step:'echoes29'}
+  if(has(30)&&d>=4)return {step:'echoes30'}
+  if(has(37)&&d>=9)return {step:'echoes37'}
+  return
+ case 'shots_in_the_dark':
+  if(front(41)&&shotsTokenTotal(g)>=3)return {step:'shots41Flip'}
+  if(back(41)&&d>=6)return {step:'shots41Back'}
+  if(front(51)&&p>=4)return {step:'shots51Flip'}
+  if(back(51)&&p>=6)return {step:'shots51Back'}
+  return
+ case 'silence_of_tsathoggua':
+  if(front(53)&&d>=2)return {step:'silence53Flip'}
+  if(back(53)&&!has(59)&&!has(58)&&d>=5)return {step:'silence53Spawn59'}
+  if(front(54)&&p>=2)return {step:'silence54Flip'}
+  if(front(59)&&d>=9)return {step:'silence59Flip'}
+  return
+ case 'bound_to_serve':
+  if(has(121)&&!has(124)&&!has(125)&&d>=3)return {step:'bound121Spawn124'}
+  if(front(124)&&d>=6)return {step:'bound124Flip'}
+  if(back(124)&&d>=9&&!has(125))return {step:'bound124Spawn125'}
+  return
+ case 'dead_cry_out':
+  if(front(137)&&d>=3)return {step:'dead137Flip'}
+  if(back(137)&&d>=9)return {step:'dead137Spawn138'}
+  if(front(139)&&p>=3)return {step:'dead139Flip'}
+  return
+ case 'key_and_the_gate':
+  if(front(150)&&d>=4)return {step:'key150Flip'}
+  if(back(150)&&d>=8&&!has(156))return {step:'key150Spawn156'}
+  return
+ case 'tyrants_of_ruin':
+  if(front(62)&&d>=4)return {step:'tyrants62Flip'}
+  if(back(62)&&d>=8)return {step:'tyrants62Spawn73'}
+  if(front(63)&&p>=2)return {step:'tyrants63Flip'}
+  return
+ case 'the_pale_lantern':
+  if(front(76)&&p>=2)return {choice:'Escolher caminho · #76'}
+  if(front(76)&&d>=4)return {step:'pale76Doom'}
+  if(front(84)&&p>=2)return {step:'pale84Flip'}
+  if(has(84)&&!has(85)&&d>=8)return {step:'pale84Spawn85'}
+  if(front(85)&&d>=12)return {step:'pale85Flip'}
+  return
+ case 'ithaquas_children':
+  if(back(91)&&d>=4)return {step:'ithaqua91Spawn103'}
+  if(front(103)&&d>=10)return {step:'ithaqua103Resolve'}
+  return
+ case 'dreams_of_rlyeh':
+  if(front(106)&&p>=2)return {step:'rlyeh106Flip'}
+  if(front(107)&&d>=4)return {step:'rlyeh107Flip'}
+  if(front(108)&&p>=2)return {step:'rlyeh108Flip'}
+  return
+ case 'approach_of_azathoth':break
+ default:return
+ }
+ if(has(3)&&g.track.Perdição>=3)return {step:'early',streets:creatures.closestStreets(g.players[g.leader].spot,g)}
+ if(has(5)?.side==='front'&&g.track.Perdição>=7&&!has(8))return {step:'future'}
+ if((has(3)||has(5))&&g.track.Pistas>=3&&!has(4)&&!has(6)&&!has(7)&&!g.tokens.some(t=>t.chapter===4))return {step:'markers'}
+}
 function act(g,i,m,opts={}){
  review(g,i,m,opts)
  const isBot=!!(opts?.isBot||opts?.role==='bot'),isHost=isBot?false:(opts?.isHost??(i===0)),mySeats=isBot?[i]:(opts?.mySeats||[i])
@@ -698,6 +789,11 @@ function act(g,i,m,opts={}){
  const admin=()=>check(host,'Apenas o anfitrião');const control=()=>check(Number.isInteger(target)&&q&&(host||target===i),'Sem permissão');const turn=()=>check(g.house||host||g.turn===i||!g.auto,'Aguarde a sua vez')
  if(a==='save')return 'Salvou a partida'
  if(a==='chat'){check(typeof m.text==='string'&&m.text.trim());g.chat.push({i,text:m.text.trim().slice(0,450)});g.chat=g.chat.slice(-80);return}
+ if(a==='pause'){
+  check(g.status==='game','A partida não está ativa.')
+  g.paused=typeof m.paused==='boolean'?m.paused:!g.paused
+  return g.paused?'Pausou o cronômetro':'Retomou o cronômetro'
+ }
  if(a==='answer')return flow.answer(g,i,m)
  if(g.question&&a!=='notes')check(false,'Aguarde a decisão em andamento.')
  if(g.astral&&!g.test&&a!=='notes'){
@@ -798,7 +894,13 @@ function act(g,i,m,opts={}){
    g.story.steps[0].tried=true
   }
   return rumor.test(g,i,m)
- case 'endRoll':check(!g.test&&g.liveRoll&&g.roll.i===i);powers.finishRoll(g,i);g.liveRoll=null;return 'Teste concluído'
+ case 'endRoll':
+  check(!g.test&&g.liveRoll&&g.roll.i===i)
+  if(g.roll.skill==='Livre'&&!g.liveRoll._recorded){
+   g.liveRoll._recorded=true
+   recordRoll(g,i,{skill:'Livre',context:'Dados livres',dice:g.roll.dice,hits:g.roll.hits,rerolls:g.liveRoll._meta?.rerolls||0,rerolledDice:g.liveRoll._meta?.rerolledDice||0,initialHits:g.liveRoll._meta?.initialHits})
+  }
+  powers.finishRoll(g,i);g.liveRoll=null;return 'Teste concluído'
  case 'resolve':
   check(i===g.test?.i||host&&m.manual,'Aguarde o jogador que iniciou o teste.')
   if(g.test.favors){
@@ -819,7 +921,7 @@ function act(g,i,m,opts={}){
  case 'monsters':{
   turn();check(g.phase===1&&g.monsterRound!==g.round,'Fase dos monstros indisponível ou já resolvida.')
   g.monsterRound=g.round
-  return creatures.phase(g)
+  return creatures.phase(g,m.assist===true,m.first)
  }
  case 'monsterState':{
   const c=creatures.monsters(g).find(x=>x.id===m.id);check(c)
@@ -1022,6 +1124,7 @@ function act(g,i,m,opts={}){
   p.encounter=true
   if(rawNb==='futuro'){
    check(g.table.some(c=>c.zone==='Códice'&&cards[c.key].name==='9'),'Confira a carta 9.')
+   recordEncounter(g,i,'O Futuro')
    flow.harm(g,i,0,2,'O Futuro');return 'O Futuro · sofreu dois horrores'
   }
   const d=rawNb==='rotas_viagem'?'rotas_viagem':anomaly(g,nb)?'anomalias':rawNb
@@ -1086,7 +1189,7 @@ export function apply(g,i,m,opts={}){
  if(m.contentVersion!=null)check(m.contentVersion===(g.contentVersion||CONTENT_VERSION),'Versão de conteúdo incompatível.','content_version_mismatch')
  const isBot=!!(opts?.isBot||opts?.role==='bot')
  if(isBot){
-  const botBlocked=['undo','mode','finish','leader','turn','addMyth','reserve','retrieve','fetch','shuffle','recover','token','remove','rotate','move']
+  const botBlocked=['undo','mode','finish','leader','turn','addMyth','reserve','retrieve','fetch','shuffle','recover','token','remove','rotate','move','pause']
   check(!botBlocked.includes(m.a),'Um bot não pode alterar controles administrativos ou corrigir a mesa.','not_authorized')
   check(!(m.a==='resolve'&&m.manual),'Um bot não pode encerrar testes manualmente.','not_authorized')
   check(!(m.player!=null&&m.player!==i&&['stat','injury','condition','focus','clear','replace','hero','counter'].includes(m.a)),'Um bot não pode decidir ou ajustar outro assento.','not_authorized')
@@ -1104,7 +1207,7 @@ export function apply(g,i,m,opts={}){
   }
   return restored
  }
- const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0,commandReceipts:g.commandReceipts||[]})
+ const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0,paused:!!g.paused,commandReceipts:g.commandReceipts||[]})
  next.history=g.history||[]
  let text=act(next,i,m,opts)
  if(g.table&&next.table&&next.auto&&(g.turn!==next.turn||g.phase!==next.phase||next.players[i].used.length>g.players[i].used.length||m.a==='standUp'))creatures.reengage(next,g.turn)
@@ -1201,6 +1304,7 @@ export function apply(g,i,m,opts={}){
   }
   if(next.steps?.length)continue
   if(next.story){
+   if(m.assist===true&&!next.story.headline)next.story.waitForReader=true
    story.advance(next)
    syncTable()
    notifyDoom()
@@ -1224,7 +1328,20 @@ export function apply(g,i,m,opts={}){
   const checkEnd=next.track.Perdição!==g.track?.Perdição||next.futureClues!==g.futureClues||next.scenarioMarkers!==g.scenarioMarkers||next.tokens?.length!==g.tokens?.length||m.a==='mode'||m.a==='fetch'||m.a==='chapter'
   text=[text,...details,checkEnd&&ending(next,cards)].filter(Boolean).join(' · ')
  }
+ if(m.assist===true&&next.table&&!['chat','pause','save','notes'].includes(m.a)){
+  const applied=new Set()
+  while(true){
+   const trigger=codexTrigger(next)
+   if(!trigger?.step||applied.has(trigger.step)||trigger.streets&&trigger.streets.length!==1)break
+   applied.add(trigger.step)
+   const result=act(next,next.turn,{a:'chapter',step:trigger.step,spot:trigger.streets?.[0]})
+   text=[text,result].filter(Boolean).join(' · ')
+   if(next.steps?.length)flow.advance(next)
+   if(next.status==='game')text=[text,ending(next,cards)].filter(Boolean).join(' · ')
+  }
+ }
  if(next.auto&&next.table)kit.looseEnchantments(next)
+ diffMetrics(g,next,i,m,cards)
  if(text)next.log=[...next.log,{i,text}].slice(-100);next.revision++;record(g,next,m,i,text)
  if(m.commandId!=null){
   next.commandReceipts=[...(next.commandReceipts||[]).slice(-63),{key:i+':'+m.commandId,commandId:m.commandId,seat:i,hash:canonicalDigest(m),revision:next.revision,text:text||m.a}]
@@ -1246,13 +1363,15 @@ function eventTop(g){
  return {id:'event-'+createHash('sha256').update(String(key)).digest('hex').slice(0,20),name:'Evento · '+labels[nb],nb,deck:'eventos',side:'front',zone:'Descarte'}
 }
 export function view(g,i,opts={}){
- const {history,story:encounter,receipts,commandReceipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,_manualException,...visible}=g
+ const {history,metrics:_rawMetrics,story:encounter,receipts,commandReceipts,piles,discards,bag,drawn,table,steps,afterEffects,blockedReckon,triggers,liveRoll,suspended,loans,_manualException,...visible}=g
+ visible.paused=!!g.paused
  visible.contractVersion=g.contractVersion||CONTRACT_VERSION
  visible.contentVersion=g.contentVersion||CONTENT_VERSION
  visible.profileId=g.profileId||OFFICIAL_PROFILE
  visible.trainingExcluded=Boolean(g.trainingExcluded||g.manualExceptions?.length)
  visible.manualExceptions=(g.manualExceptions||[]).map(e=>({...e}))
  if(!piles)return opts?.lang?localizeView(visible,opts.lang):visible
+ visible.metrics=projectMetrics(g,i)
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null
  visible.walk=walk(g,i)
@@ -1291,6 +1410,8 @@ export function view(g,i,opts={}){
  for(const [d,p] of Object.entries(piles)){visible.counts[d]=p.length;visible.discard[d]=discards[d].length}
  const mctx=mapOf(g,catalog)
  visible.scenario=scenarioId(g)
+ visible.mapSpaces=Object.keys(mctx.adjacent)
+ visible.closedSpot=creatures.closedSpot(g)||null
  visible.scenarioMarkers=g.scenarioMarkers||0
  const count=g.initialCount??g.players.length
  const st=g.scenarioState||{}
@@ -1349,6 +1470,11 @@ export function view(g,i,opts={}){
  visible.moves=creatures.moves(g,i)
  visible.restrictions=Object.fromEntries(actionList.map(n=>[n,g.auto?restrictions(g,i,n):[]]))
  visible.leaderStreets=creatures.closestStreets(g.players[g.leader].spot,g)
+ if(g.turn===i)visible.codexTrigger=codexTrigger(g)||null
+ if(g.auto&&g.phase===1&&g.monsterRound!==g.round){
+  visible.activationIds=creatures.activationIds(g)
+  if(!visible.activationIds.length)visible.firstAttack=creatures.attackQueue(g)[0]||null
+ }
  visible.blocked=creatures.blocks(g,i)
  visible.tokens=g.tokens.map(({secret,...t})=>t)
  visible.table=table.filter(t=>t.owner==null||t.owner===i).map(({key,stored,roundUsed,usedPhase,tradeLockedRound,publicConcealed,...c})=>{

@@ -167,3 +167,86 @@ test('Enciclopédia, Pimenta-do-reino e Elixir de Cura tocam pela oportunidade',
   assert.equal(step(gat,g,'opportunity',{key:o.key,value:o.options[0][0],expected:g.revision}).cenas[0]?.usa,usa)
  }
 })
+// Os oito feitiços de expansão e a Faca Enfeitiçada.
+const partida=()=>{let g=lobby('AZ');join(g,'Um');join(g,'Dois');g=play(g,'hero',{hero:'agnes-baker',choice:0});return play(g,'start',{expanded:true})}
+const conjura=(gat,g,tts,o={},hits=2)=>{
+ const r=view(g,0).resources.find(r=>r.tts===tts);let s=step(gat,g,'activate',{id:r.id,...o});const vistas=[...s.cenas]
+ for(let n=0;n<4&&s.g.question&&!s.g.test;n++){s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,index:0});vistas.push(...s.cenas)}
+ s.g.roll.hits=hits;s=step(gat,s.g,'resolve');return {g:s.g,cenas:[...vistas,...s.cenas]}
+}
+const noMapa=g=>g.table.find(c=>c.zone==='Mapa'&&cards[c.key]?.deck==='monstros')||g.table.find(c=>c.zone==='Mapa')
+const cena=(l,usa)=>{const c=l.find(x=>x.usa===usa);assert.ok(c,usa+' faltou em '+nomes(l));return c}
+test('Faca Enfeitiçada quebra a defesa',()=>{
+ const gat=criarGatilhos(),g=daBiblioteca(partida(),88400),c=noMapa(g);c.spot=g.players[0].spot;c.engaged=0
+ let s=step(gat,g,'guided',{name:'Atacar',id:c.id,selected:[view(g,0).resources.find(r=>r.tts===88400).id]});s.g.roll.hits=1
+ assert.equal(cena(step(gat,s.g,'resolve').cenas,'ataca').estilo,'encantada')
+})
+test('Arruinar só toca quando o monstro cai',()=>{
+ for(const [hits,caiu] of [[9,true],[0,false]]){
+  const g=daBiblioteca(partida(),45400),c=noMapa(g);c.spot=g.players[0].spot
+  const s=conjura(criarGatilhos(),g,45400,{target:c.id},hits);assert.equal(nomes(s.cenas).includes('arruinar'),caiu)
+  if(caiu)assert.equal(cena(s.cenas,'arruinar').alvo.id,c.id)
+ }
+})
+test('Banimento leva o monstro ao espaço instável',()=>{
+ const g=daBiblioteca(partida(),88800),c=noMapa(g);c.spot=g.players[0].spot;const gat=criarGatilhos()
+ let s=conjura(gat,g,88800,{target:c.id});if(s.g.question){const q=s.g.question;s=step(gat,s.g,'answer',{nonce:q.nonce,value:q.options.at(-1)[0]})}
+ const d=cena(s.cenas,'banimento');assert.equal(d.destino,s.g.table.find(x=>x.id===c.id).spot);assert.notEqual(d.destino,c.spot)
+})
+test('Clarividência mostra cada carta uma vez, só para quem conjura',()=>{
+ const gat=criarGatilhos(),outro=criarGatilhos(),g=daBiblioteca(partida(),37100);let s=conjura(gat,g,37100,{},2)
+ assert.ok(!nomes(s.cenas).includes('clarividencia'));const vistas=[],deLonge=[]
+ for(let n=0;n<4&&s.g.question;n++){const q=s.g.question,antes=s.g,o={nonce:q.nonce,value:n<2?q.options[0][0]:'done'};deLonge.push(...step(outro,antes,'answer',o,0,1).cenas);s=step(gat,antes,'answer',o);vistas.push(...s.cenas)}
+ const l=vistas.filter(x=>x.usa==='clarividencia');assert.equal(l.length,2);assert.deepEqual(l.map(x=>x.curta),[false,true]);assert.ok(l[0].topo.id!==l[1].topo.id)
+ assert.ok(!JSON.stringify(deLonge).includes('peek'))
+})
+test('Induzir Coragem protege quem ia sofrer',()=>{
+ const gat=criarGatilhos();let s=step(gat,daBiblioteca(partida(),45600),'injury',{horror:2,damage:0,player:1});assert.equal(s.g.question.type,'courage')
+ s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,accept:true})
+ for(let n=0;n<3&&s.g.question;n++)s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,index:0})
+ s.g.roll.hits=3;const d=cena(step(gat,s.g,'resolve').cenas,'induzir');assert.equal(d.outro,1);assert.equal(d.evita,2)
+})
+test('Atrair Monstro mostra o caminho que o monstro andou',()=>{
+ const gat=criarGatilhos(),g=daBiblioteca(partida(),45500);g.phase=1
+ const c=noMapa(g);for(const x of [...g.table])if(x!==c&&x.zone==='Mapa'&&x.spot)x.exhausted=true
+ if(c.spot===g.players[0].spot)c.spot='Praça da Independência'
+ let s=step(gat,g,'monsters');assert.equal(s.g.question?.type,'lure');const de=s.g.table.find(x=>x.id===c.id).spot
+ s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,accept:true});for(let n=0;n<3&&s.g.question&&!s.g.test;n++)s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,index:0})
+ s.g.roll.hits=2;s=step(gat,s.g,'resolve');const d=cena(s.cenas,'atrair');assert.equal(d.alvo.spot,de);assert.notEqual(d.destino,de);assert.equal(d.destino,s.g.table.find(x=>x.id===c.id).spot)
+})
+test('A Fera Interior toca no ataque de cinco dados',()=>{
+ const gat=criarGatilhos(),g=daBiblioteca(partida(),88700),c=noMapa(g);c.spot=g.players[0].spot;let s=conjura(gat,g,88700,{target:c.id},1)
+ assert.equal(s.g.roll.dice.length,5);assert.ok(!nomes(s.cenas).includes('fera'));s.g.roll.hits=1
+ const d=cena(step(gat,s.g,'resolve').cenas,'fera');assert.equal(d.valores.length,5);assert.equal(d.dano,1)
+})
+test('Projeção Astral leva só o espírito',()=>{
+ const g=daBiblioteca(partida(),60000),place=noMapa(g).spot,s=conjura(criarGatilhos(),g,60000,{place});assert.equal(cena(s.cenas,'projecao').destino,place);assert.equal(s.g.astral.spot,place)
+})
+test('Intuição de Caçador marca o monstro e volta para quem o derrota',()=>{
+ const gat=criarGatilhos(),g=daBiblioteca(partida(),60100),c=noMapa(g);let s=conjura(gat,g,60100,{target:c.id},1);assert.equal(cena(s.cenas,'cacador').alvo.id,c.id)
+ const h=s.g,e=h.table.find(x=>x.id===c.id);h.players[1].spot=e.spot;h.turn=1;h.players[1].stats.Pistas=1
+ s=step(gat,h,'guided',{name:'Atacar',id:c.id},1,0);s.g.roll.hits=10;s=step(gat,s.g,'resolve',{},1,0)
+ const d=cena(s.cenas,'presa');assert.equal(d.quem,1);assert.equal(d.pista,true);assert.equal(nomes(s.cenas).at(-1),'presa')
+})
+// A Zoey começa com a Arma Enfeitiçada e o começo do turno ainda aberto.
+const daZoey=()=>{let g=lobby('test');join(g,'Yuri');join(g,'Ana');g=play(g,'hero',{hero:'zoey-samaras',choice:1});return play(g,'start')}
+test('Arma Enfeitiçada mostra a arma escolhida e rerrola pela faca',()=>{
+ const gat=criarGatilhos();let g=daZoey();for(let n=0;n<4&&g.question;n++)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]})
+ const c=monster(g),carta='base:Arma Enfeitiçada';let s=step(gat,g,'activate',{id:carta,resource:carta,selected:[],confirmRule:true})
+ for(let n=0;n<2&&s.g.question?.type==='harm';n++)s=step(gat,s.g,'answer',{nonce:s.g.question.nonce,damage:s.g.question.damage||0,horror:s.g.question.horror||0,allocations:[],items:[]})
+ dados(s.g,[6,6]);s=step(gat,s.g,'resolve');assert.equal(s.g.question.title,'Arma Enfeitiçada');assert.ok(!nomes(s.cenas).includes('enfeitica'))
+ const q=s.g.question,o=q.options.find(o=>/Yuri · Faca de Chefe de Cozinha$/.test(o[1]));s=step(gat,s.g,'answer',{nonce:q.nonce,value:o[0]})
+ const e=cena(s.cenas,'enfeitica');assert.equal(e.arma,'Faca de Chefe de Cozinha');assert.equal(e.naFaca,true);assert.equal(e.quem,0)
+ s=step(gat,s.g,'guided',{name:'Atacar',id:c.id,selected:['base:Faca de Chefe de Cozinha'],confirmRule:true})
+ const antes=[...s.g.roll.dice];s=step(gat,s.g,'reroll',{resource:'enchantment:0',indices:[1]});const d=cena(s.cenas,'encantoDados')
+ assert.deepEqual(d.valores,antes);assert.deepEqual(d.quais,[1]);assert.deepEqual(d.novos,[s.g.roll.dice[1]])
+})
+// Conhecimento Obscuro soma 1 a um dado por perdição do espaço da Diana.
+test('Conhecimento Obscuro mostra os dados escolhidos com os valores de antes',()=>{
+ const gat=criarGatilhos();let g=lobby('test');join(g,'Yuri');g=play(g,'hero',{hero:'diana-stanley',choice:0});g=play(g,'start')
+ for(let n=0;n<4&&g.question;n++)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]})
+ const spot=g.players[0].spot;g.tokens=g.tokens.filter(t=>t.spot!==spot);for(const id of ['x1','x2'])g.tokens.push({id,type:'Perdição',spot,angle:0})
+ let s=step(gat,g,'guided',{name:'Defender',confirmRule:true});dados(s.g,[4,2,5,4])
+ s=step(gat,s.g,'reroll',{resource:id(s.g,'Conhecimento Obscuro'),indices:[0,3]});const d=cena(s.cenas,'obscuro')
+ assert.deepEqual(d.valores,[4,2,5,4]);assert.deepEqual(d.quais,[0,3]);assert.deepEqual(d.novos,[5,5]);assert.equal(d.espaco,spot)
+})

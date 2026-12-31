@@ -1,4 +1,5 @@
 // Identificadores físicos da folha de manchetes. Números impressos 29–32.
+import {recordRumor} from './metrics.js'
 const profiles={
  42000:{kind:'sewers',name:'Algo Podre em Arkham',effect:'No acerto, aparece um monstro, a menos que alguém sofra 1 dano e 1 horror.'},
  42100:{kind:'market',name:'Ações Gaguejam e os Bancos Murmuram',effect:'Descarte o item de maior valor da vitrine. Ela comporta uma carta a menos.'},
@@ -22,6 +23,7 @@ export function rumors({cards,check,event,doom,roll,finishRoll,draw}){
   discard(g)
   c.owner=null;c.zone='Códice';c.side='front'
   g.rumor={...profile,id:c.id,count:0,exempt:{},attempt:{}}
+  recordRumor(g)
   return 'Rumor · '+profile.name
  }
  function reckon(g){

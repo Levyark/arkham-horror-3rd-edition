@@ -1,9 +1,12 @@
-import {settings,sessions as vault,remember,artURL,isArtURL,loadData,loadImage,insist,retryNow,invitation} from './platform.js'
+import {settings,sessions as vault,remember,artURL,isArtURL,loadData,loadImage,insist,retryNow,invitation,setArtVersion} from './platform.js'
 import {changes,dice,deal,rollAnimation,speed} from './presentation.js'
 import {effects,keys,shortcuts,sound,soundOn} from './effects.js'
 import {guide} from './turn.js'
 import {board,colors,connectTable} from './efeitos/jogo/ponte.js'
 import {hand} from './hand.js'
+import {spatialOptions} from './map-choice.js'
+import {renderStats,formatStatsSummary} from './stats.js'
+import {createSetup} from './setup.js'
 const $=id=>document.getElementById(id),app=$('app'),modal=$('modal')
 const C=await loadData('catalog'),heroes=Object.keys(C.people),phases=['Ação','Monstros','Encontros','Mito']
 C.assets['Método Científico']=C.assets['Princípio Esotérico'].reverse
@@ -18,10 +21,11 @@ const scenList=()=>Object.values(C.scenarios||{approach_of_azathoth:{id:'approac
 const scen=()=>C.scenarios?.[g.scenario||'approach_of_azathoth']||scenList()[0]
 const activeMap=()=>scen().map||{tiles:C.tiles,spots:C.spots,locs:C.locs,adjacent:C.adjacent}
 const title='<div class="wordmark">ARKHAM <span>HORROR</span></div>'
-let channel,retry,g={},me,mySeats=[],session,scene,sceneScenario='',noticeTimer,roomTab='log',panel='',arg='',tab='Minha mão',deck='itens',spot,skill='Força',mod=0,rules,cardCatalog,cardQuery='',cardDeck='Tudo',expandedAction='',menu='',swapTargetSkill='',filter='Tudo',query='',editPlayer,tokenKind='Perdição'
+let channel,retry,g={},me,mySeats=[],session,scene,sceneScenario='',noticeTimer,roomTab='log',statsTab='resumo',panel='',arg='',tab='Minha mão',deck='itens',spot,skill='Força',mod=0,rules,cardCatalog,cardQuery='',cardDeck='Tudo',expandedAction='',menu='',swapTargetSkill='',filter='Tudo',query='',editPlayer,tokenKind='Perdição'
 let clockBase=0
+const liveClockMs=()=>g.status==='game'&&!g.paused&&channel?.connected?Math.max(0,performance.now()-clockBase):0
 function showTime(){
- const t=Math.floor(((g.elapsed||0)+(g.status==='game'&&channel?.connected?performance.now()-clockBase:0))/1000)
+ const t=Math.floor(((g.elapsed||0)+liveClockMs())/1000)
  const value=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
  document.querySelectorAll('[data-clock]').forEach(el=>el.textContent=value)
 }
@@ -30,7 +34,7 @@ function timeline(){
  const rows=g.players.map((p,j)=>`<section class="seat ${j===g.turn?'now':''}">${img(C.people[p.hero].portrait)}<div><b>${esc(p.name)} · ${esc(C.people[p.hero].name)}</b>
  <small>${p.retired?'Aposentado':p.defeated?'Derrotado':g.done.includes(j)?'Concluiu':g.turn===j?'Vez atual':'Aguarda'} · ${g.online.includes(j)?'online':'ausente'}</small></div><b>${g.phase===0?Math.max(0,(p.actionLimit??p.limit)-p.used.length)+' ações':g.phase===3?(p.myth||0)+'/2 fichas':''}</b></section>`).join('')
  const undo=g.undo?`<section class="rumor"><small>ÚLTIMA AÇÃO · ${g.undo.count}/12</small><p>${esc(g.undo.label)}</p>${g.undo.sensitive?'<p>Já houve uma revelação ou decisão sensível. Desfazer não apaga o que os jogadores viram.</p>':''}${btn('undo','Desfazer última ação')}</section>`:''
- return ['Partida · '+phases[g.phase],`<div class="pool">Rodada ${g.round}<strong data-clock></strong></div><div class="${g.players.length>3?'fullParty':'partyRows'}">${rows}</div>
+ return ['Partida · '+phases[g.phase],`<div class="pool"><div>Rodada ${g.round}${g.paused&&g.status==='game'?' <span class="pauseTag">PAUSADO</span>':''}</div><strong data-clock></strong></div><div class="row">${g.status==='game'?btn('pause',g.paused?'▶ Retomar cronômetro':'⏸ Pausar cronômetro','',g.paused?'ready':''):''}${btn('open','Estatísticas da partida','stats','primary')}</div><div class="${g.players.length>3?'fullParty':'partyRows'}">${rows}</div>
  <p>${g.pending+(g.story?1:0)} passo(s) pendente(s) · ${g.test?'Teste de '+esc(g.players[g.test.i].name):g.question?'Decisão de '+esc(g.players[g.question.seat].name):g.story?(g.story.headline?'Manchete de ':'Encontro de ')+esc(g.players[g.story.i].name):'Sem decisão pendente'}</p>
  ${g.receipt?`<section class="rumor"><small>${g.receipt.headline?'SUA ÚLTIMA MANCHETE':'SEU ÚLTIMO ENCONTRO'} · RODADA ${g.receipt.round}</small><h3>${esc(g.receipt.headline||g.receipt.spot)}</h3><p>${esc(g.receipt.notes.join(' · ')||'Sem ganhos ou custos')}${g.receipt.manual?' · Continuação manual':''}</p></section>`:''}
  ${g.question?btn('open','Ver decisão','decision'):''}${undo}${rumorPanel()}<h3>Linha do tempo</h3><div class="timeline">${events(g.log)}</div>`]
@@ -85,7 +89,95 @@ const ui=guide(C,{btn,esc,options,opts,img,cardButton,fx})
 const pending=new Map(),pics=new Map()
 const hands=hand({sound,hint:id=>g.resources?.find(r=>r.id===id)?.hint||'',source:c=>c.id.startsWith('base:')?C.assets[c.id.slice(5)]&&artURL(C.assets[c.id.slice(5)].image):picture(c)})
 function warn(t){(modal.open?modal:document.body).append($('notice'));$('notice').textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',4600)}
-function send(a,data={}){if(!channel?.send({a,...data}))warn('Sem conexão com a mesa')}
+function send(a,data={}){if(!channel?.send({a,...data,assist:true}))warn('Sem conexão com a mesa')}
+let picking=null
+function clearChoice(){
+ if(!picking)return
+ picking=null
+ scene?.setChoice(null)
+ $('world')?.classList.remove('choosing')
+ $('world')?.classList.remove('hunting')
+ $('mapPrompt')?.remove()
+}
+function chooseMap(title,options,submit,source='',hint='Selecione um espaço iluminado',monsters=false){
+ const choices=spatialOptions(options,activeMap(),monsters?g.table.filter(c=>c.monster):g.tokens)
+ if(!scene||!choices)return false
+ const previous=[panel,arg],seat=me,revision=g.revision
+ close()
+ setMenu('')
+ const bar=$('mapPrompt')||document.createElement('div')
+ bar.id='mapPrompt'
+ bar.setAttribute('aria-live','polite')
+ $('world').append(bar)
+ $('world').classList.add('choosing')
+ $('world').classList.toggle('hunting',monsters)
+ const accept=value=>{
+  if(picking!==task||me!==seat||revision!==g.revision)return
+  if(!source)clearChoice()
+  submit(value)
+ }
+ const show=(label,items,more=false)=>{
+  bar.innerHTML='<div><strong>'+esc(title)+'</strong><small>'+esc(label)+'</small></div>'
+  const append=(name,fn)=>{
+   const button=document.createElement('button')
+   button.type='button';button.textContent=name;button.onclick=fn
+   bar.append(button)
+  }
+  for(const [key,name] of items)append(name,()=>accept(key))
+  if(more)append('Voltar',()=>show(hint,choices.other))
+  else if(!source)append('Cancelar',()=>{clearChoice();if(previous[0])open(...previous)})
+ }
+ const labels=monsters?Object.fromEntries([...choices.groups].map(([spot,items])=>[spot,items.length>1?items.length+' monstros':g.table.find(c=>c.id===items[0][0])?.name.split(' - ')[0]||spot])):null
+ const task={source,labels,revision,seat,dragOrigin:g.question?.destinations?own().spot:null,spots:[...choices.groups.keys()],choose(spot){
+  const items=choices.groups.get(spot)
+  if(!items)return warn('Escolha um dos espaços iluminados.')
+  if(!monsters&&items.length===1&&!String(items[0][0]).includes('|'))accept(items[0][0])
+  else show(spot,items,true)
+ }}
+ picking=task
+ show(hint,choices.other)
+ scene.setChoice(task)
+ return true
+}
+function choosePlaces(title,spots,submit,hint){
+ const names=[...new Set(spots)]
+ if(!names.length)return warn('Nenhum espaço disponível para este efeito.')
+ if(!chooseMap(title,names.map(s=>[s,s]),submit,'',hint))warn('Mapa indisponível.')
+}
+function chooseScars(title,list,count,submit){
+ const spots=activeMap().spots
+ if(!list.length)return submit([])
+ choosePlaces(title,list,first=>{
+  const others=list.filter(s=>spots[s][2]!==spots[first][2])
+  if(count===1||!others.length)return submit([first])
+  choosePlaces(title,others,second=>submit([first,second]),'Segunda cicatriz · escolha outra vizinhança')
+ },count===1?'Escolha onde colocar a cicatriz':'Primeira cicatriz · escolha um espaço')
+}
+function syncChoice(){
+ const q=g.question,s=g.story
+ const idle=g.status==='game'&&!q&&!s&&!g.test&&!g.bonusAction&&g.turn===me
+ const start=idle&&g.phase===1&&(g.activationIds?.length||g.firstAttack)
+ const street=idle&&g.codexTrigger?.streets?.length
+ const source=q?.nonce&&q.type==='pick'?q.nonce:!q&&s?.i===me&&s.op&&!g.test?'story:'+s.id+':'+s.op:street?'codexStreet':start?'hunt':null
+ if(picking&&picking.seat===me&&picking.revision===g.revision&&(picking.source||null)===source)return
+ clearChoice()
+ if(!source)return
+ if(street)return chooseMap('Códice · Carta 3',g.codexTrigger.streets.map(x=>[x,x]),spot=>send('chapter',{step:'early',spot,expected:g.revision}),source,'Escolha a rua onde o cultista aparece')
+ if(start||q?.monsterStep){
+  const attack=q?.monsterStep==='attack'||start&&g.firstAttack
+  const targets=!start?q.options:attack?[[attack.id,'Atacar '+g.players[attack.i].name]]:g.activationIds.map(id=>[id])
+  const options=targets.map(([id,target])=>{
+   const c=g.table.find(x=>x.id===id),m=c?.monster
+   const action=attack?target:m?.speed&&!m.stalker?'Mover / ativar':'Ativar efeito'
+   return [id,action+' · '+(c?.name?.split(' - ')[0]||'Monstro')]
+  })
+  return chooseMap(attack?'Ataques':'Ativação dos monstros',options,id=>start?send('monsters',{first:id,expected:g.revision}):send('answer',{nonce:q.nonce,value:id}),source,
+   'Selecione o monstro destacado · '+options.length+' pendente(s)',true)
+ }
+ if(q)chooseMap(q.title,q.options,value=>send('answer',{nonce:q.nonce,value}),source,
+  q.title==='A Trabalho'?'Escolha onde Stella começa a partida':q.destinations?'Clique no destino ou arraste sua miniatura':undefined)
+ else chooseMap(s.title||'Encontro',s.options,value=>(value==='test'?prepare:send)('storyChoice',{value,expected:g.revision}),source)
+}
 function connect(data){
  channel?.close()
  clearTimeout(retry)
@@ -99,12 +191,12 @@ function connect(data){
    return
   }
   if(m.error){if(draft)draft.requestPending=false;warn(m.error);if(!session)channel.close();return}
-  if(m.welcome){session=m.welcome;me=session.seat;mySeats=[me];g={};remember(session);close();return}
+  if(m.welcome){clearChoice();session=m.welcome;me=session.seat;mySeats=[me];g={};remember(session);close();return}
   if(m.switched!=null){me=m.switched;expandedAction='';if(['card','plan','story','swapFocus','yieldTurn'].includes(panel))close();return}
-  if(m.picture){const k=m.picture+m.side,url=m.data?'data:image/'+(m.png?'png':'webp')+';base64,'+m.data:'';if(url)pics.set(k,url);else if(!missing.has(k)){missing.add(k);warn('Imagem indisponível. A carta continua na mesa.')}pending.get(k)?.(url);pending.delete(k);return}
+  if(m.picture){const k=m.picture+m.side,mime=m.mime||(m.png?'image/png':'image/webp'),url=m.data?'data:'+mime+';base64,'+m.data:'';if(url)pics.set(k,url);else if(!missing.has(k)){missing.add(k);warn('Imagem indisponível. A carta continua na mesa.')}pending.get(k)?.(url);pending.delete(k);return}
   if(m.reset){g={};close();back=null;draft=null;request++;pics.clear();retryNow()}
   const prev={...g}
-  if(m.patch.elapsed!=null)clockBase=performance.now()
+  if(m.patch.elapsed!=null||m.patch.paused!==undefined)clockBase=performance.now()
   const seen=g.table?.map(c=>c.id),oldTest=g.test,previous=g.status
   const oldQuestion=g.question,oldBurst=g.burst,oldTokens=g.tokens,oldTop=g.eventTop,prevCards=g.table
   for(const key of m.removed||[])delete g[key]
@@ -114,11 +206,12 @@ function connect(data){
   if(g.table){g.resources??=[];g.actionLimit??=own().limit??2;g.focusLimit??=hero().focusLimit}
   const hadModal=modal.open,held=seen&&hands.grab()
   if(!hadModal)changes(prev,g,me,phases,modal)
-  render();showTime()
+  render();showTime();syncChoice()
   if(held&&prev.table&&g.table){hands.after(held,prev,g,me,{quiet:m.scene,used:m.used});hands.numbers(prev,g,me)}
   if(oldQuestion&&!g.question&&panel==='decision'){if(back?.[0])open(...back);else close();back=null}
-  if(g.question?.nonce&&g.question.nonce!==oldQuestion?.nonce){
-   if(g.question.destinations){close();warn(g.question.title+'. Arraste para um destino iluminado ou abra Decisão pendente.')}else{if(panel!=='decision')back=[panel,arg];open('decision')}
+  if(!picking&&g.question?.nonce&&g.question.nonce!==oldQuestion?.nonce){
+   if(panel!=='decision')back=[panel,arg]
+   open('decision')
   }
   if(seen){
    const burst=g.burst?.revision!==oldBurst?.revision
@@ -143,20 +236,20 @@ function connect(data){
    }
   }
   const encounter=seen&&g.table?.find(c=>c.encounter&&c.owner===me&&!seen.includes(c.id))
-  if(encounter){skill='Observação';mod=0;open('card',encounter.id)}
-  if(g.story?.i===me&&g.story.op&&!g.question&&!g.test&&(!prev.story?.op||prev.story.op!==g.story.op||m.patch.story&&panel==='card'))open('story')
+  if(encounter&&!picking){skill='Observação';mod=0;open('card',encounter.id)}
+  if(!picking&&g.story?.i===me&&g.story.op&&!g.question&&!g.test&&(!prev.story?.op||prev.story.op!==g.story.op||m.patch.story&&panel==='card'))open('story')
   if((prev.story?.i===me||prev.table&&g.receipt?.id&&g.receipt.id!==prev.receipt?.id)&&!g.story&&!g.question&&!g.test){
    if(['actions','story','card'].includes(panel))close()
    const done=g.receipt&&!g.receipt.headline&&!g.receipt.manual&&g.receipt.changes&&g.receipt!==prev.receipt
    const end=g.receipt?.headline?(g.receipt.manual?'Continuação manual':'Manchete concluída')+' · '+g.receipt.headline:
     g.log.slice(-4).findLast(x=>/Encontro concluído|Sem pista|Continuação manual/.test(x.text))?.text||'Encontro encerrado'
    if(g.receipt?.headline&&g.phase===3&&g.status==='game'&&!g.bonusAction)open('myth')
-   if(done&&g.status==='game'&&!g.bonusAction&&!picking)open('encounterDone')
+   if(done&&prev.story?.op!=='readEnd'&&g.status==='game'&&!g.bonusAction&&!picking)open('encounterDone')
    else warn([end,...(g.receipt?.notes||[]).filter(x=>x!=='1 pista')].join(' · '))
   }
   if(g.bonusAction?.seat===me&&!g.question&&!prev.bonusAction)open('actions')
   if(g.test?.i===me&&(!oldTest||oldTest.i!==me)&&!g.question)open('actions')
-  if(oldTest?.i===me&&!g.test&&!g.question&&g.phase===1&&panel==='actions')open('monsters')
+  if(oldTest?.i===me&&!g.test&&!g.question&&g.phase===1&&panel==='actions')close()
   if(oldTest&&oldTest.i===me&&!g.test&&!prev.story&&g.status==='game')warn(g.log.at(-1).text)
   if(hadModal&&modal.open)changes(prev,g,me,phases,modal)
   if(m.patch.log?.at(-1)?.text==='Salvou a partida'&&prev.table)warn('Partida salva')
@@ -190,15 +283,62 @@ function hydrate(){
 }
 const cardImage=(c,cl='')=>`<img class="${cl}" data-card="${c.id}" alt="${esc(c.name)}">`
 const resume=code=>connect({a:'resume',...vault()[code]})
-function home(){app.innerHTML=`<main class="home"><section class="welcome"><div class="eyebrow">✦ &nbsp; ARKHAM &nbsp; · &nbsp; MASSACHUSETTS &nbsp; ✦</div><h1>Arkham<span>Horror</span></h1><div class="rule">◆</div><div class="eyebrow">Terceira edição &nbsp; / &nbsp; Experimental</div><nav>${btn('open','Criar partida','create','primary')}${btn('open','Entrar em partida','join')}${btn('open','Continuar partida','resume')}</nav><div class="links">${[['Cenários','scenario'],['Investigadores','heroes'],['Compêndio','library'],['Configurações','config'],['Créditos','credits']].map(([l,k])=>btn('open',l,k)).join('')}</div></section><footer>PROJETO PRIVADO &nbsp; ◆ &nbsp; NÃO OFICIAL</footer></main>`}
+const setup=createSetup({
+ esc,btn,warn,
+ onOpen:open,
+ onRefresh:()=>{if(modal.open&&['assets','friends','onboarding','resume'].includes(panel))refresh();else if(!session&&!g.status&&!$('world'))home()},
+ onArtUpdated:v=>{
+  setArtVersion(v)
+  document.documentElement.style.setProperty('--city-bg',`url('${artURL('city.webp')}')`)
+  pics.clear();missing.clear();retryNow()
+  if(g.table)render();else if(g.status==='lobby')lobby();else home()
+  document.querySelectorAll('img').forEach(el=>{
+   const src=el.getAttribute('src')
+   if(src&&src.startsWith('/art/')){
+    const base=src.split('?')[0]
+    el.classList.remove('missing')
+    el.src=base+(v>1?'?v='+v:'')
+   }
+  })
+ },
+ onRejoin:(code,rejoinCode)=>connect({a:'claimRejoin',code,rejoinCode}),
+ getGame:()=>g,
+ isHostSeat:()=>host(),
+})
+function home(){app.innerHTML=`<main class="home"><section class="welcome"><div class="eyebrow">✦ &nbsp; ARKHAM &nbsp; · &nbsp; MASSACHUSETTS &nbsp; ✦</div><h1>Arkham<span>Horror</span></h1><div class="rule">◆</div><div class="eyebrow">Terceira edição &nbsp; / &nbsp; Experimental</div>${setup.renderHomeHub()}<nav>${btn('open','Criar partida','create','primary')}${btn('open','Entrar em partida','join')}${btn('open','Continuar partida','resume')}</nav><div class="links">${[['Cenários','scenario'],['Investigadores','heroes'],['Compêndio','library'],['Configurações','config'],['Créditos','credits']].map(([l,k])=>btn('open',l,k)).join('')}</div></section><footer>PROJETO PRIVADO &nbsp; ◆ &nbsp; NÃO OFICIAL</footer></main>`}
 function avatars(){return g.players.map((p,i)=>{const mine=mySeats.includes(i),otherMine=mine&&i!==me;return `<button data-cmd="${otherMine?'switchSeat':'player'}" data-v="${i}" class="avatar ${i===g.turn?'current':''} ${i===me?'viewing':''} ${mine?'owned':''}" title="${esc(p.name+(otherMine?' · clique para controlar este investigador':''))}" style="--player:${colors[i]}">${img(C.people[p.hero].portrait)}<span class="${g.online.includes(i)?'live':''}">${esc(p.name)}${g.leader===i?' ✦':''}</span></button>`}).join('')}
-let includeExpansions=true
+let includeExpansions=true,createScenario='approach_of_azathoth'
+function scenarioSheets(sc){
+ if(!sc?.faces?.length)return ''
+ return `<div class="scenarioSheets" aria-label="Fichas do cenário ${esc(sc.name)}">${sc.faces.map(f=>`<figure class="scenarioSheet"><figcaption>${esc(f.label)}</figcaption><button type="button" class="flat" data-cmd="scenarioSheet" data-v="${esc(sc.id+'|'+f.side)}" title="Ampliar ${esc(f.label.toLowerCase())} de ${esc(sc.name)}"><img class="scenarioSheetImg" src="${artURL(f.image)}" alt="${esc(f.label)} da ficha de cenário · ${esc(sc.name)}"></button></figure>`).join('')}</div>`
+}
+let sheetZoom
+function zoomScenarioSheet(scId,side){
+ const sc=C.scenarios?.[scId]
+ const face=sc?.faces?.find(f=>f.side===side)||sc?.faces?.[0]
+ if(!face)return
+ if(!sheetZoom){
+  sheetZoom=document.createElement('dialog')
+  sheetZoom.id='sheetZoom'
+  sheetZoom.className='sheetZoom'
+  sheetZoom.addEventListener('click',e=>{
+   const b=e.target.closest('[data-sheet-close],[data-sheet-side]')
+   if(b?.hasAttribute('data-sheet-close'))return sheetZoom.close()
+   if(b?.dataset.sheetSide)return zoomScenarioSheet(sheetZoom.dataset.scenario,b.dataset.sheetSide)
+   if(e.target===sheetZoom){const r=sheetZoom.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheetZoom.close()}
+  })
+  document.body.append(sheetZoom)
+ }
+ sheetZoom.dataset.scenario=scId
+ sheetZoom.innerHTML=`<div class="dialoghead"><h2>${esc(sc.name)} · ${esc(face.label)}</h2><div class="row">${sc.faces.map(f=>`<button type="button" data-sheet-side="${esc(f.side)}" class="${f.side===face.side?'active':''}">${esc(f.label)}</button>`).join('')}<button type="button" data-sheet-close>Fechar ×</button></div></div><img src="${artURL(face.image)}" alt="${esc(face.label)} da ficha de cenário · ${esc(sc.name)}">`
+ if(!sheetZoom.open)sheetZoom.showModal()
+}
 function heroGrid(lobby=false){return `<div class="heroes">${heroes.map(k=>{const h=C.people[k],taken=lobby&&g.players.some((p,i)=>C.people[p.hero].identity===h.identity&&i!==me);return btn(lobby&&!taken?'choose':'sheet',`${img(h.portrait)}<b>${esc(h.name)}</b><small>${taken?'Ocupado':h.occupation}</small>`,k,`${taken?'taken':''} ${lobby&&own().hero===k?'active':''}`)}).join('')}</div>`}
 function lobby(){
  const h=hero(),p=own(),sc=scen()
  const multiBar=`<div class="multiSeatBar"><div class="row"><strong>Seus investigadores (${mySeats.length}/5 · sala ${g.players.length}/6)</strong>${mySeats.length<5&&g.players.length<6?btn('addSeat','+ Adicionar investigador','','primary'):''}</div><div class="row">${mySeats.map((s,idx)=>`<span class="seatPill ${s===me?'active':''}">${btn('switchSeat',`${idx+1}. ${esc(C.people[g.players[s].hero].name)}`,s,s===me?'active':'')}${mySeats.length>1&&s!==0?btn('removeSeat','×',s,'removeSeatBtn'):''}</span>`).join('')}</div><small>Você pode controlar até 5 investigadores nesta mesma aba (ex.: jogar solo com 2+ ou em grupo com duplas).</small></div>`
  const scenPicker=host()?`<label>Cenário <select id="lobbyScenario">${options(scenList().map(x=>[x.id,x.name]),sc.id)}</select></label>`:''
- app.innerHTML=`<main class="lobby"><header>${title}${btn('invite','Sala '+g.code+' · Copiar convite')} ${btn('leave','Sair')}</header><section><div class="eyebrow">Base e expansões &nbsp; ◆ &nbsp; 1 a 6 jogadores</div><h2>${esc(sc.name)}</h2>${scenPicker}<p class="lobbyScenMeta">${esc((sc.districts||[]).join(' · '))} · Início: <b>${esc(sc.initial)}</b></p><div class="row">${avatars()}</div>${multiBar}<div class="party"><div><h3>Escolha o investigador · ${esc(p.name)}</h3>${heroGrid(true)}</div><aside><h2>${h.name}</h2>${btn('sheet',img(h.faces[0].image,'heroSheet'),p.hero,'flat')}<p>${h.fixed.map(n=>btn('asset',esc(n),n)).join(' ')} &nbsp; $${h.money}</p><h3>Preparação · escolha uma opção</h3>${h.choices.map((names,i)=>`<div class="row">${btn('choice',esc(names.join(' + ')||'Sem o bem opcional'),i,p.choice===i?'active grow':'grow')}${names.map(n=>btn('asset','Ler',n)).join('')}</div>`).join('')}<small>${p.hero==='calvin-wright'?'A Voz inclui um pacto obscuro.':p.hero==='patrice-hathaway'?'O Observador entra no baralho de monstros.':p.hero==='minh-thi-phan-re'?'Inclui um aliado aleatório.':p.hero==='padre-mateo'?'+1 espólio':''}</small><div class="row">${host()&&C.expansions?'<label><input type="checkbox" id="expanded" '+(includeExpansions?'checked':'')+'> Incluir baralhos das expansões</label>':''}${host()?btn('start','Iniciar partida','','primary grow'):'Aguardando o anfitrião…'}</div></aside></div>${btn('open','Consultar regras','library')} ${btn('open','Conversa','chat')}</section></main>`
+ app.innerHTML=`<main class="lobby"><header>${title}${btn('open','🌐 Amigos','friends')} ${btn('invite','Sala '+g.code+' · Copiar convite')} ${btn('leave','Sair')}</header><section><div class="eyebrow">Base e expansões &nbsp; ◆ &nbsp; 1 a 6 jogadores</div><h2>${esc(sc.name)}</h2>${scenPicker}<p class="lobbyScenMeta">${esc((sc.districts||[]).join(' · '))} · Início: <b>${esc(sc.initial)}</b></p>${scenarioSheets(sc)}<div class="row">${avatars()}</div>${multiBar}<div class="party"><div><h3>Escolha o investigador · ${esc(p.name)}</h3>${heroGrid(true)}</div><aside><h2>${h.name}</h2>${btn('sheet',img(h.faces[0].image,'heroSheet'),p.hero,'flat')}<p>${h.fixed.map(n=>btn('asset',esc(n),n)).join(' ')} &nbsp; $${h.money}</p><h3>Preparação · escolha uma opção</h3>${h.choices.map((names,i)=>`<div class="row">${btn('choice',esc(names.join(' + ')||'Sem o bem opcional'),i,p.choice===i?'active grow':'grow')}${names.map(n=>btn('asset','Ler',n)).join('')}</div>`).join('')}<small>${p.hero==='calvin-wright'?'A Voz inclui um pacto obscuro.':p.hero==='patrice-hathaway'?'O Observador entra no baralho de monstros.':p.hero==='minh-thi-phan-re'?'Inclui um aliado aleatório.':p.hero==='padre-mateo'?'+1 espólio':''}</small><div class="row">${host()&&C.expansions?'<label><input type="checkbox" id="expanded" '+(includeExpansions?'checked':'')+'> Incluir baralhos das expansões</label>':''}${host()?btn('start','Iniciar partida','','primary grow'):'Aguardando o anfitrião…'}</div></aside></div>${btn('open','Consultar regras','library')} ${btn('open','Conversa','chat')}</section></main>`
 }
 // Vida e sanidade viram barra. Os botões − e + só aparecem com "Ajustar números" ligado, ou no modo manual.
 const counters=(values,scope,max={})=>`<div class="stats">${Object.entries(values).map(([k,v])=>`<div class="stat${max[k]?' bar':''}${v?'':' zero'}" data-stat="${k}" title="${k}"><small>${ui.badge(k)}<span>${k}</span></small>${max[k]?`<i style="--part:${Math.max(0,Math.min(1,v/max[k]))}"></i>`:''}<div>${btn('stat','−',`${scope}|${k}|-1`)}<b>${v}</b>${btn('stat','+',`${scope}|${k}|1`)}</div></div>`).join('')}</div>`
@@ -211,7 +351,7 @@ function setMenu(id){
  for(const el of document.querySelectorAll('.drawer'))el.hidden=el.id!=='menu-'+id
  for(const el of document.querySelectorAll('[data-cmd="menu"]'))el.setAttribute('aria-expanded',el.dataset.v===id)
 }
-const viewMenu=()=>btn('view','Superior','top')+btn('view','Isométrica','iso')+btn('inspect','Ver a miniatura')+btn('fold',settings['fold-side']==='yes'?'Mostrar a lateral':'Esconder a lateral','side')+btn('fold',settings['fold-tray']==='yes'?'Mostrar as cartas':'Esconder as cartas','tray')
+const viewMenu=()=>btn('view','Superior','top')+btn('view','Isométrica','iso')+btn('inspect','Ver a miniatura')+btn('names',settings['map-names']==='no'?'Mostrar os nomes dos espaços':'Esconder os nomes dos espaços')+btn('fold',settings['fold-side']==='yes'?'Mostrar a lateral':'Esconder a lateral','side')+btn('fold',settings['fold-tray']==='yes'?'Mostrar as cartas':'Esconder as cartas','tray')
 function events(list){return list.slice().reverse().map(({i,text})=>`<p><b style="color:${colors[i]}">${esc(g.players[i].name)}</b> ${esc(text)}</p>`).join('')||'<p>Aguardando a primeira mensagem.</p>'}
 const chatForm='<form class="row" id="chatForm"><input maxlength="450" placeholder="Mensagem" id="message" autocomplete="off"><button>Enviar</button></form>'
 function render(){
@@ -224,7 +364,9 @@ function render(){
     const params=new URLSearchParams(location.search)
     const e2e=params.has('e2e'),shadows=e2e?params.get('shadows'):null
     const shadowOverride=shadows==='on'?true:shadows==='off'?false:undefined
-    scene=board($('world'),C,(key,place)=>{if(place)spot=place;open(key&&key===g.eventTop?.id?'unstable':!key?'tokens':g.table.some(c=>c.id===key&&!c.spot)?'card':'piece',key)},move,picture,warn,{shadowOverride,map:activeMap()})
+    const map=activeMap()
+    scene=board($('world'),C,(key,place)=>{if(place)spot=place;open(key&&key===g.eventTop?.id?'unstable':!key?'tokens':g.table.some(c=>c.id===key&&!c.spot)?'card':'piece',key)},move,picture,warn,{shadowOverride,map:{...map,spots:{...map.spots}}})
+    $('world').classList.add('mapReady')
     if(e2e)window.__arkhamTest=Object.freeze({settled:scene.settled,project:spot=>scene.projectSpot(spot),piece:key=>scene.projectPiece(key),figure:scene.figureState,renderStats:scene.renderStats,setShadows:scene.setTestShadows,setAnimationScheduler:scene.setAnimationScheduler,setRenderProbe:scene.setRenderProbe})
    }catch(e){console.error(e);$('world').insertAdjacentHTML('afterbegin','<div class="center">3D indisponível. Abra Peças para mover pelo nome.</div>')}
   }
@@ -232,7 +374,8 @@ function render(){
   const hasActiveEnc=g.story?.i===me&&g.story.op||g.guided||g.table?.some(c=>c.encounter&&c.owner===me)
   const encounterHere=g.status==='game'&&(hasActiveEnc||g.phase===2&&(!g.auto||g.turn===me&&!own().encounter))
   const undoBtn=`<button data-cmd="undoTop" class="undoTop ${g.undo?'ready':''}" ${g.undo?'':'disabled'} title="${esc(g.undo?'Desfazer: '+g.undo.label:'Nenhuma ação disponível para desfazer')}">↺ Desfazer${g.undo?' ('+g.undo.count+')':''}</button>`
-  $('top').innerHTML=`${btn('open','✦ &nbsp; '+esc(scen().name),'scenario','brand')}<button class="round" data-cmd="open" data-v="timeline" title="Partida, cronômetro e histórico"><small>RODADA ${g.round}</small> ${g.status==='game'?phases[g.phase]:g.status} <span data-clock></span></button><div class="players">${avatars()}</div><div class="scenario">${counters(g.track,'board')}${btn('open',g.rumor?'Rumor ✦':'Códice','codex',g.rumor?'ready':'')}${btn('open','Mito · '+g.remaining,'myth',g.status==='game'&&g.phase===3?'ready':'')}</div>${undoBtn}${btn('open','Buscar','findCard')}${menuButton('tools','Ferramentas')}<button data-cmd="open" data-v="admin" aria-label="Sala" title="Sala, convite, configurações e atalhos">☰</button>${drawer('tools',`<small>FERRAMENTAS DA MESA</small><p>Para corrigir ou fazer à mão o que a automação não cobre.</p>${btn('open','Rolar dados','dice')}${btn('open','Baralhos','decks')}${btn('open','Peças','tokens')}${btn('open','Monstros','monsters')}${btn('open','Dano e horror','injury')}${btn('adjust',adjusting()?'Parar de ajustar':'Ajustar números','',adjusting()?'ready':'')}${encounterHere?'':btn('encounter','Encontro','','wide')}`)}`
+  const pauseBtn=g.status==='game'?`<button class="clockPause ${g.paused?'paused':''}" data-cmd="pause" aria-label="${g.paused?'Retomar cronômetro':'Pausar cronômetro'}" title="${g.paused?'Retomar cronômetro (P)':'Pausar cronômetro (P)'}">${g.paused?'▶':'⏸'}</button>`:''
+  $('top').innerHTML=`${btn('open','✦ &nbsp; '+esc(scen().name),'scenario','brand')}<button class="round ${g.paused&&g.status==='game'?'paused':''}" data-cmd="open" data-v="timeline" title="Partida, cronômetro e histórico"><small>RODADA ${g.round}${g.paused&&g.status==='game'?' · PAUSADO':''}</small> ${g.status==='game'?phases[g.phase]:g.status} <span data-clock></span></button>${pauseBtn}<div class="players">${avatars()}</div><div class="scenario">${counters(g.track,'board')}${btn('open',g.rumor?'Rumor ✦':'Códice','codex',g.rumor?'ready':'')}${btn('open','Mito · '+g.remaining,'myth',g.status==='game'&&g.phase===3?'ready':'')}</div>${undoBtn}${btn('open','Buscar','findCard')}${menuButton('tools','Ferramentas')}<button data-cmd="open" data-v="admin" aria-label="Sala" title="Sala, convite, configurações e atalhos">☰</button>${drawer('tools',`<small>FERRAMENTAS DA MESA</small><p>Para corrigir ou fazer à mão o que a automação não cobre.</p>${btn('open','Rolar dados','dice')}${btn('open','Baralhos','decks')}${btn('open','Peças','tokens')}${btn('open','Monstros','monsters')}${btn('open','Dano e horror','injury')}${btn('open','Estatísticas','stats')}${btn('adjust',adjusting()?'Parar de ajustar':'Ajustar números','',adjusting()?'ready':'')}${encounterHere?'':btn('encounter','Encontro','','wide')}`)}`
   $('menu-view').innerHTML=viewMenu()
   const canOrder=g.status==='game'&&g.phase!==1&&!g.test&&!g.question&&!g.story&&!g.bonusAction
   const eligibleOthers=g.players.flatMap((q,j)=>j!==me&&!q.defeated&&!g.done.includes(j)?[[j,q.name]]:[])
@@ -243,6 +386,12 @@ function render(){
   $('side').innerHTML=`<div class="row">${btn('sheet',img(h.portrait,'portrait'),p.hero,'flat')}<div><h3>${h.name}</h3><small>${esc(p.retired?'Aposentado':p.defeated?'Derrotado':p.spot)}</small></div></div>${counters(p.stats,me,{Vida:h.health,Sanidade:h.sanity})}${ui.skillTray(g,me)}${dashboard(p,h)}`
   $('turnBox').innerHTML=`<small>${g.auto?'':'Modo manual · '}Vez de ${esc(g.players[g.turn].name)}${g.status==='game'&&g.phase===0?` · ${free} de ${g.actionLimit} ${g.actionLimit===1?'ação livre':'ações livres'}`:''}</small>${turnRequestBox}${encounterHere?btn('encounter',hasActiveEnc?'Retomar encontro':'Encontro','','primary wide'):''}${g.status==='game'?btn('next',g.phase===1?'Encerrar fase dos monstros':'Encerrar turno','',encounterHere?'wide':'primary wide'):btn('open',g.status,'admin','wide')}${turnOrderRow}`
   $('unstable').innerHTML=btn('open',`${g.eventTop?cardImage(g.eventTop):'<span class="emptyStack">✧</span>'}<span><small>ESPAÇO INSTÁVEL</small><strong>${esc(g.unstable.join(' · '))}</strong>${esc(g.unstableArea)} · ${g.eventTop?'Descarte ('+g.discard.eventos+')':'Início'}</span>`,'unstable')
+  if(g.codexTrigger){
+   const step=g.codexTrigger.step
+   const label=g.codexTrigger.choice
+   $('turnBox').insertAdjacentHTML('afterbegin',label?btn('open',esc(label),'codex','primary wide'):btn('chapter',step==='early'?'#3 · Posicionar cultista':'Resolver Códice',step,'primary wide'))
+  }
+  if(g.activationIds&&me===g.turn&&!g.question&&(!scene||!g.activationIds.length&&!g.firstAttack))$('turnBox').insertAdjacentHTML('afterbegin',btn('monsters','Resolver fase','','primary wide'))
   $('actionBar').innerHTML=ui.floatingActions(g,me,expandedAction)
   const active=fx.alerts(g)
   const lastParts=[]
@@ -275,13 +424,15 @@ function render(){
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
- if(modal.open&&['walk','story','encounterDone','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat','findCard','yieldTurn','swapFocus'].includes(panel))refresh()
+ if(modal.open&&['walk','story','encounterDone','asset','timeline','stats','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat','findCard','yieldTurn','swapFocus'].includes(panel))refresh()
  hydrate()
 }
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
 const listCards=cards=>`<div class="cardgrid">${cards.map(cardButton).join('')}</div>`
 const locations=selected=>{const m=activeMap(),roads=new Set(m.tiles.filter(t=>t.model==='road.obj').map(t=>t.tag));return `<select id="place">${options(Object.keys(m.spots).filter(s=>!roads.has(s)).map(s=>[s,C.labels[s]||s]),selected)}</select>`}
 function move(key,place,adjust=false){
+ if(picking&&g.question?.destinations&&!picking.spots.includes(place))return send('answer',{nonce:g.question.nonce,value:place})
+ if(picking)return picking.choose(place)
  const player=/^p\d+$/.test(key)
  if(player&&place===g.players[+key.slice(1)].spot&&!g.question?.destinations)return
  if(!adjust&&player&&g.auto&&key==='p'+me){
@@ -303,6 +454,7 @@ function encounterPanel(){
  const s=g.story
  if(!s?.op)return ['Encontro',g.test?btn('open','Continuar o teste','actions'):g.question?btn('open','Ver decisão','decision'):'Encontro concluído.']
  const card=g.table.find(c=>c.id===s.id)
+ if(s.op==='readEnd')return [esc(s.spot),encounterBody(s,card,changeList(s)+btn('storyChoice','Leitura finalizada','readEnd','primary wide'),'')]
  let form=s.options.map(([key,label])=>btn('storyChoice',esc(label),key,key==='skip'||s.op==='sell'&&key==='0'?'wide':'wide primary')).join('')
  if(s.op==='spellShop'){
   form=`<p>Disponível · $${s.cash}. ${s.single?'Escolha até um feitiço.':'Escolha os feitiços desejados.'} Os demais voltam ao baralho.</p>
@@ -343,7 +495,7 @@ function encounterBody(s,card,form,extra){
  ${s.op!=='spellShop'&&s.revealedSpells?.length?`<div class="row spellRow">${s.revealedSpells.map(sp=>`<figure>${cardImage({id:sp.id,name:sp.name,side:'front'},'read')}<figcaption>${esc(sp.name)}</figcaption></figure>`).join('')}</div>`:''}
  ${s.warning?'<p class="cautionText">'+esc(s.warning)+'</p>':''}${stakes(s)}
  <div class="encounterActions">${form}</div>
- <details class="encounterOptions"><summary>Opções</summary>${extra}</details></div>`
+ ${extra?'<details class="encounterOptions"><summary>Opções</summary>'+extra+'</details>':''}</div>`
 }
 function encounterWindow(){
  const s=g.guided,c=g.table.find(c=>c.id===s.id),use=(op,label)=>btn('use',label,op)
@@ -351,11 +503,14 @@ function encounterWindow(){
  <div class="row"><select id="give" aria-label="Quem recebe a carta">${players()}</select>${use('give','Entregar')}</div>${s.event?`<div class="row">${use('gain','Recebi a pista')}${use('discard','Sem pista · reinserir')}</div>`:use('discard','Devolver sem resolver')}`:''
  return [esc(s.title),(c?anomalyBand(c):'')+encounterBody(s,c,encounterButtons(s),`<p>Só para corrigir algo à mão. O botão principal já aplica o encontro.</p>${card}${encounterControls()}`)]
 }
+function changeList(r){
+ return r.changes.length?`<ul class="encounterChanges">${r.changes.map(x=>`<li class="${x.good?'gain':'loss'}">${esc(x.text)}</li>`).join('')}</ul>`:'<p>Nada mudou na sua ficha.</p>'
+}
 function encounterDone(){
  const r=g.receipt
  if(!r?.changes)return ['Encontro','<p>Encontro concluído.</p>']
  return ['Encontro concluído',`<div class="encounterWindow"><small>${esc(r.spot)}</small>
- ${r.changes.length?`<ul class="encounterChanges">${r.changes.map(x=>`<li class="${x.good?'gain':'loss'}">${esc(x.text)}</li>`).join('')}</ul>`:'<p>Nada mudou na sua ficha.</p>'}
+ ${changeList(r)}
  ${r.notes.length?`<p class="encounterNotes">${esc(r.notes.join(' · '))}</p>`:''}
  <div class="encounterActions">${btn('close','Continuar','','primary wide')}</div></div>`]
 }
@@ -391,7 +546,7 @@ function finale(c){
  <h3>${esc(g.ending.split(' · ')[0])}</h3>
  <p>${detail} ${passage}</p>
  <div class="finalStats"><span>Rodada <b>${g.round}</b></span><span>Tempo <b data-clock></b></span><span>Perdição <b>${g.track.Perdição}</b></span></div>
- <div class="row">${btn('zoom','Ampliar carta','','primary')}${btn('open','Ver histórico','timeline')}</div>
+ <div class="row">${btn('open','Estatísticas da partida','stats','primary')}${btn('zoom','Ampliar carta')}${btn('open','Ver histórico','timeline')}</div>
  ${btn('open','Voltar ao códice','codex')}</div></div>`
 }
 function cardBody(c){
@@ -418,7 +573,7 @@ function rumorPanel(){
  return r?'<div class="rumor"><small>RUMOR ATIVO · substituído pelo próximo rumor</small><h3>'+esc(r.name)+(r.kind==='comet'?' · '+r.count+'/3':'')+'</h3>'+esc(r.effect)+'</div>':''
 }
 function chapterPanel(){
- return ui.codex(g,me)+(g.scenario==='approach_of_azathoth'||!g.scenario?`<details><summary>Colocar cultistas manualmente</summary><div class="row">${locations(own().spot)}${btn('chapter','Um cultista','one')}${btn('chapter','Dois cultistas','two')}</div></details>`:'')
+ return ui.codex(g,me,!!scene)+(g.scenario==='approach_of_azathoth'||!g.scenario?`<details><summary>Colocar cultistas manualmente</summary><div class="row">${scene?'':locations(own().spot)}${btn('chapter','Um cultista','one')}${btn('chapter','Dois cultistas','two')}</div></details>`:'')
 }
 function replaceControls(p){
  const available=heroes.filter(k=>![...g.players.map(x=>x.hero),...g.retired].some(id=>C.people[id].identity===C.people[k].identity))
@@ -465,6 +620,7 @@ function content(){
   </section><div class="row">${btn('rejectRule','Cancelar')}${btn('acceptRule',bad?'Executar mesmo assim':'Pagar $'+r.cost+' e mover','','primary')}</div>`]
  }
  case 'timeline':return timeline()
+ case 'stats':return renderStats(g,C,scen,{esc,btn,img,tab:statsTab,liveMs:liveClockMs()})
  case 'walk':return ['Andarilho',`<p>Escolha onde resolver o encontro. Seu peão fica em ${esc(own().spot)}.</p>
  ${btn('meet','Aqui · '+esc(own().spot),'','primary wide')}
  <h3>Espaço adjacente · −1 dado por teste</h3>
@@ -476,8 +632,15 @@ function content(){
  case 'injury':return fx.injury()
  case 'shortcuts':return shortcuts()
  case 'unstable':return ['Espaço instável',`<div class="reader">${g.eventTop?cardImage(g.eventTop,'read'):'<p>Sem eventos descartados. O espaço instável volta ao local inicial.</p>'}<div><small>${esc(g.unstableArea)}</small><h3>${esc(g.unstable.join(' · '))}</h3><p>${g.discard.eventos} evento(s) no descarte</p>${btn('center','Centralizar',g.unstable[0],'primary')}${g.eventTop?btn('zoom','Ampliar'):''}</div></div>`]
- case 'create':case 'join':return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(settings.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:`<label>Cenário<select id="scenario">${options(scenList().map(x=>[x.id,x.name]),'approach_of_azathoth')}</select></label>`}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
- case 'resume':return ['Continuar partida',Object.entries(vault()).reverse().map(([code,x])=>btn('resume',`Sala ${code} · ${esc(x.name)}`,code,'wide')).join('')||'Ainda não há salas neste navegador.']
+ case 'create':case 'join':{
+  const picked=C.scenarios?.[createScenario]||scenList()[0]
+  if(picked)createScenario=picked.id
+  return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(settings.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:`<label>Cenário<select id="scenario">${options(scenList().map(x=>[x.id,x.name]),createScenario)}</select></label><div id="createScenarioPreview">${scenarioSheets(picked)}</div>`}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
+ }
+ case 'assets':return setup.renderAssetsPanel()
+ case 'friends':return setup.renderFriendsPanel()
+ case 'onboarding':return setup.renderOnboardingPanel()
+ case 'resume':return ['Continuar partida',setup.renderResumeExtras(Object.entries(vault()).reverse().map(([code,x])=>btn('resume',`Sala ${code} · ${esc(x.name)}`,code,'wide')).join(''))]
  case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>${touching()?'Um dedo desloca o mapa. Dois dedos ampliam e giram; subindo ou descendo juntos, inclinam. Toque curto seleciona. Para andar, use Mover ou segure o dedo na sua miniatura e toque no destino. Arrastar nunca move uma peça.':'Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.'}</p>${btn('open','Atalhos','shortcuts')} ${btn('sound',soundOn()?'Som ligado':'Som desligado')} <label>Miniaturas<select id="figures">${options([['on','Modelo 3D fiel'],['eco','Modelo 3D econômico'],['off','Peça de papel']],settings.figures||'on')}</select></label><label>Animações<select id="motion">${options([['on','Completas'],['reduced','Reduzidas'],['off','Desativadas']],settings.motion||'on')}</select></label><label>Efeitos no tabuleiro<select id="stage">${options([['on','Ligados'],['off','Desligados · mesa simples']],settings.stage==='off'?'off':'on')}</select></label><label>Efeitos das cartas<select id="cardFx">${options([['full','Completos'],['fast','Rápidos'],['off','Desligados']],settings.cardFx||'full')}</select></label><label>Cadência das miniaturas<select id="animationScheduler">${options([['timer','Temporizador padrão'],['raf30','Sincronizada com a tela · 30 FPS']],settings.animationScheduler==='raf30'?'raf30':'timer')}</select></label><label>Velocidade<select id="speed">${options([[.65,'0,65×'],[1,'Normal'],[1.5,'1,5×'],[2,'2×']],speed())}</select></label>`]
  case 'credits':return ['Créditos',`<p>Projeto experimental privado e não oficial. Arkham Horror, arte, textos e componentes pertencem aos respectivos titulares. Fantasy Flight Games e Galápagos. Design da terceira edição de Nikki Valens.</p><p>Mod brasileiro de Levyark · versão 1.1 v8. Acervo do Projeto Arkham. Motor web com Three.js e ws.</p>`]
  case 'heroes':return ['Investigadores',heroGrid()]
@@ -488,7 +651,7 @@ function content(){
   if(g.table&&g.status!=='game'){
    const last=lastChapter()
    return [esc(g.status)+' · '+esc(sc.name),`<div class="objective"><h3>${esc(g.ending||g.status)}</h3>
-   <div class="row">${last?btn('card','Ler desfecho · Arquivo #'+esc(last.name),last.id,'primary'):''}${btn('open','Ver histórico','timeline')}</div></div>
+   <div class="row">${last?btn('card','Ler desfecho · Arquivo #'+esc(last.name),last.id,'primary'):''}${btn('open','Estatísticas da partida','stats',last?'':'primary')}${btn('open','Ver histórico','timeline')}</div></div>
    ${listCards(g.table.filter(c=>c.zone==='Códice'&&c.id!==last?.id))}`]
   }
   const active=g.table?.filter(c=>['Códice','Cenário'].includes(c.zone))
@@ -498,11 +661,11 @@ function content(){
  case 'chat':return ['Conversa',chatForm+events(g.chat)]
  case 'notes':return ['Diário da mesa',`<textarea id="notes" rows="12" maxlength="3000" placeholder="Efeitos ativos, correções e decisões da mesa">${esc(g.notes)}</textarea>${btn('notes','Registrar','','primary')}`]
  case 'library':if(!rules)loadData('rules').then(data=>{rules=data;if($('results'))$('results').innerHTML=book()});return ['Compêndio',`${lookup('library')}<div class="row"><input id="query" autofocus placeholder="Pesquisar regras, cartas e locais" value="${esc(query)}"><select id="filter">${opts(['Tudo','Investigadores','Bens','Locais','Em jogo','Mito','Manuais','Glossário'],filter)}</select></div><div id="results">${book()}</div>`]
- case 'admin':return ['Sala '+g.code,`<div class="row">${btn('invite','Copiar convite')}${btn('save','Salvar agora')}${btn('open','Partida e histórico','timeline')}${btn('open','Configurações','config')}${btn('open','Atalhos','shortcuts')}${btn('leave','Sair para o menu')}</div><div class="row">${avatars()}</div><p>${g.auto?'Automação parcial. Mito, pistas, perdição e anomalias com regras básicas.':'Modo manual. Ajuste a mesa e resolva os efeitos do Mito pelas cartas.'} O anfitrião pode clicar em um jogador para corrigir o turno ou a ficha.</p>${host()?`<div class="row">${btn('mode',g.auto?'Usar modo manual':'Ativar automação parcial')}${btn('phase','Avançar fase')}${g.status==='game'?btn('finish','Vitória','Vitória')+btn('finish','Derrota','Derrota'):btn('finish','Retomar','game')}</div>`:''}`]
+ case 'admin':return ['Sala '+g.code,`<div class="row">${btn('open','🌐 Jogar com Amigos','friends','primary')}${btn('invite','Copiar convite')}${btn('save','Salvar agora')}${btn('open','📦 Artes','assets')}${btn('open','Estatísticas','stats')}${g.status==='game'?btn('pause',g.paused?'▶ Retomar cronômetro':'⏸ Pausar cronômetro','',g.paused?'ready':''):''}${btn('open','Partida e histórico','timeline')}${btn('open','Configurações','config')}${btn('open','Atalhos','shortcuts')}${btn('leave','Sair para o menu')}</div><div class="row">${avatars()}</div><p>${g.auto?'Automação parcial. Mito, pistas, perdição e anomalias com regras básicas.':'Modo manual. Ajuste a mesa e resolva os efeitos do Mito pelas cartas.'} O anfitrião pode clicar em um jogador para corrigir o turno ou a ficha.</p>${host()?`<div class="row">${btn('mode',g.auto?'Usar modo manual':'Ativar automação parcial')}${btn('phase','Avançar fase')}${g.status==='game'?btn('finish','Vitória','Vitória')+btn('finish','Derrota','Derrota'):btn('finish','Retomar','game')}</div>`:''}`]
  case 'player':{const p=g.players[arg];return [esc(p.name),`${btn('sheet',C.people[p.hero].name,p.hero)} ${g.table?btn('piece','Mover','p'+arg):''}<p>${g.online.includes(+arg)?'Conectado':'Desconectado'} · ${arg==g.leader?'Líder':'Investigador'}</p>${g.table?counters(p.stats,arg):''}${host()?`<div class="row">${btn('leader','Definir líder',arg)}${g.table?btn('turn','Passar a vez',arg):''}</div>`:''}${g.table&&(host()||p.defeated&&me==arg)?replaceControls(p):''}`]}
  case 'piece':return piece(arg)
  case 'tokens':return ['Peças e marcadores',`<div class="row">${locations(spot||own().spot)}<select id="type">${opts(['Perdição','Pista','Anomalia','Terror','Vermelho','Verde','Azul','Branco'],tokenKind)}</select>${btn('token','Adicionar','','primary')}</div><div class="row">${g.players.map((p,i)=>btn('piece',`${C.people[p.hero].name} · ${esc(p.spot)}`,'p'+i)).join('')}</div><div class="row">${g.tokens.map(t=>btn('piece',`${t.type} · ${esc(C.labels[t.spot]||t.spot)}`,t.id)).join('')}</div>`]
- case 'monsters':return ui.monsters(g,me)
+ case 'monsters':return ui.monsters(g,me,!!scene)
  case 'encounterDone':return encounterDone()
  case 'card':{if(g.guided?.actions&&g.guided.id===arg)return encounterWindow()
   const c=g.table.find(t=>t.id===arg);return c?[(c.deck==='arquivo'?'Arquivo #':'')+esc(c.name),cardBody(c)]:['Carta movimentada',btn('open','Baralhos','decks')]}
@@ -513,13 +676,13 @@ function content(){
  }
 }
 function refresh(){
- const reserve=panel==='monsters'&&modal.open&&$('reserveName')?[$('reserveName').value,$('reserveSpot').value]:null
+ const reserve=panel==='monsters'&&modal.open&&$('reserveName')?[$('reserveName').value,$('reserveSpot')?.value]:null
  const stock=panel==='story'&&['shop','spellShop'].includes(g.story?.op)&&modal.dataset.story===g.story.id
  const selected=stock?[...modal.querySelectorAll('.market input:checked')].map(x=>x.name+':'+x.value):[]
  const rebate=stock?[$('rebate')?.value,$('rebateItem')?.value]:[]
  if(modal.contains($('notice')))document.body.append($('notice'))
  const keep=modal.querySelector('details[open]')?.querySelector('summary')?.textContent,scroll=modal.scrollTop,focus=document.activeElement,old=modal.contains(focus)&&focus.id?{id:focus.id,value:focus.value}:null
- const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
+ const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${trail.length?btn('returnPanel','← Voltar'):''}${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
  modal.dataset.nonce=panel==='decision'?g.question?.nonce||'':''
  modal.dataset.story=panel==='story'?g.story?.id||'':panel==='card'&&g.guided?.id===arg?arg:''
  if(reserve){
@@ -530,11 +693,39 @@ function refresh(){
   for(const [j,id] of ['rebate','rebateItem'].entries())if($(id)&&[...$(id).options].some(x=>x.value===rebate[j]))$(id).value=rebate[j]
  }
  fx.allocation(g)
- if(old&&$(old.id)&&old.id!==modal.id){$(old.id).value=old.value;$(old.id).focus({preventScroll:true})}hydrate();mountPreview()
+ if(old&&$(old.id)&&old.id!==modal.id){$(old.id).value=old.value;$(old.id).focus({preventScroll:true})}hydrate();mountPreview();if(panel==='assets')setup.bindDropzone()
 }
-function open(key,value=''){if(mythPreview&&mythPreview.panel!==key)mythPreview=null;scene?.pan();panel=key;arg=value;refresh();if(!modal.open)modal.showModal();modal.scrollTop=0;showTime()}
-function close(){mythPreview=null;document.body.append($('notice'));modal.close();panel='';modal.innerHTML=''}
-modal.addEventListener('cancel',()=>{mythPreview=null;document.body.append($('notice'));panel='';modal.innerHTML=''})
+const trail=[]
+let navigating=false
+function previousPanel(){
+ const entry=trail.pop()
+ if(!entry)return close()
+ navigating=false
+ open(entry.key,entry.value)
+ if(entry.revision!==g.revision)return
+ const fields=modal.querySelectorAll('input,select,textarea,details')
+ entry.fields.forEach(({value,checked,open},index)=>{
+  const el=fields[index]
+  if(!el||el.type==='file')return
+  if(el.tagName==='DETAILS')el.open=open
+  else if(el.type==='checkbox'||el.type==='radio')el.checked=checked
+  else el.value=value
+ })
+ modal.scrollTop=entry.scroll
+}
+function open(key,value=''){
+ if(picking?.source&&['decision','story'].includes(key)){close();return}
+ if(picking&&!picking.source)clearChoice()
+ if(mythPreview&&mythPreview.panel!==key)mythPreview=null
+ if(navigating&&modal.open&&panel&&(key!==panel||value!==arg)&&!['review','plan'].includes(panel)&&!['review','plan','decision'].includes(key)){
+  trail.push({key:panel,value:arg,revision:g.revision,scroll:modal.scrollTop,
+   fields:Array.from(modal.querySelectorAll('input,select,textarea,details'),({value,checked,open})=>({value,checked,open}))})
+  if(trail.length>12)trail.shift()
+ }else if(!navigating&&trail.at(-1)?.revision!==g.revision)trail.length=0
+ scene?.pan();panel=key;arg=value;refresh();if(!modal.open)modal.showModal();modal.scrollTop=0;showTime();setup.onPanelOpen(key)
+}
+function close(){trail.length=0;mythPreview=null;document.body.append($('notice'));modal.close();panel='';modal.innerHTML=''}
+modal.addEventListener('cancel',()=>{trail.length=0;mythPreview=null;document.body.append($('notice'));panel='';modal.innerHTML=''})
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}})
 document.addEventListener('submit',e=>{
  e.preventDefault();if(e.target.id==='connect'){
@@ -542,14 +733,20 @@ document.addEventListener('submit',e=>{
   if(code&&vault()[code])resume(code);else connect({a:panel,name,code,scenario:$('scenario')?.value})
  }else if(e.target.id==='chatForm'){send('chat',{text:$('message').value});$('message').value=''}
 })
-document.addEventListener('input',e=>{if(panel==='decision')fx.allocation(g);if(e.target.id==='query'){query=e.target.value;$('results').innerHTML=book()}if(e.target.id==='cardQuery'){cardQuery=e.target.value;if($('cardResults'))$('cardResults').innerHTML=cardSearchResults()}if(e.target.id==='mod')mod=+e.target.value})
+document.addEventListener('input',e=>{if(setup.handleInput(e))return;if(panel==='decision')fx.allocation(g);if(e.target.id==='query'){query=e.target.value;$('results').innerHTML=book()}if(e.target.id==='cardQuery'){cardQuery=e.target.value;if($('cardResults'))$('cardResults').innerHTML=cardSearchResults()}if(e.target.id==='mod')mod=+e.target.value})
 document.addEventListener('change',e=>{
+ if(e.target.id?.startsWith('art')||e.target.id==='sessionImportInput'){setup.handleChange(e);return}
  const {id,value}=e.target
  if(id==='beforeFocus'&&panel==='plan'){
   draft.command.beforeFocus=value
   delete draft.command.replaceSkill
   draft.requestPending=true
   send('preview',{command:draft.command,request:++request})
+ }
+ if(id==='scenario'){
+  createScenario=value
+  if($('createScenarioPreview'))$('createScenarioPreview').innerHTML=scenarioSheets(C.scenarios?.[value])
+  return
  }
  if(id==='lobbyScenario')return send('scenario',{scenario:value})
  if(['motion','speed','figures'].includes(id)){settings[id]=value;if(id==='figures')scene?.rebuild(g);scene?.idle()}
@@ -569,17 +766,21 @@ document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase()
  if(['w','a','s','d'].includes(key)){e.preventDefault();return scene?.pan(key,true)}
  if(e.repeat)return
- if(key===' '){e.preventDefault();return scene?.center(own().spot)}
+ if(key===' '&&!e.target.closest('.mapLabels,#mapPrompt')){e.preventDefault();return scene?.center(own().spot)}
  if(key==='1'||key==='2')return scene?.view(key==='1'?'top':'iso')
+ if(key==='p'&&g.status==='game'){e.preventDefault();return send('pause')}
  if(keys[key]){e.preventDefault();open(keys[key])}
 })
 document.addEventListener('keyup',e=>scene?.pan(e.key.toLowerCase(),false))
 window.addEventListener('blur',()=>scene?.pan())
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))scene?.pan()})
 document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-setup]')){e.preventDefault();await setup.handleClick(e);return}
  const b=e.target.closest('[data-cmd]')
  if(menu&&b?.dataset.cmd!=='menu'&&(b||!e.target.closest('.drawer')))setMenu('')
  if(!b)return;e.preventDefault();const {cmd:a,v}=b.dataset
+ navigating=modal.contains(b)&&!['returnPanel','rejectRule','acceptRule','cancelPlan','throw'].includes(a)
+ queueMicrotask(()=>{navigating=false})
  switch(a){
  case 'expandAction':expandedAction=v;if($('actionBar'))$('actionBar').innerHTML=ui.floatingActions(g,me,expandedAction);return
  case 'quickAction':{
@@ -641,6 +842,7 @@ document.addEventListener('click',async e=>{
  case 'showMoves':close();scene?.showMoves();return warn(moveHint())
  case 'menu':return setMenu(menu===v?'':v)
  case 'adjust':settings.adjust=adjusting()?'no':'yes';return render()
+ case 'names':settings['map-names']=settings['map-names']==='no'?'yes':'no';scene?.names();render();showTime();return
  case 'fold':settings['fold-'+v]=settings['fold-'+v]==='yes'?'no':'yes';render();showTime();return
  case 'undo':case 'undoTop':{
   const q=g.undo
@@ -699,6 +901,9 @@ document.addEventListener('click',async e=>{
  case 'passAstral':case 'endRoll':return send(a)
  case 'sound':settings.arkhamSound=soundOn()?'off':'on';refresh();return
  case 'motion':settings.motion=settings.motion==='off'?'on':'off';refresh();return
+ case 'pause':return send('pause')
+ case 'statsTab':statsTab=v;return refresh()
+ case 'copyStats':{const text=formatStatsSummary(g,C,scen,liveClockMs());try{await navigator.clipboard.writeText(text);warn('Resumo das estatísticas copiado')}catch{prompt('Resumo da partida',text)}return}
  case 'open':return open(v)
  case 'injury':send('injury',{damage:+$('damage').value,horror:+$('horror').value,direct:fx.collect().direct});return close()
  case 'pick':return send('answer',{nonce:g.question.nonce,value:g.question.options[+v][0]})
@@ -706,17 +911,28 @@ document.addEventListener('click',async e=>{
  case 'allocate':return send('answer',{nonce:g.question.nonce,cancelAttack:v==='cancel',...fx.allocation(g)})
  case 'opportunity':{
   const o=g.opportunities.find(o=>o.key===v)
+  if(o&&chooseMap(o.name,o.options,value=>send(a,{key:v,expected:g.revision,value})))return
   if(o)send(a,{key:v,expected:g.revision,value:b.closest('.activation').querySelector('select')?.value??o.options[0][0]})
   return
  }
- case 'activate':return (g.resources.some(r=>r.id===v&&(r.cost||['bag','job'].includes(r.op)))?prepare:send)('activate',{id:v,...fx.collect(b.closest('.activation'))})
+ case 'activate':{
+  const r=g.resources.find(r=>r.id===v),data={id:v,...fx.collect(b.closest('.activation'))}
+  const use=r&&(r.cost||['bag','job'].includes(r.op))?prepare:send
+  if(scene&&['tempest','liturgy','astral'].includes(r?.op)){
+   const spaces=g.mapSpaces.filter(s=>(r.op==='tempest'||s!==g.closedSpot)&&(r.op!=='astral'||s!==own().spot))
+   return choosePlaces(r.name,spaces,place=>use(a,{...data,place}))
+  }
+  return use(a,data)
+ }
  case 'multiple':return send('reroll',fx.collect(b.closest('.multiple')))
  case 'buy':return send('card',{id:arg,op:'buy',discount:v})
+ case 'returnPanel':return previousPanel()
  case 'close':return close()
  case 'leave':channel?.close();scene?.dispose();scene=null;return location.replace(location.pathname+'?menu')
  case 'resume':return resume(v)
+ case 'scenarioSheet':{const [scId,side]=v.split('|');return zoomScenarioSheet(scId,side)}
  case 'sheet':case 'asset':case 'player':case 'piece':case 'card':return open(a,v)
- case 'invite':{const link=invitation(g.code);try{await navigator.clipboard.writeText(link);warn('Convite copiado')}catch{prompt('Convite',link)}return}
+ case 'invite':{const link=setup.bestInviteUrl(g.code)||invitation(g.code);try{await navigator.clipboard.writeText(link);warn('Convite copiado')}catch{prompt('Convite',link)}return}
  case 'quality':settings.quality=v;scene?.quality();scene?.idle();return warn('Qualidade atualizada')
  case 'full':return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>warn('Tela cheia indisponível'))
  case 'start':return send(a,{expanded:!!$('expanded')?.checked})
@@ -744,9 +960,18 @@ document.addEventListener('click',async e=>{
  case 'guided':return (['Mover','Concentrar'].includes(v)||v==='Atacar'&&g.table.find(c=>c.id===$('target')?.value)?.monster?.concealed?send:prepare)(a,{...fx.collect(),name:v,mod:Number($('bonus')?.value||0),id:$('target')?.value,key:$('focusKey')?.value,drop:$('drop')?.value})
  case 'resolve':return send(a,{...fx.collect(),manual:v==='manual',scenarioClues:$('scenarioClues')?+$('scenarioClues').value:undefined,exhaust:[...modal.querySelectorAll('.melody input:checked')].map(x=>x.value),count:$('amount')?+$('amount').value:undefined,ids:modal.querySelector('.evade')?[...modal.querySelectorAll('.evade input:checked')].map(x=>x.value):undefined})
  case 'monsterState':return send(a,{id:arg,state:v,player:+$('give').value})
- case 'monsters':return send(a)
+ case 'monsters':
+  if((g.activationIds?.length||g.firstAttack)&&scene&&g.turn===me){close();syncChoice();return}
+  close();return send(a)
  case 'next':
-  if(g.auto&&g.phase===1&&g.monsterRound!==g.round&&g.status==='game'&&panel!=='monsters')return open('monsters')
+  if(g.auto&&g.phase===1&&g.status==='game'){
+   if(g.question||g.test||g.pending)return warn('Há monstros ou efeitos pendentes. Conclua a resolução antes de avançar.')
+   if(g.monsterRound!==g.round){
+    const ignored=g.table.filter(c=>c.monster&&c.spot&&(g.activationIds?.includes(c.id)||c.engaged!=null||c.exhausted||c.monster.engagedHere))
+    if(!ignored.length){close();return send('monsters')}
+    if(!confirm('Monstros ainda sem resolução nesta fase: '+ignored.map(c=>c.name+' em '+c.spot).join(', ')+'. Encerrar mesmo assim?'))return
+   }
+  }
   if(g.guided&&!confirm('O encontro em '+g.guided.spot+' ainda não foi resolvido. Encerrar o turno assim mesmo, sem aplicar nada?'))return
   if(g.auto&&g.phase===2&&!own().encounter&&!own().defeated&&!g.blocked&&g.turn===me&&!confirm('Encerrar sem comprar um encontro?'))return
   if(g.auto&&g.phase===3&&(g.players[g.turn].myth||0)<2&&!confirm('Encerrar sem retirar as duas fichas do Mito?'))return
@@ -769,10 +994,31 @@ document.addEventListener('click',async e=>{
  case 'spawn':return send('draw',{deck:'monstros',bottom:true})
  case 'draw':tab=v==='hand'?'Minha mão':v==='shop'?'Vitrine':'Mesa';return send(a,{deck,hand:v==='hand',shop:v==='shop',bottom:v==='bottom'})
  case 'fetch':return send(a,{deck,name:$('find').value})
- case 'reserve':return send(a,{name:$('reserveName').value,spot:$('reserveSpot').value})
+ case 'reserve':{
+  const name=$('reserveName').value
+  if(scene)return choosePlaces(name,g.mapSpaces.filter(s=>s!==g.closedSpot),spot=>send(a,{name,spot}))
+  return send(a,{name,spot:$('reserveSpot').value})
+ }
  case 'shuffle':case 'recover':return send(a,{deck})
  case 'chapter':{
-  if(['one','two'].includes(v))return send(a,{step:'cultists',spot:$('place').value,number:v==='two'?2:1})
+  if(scene&&v==='early')return choosePlaces('Carta 3 · posicionar o cultista',g.leaderStreets,spot=>send(a,{step:v,spot}))
+  if(scene&&v==='ithaqua94Place'){
+   const m=activeMap(),district=s=>m.expandedParent?.[m.spots[s]?.[2]]||m.spots[s]?.[2]
+   const used=new Set([...g.players.filter(p=>!p.defeated),...g.tokens.filter(t=>t.ithaquaColor)].map(p=>district(p.spot)))
+   return choosePlaces('Carta 94 · marcador azul',g.mapSpaces.filter(s=>!used.has(district(s))&&m.locs[district(s)]?.includes(s)),spot=>send(a,{step:v,spot}))
+  }
+  if(scene&&['veil22Eureka','veil24Stay','veilTrigger26'].includes(v)){
+   const spaces=ui.scarSpaces(g).filter(s=>g.mapSpaces.includes(s))
+   return chooseScars(b.textContent,spaces,v==='veilTrigger26'?1:2,spots=>{
+    if(v==='veilTrigger26')send(a,{step:v,spot:spots[0]})
+    else if(v==='veil24Stay')send(a,{step:'veil24Choice',choice:'stay',spots})
+    else send(a,{step:v,spots})
+   })
+  }
+  if(['one','two'].includes(v)){
+   const place=spot=>send(a,{step:'cultists',spot,number:v==='two'?2:1})
+   return scene?choosePlaces(b.textContent,g.mapSpaces.filter(s=>s!==g.closedSpot),place):place($('place').value)
+  }
   if(v==='veil20'){
    const joiners=[...modal.querySelectorAll('[name="lodgeJoin"]:checked')].map(x=>+x.value)
    return send(a,{step:'veil20',joiners})
@@ -824,6 +1070,9 @@ document.addEventListener('click',async e=>{
   if(g.story?.i===me&&g.story.op)return open('story')
   const activeEnc=g.guided||g.table?.find(c=>c.encounter&&c.owner===me)
   if(activeEnc)return open('card',activeEnc.id)
+  if(g.walk.length&&scene)return choosePlaces('Andarilho',[own().spot,...g.walk],spot=>{
+   tab='Minha mão';send('encounter',{hand:true,spot:spot===own().spot?undefined:spot,expected:g.revision})
+  },'Resolva aqui ou ao lado (−1 dado) sem mover a miniatura')
   if(g.walk.length)return open('walk')
   tab='Minha mão';return send(a,{hand:true})
  }
@@ -847,4 +1096,18 @@ document.addEventListener('error',e=>{const node=e.target
 },true)
 // De volta pelo histórico do navegador, a mesa já foi desmontada ao sair.
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-home();if(location.hash.length>1){const code=location.hash.slice(1);if(vault()[code])resume(code);else open('join')}
+function applyHashRoute(){
+ if(location.hash.length<=1)return
+ const raw=location.hash.slice(1)
+ const rejoinMatch=raw.match(/^rejoin=([A-F0-9]{10}):([A-F0-9]+)$/i)
+ if(rejoinMatch)connect({a:'claimRejoin',code:rejoinMatch[1].toUpperCase(),rejoinCode:rejoinMatch[2].toUpperCase()})
+ else if(!session&&vault()[raw])resume(raw)
+ else if(!session)open('join')
+}
+window.addEventListener('hashchange',applyHashRoute)
+home()
+setup.refreshStatus().then(s=>{
+ setArtVersion(s.artVersion)
+ if(!session&&!g.status&&!$('world'))home()
+})
+applyHashRoute()

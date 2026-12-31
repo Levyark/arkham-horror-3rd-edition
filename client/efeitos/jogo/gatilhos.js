@@ -6,12 +6,12 @@ export const ARMAS={
  'Thompson .45':'thompson','Datilógrafa de Chicago':'thompson','Espingarda':'espingarda','Becky':'espingarda',
  'Revólver .38':'revolver','Revólver de Trabalho':'revolver','.38 Especial':'revolver',
  'Pistola Automática .45':'automatica','Gêmeas .45 da Jenny':'automatica','Novas .45 de Donohue':'automatica','Derringer .41':'derringer',
- 'Faca':'faca','Faca de Chefe de Cozinha':'faca','Faca da Grand-mère':'faca','Faca Enfeitiçada':'faca','Taco de Beisebol':'taco'
+ 'Faca':'faca','Faca de Chefe de Cozinha':'faca','Faca da Grand-mère':'faca','Faca Enfeitiçada':'encantada','Taco de Beisebol':'taco'
 }
 // Cartas de bônus que têm cena própria em cada teste, da mais forte para a mais fraca.
 const BONUS={Analisar:[['Escritura do Oculto','escritura'],['Lupa','lupa']],Defender:[['Códice de Outro Mundo','codice'],['Página Secreta','pagina']],Evadir:[['Casaco de Couro','casaco']],Feitiço:[['Mágica Verdadeira','verdadeira'],['Tomo Místico','tomo'],['Pergaminho Místico','pergaminho']]}
 // A operação é pública no teste, então vale também para os feitiços dos outros jogadores.
-const FEITICOS={bind:'Aprisionar',wither:'Secagem',heal:'Palavras de Cura',gold:'Processo Alquímico',assist:'Intervenção',shield:'Proteção de Pele',storm:'Tempestade de Espíritos',boost:'Perda de Vigor',mist:"Névoas de R'lyeh"}
+const FEITICOS={bind:'Aprisionar',wither:'Secagem',heal:'Palavras de Cura',gold:'Processo Alquímico',assist:'Intervenção',shield:'Proteção de Pele',storm:'Tempestade de Espíritos',boost:'Perda de Vigor',mist:"Névoas de R'lyeh",ruin:'Arruinar',banish:'Banimento',lure:'Atrair Monstro',courage:'Induzir Coragem',beast:'A Fera Interior',scry:'Clarividência',astral:'Projeção Astral',hunt:'Intuição de Caçador'}
 const ABSORVE={'Colete à Prova de Balas':'colete','Amuleto do Símbolo Ancestral':'amuleto','Amuleto de Fé':'fe','Analgésicos':'analgesicos','Coragem Líquida':'coragem'}
 // Os números que o servidor usa para as cartas de expansão com ação própria.
 const CAMERA=45300,OPORTUNIDADE={51500:'enciclopedia',51600:'pimenta',51700:'elixir',88500:'mascara'}
@@ -39,7 +39,7 @@ export function pagamento(antes,m,pedido){
 
 // ehRua diz se um espaço do mapa em jogo é uma rua.
 export function criarGatilhos(ehRua=()=>false){
- let vigor=null,relogio='',manto='',mapa=''
+ let vigor=null,fera=null,isca=null,medo=null,relogio='',manto='',mapa=''
  // g: antes. n: depois, já completo. m: o último pedido desta tela. eu: o lugar desta tela.
  return function gatilhos(g,n,m,eu){
   const l=[],acao=n.lastAction?.revision===n.revision?n.lastAction?.code:'',t=g.test,r=g.roll,recursos=g.resources||[]
@@ -52,17 +52,20 @@ export function criarGatilhos(ehRua=()=>false){
   const poe=(usa,nome,quem,o={})=>l.push({usa,nome,id:quem===eu?id(nome):undefined,quem,limite,...o})
   const bonus=(teste,quem)=>quem===eu&&BONUS[teste]?.find(([nome])=>g.bonuses?.includes(nome))
   const feridos=()=>g.table.filter(c=>c.spot&&c.monster&&!c.monster.concealed&&ferida(c)>0)
+  const mudou=c=>ainda(c)&&ainda(c).spot!==c.spot
   const paraFora=()=>g.table.filter(c=>c.spot===g.players[t.i].spot&&c.monster&&!c.exhausted&&ainda(c)?.exhausted)
 
   // ---------- o fim de um teste ----------
   if(acao==='resolve'&&t&&r){
    const i=t.i,op=t.ability?.op,alvo=g.table.find(c=>c.id===t.id&&c.spot),conhece=r.skill==='Conhecimento'
    if(op==='boost')vigor=r.hits?{i,id:t.id}:null
+   else if(op==='beast')fera=r.hits?{i,id:t.id}:null
    else if(t.name==='Atacar'&&!op){
     const dano=alvo?.monster?ferida(alvo):0
     if(dano>0){
      const o={alvo,dano,mata:!ainda(alvo)}
      if(vigor?.i===i&&vigor.id===t.id)poe('vigor',FEITICOS.boost,i,o)
+     else if(fera?.i===i&&fera.id===t.id)poe('fera',FEITICOS.beast,i,{...o,valores:reparte(r.dice,0).valores.slice(0,5)})
      else if(conhece&&(i!==eu||recurso(FEITICOS.storm)))poe('tempestade',FEITICOS.storm,i,o)
      else{
       const arma=i===eu&&(g.bonuses||[]).filter(b=>ARMAS[b]).sort((a,b)=>soma(b)-soma(a))[0]
@@ -70,7 +73,7 @@ export function criarGatilhos(ehRua=()=>false){
       arma?poe('ataca',arma,i,{...o,estilo:ARMAS[arma],...ARMAS[arma]==='taco'&&gasto&&(!resta||(resta.damage||0)>(gasto.damage||0))&&{racha:resta?(resta.damage||0)-(gasto.damage||0):1,gasta:!resta}}):poe('golpe',null,i,o)
      }
     }
-    vigor=null
+    vigor=fera=null
    }else if(t.name==='Evadir'){
     const quem=paraFora()
     if(quem.length){const b=bonus('Evadir',i);if(conhece)poe('nevoas',FEITICOS.mist,i,{alvo:quem[0]});else if(b)poe(b[1],b[0],i,{alvo:quem[0],...reparte(r.dice,soma(b[0]))});else if(i===eu&&r.skill==='Determinação'&&recurso('Máscara Pálida'))poe('disfarce','Máscara Pálida',i,{alvo:quem[0],...reparte(r.dice,0)})}
@@ -86,8 +89,19 @@ export function criarGatilhos(ehRua=()=>false){
    else if(op==='heal')cura('cura',FEITICOS.heal,i,'Vida')
    else if(op==='gold'&&r.hits)poe('alquimia',FEITICOS.gold,i,{valores:reparte(r.dice,0).valores})
    else if(op==='shield'&&r.hits)poe('pele',FEITICOS.shield,i,{alvo:deQuem(g.players[i]),evita:r.hits})
+   else if(op==='ruin'&&alvo&&!ainda(alvo))poe('arruinar',FEITICOS.ruin,i,{alvo})
+   else if(op==='banish'&&alvo&&r.hits&&mudou(alvo))poe('banimento',FEITICOS.banish,i,{alvo,destino:ainda(alvo).spot})
+   else if(op==='lure'&&alvo&&r.hits)isca={i,id:t.id}
+   else if(op==='courage'&&r.hits)poe('induzir',FEITICOS.courage,i,{outro:medo&&medo.j!==i?medo.j:undefined,evita:Math.min(r.hits,medo?.horror||r.hits)})
+   else if(op==='hunt'&&alvo&&tabela.some(c=>c.attached===alvo.id&&!g.table.some(x=>x.id===c.id&&x.attached===alvo.id)))poe('cacador',FEITICOS.hunt,i,{alvo})
+   else if(op==='astral'&&n.astral&&!g.astral)poe('projecao',FEITICOS.astral,i,{destino:n.astral.spot})
+   else if(op==='scry'&&r.hits&&i!==eu)poe('clarividencia',FEITICOS.scry,i)
    else if(op==='assist'&&r.hits&&n.roll)poe('intervencao',FEITICOS.assist,i,{outro:n.roll.i,valores:reparte(n.roll.dice,0).valores.slice(0,6),ajuda:r.dice.slice(0,6)})
   }
+  // A isca pega quando o monstro atraído anda, o que pode acontecer no mesmo pedido ou no seguinte.
+  if(isca){const c=g.table.find(c=>c.id===isca.id&&c.spot);if(!c||!ainda(c))isca=null;else if(mudou(c)){poe('atrair',FEITICOS.lure,isca.i,{alvo:c,destino:ainda(c).spot});isca=null}}
+  // O pedido de Induzir Coragem diz quem ia sofrer e quanto. Só quem conjura o recebe.
+  if(n.question?.type==='courage'){const [,nome,horror]=/^(.*) · (\d+) horror$/.exec(n.question.label||'')||[],j=n.players.findIndex(p=>p.name===nome);medo=j<0?null:{j,horror:Number(horror)}}
   // Quem estava ferindo: o monstro engajado, ou qualquer um pronto no mesmo espaço.
   function deQuem(p,titulo){
    const aqui=g.table.filter(c=>c.spot===p.spot&&c.monster),i=g.players.indexOf(p)
@@ -131,6 +145,16 @@ export function criarGatilhos(ehRua=()=>false){
    if(nome&&usa==='enciclopedia')poe(usa,nome,eu,{...o,outro:quem===eu?undefined:quem})
    if(nome&&usa==='elixir')poe(usa,nome,eu,{...o,gasta:true,outro:quem===eu?undefined:quem,vida:stat(n.players[quem],'Vida')-stat(g.players[quem],'Vida'),mente:stat(n.players[quem],'Sanidade')-stat(g.players[quem],'Sanidade')})
   }
+  // O Conhecimento Obscuro soma 1 a cada dado escolhido. Os números de m valem para a lista de antes.
+  if(c&&acao==='reroll'&&c.name==='Conhecimento Obscuro'&&r?.dice.length<=MAX){
+   const novos=n.roll?.dice||[],quais=m.indices?.length?m.indices:m.index!=null?[m.index]:[]
+   if(quais.length&&novos.length===r.dice.length&&quais.every(j=>novos[j]>r.dice[j]))poe('obscuro',c.name,eu,{id:c.id,valores:r.dice,quais,novos:quais.map(j=>novos[j]),espaco:g.players[eu].spot})
+  }
+  // A Arma Enfeitiçada rerrola pela arma: o recurso leva o nome dela no fim.
+  if(c&&acao==='reroll'&&c.id.startsWith('enchantment:')&&r?.dice.length<=MAX){
+   const novos=n.roll?.dice||[],quais=m.indices?.length?m.indices:m.index!=null?[m.index]:r.dice.map((_,j)=>j)
+   if(novos.length===r.dice.length)poe('encantoDados','Arma Enfeitiçada',eu,{id:recurso('Arma Enfeitiçada')?.id,valores:r.dice,quais,novos:quais.map(j=>novos[j])})
+  }
   const desconto=m?.discount&&recursos.find(x=>x.id===m.discount)
   if(desconto?.name==='Roupas Chiques'){
    const item=g.table.find(x=>x.id===(m.discountItem||m.id)&&x.zone==='Vitrine'),veio=item&&tabela.find(x=>x.id===item.id&&x.zone==='Mão')
@@ -140,7 +164,17 @@ export function criarGatilhos(ehRua=()=>false){
   // ---------- respostas ----------
   const q=g.question
   if(acao==='answer'&&q){
+   // A arma escolhida só aparece no texto da resposta. As outras telas não recebem essa associação.
+   if(q.title==='Arma Enfeitiçada'&&m?.a==='answer'&&n.question?.nonce!==q.nonce){
+    const texto=(q.options?.find(o=>o[0]===m.value)?.[1]||'').replace('Associar a ',''),de=g.players.findIndex(p=>texto.startsWith(p.name+' · ')),arma=texto.slice(texto.lastIndexOf(' · ')+3)
+    const carta=(n.resources||[]).find(x=>x.id==='enchantment:'+q.seat)?.weaponID
+    if(texto)poe('enfeitica',q.title,q.seat,{arma,armaCarta:carta?.startsWith('base:')?undefined:carta,naFaca:de===q.seat&&arma==='Faca de Chefe de Cozinha'})
+   }
    if(/^(Viagem Astral|Encontrar Portal)/.test(q.title||'')&&g.players[q.seat].spot!==n.players[q.seat].spot)poe(q.title.startsWith('Viagem')?'astral':'portal',q.title.split(' · ')[0],q.seat,{destino:n.players[q.seat].spot})
+   // Vários espaços instáveis: quem conjura escolhe um, e o monstro muda de lugar na resposta.
+   if(q.title===FEITICOS.banish){const c=g.table.find(c=>c.spot&&c.monster&&mudou(c));if(c)poe('banimento',FEITICOS.banish,q.seat,{alvo:c,destino:ainda(c).spot})}
+   // Cada vizinhança escolhida revela mais uma carta, só para quem conjura.
+   if(q.seat===eu&&/^Clarividência/.test(q.title||'')){const topo=n.question?.peek?.find(p=>!q.peek?.some(x=>x.id===p.id));if(topo)poe('clarividencia',FEITICOS.scry,eu,{topo,curta:!!q.peek?.length})}
    if(q.type==='harm'&&q.seat===eu){
     const alvo=deQuem(p0,q.title)
     for(const x of recursos){
@@ -149,6 +183,12 @@ export function criarGatilhos(ehRua=()=>false){
      if(usa==='colete'?dano>0:usa==='analgesicos'?dano>0:horror>0)poe(usa,x.name,eu,{id:x.id,alvo,dano:Math.max(1,usa==='colete'||usa==='analgesicos'?dano:horror),evita:Number(!!d?.spent&&!x.spent)})
     }
    }
+  }
+
+  // A presa marcada caiu: a Intuição de Caçador vai para a mão de quem a derrotou.
+  for(const c of g.table)if(c.attached&&c.name===FEITICOS.hunt&&!ainda({id:c.attached})){
+   const alvo=g.table.find(x=>x.id===c.attached&&x.spot),d=tabela.find(x=>x.id===c.id&&x.zone==='Mão'),i=d?.owner??(acao==='resolve'?t?.i:null)??n.turn
+   if(alvo&&g.players[i])poe('presa',c.name,i,{id:c.id,alvo,pista:stat(g.players[i],'Pistas')>stat(n.players[i],'Pistas')})
   }
 
   // ---------- cartas que agem sozinhas ----------
