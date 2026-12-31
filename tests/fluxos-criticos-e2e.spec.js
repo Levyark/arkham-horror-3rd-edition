@@ -1,4 +1,4 @@
-import {press} from './menus.js'
+import {press,begin,finish} from './menus.js'
 import {test,expect} from 'playwright/test'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
@@ -488,7 +488,7 @@ test('Mobile · fecha e retoma a mesma carta de encontro',async({browser,baseURL
  const c=await browser.newContext({baseURL,viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  try{
   const p=await c.newPage();await open(p,s,{mobile:true})
-  await click(p,'encounter');await click(p,'story')
+  await click(p,'encounter');await begin(p)
   await expect(modal(p)).toHaveAttribute('data-story','encontro-retomado')
   await expect(modal(p).locator('[data-card="encontro-retomado"]')).toBeVisible()
   await click(p,'close')
@@ -700,14 +700,17 @@ test.describe('Continuação crítica',()=>{
    place(g,'tts-94100','reconnect-encounter',{zone:'Mão',owner:0}).encounter=spot
   })
   const reconnect=await reconnectable(p)
-  await open(p,s);await click(p,'encounter');await click(p,'story')
+  await open(p,s);await click(p,'encounter');await begin(p)
   await expect(modal(p)).toHaveAttribute('data-story','reconnect-encounter')
+  await modal(p).locator('[data-cmd=storyChoice]').first().click()
+  await expect.poll(()=>saved(s).story?.steps?.length??0).toBeGreaterThan(0)
   const op=saved(s).story.steps[0].op
   await reconnect()
   if(!await modal(p).isVisible())await p.getByRole('button',{name:'Retomar encontro',exact:true}).click()
   await expect(modal(p)).toHaveAttribute('data-story','reconnect-encounter')
   expect(saved(s).story).toMatchObject({id:'reconnect-encounter',i:0})
   expect(saved(s).story.steps[0].op).toBe(op)
+  await modal(p).locator('.encounterOptions summary').click()
   await click(p,'storyManual')
   await expect.poll(()=>saved(s).story??null).toBeNull()
  })

@@ -383,3 +383,40 @@ kbd{min-width:72px;color:#fbd586;background:#172e30;border:1px solid #8c744f;bor
  #dock{order:3}
  #journal{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
+
+/* Janela de encontro: lugar, texto, o que está em jogo, botões. Ajustes à mão ficam em Opções, no fim. */
+.encounterStory{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}
+.encounterStory>:only-child{grid-column:1/-1}
+.encounterCard{padding:0;line-height:0;min-height:44px}
+.encounterCard img{width:100%;border-radius:8px}
+.encounterText{font-size:1.08em;line-height:1.5;margin-top:4px;white-space:pre-line}
+.skillTag{color:var(--gold)}
+.encounterNotes{color:#b9c2b6;font-size:.92em;margin:12px 0 0}
+.encounterWindow.zoomed .encounterStory{grid-template-columns:1fr}
+.encounterWindow.zoomed .encounterCard img{max-height:none}
+.encounterWindow h3{margin-top:14px}
+.stakes,.encounterChanges{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.stakes li{display:grid;grid-template-columns:86px 1fr;gap:10px;border-left:3px solid #8fe3c4;background:#081113b3;padding:8px 12px}
+.stakes .loss,.encounterChanges .loss{border-left-color:#ff9d8c}
+.stakes .now{outline:1px solid var(--gold);background:#1f3b36}
+.stakes li:not(.now):is(.stakes:has(.now) li){opacity:.5}
+.encounterChanges li{border-left:3px solid #8fe3c4;background:#081113b3;padding:12px 14px;font-size:1.12em}
+.encounterActions{position:sticky;bottom:-26px;z-index:1;margin:14px 0 0;padding:8px 0 10px;background:linear-gradient(#0e191b00,#0e191b 12px)}
+.encounterActions button.wide{min-height:48px;margin:4px 0;white-space:normal;line-height:1.25;font-size:1.08em}
+.encounterActions button small{display:block;font-weight:400;margin-top:3px}
+.encounterActions button:disabled{filter:grayscale(.75);opacity:.72;cursor:not-allowed}
+.encounterActions button:disabled small{color:inherit}
+.encounterOptions{margin-top:10px;padding:0;border-top:1px solid var(--line)}
+.encounterOptions>summary{min-height:44px;padding:11px 12px;color:#b9c2b6}
+.encounterOptions>:not(summary){margin-inline:12px}
+.encounterOptions button,.encounterOptions select,.encounterOptions input{min-height:44px}
+dialog:has(.encounterWindow){width:min(680px,96vw)}
+@media(max-width:800px){
+ dialog:has(.encounterWindow),dialog:has(.encounterActions){width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+ dialog:has(.encounterActions) .dialoghead{margin-bottom:12px;top:-16px}
+ dialog:has(.encounterActions) .dialoghead button{min-height:44px;min-width:44px}
+ .encounterStory{grid-template-columns:84px 1fr;gap:12px}
+ .encounterActions{bottom:max(-16px,calc(-1*env(safe-area-inset-bottom)))}
+ dialog:has(.encounterActions) .dice button{min-width:48px;min-height:48px}
+ dialog:has(.encounterActions) select{min-height:44px}
+}

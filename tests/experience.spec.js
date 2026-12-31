@@ -1,4 +1,4 @@
-import {press} from './menus.js'
+import {press,begin,finish} from './menus.js'
 import {test,expect} from 'playwright/test'
 import {existsSync,readFileSync} from 'node:fs'
 import {store} from '../server/store.js'
@@ -53,7 +53,7 @@ async function startEvent(p,tts,spot,count=1,origin){
   await expect(p.locator('#modal')).toContainText('Andarilho')
   await shot(p,'andarilho');await click(p,'meet',spot)
  }
- await click(p,'story')
+ await begin(p)
  return others
 }
 async function errors(p,list){
@@ -235,6 +235,8 @@ test('Botica · retomar compra pela metade e receber a pista uma vez',async({pag
  await lupa.check()
  await shot(p,'evento-botica')
  await click(p,'storyShop')
+ await expect(p.locator('#modal .encounterChanges')).toContainText(/Lupa/)
+ await finish(p)
  await expect(p.locator('#feed')).toContainText('pista recebida')
  await expect(p.locator('#modal')).not.toBeVisible()
  await expect(p.locator('#unstable')).toContainText('Zona Norte')
@@ -258,6 +260,7 @@ test('Estação · preparar os dados e concluir o evento após recarregar o test
  await expect(p.locator('#last button').first()).toHaveText(result)
  await click(p,'resolve')
  await expect(p.locator('#feed')).toContainText(/pista recebida|evento reinserido/)
+ await finish(p)
  await expect(p.locator('#modal')).not.toBeVisible()
  expect(log).toEqual([])
 })
@@ -706,12 +709,12 @@ async function neighborhood(p,nb,tts,spot){
  })
  await resume(p,s)
  await click(p,'encounter')
- await expect(button(p,'story')).toHaveText('Resolver o encontro')
- await click(p,'story')
+ await begin(p)
 }
 test('Bairros · Gazeta, Docas e Delegacia resolvem prêmio, venda e faixa de preço',async({page:p})=>{
  const log=[];await errors(p,log)
  await neighborhood(p,'zona_norte',963300,'Gazeta de Arkham')
+ await finish(p)
  await expect(p.locator('#modal')).not.toBeVisible()
  await expect(p.locator('#feed')).toContainText('carta ao fundo')
  await click(p,'open','timeline');await expect(p.locator('#modal')).toContainText('Bico como Repórter')
@@ -936,7 +939,7 @@ test('Fissura Temporal · faixa impressa, teste modificado e custo que persiste'
  }
  await deal(960100,2)
  await expect(p.locator('.anomalyBand')).toContainText('Leia a faixa 2')
- await click(p,'story')
+ await begin(p)
  await expect(p.locator('#modal')).toContainText('Conhecimento −1')
  await expect(p.locator('.storyReader img').first()).toHaveAttribute('src',/^data:/)
  await shot(p,'fissura-temporal')
@@ -948,7 +951,7 @@ test('Fissura Temporal · faixa impressa, teste modificado e custo que persiste'
  await expect(p.locator('#feed')).toContainText('carta ao fundo')
  await deal(960900,1)
  await expect(p.locator('.anomalyBand')).toContainText('Leia a faixa 1')
- await click(p,'story')
+ await begin(p)
  await click(p,'storyChoice','pay')
  await expect(button(p,'storyChoice',other)).toBeVisible()
  await p.reload()
@@ -974,6 +977,7 @@ test('Ruas · compra, devolução da mercadoria, cesta de frutas e movimento sem
  await expect(p.locator('#modal')).toContainText('Comer sem pagar')
  await shot(p,'rua-frutas')
  await p.reload()
+ await click(p,'encounter')
  await click(p,'storyChoice','pay')
  await expect(p.locator('#feed')).toContainText('carta ao fundo')
  await neighborhood(p,'ruas',964200,'Rua Arborizada 2')
@@ -1197,7 +1201,7 @@ test('Evento 7/24 · Lanchonete cobra $5 depois da pista e mantém a cobrança a
  const log=[];await errors(p,log)
  await startEvent(p,39715,'Lanchonete da Velma')
  const balance=p.locator('#side .stat').filter({hasText:'Dinheiro'}).locator('b')
- await expect(button(p,'storyChoice','pay')).toHaveText('Gastar $5')
+ await expect(button(p,'storyChoice','pay')).toHaveText('Gastar $5 para recuperar 3 de vida')
  await expect(balance).toHaveText('9')
  await shot(p,'lanchonete-precos')
  await click(p,'storyChoice','pay')

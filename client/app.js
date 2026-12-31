@@ -145,10 +145,12 @@ function connect(data){
   if(g.story?.i===me&&g.story.op&&!g.question&&!g.test&&(!prev.story?.op||prev.story.op!==g.story.op||m.patch.story&&panel==='card'))open('story')
   if((prev.story?.i===me||prev.table&&g.receipt?.id&&g.receipt.id!==prev.receipt?.id)&&!g.story&&!g.question&&!g.test){
    if(['actions','story','card'].includes(panel))close()
+   const done=g.receipt&&!g.receipt.headline&&!g.receipt.manual&&g.receipt.changes&&g.receipt!==prev.receipt
    const end=g.receipt?.headline?(g.receipt.manual?'Continuação manual':'Manchete concluída')+' · '+g.receipt.headline:
     g.log.slice(-4).findLast(x=>/Encontro concluído|Sem pista|Continuação manual/.test(x.text))?.text||'Encontro encerrado'
    if(g.receipt?.headline&&g.phase===3&&g.status==='game'&&!g.bonusAction)open('myth')
-   warn([end,...(g.receipt?.notes||[]).filter(x=>x!=='1 pista')].join(' · '))
+   if(done&&g.status==='game'&&!g.bonusAction&&!picking)open('encounterDone')
+   else warn([end,...(g.receipt?.notes||[]).filter(x=>x!=='1 pista')].join(' · '))
   }
   if(g.bonusAction?.seat===me&&!g.question&&!prev.bonusAction)open('actions')
   if(g.test?.i===me&&(!oldTest||oldTest.i!==me)&&!g.question)open('actions')
@@ -215,7 +217,7 @@ function render(){
    }catch(e){console.error(e);$('world').insertAdjacentHTML('afterbegin','<div class="center">3D indisponível. Abra Peças para mover pelo nome.</div>')}
   }
   const p=own(),h=hero();scene?.update(g,me)
-  const hasActiveEnc=g.story?.i===me&&g.story.op||g.table?.some(c=>c.encounter&&c.owner===me)
+  const hasActiveEnc=g.story?.i===me&&g.story.op||g.guided||g.table?.some(c=>c.encounter&&c.owner===me)
   const encounterHere=g.status==='game'&&(hasActiveEnc||g.phase===2&&(!g.auto||g.turn===me&&!own().encounter))
   const undoBtn=`<button data-cmd="undoTop" class="undoTop ${g.undo?'ready':''}" ${g.undo?'':'disabled'} title="${esc(g.undo?'Desfazer: '+g.undo.label:'Nenhuma ação disponível para desfazer')}">↺ Desfazer${g.undo?' ('+g.undo.count+')':''}</button>`
   $('top').innerHTML=`${btn('open','✦ &nbsp; '+esc(scen().name),'scenario','brand')}<button class="round" data-cmd="open" data-v="timeline" title="Partida, cronômetro e histórico"><small>RODADA ${g.round}</small> ${g.status==='game'?phases[g.phase]:g.status} <span data-clock></span></button><div class="players">${avatars()}</div><div class="scenario">${counters(g.track,'board')}${btn('open',g.rumor?'Rumor ✦':'Códice','codex',g.rumor?'ready':'')}${btn('open','Mito · '+g.remaining,'myth',g.status==='game'&&g.phase===3?'ready':'')}</div>${undoBtn}${btn('open','Buscar','findCard')}${menuButton('tools','Ferramentas')}<button data-cmd="open" data-v="admin" aria-label="Sala" title="Sala, convite, configurações e atalhos">☰</button>${drawer('tools',`<small>FERRAMENTAS DA MESA</small><p>Para corrigir ou fazer à mão o que a automação não cobre.</p>${btn('open','Rolar dados','dice')}${btn('open','Baralhos','decks')}${btn('open','Peças','tokens')}${btn('open','Monstros','monsters')}${btn('open','Dano e horror','injury')}${btn('adjust',adjusting()?'Parar de ajustar':'Ajustar números','',adjusting()?'ready':'')}${encounterHere?'':btn('encounter','Encontro','','wide')}`)}`
@@ -261,7 +263,7 @@ function render(){
   $('feed').innerHTML=events(g[roomTab]);$('chatForm').hidden=roomTab!=='chat'
  }
  if(modal.open&&panel==='decision'&&$('remaining')&&modal.dataset.nonce===g.question?.nonce)return hydrate()
- if(modal.open&&['walk','story','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat','findCard','yieldTurn','swapFocus'].includes(panel))refresh()
+ if(modal.open&&['walk','story','encounterDone','asset','timeline','plan','decision','unstable','resources','scenario','piece','player','decks','tokens','actions','dice','myth','admin','codex','card','monsters','chat','findCard','yieldTurn','swapFocus'].includes(panel))refresh()
  hydrate()
 }
 function cardButton(c){return btn('card',cardImage(c)+`<small>${c.deck==='arquivo'?'Arquivo #':''}${esc(c.name)}</small>`,c.id)}
@@ -303,6 +305,7 @@ function encounterPanel(){
   <details><summary>Sem compra · descartar até dois</summary><div class="market">${all.map(c=>`<label><input type="checkbox" name="refreshStock" value="${c.id}">${esc(c.name)}</label>`).join('')}</div></details>
   <div class="row">${btn('storyShop','Confirmar seleção','','primary')}${btn('storyChoice','Passar','skip')}</div>`
  }
+ if(!s.headline&&s.actions)return [esc(s.spot),encounterBody(s,card,(s.op==='shop'||s.op==='spellShop'?form:encounterButtons(s)),btn('storyManual','Continuar manualmente'))]
  return [(s.headline?'Manchete':'Encontro')+' · '+esc(s.spot),`<div class="reader storyReader">${card?cardImage(card,'read'):''}<div>
  <small>${esc(s.notes.join(' · '))}</small><h3>${esc(s.title)}</h3>
  ${s.op!=='spellShop'&&s.revealedSpells?.length?`<div class="row spellRow">${s.revealedSpells.map(sp=>`<figure>${cardImage({id:sp.id,name:sp.name,side:'front'},'read')}<figcaption>${esc(sp.name)}</figcaption></figure>`).join('')}</div>`:''}
@@ -310,6 +313,37 @@ function encounterPanel(){
  ${s.outcomes?'<dl class="newsOutcomes">'+s.outcomes.map((label,i)=>'<dt>'+['0','1–2','3+'][i]+'</dt><dd>'+esc(label)+'</dd>').join('')+'</dl>':''}
  ${s.success?'<p>Sucesso · '+esc(s.success)+'</p>':''}${s.failure?'<p>Falha · '+esc(s.failure)+'</p>':''}
  ${form}<div class="divider"></div>${btn('storyManual','Continuar manualmente')}</div></div>`]
+}
+// Texto do trecho, com a proficiência do teste em destaque.
+const printed=text=>esc(text).replace(/\[([^\]]+)\]/g,(all,name)=>hero().skills[name]!=null?'<b class="skillTag">'+name+'</b>':'<b>'+name+'</b>')
+const stakes=s=>s.gain?`<ul class="stakes"><li class="gain"><b>Se passar</b>${esc(s.gain)}</li><li class="loss"><b>Se falhar</b>${esc(s.loss)}</li></ul>`:''
+function encounterButtons(s){
+ return s.actions.map(b=>`<button data-cmd="${b.value==null?'story':'storyChoice'}" data-v="${esc(b.value??s.id)}" class="wide ${b.main?'primary':''}" ${b.disabled?'disabled':''}>${esc(b.label)}${b.reason?'<small>'+esc(b.reason)+'</small>':''}</button>`).join('')
+}
+// Uma só janela do começo ao fim: lugar, texto, o que está em jogo e os botões. O resto fica em Opções.
+function encounterBody(s,card,form,extra){
+ return `<div class="encounterWindow storyReader"><div class="encounterStory">${card?`<button class="encounterCard flat" data-cmd="encounterCard" title="Ampliar a carta">${cardImage(card)}</button>`:''}
+ <div><small>${esc(C.labels[card?.nb]||C.labels[card?.deck]||'Encontro')}${s.holder!=null&&s.holder!==me?' · carta com '+esc(g.players[s.holder]?.name):''}</small><p class="encounterText">${printed(s.text||'')}</p></div></div>
+ ${s.notes?.length?`<p class="encounterNotes">${esc(s.notes.join(' · '))}</p>`:''}
+ ${s.title&&s.id===g.story?.id&&!['test','pay'].includes(s.op)?'<h3>'+esc(s.title)+'</h3>':''}
+ ${s.op!=='spellShop'&&s.revealedSpells?.length?`<div class="row spellRow">${s.revealedSpells.map(sp=>`<figure>${cardImage({id:sp.id,name:sp.name,side:'front'},'read')}<figcaption>${esc(sp.name)}</figcaption></figure>`).join('')}</div>`:''}
+ ${s.warning?'<p class="cautionText">'+esc(s.warning)+'</p>':''}${stakes(s)}
+ <div class="encounterActions">${form}</div>
+ <details class="encounterOptions"><summary>Opções</summary>${extra}</details></div>`
+}
+function encounterWindow(){
+ const s=g.guided,c=g.table.find(c=>c.id===s.id),use=(op,label)=>btn('use',label,op)
+ const card=c?`<div class="row">${use('flip','Virar')}${c.owner==null?use('hand','Pegar de volta'):use('public','Revelar a todos')}${use('top','Ao topo')}${use('bottom','Ao fundo')}</div>
+ <div class="row"><select id="give" aria-label="Quem recebe a carta">${players()}</select>${use('give','Entregar')}</div>${s.event?`<div class="row">${use('gain','Recebi a pista')}${use('discard','Sem pista · reinserir')}</div>`:use('discard','Devolver sem resolver')}`:''
+ return [esc(s.title),(c?anomalyBand(c):'')+encounterBody(s,c,encounterButtons(s),`<p>Só para corrigir algo à mão. O botão principal já aplica o encontro.</p>${card}${encounterControls()}`)]
+}
+function encounterDone(){
+ const r=g.receipt
+ if(!r?.changes)return ['Encontro','<p>Encontro concluído.</p>']
+ return ['Encontro concluído',`<div class="encounterWindow"><small>${esc(r.spot)}</small>
+ ${r.changes.length?`<ul class="encounterChanges">${r.changes.map(x=>`<li class="${x.good?'gain':'loss'}">${esc(x.text)}</li>`).join('')}</ul>`:'<p>Nada mudou na sua ficha.</p>'}
+ ${r.notes.length?`<p class="encounterNotes">${esc(r.notes.join(' · '))}</p>`:''}
+ <div class="encounterActions">${btn('close','Continuar','','primary wide')}</div></div>`]
 }
 function anomalyBand(c){
  if(c.encounterDoom==null)return ''
@@ -320,10 +354,10 @@ function anomalyBand(c){
 function encounterControls(){
  const choices=Object.entries(hero().skills).map(([key,n])=>[key,key+' · '+g.skills[key]])
  const last=g.roll?.i===me?g.roll:null
- return `<section class="readingTest"><h3>Teste do encontro</h3>
+ return `<section class="readingTest"><h3>Teste avulso</h3>
  ${fx.before(g)}<select id="skill">${options(choices,skill==='Livre'?'Observação':skill)}</select>
  <div class="row"><input type="number" id="mod" min="-30" max="30" value="${mod}" aria-label="Modificador" title="Modificador">
- ${btn('readingRoll','Rolar','','primary')}</div>
+ ${btn('readingRoll','Rolar teste avulso')}</div>
  ${last?`<small>Último teste · ${esc(last.skill)} · ${last.hits} sucesso(s)</small>
  <div class="row dice">${dice(last,g.rolling)}</div><small>Desconte os custos das rerrolagens na ficha.</small>`:''}
  ${fx.inline(g,me)}${btn('open','Dano e horror','injury')}</section>`
@@ -455,7 +489,9 @@ function content(){
  case 'piece':return piece(arg)
  case 'tokens':return ['Peças e marcadores',`<div class="row">${locations(spot||own().spot)}<select id="type">${opts(['Perdição','Pista','Anomalia','Terror','Vermelho','Verde','Azul','Branco'],tokenKind)}</select>${btn('token','Adicionar','','primary')}</div><div class="row">${g.players.map((p,i)=>btn('piece',`${C.people[p.hero].name} · ${esc(p.spot)}`,'p'+i)).join('')}</div><div class="row">${g.tokens.map(t=>btn('piece',`${t.type} · ${esc(C.labels[t.spot]||t.spot)}`,t.id)).join('')}</div>`]
  case 'monsters':return ui.monsters(g,me)
- case 'card':{const c=g.table.find(t=>t.id===arg);return c?[(c.deck==='arquivo'?'Arquivo #':'')+esc(c.name),cardBody(c)]:['Carta movimentada',btn('open','Baralhos','decks')]}
+ case 'encounterDone':return encounterDone()
+ case 'card':{if(g.guided?.actions&&g.guided.id===arg)return encounterWindow()
+  const c=g.table.find(t=>t.id===arg);return c?[(c.deck==='arquivo'?'Arquivo #':'')+esc(c.name),cardBody(c)]:['Carta movimentada',btn('open','Baralhos','decks')]}
  case 'decks':return decksPanel()
  case 'actions':return ui.actions(g,me)
  case 'dice':if(g.test)return ui.actions(g,me);return ['Teste de proficiência',`${fx.before(g)}<div class="row"><select id="skill">${options([...Object.entries(hero().skills).map(([n,v])=>[n,n+' · '+g.skills[n]]),['Livre','Dados livres']],skill)}</select><label>${skill==='Livre'?'Quantidade':'Modificador'}<input type="number" min="-30" max="30" id="mod" value="${mod}"></label>${btn('roll','Rolar','','primary')}</div>${g.roll?`<h3>${esc(g.players[g.roll.i].name)} · ${g.roll.skill}</h3><div class="row dice">${dice(g.roll,g.rolling&&g.roll.i===me)}</div><b>${g.roll.hits} sucesso(s)</b><p>Clique num dado seu para rerrolar. Confira os custos na ficha.</p>`:''}${fx.inline(g,me)}${g.rolling&&g.roll.i===me?btn('endRoll','Concluir teste'):''}`]
@@ -471,7 +507,7 @@ function refresh(){
  const keep=modal.querySelector('details[open]')?.querySelector('summary')?.textContent,scroll=modal.scrollTop,focus=document.activeElement,old=modal.contains(focus)&&focus.id?{id:focus.id,value:focus.value}:null
  const [name,body]=content();modal.innerHTML=`<div class="dialoghead"><h2>${name}</h2>${btn('close','Fechar ×')}</div>${body}`;modal.scrollTop=scroll;if(keep)for(const el of modal.querySelectorAll('details'))if(el.querySelector('summary')?.textContent===keep)el.open=true
  modal.dataset.nonce=panel==='decision'?g.question?.nonce||'':''
- modal.dataset.story=panel==='story'?g.story?.id||'':''
+ modal.dataset.story=panel==='story'?g.story?.id||'':panel==='card'&&g.guided?.id===arg?arg:''
  if(reserve){
   for(const [j,id] of ['reserveName','reserveSpot'].entries())if($(id)&&[...$(id).options].some(x=>x.value===reserve[j]))$(id).value=reserve[j]
  }
@@ -616,7 +652,7 @@ document.addEventListener('click',async e=>{
   delete draft.command.beforeFocus
   delete draft.command.replaceSkill
   delete draft.command.selected
-  if(draft.command.a==='storyChoice')draft.command.expected=g.revision
+  if(['story','storyChoice'].includes(draft.command.a))draft.command.expected=g.revision
   return send('preview',{command:draft.command,request:++request})
  case 'throw':{
   if(draft.requestPending)return
@@ -625,7 +661,10 @@ document.addEventListener('click',async e=>{
   send(command.a,{...command,expected:revision});return
  }
  case 'story':return send(a,{id:v,expected:g.revision})
- case 'storyChoice':return (v==='test'?prepare:send)(a,{value:v,expected:g.revision})
+ case 'storyChoice':
+  // Ainda na abertura do encontro, um toque só começa e já escolhe.
+  if(!g.story?.op&&g.guided)return (v==='test'?prepare:send)('story',{id:g.guided.id,value:v,expected:g.revision})
+  return (v==='test'?prepare:send)(a,{value:v,expected:g.revision})
  case 'storySpellShop':{
   const ids=[...modal.querySelectorAll('[name="acquireSpell"]:checked')].map(input=>input.value)
   return send('storyChoice',{ids,expected:g.revision})
@@ -693,6 +732,7 @@ document.addEventListener('click',async e=>{
  case 'monsters':return send(a)
  case 'next':
   if(g.auto&&g.phase===1&&g.monsterRound!==g.round&&g.status==='game'&&panel!=='monsters')return open('monsters')
+  if(g.guided&&!confirm('O encontro em '+g.guided.spot+' ainda não foi resolvido. Encerrar o turno assim mesmo, sem aplicar nada?'))return
   if(g.auto&&g.phase===2&&!own().encounter&&!own().defeated&&!g.blocked&&g.turn===me&&!confirm('Encerrar sem comprar um encontro?'))return
   if(g.auto&&g.phase===3&&(g.players[g.turn].myth||0)<2&&!confirm('Encerrar sem retirar as duas fichas do Mito?'))return
   send(a);return close()
@@ -703,7 +743,12 @@ document.addEventListener('click',async e=>{
  case 'move':move(v,$('place').value);return close()
  case 'token':spot=$('place').value;return send(a,{spot,type:$('type').value})
  case 'remove':send(a,{id:v});return close()
- case 'use':send('card',{id:arg,op:['more','less'].includes(v)?'damage':v,delta:v==='more'?1:-1,player:+$('give')?.value});if(!['more','less','flip'].includes(v))close();return
+ case 'use':{
+  const drop=g.guided?.id===arg&&['discard','top','bottom','retry'].includes(v)
+  if(drop&&!confirm('Este encontro ainda não foi resolvido. Devolver a carta sem receber nem perder nada?'))return
+  send('card',{...(drop?{abandon:true}:{}),id:arg,op:['more','less'].includes(v)?'damage':v,delta:v==='more'?1:-1,player:+$('give')?.value});if(!['more','less','flip'].includes(v)&&!(g.guided?.id===arg&&['give','public','hand'].includes(v)))close();return
+ }
+ case 'encounterCard':return b.closest('.encounterWindow').classList.toggle('zoomed')
  case 'zoom':return modal.querySelector('.reader').classList.toggle('zoomed')
  case 'archive':deck='arquivo';return open('decks')
  case 'spawn':return send('draw',{deck:'monstros',bottom:true})
@@ -762,7 +807,7 @@ document.addEventListener('click',async e=>{
  case 'event':send(a,{kind:v});return close()
  case 'encounter':{
   if(g.story?.i===me&&g.story.op)return open('story')
-  const activeEnc=g.table?.find(c=>c.encounter&&c.owner===me)
+  const activeEnc=g.guided||g.table?.find(c=>c.encounter&&c.owner===me)
   if(activeEnc)return open('card',activeEnc.id)
   if(g.walk.length)return open('walk')
   tab='Minha mão';return send(a,{hand:true})

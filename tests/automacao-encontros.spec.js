@@ -1,4 +1,4 @@
-import {press} from './menus.js'
+import {press,begin,finish} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -176,11 +176,9 @@ test.afterAll(() => {
 test('1. bound_to_serve · A Casa da Bruxa (modo escolha) abre newsPick e resolve escolha', async ({ page }) => {
   const errors = await openSeededRoom(page, 'AABB000001')
   await page.locator('[data-cmd="encounter"]').click()
-  await expect(page.locator('#modal [data-cmd="story"]')).toBeVisible()
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
 
   await expect(page.locator('#modal .storyReader')).toBeVisible({ timeout: 10000 })
-  await expect(page.locator('#modal .storyReader h3')).toContainText('Escolha uma opção')
   await expect(page.locator('#modal [data-cmd="storyChoice"][data-v="opt3"]')).toBeVisible()
   await page.waitForTimeout(350)
   await page.screenshot({ path: resolve(SHOT_DIR, '01-casa-da-bruxa.png') })
@@ -201,7 +199,7 @@ test('2. silence_of_tsathoggua · Anomalia Yuggoth Emergente exibe faixa impress
   await page.waitForTimeout(350)
   await page.screenshot({ path: resolve(SHOT_DIR, '02-yuggoth-anomalia.png') })
 
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
   await expect(page.locator('#modal .storyReader')).toBeVisible({ timeout: 10000 })
   await expect(page.locator('#modal [data-cmd="storyChoice"][data-v="pay"]')).toContainText('$2')
   expectClean(errors)
@@ -210,7 +208,7 @@ test('2. silence_of_tsathoggua · Anomalia Yuggoth Emergente exibe faixa impress
 test('3. A Vedra Botica de Magia · spellShop exibe imagens, preços e altCost fora do <label>', async ({ page }) => {
   const errors = await openSeededRoom(page, 'AABB000003')
   await page.locator('[data-cmd="encounter"]').click()
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
 
   const items = page.locator('#modal .spellItem')
   await expect(items).toHaveCount(3)
@@ -234,7 +232,7 @@ test('3. A Vedra Botica de Magia · spellShop exibe imagens, preços e altCost f
 
   await page.locator('#modal .spellItem [data-cmd="storySpellAlt"]').first().click()
   await page.waitForTimeout(300)
-  await expect(page.locator('#modal .storyReader')).toHaveCount(0)
+  await finish(page)
   expectClean(errors)
 })
 

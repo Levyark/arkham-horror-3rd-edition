@@ -322,7 +322,7 @@ test.describe('Jogo base · Ecos', () => {
       game = chapter(game, 'echoes31Attach')
       game.phase = 2
       game.table.push({ id: 'enc-35', key: game.piles.universidade_do_miskatonic[0], owner: 0, zone: 'Mão', side: 'front', encounter: 'Observatório' })
-      game = apply(game, 0, { a: 'card', id: 'enc-35', op: 'discard' })
+      game = apply(game, 0, { a: 'card', id: 'enc-35', op: 'discard', abandon: true })
       return game
     })
     await resume(page, entry)
@@ -345,7 +345,7 @@ test.describe('Jogo base · Ecos', () => {
       game.scenarioMarkers = 3
       game.phase = 2
       game.table.push({ id: 'enc-35b', key: game.piles.universidade_do_miskatonic[0], owner: 0, zone: 'Mão', side: 'front', encounter: 'Observatório' })
-      game = apply(game, 0, { a: 'card', id: 'enc-35b', op: 'discard' })
+      game = apply(game, 0, { a: 'card', id: 'enc-35b', op: 'discard', abandon: true })
       game = chapter(game, 'echoesLinkTest', { number: 35 })
       game.roll.dice = [6]
       game.roll.hits = 1

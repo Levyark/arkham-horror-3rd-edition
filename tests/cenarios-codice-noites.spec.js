@@ -1,4 +1,4 @@
-import { press } from './menus.js'
+import {press,begin,finish} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { readFileSync } from 'node:fs'
 import { apply, view } from '../server/engine.js'
@@ -378,7 +378,7 @@ test.describe('Noites · O Silêncio de Tsathoggua', () => {
       await resume(page, entry)
       await button(modal(page), 'close').click()
       await press(button(page.locator('.game'), 'encounter'))
-      await button(modal(page), 'story', 'encontro-' + number).click()
+      await begin(page)
       await button(modal(page), 'storyChoice', 'skip').click()
       await expect(modal(page).locator('h2')).toContainText('Carta ' + number + ' · testar ' + skill)
       await choose(page, 'Testar ' + skill)
@@ -419,7 +419,7 @@ test.describe('Noites · O Silêncio de Tsathoggua', () => {
     await resume(page, entry)
     await button(modal(page), 'close').click()
     await press(button(page.locator('.game'), 'encounter'))
-    await button(modal(page), 'story', 'encontro-cidade-alta').click()
+    await begin(page)
     await expect(modal(page).locator('.spellItem')).toHaveCount(3)
     await button(modal(page), 'storyChoice', 'skip').click()
     await expect(modal(page).locator('h2')).toContainText('Carta 56 · testar Determinação')

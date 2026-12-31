@@ -1,4 +1,4 @@
-import { press } from './menus.js'
+import {press,begin,finish} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -449,15 +449,14 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
   // modo: escolha (A Casa da Bruxa)
   let errors = await openSeededRoom(page, 'EE00000014')
   await press(page.locator('[data-cmd="encounter"]'))
-  await page.locator('#modal [data-cmd="story"]').click()
-  await expect(page.locator('#modal .storyReader h3')).toContainText('Escolha uma opção')
+  await begin(page)
   await expect(page.locator('#modal [data-cmd="storyChoice"][data-v="opt3"]')).toBeVisible()
   expectClean(errors)
 
   // spellShop + spellTop
   errors = await openSeededRoom(page, 'EE00000015')
   await press(page.locator('[data-cmd="encounter"]'))
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
   await expect(page.locator('#modal .spellItem img[data-card][src^="data:"]')).toHaveCount(3, { timeout: 10000 })
   await page.locator('#modal .spellItem input[name="acquireSpell"]').first().check()
   await page.locator('#modal [data-cmd="storySpellShop"]').click()
@@ -468,7 +467,7 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
   // Anomalia Yuggoth Emergente com imagem hidratada ANTES do screenshot
   errors = await openSeededRoom(page, 'EE00000016')
   await press(page.locator('[data-cmd="encounter"]'))
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
   await expect(page.locator('#modal .storyReader img[data-card][src^="data:"]')).toHaveCount(1, { timeout: 10000 })
   const imgOk = await page.evaluate(() => {
     const img = document.querySelector('#modal .storyReader img[data-card]')
@@ -481,7 +480,7 @@ test('5. Encontros & Manchetes 6p · modo escolha, spellShop/spellTop e Anomalia
   // Terror 970400
   errors = await openSeededRoom(page, 'EE00000017')
   await press(page.locator('[data-cmd="encounter"]'))
-  await page.locator('#modal [data-cmd="story"]').click()
+  await begin(page)
   await expect(page.locator('#modal .storyReader')).toBeVisible()
   await expect(page.locator('#modal .storyReader')).toContainText('3 danos')
   expectClean(errors)

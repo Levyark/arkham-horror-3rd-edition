@@ -234,7 +234,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
   </section>`
  }
  function test(g,i){
-  const t=g.test,p=g.players[i],r=g.roll
+  const t=g.test,p=g.players[i],r=g.roll,story=t.story&&g.story?.gain?g.story:null
   const dice=renderDice(r,t.i===i)
   const engaged=enemies(g).filter(c=>(c.engaged===i||c.monster.engagedHere)&&!c.monster.locked)
   const optionsForCost=[...p.focus.map(k=>[k,'Concentração · '+k]),...(p.stats.Pistas?[['Pistas','Uma pista']]:[]),['manual','Efeito de carta ou custo manual']]
@@ -244,8 +244,10 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    const attackTarget=t.name==='Atacar'&&g.table.find(c=>c.id===t.id)
    const umordhothClues=attackTarget&&attackTarget.name.includes('Umôrdhoth')&&g.track.Pistas>0
    const rlyeh110Clues=t.name==='Carta 110'&&g.track.Pistas>0
-   return ['Teste · '+t.name,`<h3>${esc(g.players[t.i].name)} · ${r.skill} ${r.mod||''}</h3>
+   const manual=i===0||i===t.i?btn('resolve','Resolver manualmente','manual'):''
+   return [story?esc(story.spot):'Teste · '+t.name,`<h3>${esc(g.players[t.i].name)} · ${r.skill} ${r.mod||''}</h3>
    <div class="row dice">${dice}</div><h3>${r.hits} sucesso(s)</h3>
+   ${story?`<ul class="stakes"><li class="gain ${r.hits?'now':''}"><b>Passou</b>${esc(story.gain)}</li><li class="loss ${r.hits?'':'now'}"><b>Falhou</b>${esc(story.loss)}</li></ul>`:''}
    ${t.favors?'<p>Cada sucesso coloca $1 nesta carta. Gaste antes do próximo turno. Esse dinheiro não pode ser trocado.</p>':''}
    ${fx.inline(g,i)}
    ${i===t.i?`<label>Para rerrolar, escolha o custo e clique no dado<select id="cost">${options(optionsForCost)}</select></label>
@@ -254,8 +256,8 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    ${umordhothClues?`<label>Umôrdhoth · gastar pistas do cenário (+1 dano cada)<input id="scenarioClues" type="number" min="0" max="${g.track.Pistas}" value="0"></label>`:''}
    ${rlyeh110Clues?`<label>Carta 110 · gastar pistas do cenário (+1 sucesso cada)<input id="scenarioClues" type="number" min="0" max="${g.track.Pistas}" value="0"></label>`:''}
    ${t.name==='Defender'&&g.wardEngaged&&r.hits?local(g,i).filter(c=>!c.exhausted).map(c=>`<label class="melody"><input type="checkbox" value="${c.id}"> Usar um sucesso para esgotar ${enemyName(c)}</label>`).join(''):''}
-   ${choices}${btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
-   ${i===0||i===t.i?btn('resolve','Resolver manualmente','manual'):''}`]
+   ${choices}${story?`<div class="encounterActions">${btn('resolve','Aplicar: '+esc(r.hits?story.gain:story.loss).replace(/^./,c=>c.toLowerCase()),'','primary wide')}</div>`:btn('resolve','Aplicar resultado','','primary')}`:'Aguardando o investigador.'}
+   ${story?`<details class="encounterOptions"><summary>Opções</summary>${manual}</details>`:manual}`]
  }
  function actions(g,i){
   if(g.test)return test(g,i)

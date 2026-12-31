@@ -1,4 +1,4 @@
-import {press} from './menus.js'
+import {press,begin,finish} from './menus.js'
 import { test, expect } from 'playwright/test'
 import { DatabaseSync } from 'node:sqlite'
 import { apply, view, catalog } from '../server/engine.js'
@@ -120,7 +120,7 @@ const expectClean = errs => {
 
 async function startEnc(page, expectOpen = true) {
   await press(btn(page.locator('.game'), 'encounter'))
-  await btn(modal(page), 'story').first().click()
+  await begin(page)
   if (expectOpen) await expect(modal(page).locator('.storyReader')).toBeVisible()
 }
 
@@ -215,6 +215,7 @@ test.describe('Lote 3 · Operadores de encontro', () => {
 
   test('moveAnyPlayer (990407) · Farol concede pista e inicia teste de Conhecimento', async ({ page }) => {
     const { code, entries } = seed('the_pale_lantern', ['agnes-baker', 'calvin-wright'], g => {
+      g.tokens.push({ id: 'pista-kingsport', type: 'Pista', spot: 'harbor', angle: 0 })
       giveEncounter(g, 990407, 'Farol da Ponta Norte', { exact: 'scen-the_pale_lantern-ev-990407' })
     })
     const errors = await openRoom(page, entries[0])
