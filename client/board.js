@@ -22,7 +22,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  const mapSpanZ=maxInitZ-minInitZ+22
  const controls=new OrbitControls(camera,el),target=new T.Vector3(mapCenterX,0,mapCenterZ)
  controls.maxPolarAngle=1.22;controls.minDistance=5;controls.maxDistance=110;controls.screenSpacePanning=false
- controls.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE}
+ controls.touches={ONE:null,TWO:null} // o toque é de touch.js
  controls.panSpeed=1.15;controls.zoomSpeed=1.1;controls.rotateSpeed=0.75
  const clampMinX=minInitX-24,clampMaxX=maxInitX+24,clampMinZ=minInitZ-20,clampMaxZ=maxInitZ+20
  const terrain=new T.Group(),pieces=new T.Group(),spread=new T.Group(),departures=new T.Group()
@@ -78,6 +78,13 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   controls.target.copy(target);camera.position.copy(target).add(new T.Vector3(iso?.105:0,iso?.86:1,iso?.52:.001).normalize().multiplyScalar(distance));controls.update();render()
  }
  function center(spot){if(!M.spots[spot])return;preset='';const [x,z]=M.spots[spot];controls.target.set(x,0,z);camera.position.set(x,14,z+7);controls.update();render()}
+ // No celular, ir até o investigador mantém o giro e a inclinação escolhidos.
+ function focus(spot,key){
+  if(!M.spots[spot])return
+  preset='';const piece=pieces.children.find(o=>o.userData.key===key),[x,z]=piece?[piece.position.x,piece.position.z]:M.spots[spot],away=camera.position.clone().sub(controls.target)
+  away.setLength(T.MathUtils.clamp(away.length(),12,24))
+  controls.target.set(x,0,z);camera.position.copy(controls.target).add(away);controls.update();render()
+ }
  function projectSpot(spot,y=.22,pt=M.spots[spot]){if(!pt)return null;camera.updateMatrixWorld();const v=new T.Vector3(pt[0],y,pt[1]).project(camera),r=el.getBoundingClientRect();return {x:r.left+(v.x+1)*r.width/2,y:r.top+(1-v.y)*r.height/2}}
  function projectPiece(key){
   const obj=[...pieces.children,...spread.children].find(o=>o.userData.key===key)
@@ -692,9 +699,9 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  }
  const roadTagByLabel=new Map(M.tiles.filter(t=>t.model==='road.obj'||t.model==='token').map(t=>[t.label,t.tag]))
  function nearest(){let best=null,dist=5.8;for(const [name,[x,z,nb]] of Object.entries(M.spots)){if(roadTags.has(name)||removedTags.has(nb)||removedTags.has(roadTagByLabel.get(name)))continue;const tDef=tileDefByTag.get(nb)||tileDefByTag.get(roadTagByLabel.get(name));if(tDef?.optional&&!underworldAdded)continue;if(drag?.obj.userData.hero&&M.locs[name])continue;const d=Math.hypot(x-cursor.x,z-cursor.z);if(d<dist){best=name;dist=d}}return best}
- function routeAtCursor(){
+ function routeAtCursor(reach=2.1){
   if(!showing||!routes.length)return null
-  let best=null,bestD=2.1
+  let best=null,bestD=reach
   for(const r of routes){
    const pt=M.spots[r.spot];if(!pt)continue
    const d=Math.hypot(pt[0]-cursor.x,pt[1]-cursor.z)
@@ -702,41 +709,40 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   }
   return best
  }
- const activeTouches=new Set()
- let touchState=null,mouseMissDown=null
- function cancelTouch(){
-  if(!touchState)return
-  if(touchState.timer){clearTimeout(touchState.timer);touchState.timer=null}
-  if(touchState.dragging&&drag){
-   const {obj,origin}=drag
-   if(!obj.userData.fixed)obj.position.copy(origin)
-   ring.visible=false;drag=null;controls.enabled=true
-   showMoves(!!game.question?.destinations);render()
-  }
-  touchState=null
+ let mouseMissDown=null,carrying=null
+ function routeUnderFinger(e){
+  hit(e)
+  // De longe, a área de toque de cada destino não encolhe abaixo de 24 px.
+  const reach=Math.min(4.5,48*controls.getDistance()*Math.tan(camera.fov*Math.PI/360)/el.getBoundingClientRect().height)
+  return routeAtCursor(Math.max(2.1,reach))
  }
- el.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'){
-   activeTouches.add(e.pointerId)
-   if(activeTouches.size>1){cancelTouch();return}
-   const obj=hit(e)
-   touchState={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,obj,dragging:false,timer:null}
-   if(obj&&!obj.userData.fixed){
-    const st=touchState
-    st.timer=setTimeout(()=>{
-     if(touchState!==st||st.moved||activeTouches.size!==1)return
-     st.timer=null;st.dragging=true
-     if(obj.userData.key==='p'+seat&&game.auto)showMoves()
-     obj.userData.picked=true
-     controls.enabled=false
-     try{el.setPointerCapture(st.id)}catch{}
-     drag={obj,origin:(obj.userData.destination||obj.position).clone(),x:st.x,y:st.y,moved:true}
-     obj.position.y=.85;highlight(obj.userData.key);render()
-     warn('Solte no espaço de destino para mover.')
-    },380)
+ // Levar uma peça no toque: escolher a peça no painel e tocar no destino.
+ function carry(key){
+  root.querySelector('#carryPrompt')?.remove();carrying=key;highlight(key||'')
+  if(!key)return
+  const box=document.createElement('div'),cancel=document.createElement('button')
+  box.id='carryPrompt';box.textContent='Toque no lugar de destino';cancel.textContent='Cancelar';cancel.onclick=()=>carry(null)
+  box.append(cancel);root.append(box)
+ }
+ const touch=touchCamera({root,el,camera,controls,surfaces:'.mapName,#unstable,.hint',begin(){preset=''},
+  tap(e){
+   if(carrying){
+    const key=carrying,obj=pieces.children.find(o=>o.userData.key===key)
+    hit(e);drag=obj&&{obj};const dest=nearest();drag=null
+    if(dest){carry(null);move(key,dest,false)}
+    return
    }
-   return
-  }
+   const dest=routeUnderFinger(e)
+   if(dest){if(choice)return choice.choose(dest);showMoves(false);return move('p'+seat,dest,false)}
+   const obj=choice?null:hit(e)
+   if(obj)select(obj.userData.key)
+  },
+  hold(e){
+   if(carrying||choice||hit(e)?.userData.key!=='p'+seat||!game.auto||!routes.length)return
+   showMoves();navigator.vibrate?.(15);warn('Toque em um destino iluminado.')
+  }})
+ el.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')return
   const obj=hit(e);if(e.button!==0)return
   if(!obj){mouseMissDown=showing?{x:e.clientX,y:e.clientY}:null;return}
   mouseMissDown=null
@@ -749,23 +755,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   controls.enabled=false;el.setPointerCapture(e.pointerId);drag={obj,origin:(obj.userData.destination||obj.position).clone(),x:e.clientX,y:e.clientY};highlight(obj.userData.key)
  },true)
  el.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'){
-   if(!touchState||e.pointerId!==touchState.id)return
-   if(!touchState.dragging){
-    if(Math.hypot(e.clientX-touchState.x,e.clientY-touchState.y)>10){
-     touchState.moved=true
-     if(touchState.timer){clearTimeout(touchState.timer);touchState.timer=null}
-    }
-    return
-   }
-   hit(e)
-   if(drag&&!drag.obj.userData.fixed){
-    drag.moved=true;drag.obj.position.set(cursor.x,.85,cursor.z)
-    const key=nearest(),pt=M.spots[key]
-    ring.visible=!!pt;if(pt)ring.position.set(pt[0],.29,pt[1]);render()
-   }
-   return
-  }
+  if(e.pointerType==='touch')return
   const obj=hit(e);el.style.cursor=drag?'grabbing':obj?'grab':'default';root.querySelector('.hint').textContent=obj?.userData.name||obj?.userData.type||C.people[obj?.userData.hero]?.name||C.labels[nearest()]||nearest()||''
   if(!drag||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
   if(drag.obj.userData.fixed)return
@@ -775,25 +765,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   ring.visible=!!pt;if(pt)ring.position.set(pt[0],.29,pt[1]);render()
  })
  function release(e){
-  if(e.pointerType==='touch'){
-   activeTouches.delete(e.pointerId)
-   if(!touchState||e.pointerId!==touchState.id)return
-   const st=touchState;touchState=null
-   if(st.timer){clearTimeout(st.timer);st.timer=null}
-   if(st.dragging&&drag){
-    const {obj,moved,origin}=drag;controls.enabled=true
-    obj.position.copy(origin);ring.visible=false;hit(e);const dest=nearest();drag=null;showMoves(!!game.question?.destinations)
-    if(e.type!=='pointercancel'&&moved&&dest)move(obj.userData.key,dest,false)
-    return
-   }
-   if(!st.moved&&e.type==='pointerup'){
-    hit(e)
-    const destSpot=routeAtCursor()
-    if(destSpot){showMoves(false);move('p'+seat,destSpot,false);return}
-    if(st.obj)select(st.obj.userData.key)
-   }
-   return
-  }
+  if(e.pointerType==='touch')return
   if(!drag){
    if(e.type==='pointerup'&&mouseMissDown&&Math.hypot(e.clientX-mouseMissDown.x,e.clientY-mouseMissDown.y)<6){
     hit(e)
@@ -813,7 +785,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   if(moved){if(dest)move(obj.userData.key,dest,e.altKey)}else select(obj.userData.key)
  }
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)
- el.addEventListener('contextmenu',e=>{e.preventDefault();const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
+ el.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch')return;const obj=hit(e);if(obj)select(obj.userData.key);else if(nearest())select('',nearest())})
  const renderStats=()=>({shadows:renderer.shadowMap.enabled,pixelRatio:renderer.getPixelRatio(),
   width:el.width,height:el.height,calls:renderer.info.render.calls,scheduler})
  function setTestShadows(value){
@@ -838,7 +810,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   clearTimeout(idleTimer)
   cancelAnimationLoop()
   if(frame){cancelAnimationFrame(frame);frame=0}
-  cancelTouch()
+  touch.dispose()
   moving.clear();animations.clear()
   ro.disconnect()
   document.removeEventListener('visibilitychange',onVisibility)
@@ -863,8 +835,128 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   signature='';inspected=null;selector.hidden=true
   pruneFigures(new Set([...g.players.filter(p=>!p.defeated).map(p=>p.hero),...departing.keys()]),settings.figures||'on')
   update(g)
- },view,center,pan,preview,projectSpot,projectPiece,update,highlight,quality,figureState,renderStats,
+ },view,center,focus,carry,pan,preview,projectSpot,projectPiece,update,highlight,quality,figureState,renderStats,
  setTestShadows,setAnimationScheduler,setRenderProbe:(probe,trackAnimations=false)=>{
   renderProbe=probe;measureAnimation=!!probe&&trackAnimations;animationSample=null
+ }}
+}
+
+// Gestos do mapa na tela de toque. O mouse continua com o OrbitControls.
+// Um dedo desloca. Dois dedos ampliam e giram; subindo ou descendo juntos, inclinam.
+// Nenhum gesto pega uma peça: só o toque curto e parado seleciona.
+const SLOP=12,TWIST=.14,HOLD=480
+function touchCamera({root,el,camera,controls,surfaces,begin,tap,hold}){
+ const fingers=new Map(),plane=new T.Plane(new T.Vector3(0,1,0),-.22),ray=new T.Raycaster(),ndc=new T.Vector2()
+ const offset=new T.Vector3(),sph=new T.Spherical()
+ let mode='',start=null,last=null,timer=null,quiet=0,touched=null
+ const ours=e=>e.pointerType==='touch'&&(e.target===el||!!e.target.closest?.(surfaces))
+ function ground(p){
+  const b=el.getBoundingClientRect()
+  ray.setFromCamera(ndc.set((p.x-b.left)/b.width*2-1,1-(p.y-b.top)/b.height*2),camera)
+  return ray.ray.intersectPlane(plane,new T.Vector3())
+ }
+ // O ponto da mesa sob os dedos continua sob os dedos.
+ function steer(from,to,{scale=1,turn=0,tilt=0}={}){
+  const anchor=tilt?null:ground(from)
+  sph.setFromVector3(offset.copy(camera.position).sub(controls.target))
+  sph.radius=T.MathUtils.clamp(sph.radius/scale,controls.minDistance,controls.maxDistance)
+  sph.theta+=turn
+  sph.phi=T.MathUtils.clamp(sph.phi+tilt,.001,controls.maxPolarAngle)
+  camera.position.copy(controls.target).add(offset.setFromSpherical(sph))
+  camera.lookAt(controls.target);camera.updateMatrixWorld()
+  const now=anchor&&ground(to)
+  if(now){
+   const shift=anchor.sub(now).setY(0).clampLength(0,sph.radius*.4)
+   controls.target.add(shift);camera.position.add(shift)
+  }
+  controls.update()
+ }
+ const pair=()=>{
+  const [a,b]=[...fingers.values()]
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(24,Math.hypot(b.x-a.x,b.y-a.y)),angle:Math.atan2(b.y-a.y,b.x-a.x)}
+ }
+ const turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+ function still(){clearTimeout(timer);timer=null}
+ function cancel(){still();fingers.clear();mode='';start=last=null}
+ function down(e){
+  if(!ours(e))return
+  // Um primeiro dedo novo encerra qualquer gesto que o navegador deixou aberto.
+  if(e.isPrimary)cancel()
+  if(fingers.size===2)return
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY})
+  still()
+  if(fingers.size===1){
+   mode='tap';start={at:performance.now()}
+   if(e.target===el)timer=setTimeout(()=>{if(mode==='tap'&&fingers.size===1){mode='held';hold(e)}},HOLD)
+   return
+  }
+  begin();mode='two';start=last=pair()
+  for(const f of fingers.values()){f.x0=f.x;f.y0=f.y}
+  for(const id of fingers.keys())try{root.setPointerCapture(id)}catch{}
+ }
+ function move(e){
+  const f=fingers.get(e.pointerId)
+  if(!f)return
+  const from={x:f.x,y:f.y}
+  f.x=e.clientX;f.y=e.clientY
+  if(mode==='tap'){
+   if(Math.hypot(f.x-f.x0,f.y-f.y0)<=SLOP)return
+   still();begin();mode='pan'
+   try{root.setPointerCapture(e.pointerId)}catch{}
+   return
+  }
+  if(mode==='pan')return steer(from,f)
+  if(fingers.size<2)return
+  const now=pair()
+  if(mode==='two'){
+   const moves=[...fingers.values()].map(f=>({x:f.x-f.x0,y:f.y-f.y0})),[a,b]=moves
+   const far=Math.max(...moves.map(m=>Math.hypot(m.x,m.y))),near=Math.min(...moves.map(m=>Math.hypot(m.x,m.y)))
+   if(far<=SLOP||near<5&&far<SLOP*2)return
+   const vertical=moves.every(m=>Math.abs(m.y)>Math.abs(m.x)*1.4)&&a.y*b.y>0
+   mode=vertical&&Math.abs(now.gap-start.gap)<Math.abs(a.y+b.y)*.25?'tilt':'pinch'
+   last=now;return
+  }
+  if(mode==='tilt')steer(last,now,{tilt:(last.y-now.y)*.006})
+  else if(mode==='pinch'||mode==='twist'){
+   // Pequenas torções da pinça não giram o mapa.
+   if(mode==='pinch'&&Math.abs(turned(start.angle,now.angle))>TWIST){mode='twist';last={...last,angle:now.angle}}
+   steer(last,now,{scale:now.gap/last.gap,turn:mode==='twist'?turned(last.angle,now.angle):0})
+  }
+  last=now
+ }
+ function up(e){
+  const f=fingers.get(e.pointerId)
+  if(!fingers.delete(e.pointerId))return
+  still()
+  const was=mode
+  if(was!=='tap')quiet=performance.now()+400
+  // Tirar um dos dois dedos continua o deslocamento com o outro, sem salto.
+  if(fingers.size){mode='pan';return}
+  mode=''
+  if(was==='tap'&&e.type==='pointerup'&&e.target===el){
+   touched={x:e.clientX,y:e.clientY,until:performance.now()+400}
+   tap({clientX:f.x0,clientY:f.y0}) // vale onde o dedo encostou
+  }
+ }
+ const click=e=>{if(performance.now()<quiet&&e.target.closest?.(surfaces)){e.preventDefault();e.stopPropagation()}}
+ // O mesmo toque não pode apertar um botão do painel que ele acabou de abrir.
+ const ghost=e=>{
+  if(!touched||e.target===el||performance.now()>touched.until||Math.hypot(e.clientX-touched.x,e.clientY-touched.y)>24)return
+  touched=null;e.preventDefault();e.stopImmediatePropagation()
+ }
+ addEventListener('click',ghost,true)
+ root.addEventListener('pointerdown',down,true)
+ root.addEventListener('pointermove',move,true)
+ root.addEventListener('pointerup',up,true);root.addEventListener('pointercancel',up,true)
+ // Sem isto o navegador trata o arrasto como rolagem e engole o toque seguinte em um botão.
+ const noScroll=e=>{if((e.target===el||e.target.closest?.(surfaces))&&e.cancelable)e.preventDefault()}
+ root.addEventListener('touchmove',noScroll,{passive:false})
+ root.addEventListener('click',click,true)
+ return {cancel,dispose(){
+  cancel();removeEventListener('click',ghost,true)
+  root.removeEventListener('pointerdown',down,true);root.removeEventListener('pointermove',move,true)
+  root.removeEventListener('pointerup',up,true);root.removeEventListener('pointercancel',up,true)
+  root.removeEventListener('click',click,true)
+  root.removeEventListener('touchmove',noScroll)
  }}
 }

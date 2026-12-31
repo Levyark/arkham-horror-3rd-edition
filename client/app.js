@@ -278,12 +278,14 @@ function move(key,place,adjust=false){
  }
  send('move',{id:player?'player':key,player:player?+key.slice(1):me,spot:place,expected:g.revision})
 }
+const touching=()=>matchMedia('(pointer: coarse)').matches
+const moveHint=()=>touching()?'Toque em um destino iluminado · verde grátis, dourado pago.':'Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.'
 function piece(k){
  const isPlayer=k.startsWith('p'),i=+k.slice(1),obj=isPlayer?g.players[i]:g.tokens.find(t=>t.id===k)||g.table.find(t=>t.id===k)
  if(!obj)return ['Peça removida','']
  const name=obj.hero?C.people[obj.hero].name:obj.name||obj.type
  scene?.highlight(k)
- return [esc(name),`<div class="row">${isPlayer?'<small>Para mover, arraste a miniatura no mapa.</small>':locations(obj.spot)+btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
+ return [esc(name),`<div class="row">${isPlayer?(touching()?btn('carry','Escolher destino no mapa',k,'primary'):'<small>Para mover, arraste a miniatura no mapa.</small>'):locations(obj.spot)+btn('move','Mover',k,'primary')}${btn('rotate','Girar',k)}${btn('center','Centralizar',obj.spot)}${obj.type==='Oculto'?btn('reveal','Revelar',k):''}${obj.type?btn('remove','Remover',k):''}</div>${obj.hero?`${btn('sheet','Ler ficha',obj.hero)}${counters(obj.stats,i)}`:obj.deck?cardBody(obj):''}`]
 }
 function encounterPanel(){
  const s=g.story
@@ -464,7 +466,7 @@ function content(){
  case 'unstable':return ['Espaço instável',`<div class="reader">${g.eventTop?cardImage(g.eventTop,'read'):'<p>Sem eventos descartados. O espaço instável volta ao local inicial.</p>'}<div><small>${esc(g.unstableArea)}</small><h3>${esc(g.unstable.join(' · '))}</h3><p>${g.discard.eventos} evento(s) no descarte</p>${btn('center','Centralizar',g.unstable[0],'primary')}${g.eventTop?btn('zoom','Ampliar'):''}</div></div>`]
  case 'create':case 'join':return [panel==='create'?'Criar partida privada':'Entrar em partida',`<form id="connect"><label>Seu nome<input id="name" required maxlength="30" value="${esc(settings.player)}" autofocus></label>${panel==='join'?`<label>Código de convite<input id="code" required value="${esc(location.hash.slice(1))}"></label>`:`<label>Cenário<select id="scenario">${options(scenList().map(x=>[x.id,x.name]),'approach_of_azathoth')}</select></label>`}<button class="primary wide">${panel==='create'?'Criar sala':'Entrar'}</button></form>`]
  case 'resume':return ['Continuar partida',Object.entries(vault()).reverse().map(([code,x])=>btn('resume',`Sala ${code} · ${esc(x.name)}`,code,'wide')).join('')||'Ainda não há salas neste navegador.']
- case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.</p>${btn('open','Atalhos','shortcuts')} ${btn('sound',soundOn()?'Som ligado':'Som desligado')} <label>Miniaturas<select id="figures">${options([['on','Modelo 3D fiel'],['eco','Modelo 3D econômico'],['off','Peça de papel']],settings.figures||'on')}</select></label><label>Animações<select id="motion">${options([['on','Completas'],['reduced','Reduzidas'],['off','Desativadas']],settings.motion||'on')}</select></label><label>Efeitos no tabuleiro<select id="stage">${options([['on','Ligados'],['off','Desligados · mesa simples']],settings.stage==='off'?'off':'on')}</select></label><label>Efeitos das cartas<select id="cardFx">${options([['full','Completos'],['fast','Rápidos'],['off','Desligados']],settings.cardFx||'full')}</select></label><label>Cadência das miniaturas<select id="animationScheduler">${options([['timer','Temporizador padrão'],['raf30','Sincronizada com a tela · 30 FPS']],settings.animationScheduler==='raf30'?'raf30':'timer')}</select></label><label>Velocidade<select id="speed">${options([[.65,'0,65×'],[1,'Normal'],[1.5,'1,5×'],[2,'2×']],speed())}</select></label>`]
+ case 'config':return ['Configurações',`<div class="row">${btn('quality','Qualidade alta','high')}${btn('quality','Econômica','low')}${btn('full','Tela cheia')}</div><p>${touching()?'Um dedo desloca o mapa. Dois dedos ampliam e giram; subindo ou descendo juntos, inclinam. Toque curto seleciona. Para andar, use Mover ou segure o dedo na sua miniatura e toque no destino. Arrastar nunca move uma peça.':'Arraste a mesa para girar. Use o botão direito para deslocar e a roda para ampliar. Arraste uma peça para encaixar ou clique para escolher o destino.'}</p>${btn('open','Atalhos','shortcuts')} ${btn('sound',soundOn()?'Som ligado':'Som desligado')} <label>Miniaturas<select id="figures">${options([['on','Modelo 3D fiel'],['eco','Modelo 3D econômico'],['off','Peça de papel']],settings.figures||'on')}</select></label><label>Animações<select id="motion">${options([['on','Completas'],['reduced','Reduzidas'],['off','Desativadas']],settings.motion||'on')}</select></label><label>Efeitos no tabuleiro<select id="stage">${options([['on','Ligados'],['off','Desligados · mesa simples']],settings.stage==='off'?'off':'on')}</select></label><label>Efeitos das cartas<select id="cardFx">${options([['full','Completos'],['fast','Rápidos'],['off','Desligados']],settings.cardFx||'full')}</select></label><label>Cadência das miniaturas<select id="animationScheduler">${options([['timer','Temporizador padrão'],['raf30','Sincronizada com a tela · 30 FPS']],settings.animationScheduler==='raf30'?'raf30':'timer')}</select></label><label>Velocidade<select id="speed">${options([[.65,'0,65×'],[1,'Normal'],[1.5,'1,5×'],[2,'2×']],speed())}</select></label>`]
  case 'credits':return ['Créditos',`<p>Projeto experimental privado e não oficial. Arkham Horror, arte, textos e componentes pertencem aos respectivos titulares. Fantasy Flight Games e Galápagos. Design da terceira edição de Nikki Valens.</p><p>Mod brasileiro de Levyark · versão 1.1 v8. Acervo do Projeto Arkham. Motor web com Three.js e ws.</p>`]
  case 'heroes':return ['Investigadores',heroGrid()]
  case 'sheet':{const h=C.people[arg];return [h.name,h.faces.map(f=>img(f.image,'wide')).join('')+h.assets.filter(n=>C.assets[n]).map(n=>btn('asset',esc(n),n)).join(' ')]}
@@ -571,7 +573,7 @@ document.addEventListener('click',async e=>{
  case 'quickAction':{
   const name=v,p=own(),here=g.table.filter(c=>c.monster&&c.spot===p.spot)
   const modVal=Number($('floatBonus')?.value||0)
-  if(name==='Mover'){expandedAction='';if($('actionBar'))$('actionBar').innerHTML=ui.floatingActions(g,me,'');scene?.showMoves();return warn('Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.')}
+  if(name==='Mover'){expandedAction='';if($('actionBar'))$('actionBar').innerHTML=ui.floatingActions(g,me,'');scene?.showMoves();return warn(moveHint())}
   if(name==='Coletar recursos'||name==='Componente'){expandedAction='';return send('action',{name})}
   if(name==='Trocar'){
    const others=g.players.flatMap((q,j)=>j!==me&&!q.defeated?[j]:[])
@@ -624,7 +626,7 @@ document.addEventListener('click',async e=>{
   const {a:cmd,...data}=r.command
   return (r.preview?prepare:send)(cmd,{...data,expected:r.revision,confirmRule:true})
  }
- case 'showMoves':close();scene?.showMoves();return warn('Toque em um destino iluminado ou arraste sua miniatura · verde grátis, dourado pago.')
+ case 'showMoves':close();scene?.showMoves();return warn(moveHint())
  case 'menu':return setMenu(menu===v?'':v)
  case 'adjust':settings.adjust=adjusting()?'no':'yes';return render()
  case 'fold':settings['fold-'+v]=settings['fold-'+v]==='yes'?'no':'yes';render();showTime();return
@@ -715,7 +717,8 @@ document.addEventListener('click',async e=>{
  case 'finish':if(v==='game'||confirm('Registrar '+v+' conforme o códice?')){send(a,{result:v});close()}return
  case 'view':return scene?.view(v)
  case 'inspect':return scene?.inspect('p'+me)
- case 'locate':return scene?.center(own().spot)
+ case 'carry':close();return scene?.carry(v)
+ case 'locate':return touching()?scene?.focus(own().spot,'p'+me):scene?.center(own().spot)
  case 'center':close();return scene?.center(v)
  case 'feed':roomTab=v;return render()
  case 'tab':{const same=tab===v;tab=v;render();if(!same)hands.enter();return}
