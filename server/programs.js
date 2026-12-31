@@ -329,6 +329,7 @@ export function compileSection(tts,s,allSections=[]){
  const payN=hasRealCost?(first.quantidade||1):1
  return [...list,pay(isOrPair?[cost,altCost]:cost,then,fail,{
   ...(payN>1?{n:payN}:{}),
+  ...(t.recusa?{refuse:t.recusa}:{}),
   ...(alt?{alternative:alt,mod:altMod,pass:steps(d.sucesso,secText,tts)}:{})
  }),...after]
 }

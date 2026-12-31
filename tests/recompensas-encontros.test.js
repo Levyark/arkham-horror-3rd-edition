@@ -184,3 +184,46 @@ test('carta de encontro tirada antes desta versão também volta a quem está no
  g=play(hits(go(g,'test'),1),'resolve')
  assert.ok(mine(g,'Leo de Luca'))
 })
+
+// Decisão de Yuri, 31/12/2026: inspecionar é opcional.
+test('Cidade dos Gugs · o espólio vem sempre; o dano e a pista, só para quem inspeciona',()=>{
+ const open=()=>{
+  let g=lobby('LOCAL','dead_cry_out');join(g,'P0')
+  g.players[0].hero='agnes-baker'
+  g=play(g,'start',{expanded:true})
+  for(let n=0;g.question&&n<20;n++)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options?.[0]?.[0]},g.question.seat)
+  const key='scen-dead_cry_out-ev-97500'
+  for(const d in g.piles)g.piles[d]=g.piles[d].filter(k=>k!==key)
+  g.table=g.table.filter(c=>c.zone!=='Mapa'&&c.key!==key)
+  g.phase=2;g.turn=0;g.players[0].spot='Cidade dos Gugs';g.players[0].encounter=true
+  Object.assign(g.players[0].stats,{Pistas:0,Espólios:0})
+  g.tokens=g.tokens.filter(t=>t.type!=='Pista')
+  g.tokens.push({id:'pista',type:'Pista',spot:'underworld'})
+  g.table.push({key,id:'gug',zone:'Mão',owner:0,side:'front',spot:null,angle:0,damage:0,engaged:null,exhausted:false,encounter:'Cidade dos Gugs'})
+  return g
+ }
+ let g=go(open())
+ const w=view(g,0).guided||view(g,0).story,labels=(w.actions||w.buttons||[]).map(b=>[b.value,b.label])
+ assert.deepEqual(labels,[['pay','Sofrer 1 dano para receber 1 pista'],['skip','Não inspecionar']])
+ assert.equal(g.players[0].stats.Espólios,1)
+ const no=play(g,'storyChoice',{value:'skip',expected:g.revision})
+ assert.equal(no.story,null);assert.equal(no.question??null,null);assert.equal(no.tokens.filter(t=>t.type==='Pista').length,1)
+ assert.deepEqual(no.players[0].stats,g.players[0].stats)
+ // Sem aliado para dividir, o dano vai direto para a investigadora.
+ const yes=play(g,'storyChoice',{value:'pay',expected:g.revision})
+ assert.equal(yes.question??null,null)
+ assert.equal(yes.story,null)
+ assert.deepEqual(yes.players[0].stats,{...g.players[0].stats,Vida:g.players[0].stats.Vida-1,Pistas:1})
+})
+
+test('A Vedra Botica de Magia #71700 · falhar descarta duas concentrações',()=>{
+ let g=lobby('LOCAL','key_and_the_gate');join(g,'P0');g.players[0].hero='agnes-baker'
+ g=play(g,'start',{expanded:true})
+ for(let n=0;g.question&&n<20;n++)g=play(g,'answer',{nonce:g.question.nonce,value:g.question.options?.[0]?.[0]},g.question.seat)
+ g.table=g.table.filter(c=>c.zone!=='Mapa')
+ g.phase=2;g.turn=0;Object.assign(g.players[0],{spot:'A Vedra Botica de Magia',encounter:true,focus:['Força','Influência','Conhecimento']})
+ g.table.push({key:'scen-key_and_the_gate-ev-71700',id:'gato',zone:'Mão',owner:0,side:'front',spot:null,angle:0,damage:0,engaged:null,exhausted:false,encounter:'A Vedra Botica de Magia'})
+ g=play(hits(go(g,'test'),0),'resolve')
+ for(let n=0;n<4&&(g.question||g.story);n++)g=g.question?play(g,'answer',{nonce:g.question.nonce,value:g.question.options[0][0]}):play(g,'storyChoice',{value:(view(g,0).story.actions||view(g,0).story.buttons)[0].value,expected:g.revision})
+ assert.equal(g.players[0].focus.length,1);assert.equal(g.story,null)
+})

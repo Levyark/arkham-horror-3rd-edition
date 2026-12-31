@@ -110,6 +110,29 @@ SECTION_OVERRIDES = {
             'se_recusar': [],
         },
     },
+    # 97500 p1 — Cidade dos Gugs: decisão de Yuri, 31/12/2026. Inspecionar é
+    # opcional ("Se o fizer"). O espólio vem antes da escolha.
+    (97500, 1): {
+        'abertura': {
+            'passos_iniciais': [
+                {'tipo': 'espolio', 'acao': 'receber', 'quantidade': 1},
+            ],
+            'interacao': {
+                'tipo': 'custo_opcional',
+                'custos': [{'tipo': 'dano', 'quantidade': 1}],
+                'prompt': 'Você decide inspecionar a região próxima de onde você viu o portal, apesar do calor residual.',
+                'recusa': 'Não inspecionar',
+            },
+            'desfecho_oculto': True,
+        },
+        'desfechos': {
+            'se_pagar': [
+                {'tipo': 'dano', 'quantidade': 1},
+                {'tipo': 'receber_pista', 'origem': 'vizinhanca', 'quantidade': 1},
+            ],
+            'se_recusar': [],
+        },
+    },
     # 35200 p3 — A Vedra Botica de Magia: [Conhecimento] é concentração, NÃO teste!
     (35200, 3): {
         'abertura': {

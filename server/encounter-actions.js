@@ -128,7 +128,7 @@ export function encounterActions({describe}){
    if(e.alternative){
     if(allowed.has('test'))out.push({value:'test',label:testLabel(e,e.alternative,pool),main:true})
     used()
-   }else out.push({value:'skip',label:(['Dinheiro','Espólios','Pistas','Concentração'].includes(many?e.cost[0]:e.cost)?'Não gastar':'Recusar')+(e.fail?.length?' · '+phrase(e.fail):'')})
+   }else out.push({value:'skip',label:(e.refuse||(['Dinheiro','Espólios','Pistas','Concentração'].includes(many?e.cost[0]:e.cost)?'Não gastar':'Recusar'))+(e.fail?.length?' · '+phrase(e.fail):'')})
    return out
   }
   if(e.op==='test'){

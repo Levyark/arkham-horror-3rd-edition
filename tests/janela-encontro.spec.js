@@ -5,14 +5,14 @@ import {apply,view} from '../server/engine.js'
 import {store} from '../server/store.js'
 const database=process.env.ARKHAM_E2E_DB||'artifacts/playwright.sqlite'
 const {cards}=JSON.parse(readFileSync('private/game.json','utf8'))
-const byId=n=>Object.keys(cards).find(k=>cards[k].tts===n)||'tts-'+n
-function seed(id,spot,change=()=>{}){
+const byId=(n,scenario)=>Object.keys(cards).find(k=>cards[k].tts===n)||([97500,71700].includes(n)?`scen-${scenario}-ev-${n}`:'tts-'+n)
+function seed(id,spot,change=()=>{},scenario='approach_of_azathoth'){
  const db=store(database)
  try{
-  const a=db.enter({a:'create',scenario:'approach_of_azathoth',name:'Aurora'}),room=a.room
+  const a=db.enter({a:'create',scenario,name:'Aurora'}),room=a.room
   const b=db.enter({a:'join',code:room.game.code,name:'Breno'})
   room.game.players[0].hero='agnes-baker';room.game.players[1].hero='daniela-reyes'
-  const g=apply(room.game,0,{a:'start',expanded:true}),key=byId(id)
+  const g=apply(room.game,0,{a:'start',expanded:true}),key=byId(id,scenario)
   if(!key)throw Error('Carta ausente '+id)
   g.table.forEach(c=>{if(c.zone==='Mapa'){c.engaged=null;c.exhausted=true}})
   for(const pile of Object.values(g.piles)){const at=pile.indexOf(key);if(at>=0)pile.splice(at,1)}
@@ -24,6 +24,7 @@ function seed(id,spot,change=()=>{}){
 }
 function saved(entry){
  const db=new DatabaseSync(database,{readOnly:true})
+ db.exec('PRAGMA busy_timeout=3000')
  try{return JSON.parse(db.prepare('SELECT data FROM rooms WHERE code=?').get(entry.code).data).game}finally{db.close()}
 }
 async function open(p,entry){
@@ -88,4 +89,33 @@ for(const [name,use] of screens)test.describe(name,()=>{
   await back.click();expect(said).toContain('ainda não foi resolvido');expect(saved(a).table.some(c=>c.encounter)).toBe(true)
   accept=true;await back.click();await expect.poll(()=>saved(a).table.some(c=>c.encounter)).toBe(false)
  })
+})
+
+for(const accept of [true,false])test('Cidade dos Gugs: '+(accept?'inspecionar':'não inspecionar'),async({page:p})=>{
+ const [a]=seed(97500,'Cidade dos Gugs',g=>{g.tokens=g.tokens.filter(t=>t.type!=='Pista');g.tokens.push({id:'pista',type:'Pista',spot:'underworld'})},'dead_cry_out')
+ await open(p,a);await resume(p)
+ await expect(modal(p)).toContainText('Receba um espólio')
+ await expect(main(p)).toHaveText('Receber 1 espólio, e depois escolher');await main(p).click()
+ const sim=modal(p).getByRole('button',{name:'Sofrer 1 dano para receber 1 pista',exact:true}),nao=modal(p).getByRole('button',{name:'Não inspecionar',exact:true})
+ await expect(sim).toBeVisible();await expect(nao).toBeVisible()
+ if(!accept)await p.screenshot({path:'artifacts/janela-encontro/gugs.png'})
+ const life=saved(a).players[0].stats.Vida
+ await (accept?sim:nao).click()
+ await expect.poll(()=>{const s=saved(a).players[0].stats;return [s.Espólios,s.Pistas,s.Vida-life]}).toEqual(accept?[1,1,-1]:[1,0,0])
+})
+// Os quatro textos corrigidos na base de 31/12/2026.
+test('Textos corrigidos: concentração descartada e outro investigador se move',async({browser})=>{
+ for(const [id,spot,scenario] of [[35600,'Morro do Carrasco','key_and_the_gate'],[71700,'A Vedra Botica de Magia','key_and_the_gate'],[975400,'Farol da Ponta Norte','the_pale_lantern'],[975600,'Farol da Ponta Norte','the_pale_lantern']]){
+  const [a]=seed(id,spot,g=>{g.players[0].focus=['Força','Influência'];g.players[1].spot=spot},scenario)
+  const context=await browser.newContext(),p=await context.newPage()
+  await open(p,a);await resume(p)
+  if(id===35600){
+   await main(p).click()
+   const answer=modal(p).locator('.encounterActions button').first()
+   await expect.poll(async()=>{if(saved(a).story&&await answer.isVisible())await answer.click();const q=saved(a).players[0];return [q.stats.Espólios,q.focus.length]}).toEqual([2,1])
+  }else if(id===71700)await expect(modal(p).locator('.stakes')).toContainText(/2 concentrações/)
+  else if(id===975400){await main(p).click();await expect(modal(p)).toContainText('Outro investigador pode mover 1 espaço');await expect(modal(p).getByRole('button',{name:/^Breno/})).toBeVisible()}
+  else await expect(modal(p).locator('.stakes')).toContainText('Mover outro investigador 1 espaço')
+  await context.close()
+ }
 })

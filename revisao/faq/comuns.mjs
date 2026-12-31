@@ -57,7 +57,7 @@ caso('archive.attach','Ecos · vínculo exposto na mesa e interação após enco
  g.phase=2;g.done=[]
  const encKey=g.piles[{32:'ribeira',33:'centro',34:'zona_norte',35:'universidade_do_miskatonic'}[number]][0]
  g.table.push({id:'enc-link',key:encKey,owner:0,zone:'Mão',side:'front',encounter:spot})
- g=play(g,'card',{id:'enc-link',op:'discard'})
+ g=play(g,'card',{id:'enc-link',op:'discard',abandon:true})
  g=finish(play(g,'chapter',{step:'echoesLinkTest',number}))
  assert.equal(g.scenarioMarkers,1)
  assert.ok(!g.scenarioState.attachedLinks.includes(number))

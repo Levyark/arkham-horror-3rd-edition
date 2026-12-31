@@ -6763,3 +6763,37 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Restrições:** sem push sem consulta; não abrir `private/rooms.sqlite`; preservar os efeitos e as fichas de cenário em andamento.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Troca da base e Cidade dos Gugs opcional
+
+- **Estado:** concluído, em commit local sem push. Yuri aprovou a troca ("Trocar") e decidiu que inspecionar a Cidade dos Gugs é opcional ("Opcional").
+- **Para desfazer:** `python tools/gerar_base.py --restaurar "private/base-anterior-2026-12-31-005549"` e reverter este commit, juntos.
+
+### Escopo e alterações
+
+- A base em uso estava igual às fontes antes da troca. A nova muda só seis cartas: 35600, 71700, 961300, 975400, 975600 e 97500.
+- [encontros_parser.py](tools/encontros_parser.py): "descarte N concentrações" é gasto, e "outro investigador pode se mover" tem alvo.
+- [encontros_overrides.py](tools/encontros_overrides.py): 97500.1 virou `custo_opcional`, com o espólio antes da escolha e `recusa: 'Não inspecionar'`. [programs.js](server/programs.js) e [encounter-actions.js](server/encounter-actions.js) levam esse texto ao botão. Não havia exceção dessas cartas em `programs.js`.
+- [comuns.mjs](revisao/faq/comuns.mjs): o caso de Ecos devolve a carta com `abandon:true`. Ele falhava desde a confirmação criada na etapa anterior, que não havia rodado a auditoria.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm.cmd test` | **412/412** |
+| Auditoria da FAQ e do contrato (`node --test`) | **180/180** |
+| `revisao/faq/piloto.mjs` | 0 divergências |
+| `revisao/contrato/verificar.mjs` | paridade JS/Lua **61/61**; saída 2 |
+| `unittest` em `tools`, inclui paridade dos vetores novos | **43/43** |
+| `test_geracao_acervo.py` e `test_indice.py` | **6/6** e **9/9** |
+| `lua tools/test_tabletop.lua` | OK |
+| Chrome: quatro encontros corrigidos e as duas escolhas da Cidade dos Gugs | **3/3** |
+
+- **Intermitente, de outra etapa:** "Banimento leva o monstro ao espaço instável" em `tests/efeitos-gatilhos.test.js` depende dos dados. Falhou em 2 de 8 execuções isoladas.
+
+### Retomada
+
+- **Pendências:** reiniciar o servidor de Yuri, que segue com a base e o código lidos ao abrir.
+- **Próximo passo:** ordem do custo e da animação no Amuleto Roubado; depois, nitidez do mapa e nomes dos espaços de longe.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

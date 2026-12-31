@@ -162,7 +162,7 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
         events.append((pos, step))
 
     # 1. Concentrar (ganhar ou gastar)
-    for m in re.finditer(r'\bgast(?:ar|e)\s+(um|uma|dois|duas|\d+)\s+(?:fichas?\s+de\s+|de\s+)?concentraç(?:ão|ões)\b', sent, re.I):
+    for m in re.finditer(r'\b(?:gast|descart)(?:ar|e|a)\s+(um|uma|dois|duas|\d+)\s+(?:fichas?\s+de\s+|de\s+)?concentraç(?:ão|ões)\b', sent, re.I):
         if include_costs:
             add(m.start(), {'tipo': 'concentrar', 'acao': 'gastar', 'quantidade': _parse_int(m.group(1))})
     for m in re.finditer(rf'\bconcentr(?:ar|e|a)\s+(?:em\s+)?\[({SKILL_LIST})\]', sent, re.I):
@@ -487,6 +487,8 @@ def _extract_effects_from_sentence(sent, card_lookup, *, include_costs=True):
             step['ignorar_monstros'] = True
         if 'qualquer investigador' in sent[max(0, m.start() - 40):m.start()].lower():
             step['alvo'] = 'qualquer_investigador'
+        elif re.search(r'\boutro investigador\b', sent[max(0, m.start() - 40):m.start()], re.I):
+            step['alvo'] = 'outro_investigador'
         if 'estrada rural' in low or 'terminal de balsa' in low or 'plataforma de trem' in low or 'passagem selvagem' in low or 'portal decrépito' in low or 'caminho oculto' in low:
             step['destino'] = 'espaco_ou_mesmo_tipo'
         add(m.start(), step)
