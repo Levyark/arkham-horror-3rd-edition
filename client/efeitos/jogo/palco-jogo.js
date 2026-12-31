@@ -430,7 +430,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
  }
 
  // ---------- quadro ----------
- let forcaChama=0,fagulha=0,vez=false
+ let forcaChama=0,fagulha=0,vez=false,pesado=0
  const mexe=()=>mexeu=performance.now()
  for(const t of ['pointermove','pointerdown','wheel','keydown'])addEventListener(t,mexe,{passive:true})
  function chamaDaMao(dt){
@@ -468,12 +468,14 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
  function quadro(agora){
   if(!vivo)return
   pedido=requestAnimationFrame(quadro)
-  const d=limita((agora-ultimo)/1000,0,.05);ultimo=agora
+  const real=agora-ultimo,d=limita(real/1000,0,.05);ultimo=agora
   if(document.hidden)return
   passo(d)
   // Com a mesa parada, metade dos quadros basta: menos calor e menos bateria.
   const parada=mov.parado&&!ocupado&&de.k===1&&agora>mexeu+900
   if(parada&&(vez=!vez))return
+  // Abaixo de uns 28 quadros por segundo durante dois segundos, o celular passa a desenhar menos pontos.
+  if(peca&&real<400){pesado+=real>36?real:-2*real;pesado=Math.max(0,pesado);if(pesado>2000){pesado=0;api.lighten?.()}}
   desenha()
  }
  som.agora=()=>relogio

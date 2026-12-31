@@ -18,6 +18,8 @@ class Fundo extends Pass{
 export function criarLente(renderer,cena,camera,fundo){
  const alvo=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})
  const composer=new EffectComposer(renderer,alvo)
+ // Este alvo só recebe a imagem já pronta da lente. Sem amostras extras, a tela mais densa do celular cabe na memória.
+ composer.renderTarget1.samples=0
  const brilho=new UnrealBloomPass(new T.Vector2(4,4),.42,.55,1)
  // Um único pixel inválido, espalhado pelo brilho, apagaria a tela inteira.
  const claro=brilho.materialHighPassFilter

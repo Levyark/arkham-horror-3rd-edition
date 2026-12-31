@@ -6868,3 +6868,36 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** nitidez do mapa e nomes dos espaços de longe.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Mapa nítido e nomes dos espaços de longe
+
+- **Estado:** concluído e no ar após recarregar a página. Nitidez em commit local, sem push. Os nomes continuam sem commit, junto com `client/map-choice.js`, que é de outra etapa e nunca foi commitado.
+- **Causa, medida:** eram dois problemas. **Borrão:** o celular desenhava 450x975 pontos em uma tela de 1080x2340 (densidade 1,25 de 3), e a imagem era ampliada 2,4 vezes. Em toda tela, a redução das texturas (mipmaps) apagava as letras. **Tamanho:** na vista inicial, a letra impressa fica com cerca de 4 pixels, ilegível mesmo nítida.
+
+### Escopo e alterações
+
+- **Nitidez** ([board.js](client/board.js)): densidade até 2 no celular; amostragem de textura com desvio de -0,65 nas imagens da mesa. A qualidade Econômica continua em 1.
+- **Aparelho fraco** ([palco-jogo.js](client/efeitos/jogo/palco-jogo.js)): abaixo de cerca de 28 quadros por segundo durante dois segundos, a densidade cai para 1,6 e depois 1,25.
+- **Memória** ([pos.js](client/efeitos/pos.js)): o segundo alvo da composição perdeu as amostras extras, que não usava. O primeiro segue HalfFloat com 4 amostras.
+- **Nomes** ([map-choice.js](client/map-choice.js), sem commit): procuram lugar livre sem cobrir o miolo de peças e fichas, nem outros nomes; somem quando o nome impresso já se lê; botão em Vista. O modo de escolha no mapa não mudou de posição.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| Quadros por segundo na Arc B580, nas quatro telas | 131 a 133 antes, 125 a 132 depois |
+| Quadro em 412x915, densidade 1,25 e 2 | mediana de 3,2 ms e 2,9 ms, sem diferença mensurável |
+| [mapa-nitido.spec.js](tests/mapa-nitido.spec.js) (sem commit) | **10/10** em duas rodadas |
+| `toque-mapa` e `mapa-escolhas` | **50/50** em duas rodadas; o caso "dois espaços distintos" às vezes falha na montagem (3 em 12), quando a carta sorteada já saiu da pilha, antes de abrir a página |
+| `arte-que-volta` e `custo-cena` | **5/5** |
+| `npm.cmd test` | 421 de 422; `F08 e F13` varia com o sorteio (2 falhas em 25), por Perdição no espaço inicial |
+| Miniatura do Dexter em `experience` | falha às vezes (1 em 6); na cópia anterior à mudança também falha |
+
+- **Imagens:** `artifacts/mapa-antes-depois-celular.png` e `artifacts/mapa-antes-depois-computador.png`.
+- **Não testado:** aparelho real. A memória de vídeo não foi medida; pela conta dos alvos, sobe no celular em qualidade alta.
+
+### Retomada
+
+- **Próximo passo:** quando a etapa das escolhas no mapa for commitada, incluir `map-choice.js`, os trechos de `board.js`, `app.js` e `styles.css` e `mapa-nitido.spec.js`.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

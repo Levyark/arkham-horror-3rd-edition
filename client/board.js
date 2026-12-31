@@ -6,11 +6,22 @@ import {OrbitControls} from '/OrbitControls.js'
 import {OBJLoader} from '/OBJLoader.js'
 
 export const colors=['#efbd60','#60d8cc','#ec8397','#9bb5fe','#bd91eb','#a4cc68']
+// Um pouco mais de detalhe nas imagens vistas de longe: sem isso, a redução troca as letras por um borrão.
+if(!T.ShaderChunk.map_fragment.includes('SHARP_MAP'))T.ShaderChunk.map_fragment=T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv );',`
+#ifdef SHARP_MAP
+ texture2D( map, vMapUv, -.65 );
+#else
+ texture2D( map, vMapUv );
+#endif`)
+// Pontos desenhados por pixel da tela. O celular tem telas muito densas: com 1,25 o mapa era ampliado mais de duas vezes.
+const DENSITY=[2,1.6,1.25]
 export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
  const M=map||{tiles:C.tiles,spots:C.spots,locs:C.locs,adjacent:C.adjacent}
  const roadTags=new Set(M.tiles.filter(t=>t.model==='road.obj').map(t=>t.tag))
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,180)
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})
+ let density=0
+ const coarse=()=>matchMedia('(pointer: coarse)').matches
  const el=renderer.domElement;el.setAttribute('aria-label','Mesa tridimensional');root.prepend(el)
  renderer.shadowMap.type=T.PCFShadowMap
  const distTilesInit=M.tiles.filter(t=>t.model==='district.obj')
@@ -69,7 +80,9 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   if(nx!==ox||nz!==oz){controls.target.x=nx;controls.target.z=nz;camera.position.x+=nx-ox;camera.position.z+=nz-oz}
   render()
  })
- function quality(){const low=settings.quality==='low',coarse=matchMedia('(pointer: coarse)').matches;renderer.shadowMap.enabled=shadowOverride??!low;renderer.setPixelRatio(low?1:Math.min(coarse?1.25:1.65,devicePixelRatio));resize()}
+ function quality(){const low=settings.quality==='low';renderer.shadowMap.enabled=shadowOverride??!low;renderer.setPixelRatio(low?1:Math.min(coarse()?DENSITY[density]:1.65,devicePixelRatio));resize()}
+ // Se o aparelho não acompanha, desenha menos pontos até o fim da partida.
+ function lighten(){if(settings.quality==='low'||!coarse()||density===DENSITY.length-1||devicePixelRatio<=1.25)return false;density++;quality();return true}
  function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
  function view(mode){
   root.dataset.view=mode
@@ -146,7 +159,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   },wanted)
  }return textures.get(key)}
  const mats=new Map(),shapes=new Map()
- function material(color,url,key=url,name=''){const k=color+':'+(key??'');if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,map:url?tex(url,key,name):null,roughness:.88,side:T.DoubleSide,alphaTest:.35}));return mats.get(k)}
+ function material(color,url,key=url,name=''){const k=color+':'+(key??'');if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,map:url?tex(url,key,name):null,roughness:.88,side:T.DoubleSide,alphaTest:.35}));if(url)mats.get(k).defines.SHARP_MAP='';return mats.get(k)}
  // O nome só aparece na frente. O verso não conta o que a carta esconde.
  const cardFace=c=>material(0xffffff,()=>loadCard(c),'card:'+c.id+':'+(c.side||'front'),(c.side||'front')==='front'&&c.name||'Arkham Horror')
  function pruneCards(activeKeys){
@@ -869,7 +882,7 @@ export function board(root,C,select,move,loadCard,warn,{shadowOverride,map}={}){
   for(const m of markerMaterials)m.dispose()
   renderer.dispose()
  }
- return {showMoves,settled:()=>!animations.size&&!moving.size,inspect,idle,dispose,rebuild:g=>{
+ return {lighten,showMoves,settled:()=>!animations.size&&!moving.size,inspect,idle,dispose,rebuild:g=>{
   signature='';inspected=null;selector.hidden=true
   pruneFigures(new Set([...g.players.filter(p=>!p.defeated).map(p=>p.hero),...departing.keys()]),settings.figures||'on')
   update(g)
