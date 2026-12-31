@@ -1,15 +1,20 @@
 import { test, expect } from 'playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { store } from '../server/store.js'
 import { apply } from '../server/engine.js'
+import { press } from './menus.js'
+
+const { cards } = JSON.parse(readFileSync('private/game.json', 'utf8'))
+const mundo = JSON.parse(readFileSync('private/biblioteca/mundo.json', 'utf8')).monstros
+const keyOf = tts => Object.keys(cards).find(k => cards[k].tts === tts) || (mundo[tts] ? 'reserve-' : 'tts-') + tts
 
 const SHOT_DIR = resolve('artifacts/playwright-bob-nat')
 mkdirSync(SHOT_DIR, { recursive: true })
 
 function dbPath() {
-  return process.env.ARKHAM_E2E_DB || 'artifacts/playwright-bob-nat-e2e-4361.sqlite'
+  return process.env.ARKHAM_E2E_DB || 'artifacts/playwright.sqlite'
 }
 
 function seededRoom(setup, heroConfigs) {
@@ -108,7 +113,7 @@ test('Bob & Nathaniel · miniaturas 3D (fallback eco → base), clipes, retratos
   await page.screenshot({ path: resolve(SHOT_DIR, '01-bob-nat-mesa.png') })
 
   // Inspect Bob
-  await page.locator('[data-cmd="inspect"]').first().click()
+  await press(page.locator('[data-cmd="inspect"]').first())
   await expect(page.locator('#motionClip')).toBeVisible()
   const bobClips = await page.locator('#motionClip option').allTextContents()
   expect(bobClips.length).toBeGreaterThan(0)
@@ -133,7 +138,7 @@ test('Bob & Nathaniel · miniaturas 3D (fallback eco → base), clipes, retratos
   // Also inspect Nathaniel from his own seat
   await openSession(page, sessions[1], 'eco')
   await page.waitForFunction(() => window.__arkhamTest?.figure('p1')?.hero === 'nathaniel-cho', null, { timeout: 60000 })
-  await page.locator('[data-cmd="inspect"]').first().click()
+  await press(page.locator('[data-cmd="inspect"]').first())
   await expect(page.locator('#motionClip')).toBeVisible()
   const natClips = await page.locator('#motionClip option').allTextContents()
   expect(natClips.length).toBeGreaterThan(0)
@@ -165,6 +170,7 @@ test('Bob Jenkins · Empreendedor (Testar Influência) gasta 1 ação e mantém 
   expect(badHttp).toEqual([])
   expect(errors).toEqual([])
 })
+
 
 test('Nathaniel Cho · Luvas de Boxe (2→1 dano, 4→+$1, 6→2 danos, 5→0) e Mano a Mano', async ({ page }) => {
   const { errors, badHttp } = attachGuards(page)
@@ -200,6 +206,7 @@ test('Nathaniel Cho · Luvas de Boxe (2→1 dano, 4→+$1, 6→2 danos, 5→0) e
   expect(errors).toEqual([])
 })
 
+
 test('Nathaniel Cho · Cruzado abre modal de contra-ataque e aplica 1 dano direto + 1 horror direto', async ({ page }) => {
   const { errors, badHttp } = attachGuards(page)
   let hpBefore
@@ -229,6 +236,54 @@ test('Nathaniel Cho · Cruzado abre modal de contra-ataque e aplica 1 dano diret
   expect(g.players[0].stats.Sanidade).toBe(sanBefore - 1) // 1 direto do Cruzado
   expect(g.test?.name).toBe('Atacar')
 
+  expect(badHttp).toEqual([])
+  expect(errors).toEqual([])
+})
+
+
+test('Bob Jenkins · Suborno desengaja Tumulto Violento (Enorme) mesmo atrasado e bloqueia Fase 1', async ({ page }) => {
+  const { errors, badHttp } = attachGuards(page)
+  const { sessions, code } = seededRoom(g => {
+    const spot = g.players[0].spot
+    g.players[0].assets = ['Suborno']
+    g.players[0].stats.Dinheiro = 1
+    g.players[0].stats.Atraso = 1
+    g.table = g.table.filter(c => c.zone !== 'Mapa')
+    g.table.push({ id: 'm-huge', key: keyOf(23500), zone: 'Mapa', spot, owner: null, engaged: null, exhausted: false, damage: 0, angle: 0, side: 'back' })
+    return g
+  }, [['bob-jenkins', 0], ['kate-winthrop', 0]])
+
+  await openSession(page, sessions[0], 'eco')
+  await page.locator('#tray [data-v="resources"]').click()
+  const opp = page.locator('[data-cmd="opportunity"][data-v^="992800:"]')
+  await expect(opp).toHaveCount(1)
+  await opp.click()
+
+  await expect.poll(() => readGame(code).table.find(c => c.id === 'm-huge')?.bribed).toBe(1)
+  expect(readGame(code).players[0].stats.Dinheiro).toBe(0)
+  expect(badHttp).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('Nathaniel Cho · Cruzado contra monstro de Determinação (92500) abre teste de Determinação', async ({ page }) => {
+  const { errors, badHttp } = attachGuards(page)
+  const { sessions, code } = seededRoom(g => {
+    const spot = g.players[0].spot
+    g.players[0].assets = ['Cruzado']
+    g.players[0].stats.Atraso = 1
+    g.table = g.table.filter(c => c.zone !== 'Mapa')
+    g.table.push({ id: 'm-det', key: keyOf(92500), zone: 'Mapa', spot, owner: null, engaged: 0, exhausted: false, damage: 0, angle: 0, side: 'front' })
+    g.phase = 1
+    g.steps = [{ type: 'harm', i: 0, id: 'm-det', attack: true, damage: 1, horror: 0, source: 'Monstro' }]
+    return apply(g, 0, { a: 'save' })
+  }, [['nathaniel-cho', 0]])
+
+  await openSession(page, sessions[0], 'eco')
+  await expect(page.locator('#modal')).toContainText('Cruzado')
+  await page.locator('#modal button').filter({ hasText: 'Sofrer 1 dano direto e 1 horror direto e atacar' }).click()
+  await expect(page.locator('#modal')).toContainText('Atacar')
+  await expect(page.locator('#modal')).toContainText('Determinação')
+  expect(readGame(code).roll?.skill).toBe('Determinação')
   expect(badHttp).toEqual([])
   expect(errors).toEqual([])
 })

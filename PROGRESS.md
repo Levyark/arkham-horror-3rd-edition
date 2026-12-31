@@ -6667,3 +6667,55 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos 3D no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo para commit/push; médio a alto conforme a próxima frente escolhida.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Commit `eef7169` enviado + auditoria e alinhamento de Bob Jenkins (`992600`–`992900`) e Nathaniel Cho (`993000`–`993400`)
+
+- **Estado:** concluída. Commit `eef7169` (16 arquivos lógicos da rodada lotes `59–64`) enviado para `origin/estado-atual-2026-12-26`. Em seguida, com autorização explícita do usuário para restabelecer e testar *Bob Jenkins* e *Nathaniel Cho* (preservando intencionalmente o verso `"Nathanael Cho"` de `993200`), foi feita a auditoria das 9 cartas (`992600`–`993400`) contra o motor Web e o cérebro JS/Lua, corrigindo todas as divergências encontradas e validando com suítes unitárias, FAQ, contrato, paridade JS/Lua e Playwright Chrome E2E.
+
+### Escopo e alterações
+
+1. **Consolidação anterior (`eef7169`):**
+   - Enviados em commit limpo para `origin/estado-atual-2026-12-26` (`74c423c..eef7169`) os 16 arquivos lógicos dos lotes `59–64` (*Canivete* `709900`, `analisar_pista`, *Diário Perdido* `90500` e ordem §004), preservando os arquivos paralelos de efeitos 3D/áudio fora do commit.
+2. **Conferência de presença no mod TTS (`Release 1.3 Experimental (Versão 5).json`):**
+   - Confirmado que *Bob Jenkins* (`992600`, carta `b0b001` + miniatura 3D `f6dba9`) e *Nathaniel Cho* (`993000`, carta `c40001` + miniatura 3D `c40f01`) já constam no save TTS, assim como todas as cartas `992600`–`993400` no Arkham Web e no cérebro compilado. O erro de digitação `"Nathanael Cho"` no verso de `993200` foi mantido intacto conforme pedido explícito.
+3. **Correções aplicadas no motor Web (`server/`):**
+   - **Papéis (`roles`) em [server/library.js](server/library.js):** preenchido `roles: ['Guardião', 'Rebelde']` para `bob-jenkins` (`992600`) e `nathaniel-cho` (`993000`), alinhado ao texto impresso no verso das duas fichas.
+   - ***Moedas Amaldiçoadas* (`992700`) e *Luvas de Boxe* (`993200`) em [server/engine.js](server/engine.js) e [server/effects.js](server/effects.js):** `tradeableAsset` agora recusa troca de `992700` e `993200` (tanto em `trade` quanto em `card`/`give`); `sellItem` (*Negociador*) agora também exclui `992700`, `993200`, itens emprestados (`r.lender`) e `r.tradeLocked`.
+   - ***Suborno* (`992800`) em [server/windows.js](server/windows.js) e [server/monsters.js](server/monsters.js):** `humans` exclui monstros épicos (`!epic`); `c.bribed === g.round` agora também desengaja monstros **Enormes** humanos (`23500`, `23600`, `24300`) em `engaged()`, bloqueia engajamento em `engage`/`hugeEngage` e impede ativação/ataque na Fase 1 (`phase`/`attacks`) — além de seguir funcionando para **Implacável** humano (`951400`) e mesmo com Bob *Atrasado* (habilidade livre de turno).
+   - ***Exposição* (`992900`) em [server/windows.js](server/windows.js):** exige `!r.tradeLocked` na própria carta e exclui `992700`/`993200` da lista de itens compartilháveis.
+   - ***Cruzado* (`993300`) em [server/decisions.js](server/decisions.js):** `counterTest` agora repassa `skill: creatures.info(g, c).attackSkill` (alinhando com *Exército de Um Homem Só* `710500`, ex.: `Determinação` contra `92500`).
+   - ***Campeão* (`993100`) com rumor de *Praga* em [server/effects.js](server/effects.js), [server/engine.js](server/engine.js) e [server/encounters.js](server/encounters.js):** `condition()` aceita `maxHealth` opcional (padrão `7`), repassado via `kit.health(g, i)` nos caminhos de `effects.js`, `engine.js` e `encounters.js`, evitando curar *Nathaniel* acima de `6` quando *Praga* está ativa.
+4. **Testes adicionados e atualizados:**
+   - 2 novos testes abrangentes em [tests/correcoes-auditoria.test.js](tests/correcoes-auditoria.test.js) cobrindo `roles`, bloqueio de troca/venda em *Moedas Amaldiçoadas*/*Luvas de Boxe*/emprestados, *Suborno* em Enorme (`23500`) e Implacável (`951400`) mesmo atrasado e na Fase 1, *Exposição* (exclusões e limite por item), *Empreendedor* bloqueado em *Atraso* (§419.2), *Cruzado* com `attackSkill` (`92500` → `Determinação`, `951500` → `Força`) e ignorando atraso, *Campeão* + *Praga* (`6`), *Derrotado* e *Jab* (`993400`).
+   - [tests/bob-e-nathaniel-e2e.spec.js](tests/bob-e-nathaniel-e2e.spec.js): atualizado o padrão de `dbPath()` para `artifacts/playwright.sqlite` (alinhado ao `playwright.config.js`), corrigido o clique de inspeção 3D via `press()` de [tests/menus.js](tests/menus.js) e adicionados 2 testes E2E no Chrome real (*Suborno* em `23500` atrasado e *Cruzado* em `92500` com `Determinação`).
+- **Partes preservadas:** verso `"Nathanael Cho"` de `993200` mantido intacto conforme pedido; arquivos gerados em `private/biblioteca/` não precisaram ser alterados (cérebro JS/Lua já cobre as 9 cartas corretamente); arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) intactos; nenhum commit/push realizado nesta rodada sem autorização explícita.
+
+### Evidências e validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headless.
+
+| Comando | Resultado |
+| --- | --- |
+| `git commit` (`eef7169`) + `git push origin estado-atual-2026-12-26` | 16 arquivos lógicos enviados (`74c423c..eef7169`), 0 arquivos de efeitos 3D incluídos, saída `0` |
+| `node --test tests/correcoes-auditoria.test.js tests/library-web.test.js` | **78/78** após ajuste do turno em `gTr` (`tests/correcoes-auditoria.test.js` **35/35**), saída `0` |
+| `npm.cmd test` | **392/392**, saída `0` *(1ª tentativa teve 1 falha intermitente pré-existente de sorteio inicial em `tests/expansion.test.js:404`; 2ª rodada limpa **392/392**)* |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159**, saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235**, saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** (`0/0/0`), saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, saída idêntica (`SHA256: FB75AF0B023174E40F9282E339D7B6C49B9F5B2F02C9CA04D04DA93D9C7148D8`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B -m unittest discover -s tools -p "test_*.py"` e `lua tools/test_tabletop.lua` | **43/43** e OK, saída `0` |
+| `npx.cmd playwright test tests/bob-e-nathaniel-e2e.spec.js` (porta `4194`, DB isolado `artifacts/playwright-bob-nat-e2e.sqlite`) | **6/6** no Chrome real em `18,5s` (inclui miniaturas 3D `bob-jenkins-anim.glb` / `nathaniel-cho-anim.glb`, clipes, retratos, fichas, `Empreendedor`, `Luvas de Boxe`, `Cruzado` padrão + `Determinação` `92500` e `Suborno` em `23500` atrasado), zero erros de console/página/HTTP |
+| `git diff --check -- server/ tests/` | Saída `0` |
+
+*Não testado nesta rodada:* Tabletop Simulator físico (`M02`) e atualização do `brnctl`/`Global.LuaScript` dentro do save `Release 1.3 Experimental (Versão 5).json`.
+
+### Retomada
+
+- **Último passo concluído:** envio de `eef7169` e auditoria/correção/validação integral (Web + cérebro + Chrome E2E) de *Bob Jenkins* (`992600`–`992900`) e *Nathaniel Cho* (`993000`–`993400`).
+- **Pendências:** os **10 arquivos lógicos** desta rodada (7 em `server/`, 2 em `tests/` e [PROGRESS.md](PROGRESS.md)) estão prontos e validados no working tree local aguardando autorização explícita para commit/push em `origin/estado-atual-2026-12-26` (sem incluir `client/efeitos/*`, `experimental/efeitos-tcg/*` e `tests/efeitos-gatilhos.test.js`).
+- **Próximo passo seguro recomendado:** (1) se autorizado, consolidar os 10 arquivos lógicos desta etapa em commit limpo e enviar para `origin/estado-atual-2026-12-26`; e (2) iniciar o diagnóstico/atualização dos scripts do mod TTS (`Release 1.3 Experimental (Versão 5).json`) para embutir o novo [private/biblioteca/tabletop.lua](private/biblioteca/tabletop.lua) no `brnctl` e sincronizar o `Global.LuaScript`, seguido de validação ao vivo no Tabletop Simulator físico (`M02`).
+- **Restrições e esforço:** preservar os arquivos paralelos de efeitos 3D no working tree; manter o verso `"Nathanael Cho"` de `993200` como está até o usuário decidir corrigir; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: baixo para commit/push; médio a alto para sincronizar o `Release 1.3` do TTS.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

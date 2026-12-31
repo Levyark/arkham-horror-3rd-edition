@@ -224,7 +224,7 @@ export function decisions({remove,responses,locs,labels,status,reckoner,draw,car
      break
     }
     mark(g,i,'Cruzado')
-    g.steps.unshift({type:'harm',i,source:'Cruzado',direct:true,damage:1,horror:1},{type:'counterTest',i,id})
+    g.steps.unshift({type:'harm',i,source:'Cruzado',direct:true,damage:1,horror:1},{type:'counterTest',i,id,skill:creatures.info(g,c).attackSkill})
     continue
    }
    if(t.type==='prudence'||t.type==='aquinnah'){

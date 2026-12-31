@@ -20,8 +20,8 @@ const lookup=(kind,name)=>printed.find(x=>x.tipo_carta===kind&&x.nome===name)?.t
 const heroes=[
  [991100,'silas-marsh-levyark','silas-marsh',3,['Rede de Pesca','Arpão'],['Espírito Aventureiro','Camisa de Flanela']],
  [991300,'peter-chamine-promocional','peter-chamine',1,['Duque'],['Violão do Peter','Sonhos Sombrios']],
- [992600,'bob-jenkins','bob-jenkins',3,['Moedas Amaldiçoadas'],['Suborno','Exposição']],
- [993000,'nathaniel-cho','nathaniel-cho',2,['Campeão','Luvas de Boxe'],['Cruzado','Jab']]
+ [992600,'bob-jenkins','bob-jenkins',3,['Moedas Amaldiçoadas'],['Suborno','Exposição'],['Guardião','Rebelde']],
+ [993000,'nathaniel-cho','nathaniel-cho',2,['Campeão','Luvas de Boxe'],['Cruzado','Jab'],['Guardião','Rebelde']]
 ]
 function art(t,side,visible=false){
  const path=t.sides[side]?.image
@@ -58,12 +58,12 @@ export function integrate(catalog,cards,decks){
  Object.assign(labels,BASE_DISTRICT_LABELS)
  for(const h of Object.values(people))h.tts=lookup('investigador',h.name)
  for(const a of Object.values(assets))a.tts=lookup('bem inicial',a.name)
- for(const [tts,id,identity,money,fixed,options] of heroes){
+ for(const [tts,id,identity,money,fixed,options,roles=[]] of heroes){
   const t=data[tts],def=skills.cartas[tts],a=def.atributos
   const faces=['Face','Back'].map((side,j)=>({side:j?'back':'front',label:j?'Verso':'Frente',image:art(t,side,true),text:t.sides[side].text,tts}))
   people[id]={id,identity,tts,money,fixed,choices:options.map(n=>[n]),assets:[...fixed,...options],
    variant:id!==identity,name:def.nome,occupation:a.ocupacao,expansion:'Mod',portrait:people[identity]?.portrait||faces[0].image,
-   faces,roles:[],health:a.vida,sanity:a.sanidade,skills:a.proficiencias,focusLimit:String(a.limite_concentracao),ability:faces[0].text.split('Limite de Concentração')[0].trim()}
+   faces,roles,health:a.vida,sanity:a.sanidade,skills:a.proficiencias,focusLimit:String(a.limite_concentracao),ability:faces[0].text.split('Limite de Concentração')[0].trim()}
  }
  for(const def of printed.filter(t=>t.tipo_carta==='bem inicial'&&!assets[t.nome])){
   const t=data[def.tts]

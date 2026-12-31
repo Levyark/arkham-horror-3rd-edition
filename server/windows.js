@@ -22,7 +22,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
   const here=monsters.filter(c=>c.spot===p.spot)
   const local=monsters.filter(c=>c.spot===p.spot||sameNeighborhood(p.spot,c.spot,mctx))
   const near=monsters.filter(c=>mctx.adjacent[p.spot]?.includes(c.spot))
-  const humans=local.filter(c=>creatures.info(g,c).human)
+  const humans=local.filter(c=>creatures.info(g,c).human&&!creatures.info(g,c).epic)
   const stock=g.table.filter(c=>c.zone==='Vitrine')
   const other=g.players.flatMap((q,j)=>!q.defeated&&p.spot===q.spot?[j]:[])
   const active=key=>{const t=g.triggers?.[i]?.[key];return t?.round===g.round&&t.phase===g.phase?t:null}
@@ -45,9 +45,9 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    }})
   }
   // O dono escolhe o item. A mão inteira nunca é exposta a quem recebe.
-  if(!rolling&&inv.some(r=>r.tts===992900)){
+  if(!rolling&&inv.some(r=>r.tts===992900&&!r.tradeLocked)){
    const loans=(g.loans||[]).filter(l=>l.round===g.round)
-   const items=inv.filter(r=>r.type==='Item'&&r.lender==null&&!loans.some(l=>l.from===i&&l.item===r.id))
+   const items=inv.filter(r=>r.type==='Item'&&r.lender==null&&![992700,993200].includes(r.tts)&&!loans.some(l=>l.from===i&&l.item===r.id))
    for(const [j,q] of g.players.entries()){
     if(i===j||q.defeated||!(p.spot===q.spot||kit.sameDistrict(g,i,j))||loans.some(l=>l.to===j)||!items.length)continue
     all.push({key:'992900:share@'+j,name:'Exposição · '+q.name,hint:'Autorize o uso de um item nesta rodada, mesmo que já tenha usado.',

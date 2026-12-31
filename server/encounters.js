@@ -513,7 +513,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
      else s.notes.push(e.name+' · sem mudança')
      break
     }
-    condition(p,e.name,kit.has(g,s.i,'Benção Sombria'));s.notes.push(['Motivado','Fatigado'].includes(e.name)?(p.mood||'Sem condição'):(p.condition||'Sem condição'))
+    condition(p,e.name,kit.has(g,s.i,'Benção Sombria'),kit.health(g,s.i));s.notes.push(['Motivado','Fatigado'].includes(e.name)?(p.mood||'Sem condição'):(p.condition||'Sem condição'))
     s.steps.shift();continue
    case 'spawnClue':{
     const empty=!g.piles.eventos.length

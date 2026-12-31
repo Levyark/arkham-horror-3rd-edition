@@ -894,3 +894,106 @@ test('Cérebro JS · analisar_pista usa op dedicada (apos_analisar) sem encadear
  assert.ok(esot.efeitos_ops.some(o=>o.op==='alterar_pista'&&o.origem_tipo==='ganhar_pista'))
  assert.ok(esot.eventos_em_cadeia.includes('receber_pista'))
 })
+
+// Revisão autorizada de Bob Jenkins (992600–992900) e Nathaniel Cho (993000–993400)
+test('Bob Jenkins (992600–992900) · papéis, bloqueio de troca, Negociador, Suborno em Enorme/Implacável, Exposição e §419.2',skip,()=>{
+ assert.deepEqual(catalog.people['bob-jenkins'].roles,['Guardião','Rebelde'])
+ assert.deepEqual(catalog.people['nathaniel-cho'].roles,['Guardião','Rebelde'])
+
+ // 1) Moedas Amaldiçoadas e Luvas de Boxe não podem ser trocadas nem vendidas com Negociador (nem itens emprestados)
+ let gTr=mesa(['bob-jenkins','nathaniel-cho'],{spots:[EST,EST],assets:[['Moedas Amaldiçoadas'],['Luvas de Boxe']]})
+ assert.throws(()=>play(gTr,'trade',{player:1,key:'Moedas Amaldiçoadas',amount:1},0),/Quantidade inválida|não pode ser trocado/)
+ gTr.turn=1
+ assert.throws(()=>play(gTr,'trade',{player:0,key:'Luvas de Boxe',amount:1},1),/Quantidade inválida|não pode ser trocado/)
+ gTr.turn=0
+ assert.throws(()=>play(gTr,'card',{id:'base:Moedas Amaldiçoadas',op:'give',player:1},0),/não pode ser trocado/)
+ gTr.turn=1
+ assert.throws(()=>play(gTr,'card',{id:'base:Luvas de Boxe',op:'give',player:0},1),/não pode ser trocado/)
+
+ // Negociador não oferece Moedas Amaldiçoadas nem item emprestado por Exposição
+ let gNeg=mesa(['bob-jenkins','kate-winthrop'],{spots:[EST,EST],assets:[['Moedas Amaldiçoadas','Exposição'],[]]})
+ gNeg=hand(gNeg,51500,0) // item próprio ($3? -> +$4)
+ gNeg=hand(gNeg,51600,1) // item de Kate emprestado a Bob
+ gNeg.loans=[{from:1,to:0,item:'mao-51600',round:gNeg.round,used:false}]
+ gNeg.steps=[{type:'effects',i:0,batch:[{title:'Negociador',source:'bob-jenkins',result:'sellItem',optional:true,frequency:'always'}]}]
+ gNeg=play(gNeg,'notes',{text:'abrir negociador'})
+ assert.match(gNeg.question?.title||'',/Negociador/)
+ const sellOpts=gNeg.question.options.map(o=>o[1])
+ assert.ok(sellOpts.some(t=>/Enciclopédia/.test(t)))
+ assert.ok(sellOpts.every(t=>!/Moedas Amaldiçoadas/.test(t)&&!/51600/.test(t)))
+
+ // 2) Suborno (992800) funciona em Enorme humano (23500) e Implacável humano (951400), desengaja, bloqueia Fase 1 e funciona estando Atrasado
+ for(const [tts,engaged] of [[ENORME,null],[951400,0]]){
+  let gBr=monster(mesa(['bob-jenkins','kate-winthrop'],{spots:[EST,EST],assets:[['Suborno'],[]]}),tts,{engaged})
+  gBr.players[0].stats.Atraso=1 // Suborno não é ação (§419.2)
+  gBr.players[0].stats.Dinheiro=1
+  const briber=view(gBr,0).opportunities.find(o=>o.key.startsWith('992800:'))
+  assert.ok(briber,'Suborno deve estar disponível para '+tts)
+  gBr=play(gBr,'opportunity',{key:briber.key,value:briber.options[0][0],expected:gBr.revision})
+  assert.equal(gBr.players[0].stats.Dinheiro,0)
+  assert.equal(view(gBr,0).blocked,false,'Suborno deve desengajar '+tts)
+  assert.equal(view(gBr,1).blocked,false,'Suborno deve desengajar todos os investigadores em '+tts)
+  const bobHp=gBr.players[0].stats.Vida,bobSan=gBr.players[0].stats.Sanidade
+  gBr.phase=1;gBr.monsterRound=0
+  gBr=play(gBr,'monsters')
+  assert.equal(gBr.players[0].stats.Vida,bobHp,'Subornado não pode atacar na Fase 1: '+tts)
+  assert.equal(gBr.players[0].stats.Sanidade,bobSan)
+  // Na rodada seguinte volta a engajar/ativar normalmente
+  gBr.round++
+  if(tts===ENORME)assert.equal(view(gBr,0).blocked,true)
+ }
+
+ // 3) Exposição (992900) exclui Moedas Amaldiçoadas e Luvas de Boxe e impede reuso do mesmo item em 3º jogador
+ let gExp=mesa(['bob-jenkins','kate-winthrop','mark-harrigan'],{spots:[EST,EST,EST],assets:[['Moedas Amaldiçoadas','Luvas de Boxe','Exposição'],[],[]]})
+ gExp=hand(gExp,51500,0)
+ const shareKate=view(gExp,0).opportunities.find(o=>o.key==='992900:share@1')
+ assert.ok(shareKate)
+ assert.deepEqual(shareKate.options.map(o=>o[0]),['mao-51500'])
+ gExp=play(gExp,'opportunity',{key:shareKate.key,value:'mao-51500',expected:gExp.revision})
+ assert.equal(view(gExp,0).opportunities.find(o=>o.key==='992900:share@2'),undefined,'Item já emprestado não pode ser reemprestado na mesma rodada')
+
+ // 4) Empreendedor (992600) é bloqueado quando Bob está Atrasado (§419.2)
+ let gEmp=mesa(['bob-jenkins','kate-winthrop'])
+ gEmp.players[0].stats.Atraso=1
+ assert.equal(view(gEmp,0).opportunities.find(o=>o.key.startsWith('992600:')),undefined)
+ gEmp=play(gEmp,'standUp')
+ assert.ok(view(gEmp,0).opportunities.find(o=>o.key.startsWith('992600:')))
+})
+
+test('Nathaniel Cho (993000–993400) · Cruzado usa attackSkill do monstro e ignora atraso, Campeão respeita Praga, e Jab',skip,()=>{
+ // 1) Cruzado usa attackSkill do monstro (92500 -> Determinação, 951500 -> Força) e funciona mesmo atrasado
+ const runCounter=tts=>{
+  let g=monster(mesa(['nathaniel-cho','kate-winthrop'],{assets:[['Cruzado'],[]]}),tts,{engaged:0})
+  g.players[0].stats.Atraso=1
+  g.steps=[{type:'harm',i:0,id:'m1',attack:true,damage:1,horror:0,source:'Monstro'}]
+  g=play(g,'notes',{text:'ataque'})
+  assert.match(g.question?.title||'',/Cruzado/)
+  g=pick(g,/^hit/)
+  return g.roll.skill
+ }
+ assert.equal(runCounter(92500),'Determinação')
+ assert.equal(runCounter(COMUM),'Força')
+
+ // 2) Campeão + Abençoado com rumor de Praga limita Vida máxima em 6 (não 7)
+ let gPr=mesa(['nathaniel-cho','kate-winthrop'],{assets:[['Campeão'],[]]})
+ gPr.rumor={id:'r-plague',name:'Praga',kind:'plague',count:0}
+ gPr.players[0].stats.Vida=4
+ gPr.players[0].stats.Sanidade=2
+ gPr=play(gPr,'condition',{name:'Abençoado'})
+ assert.equal(gPr.players[0].stats.Vida,6)
+ assert.equal(gPr.players[0].stats.Sanidade,5)
+ assert.equal(gPr.players[0].condition,null)
+ // Amaldiçoado vira Campeão → Derrotado (Fatigado) sem guardar condição
+ gPr=play(gPr,'condition',{name:'Amaldiçoado'})
+ assert.ok(gPr.players[0].assets.includes('Derrotado'))
+ assert.equal(gPr.players[0].mood,'Fatigado')
+ assert.equal(gPr.players[0].condition,null)
+
+ // 3) Jab (993400) oferece substituir Observação por Força ao evadir e soma +2 contra humano
+ let gJab=monster(mesa(['nathaniel-cho','kate-winthrop'],{assets:[['Jab','Luvas de Boxe'],[]]}),951400,{engaged:0})
+ const evPlan=preview(gJab,0,{a:'guided',name:'Evadir'})
+ assert.ok(evPlan.replacements.some(r=>r.name==='Jab'&&r.skill==='Força'))
+ const atPlan=preview(gJab,0,{a:'guided',name:'Atacar',id:'m1'})
+ assert.ok(atPlan.names.includes('Jab'))
+ assert.ok(atPlan.names.includes('Luvas de Boxe'))
+})

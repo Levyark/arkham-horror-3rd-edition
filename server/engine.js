@@ -502,7 +502,8 @@ function tradeableAsset(g,i,name){
  const p=g.players[i]
  if(!p?.assets?.includes(name))return null
  const def=kit.definition(name)
- return def&&['Item','Feitiço','Aliado'].includes(def.type)?def:null
+ if(!def||[992700,993200].includes(def.tts))return null
+ return ['Item','Feitiço','Aliado'].includes(def.type)?def:null
 }
 function transferStartingAsset(g,i,target,name){
  const p=g.players[i],q=g.players[target]
@@ -745,7 +746,7 @@ function act(g,i,m,opts={}){
  }
  case 'condition':{
   control();check(!g.test&&['Abençoado','Amaldiçoado',''].includes(m.name),'Conclua o teste antes de ajustar a condição.')
-  if(m.name)condition(q,m.name,kit.has(g,target,'Benção Sombria'));else q.condition=null
+  if(m.name)condition(q,m.name,kit.has(g,target,'Benção Sombria'),kit.health(g,target));else q.condition=null
   return q.name+' · '+(q.condition||'Sem bênção ou maldição')
  }
  case 'counter':{

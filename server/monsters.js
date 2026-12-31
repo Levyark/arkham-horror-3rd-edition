@@ -123,7 +123,7 @@ export function creatures(catalog,cards,doom,initial,kit){
  const canExhaust=c=>!huge(c)&&!has(c,'implacavel')
  // Encoberto preparado também não pode ser exaurido (Segredos da Ordem, p. 6).
  const exhaustible=c=>!c.publicConcealed&&!c.exhausted&&canExhaust(c)&&!(cards[c.key].hidden&&ready(c))
- const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i):c.engaged===i)
+ const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i)&&c.bribed!==g.round:c.engaged===i)
  function evade(g,c,i){
   setState(c,null,true)
   if(Array.isArray(c.engageReacted))c.engageReacted=c.engageReacted.filter(j=>j!==i)
@@ -306,7 +306,7 @@ export function creatures(catalog,cards,doom,initial,kit){
   c.engaged=engaged;c.exhausted=exhausted;c.side=ready(c)?'back':'front'
  }
  function hugeEngage(g,c,i){
-  if(!g.auto||!huge(c)||g.players[i]?.defeated||c.evaded?.includes(i))return
+  if(!g.auto||!huge(c)||c.bribed===g.round||g.players[i]?.defeated||c.evaded?.includes(i))return
   ;(g.steps??=[]).unshift({type:'onEngage',id:c.id,hugeSeat:i})
   if(cards[c.key].tts===EPIC_TTS[75])(g.steps??=[]).unshift({type:'hydra75Engage',i,id:c.id})
  }
@@ -317,6 +317,7 @@ export function creatures(catalog,cards,doom,initial,kit){
   if(tommy>=0)(g.steps??=[]).unshift({type:'intercept',i:tommy,target:i,id:c.id})
  }
  function engage(g,c){
+  if(c.bribed===g.round)return
   if(huge(c)){
    if(g.auto&&!c.exhausted)for(let n=g.players.length-1;n>=0;n--){
     const j=(g.leader+n)%g.players.length
@@ -371,7 +372,7 @@ export function creatures(catalog,cards,doom,initial,kit){
  }
  function phase(g){
   g.monsterReport=''
-  queue(g,{type:'order',ids:monsters(g).filter(c=>ready(c)&&(!huge(c)||!g.players.some(p=>!p.defeated&&p.spot===c.spot))).map(c=>c.id)},{type:'attacks'},{type:'prepare'})
+  queue(g,{type:'order',ids:monsters(g).filter(c=>ready(c)&&c.bribed!==g.round&&(!huge(c)||!g.players.some(p=>!p.defeated&&p.spot===c.spot))).map(c=>c.id)},{type:'attacks'},{type:'prepare'})
   return 'Ativação dos monstros'
  }
  function reckon(g){
@@ -474,7 +475,7 @@ export function creatures(catalog,cards,doom,initial,kit){
    const attacks=[]
    for(let n=0;n<g.players.length;n++){
     const i=(g.leader+n)%g.players.length
-    for(const x of engaged(g,i))attacks.push({type:'attack',id:x.id,i})
+    for(const x of engaged(g,i))if(x.bribed!==g.round)attacks.push({type:'attack',id:x.id,i})
    }
    prepend(...attacks);return
   }
@@ -509,13 +510,13 @@ export function creatures(catalog,cards,doom,initial,kit){
   const m=info(g,c)
   if(t.type==='engage'){
    if(huge(c)){
-    if(g.auto&&!c.exhausted)for(let n=g.players.length-1;n>=0;n--){
+    if(g.auto&&!c.exhausted&&c.bribed!==g.round)for(let n=g.players.length-1;n>=0;n--){
      const j=(g.leader+n)%g.players.length
      if(!g.players[j].defeated&&g.players[j].spot===c.spot&&!c.evaded?.includes(j))hugeEngage(g,c,j)
     }
     return
    }
-   if(!ready(c)||m.elusive||discretaBlocks(g,c))return
+   if(!ready(c)||c.bribed===g.round||m.elusive||discretaBlocks(g,c))return
    const available=targets(g,c,c.spot)
    if(available.length){
     const i=t.forced!=null&&g.players[t.forced]?.spot===c.spot?t.forced:choose('Engajar em '+c.spot,available.map(({p,i})=>[i,p.name]))

@@ -136,7 +136,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
    const c=creatures.monsters(g).find(x=>x.id===e.id)
    if(c)for(const x of creatures.map(g).adjacent[c.spot]||[])options.push([x,x])
   }
-  if(op==='sellItem')for(const r of kit.list(g,i))if(r.type==='Item'&&r.name!=='Moedas Amaldiçoadas')options.push([r.id,r.name+' · +$'+Math.max(2,(r.price||0)+1)])
+  if(op==='sellItem')for(const r of kit.list(g,i))if(r.type==='Item'&&!r.lender&&!r.tradeLocked&&r.name!=='Moedas Amaldiçoadas'&&r.tts!==992700&&r.tts!==993200)options.push([r.id,r.name+' · +$'+Math.max(2,(r.price||0)+1)])
   if(op==='champion'||op==='boxing')options.push(['life','Recuperar 1 vida'],['mind','Recuperar 1 sanidade'])
   if(op==='buyItem')for(const c of g.table)if(c.zone==='Vitrine'){
    const price=kit.definition(c.key).price+surcharge(g,i)
@@ -195,7 +195,7 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
   const e=t.chosen||batch.shift(),op=e.result
   t.chosen=e
   if(op==='loot')p.stats.Espólios++
-  else if(op==='bless')condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'))
+  else if(op==='bless')condition(p,'Abençoado',kit.has(g,i,'Benção Sombria'),kit.health(g,i))
   else if(op==='bellhop')p.stats.Dinheiro+=p.focus.length
   else if(op==='reaction'){
    delete t.chosen;delete t.answer
@@ -311,7 +311,7 @@ export function champion(p,up){
  if(index!==-1)p.assets[index]=up?'Campeão':'Derrotado'
  p.mood=up?'Motivado':'Fatigado'
 }
-export function condition(p,name,immune=false){
+export function condition(p,name,immune=false,maxHealth=7){
  if(name==='Motivado'||name==='Fatigado'){
   if(name==='Fatigado'||p.mood!=='Fatigado')p.mood=name
   return
@@ -321,7 +321,7 @@ export function condition(p,name,immune=false){
   if(name==='Abençoado'){
    if(p.assets.includes('Derrotado'))champion(p,true)
    else if(p.assets.includes('Campeão')){
-    p.stats.Vida=Math.min(7,p.stats.Vida+3);p.stats.Sanidade=Math.min(5,p.stats.Sanidade+3)
+    p.stats.Vida=Math.min(maxHealth,p.stats.Vida+3);p.stats.Sanidade=Math.min(5,p.stats.Sanidade+3)
    }
   }else if(p.assets.includes('Campeão'))champion(p,false)
   return
