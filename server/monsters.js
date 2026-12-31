@@ -462,7 +462,10 @@ export function creatures(catalog,cards,doom,initial,kit){
   if(t.type==='doom'){
    const adj=streets.includes(t.spot)?mctx.adjacent[t.spot].filter(x=>!streets.includes(x)):[]
    const s=streets.includes(t.spot)?choose('Perdição adjacente',adj.length?adj:mctx.adjacent[t.spot]):t.spot
-   doom(g,s);return
+   const antes=g.track.Perdição;doom(g,s)
+   // Com anomalia na vizinhança, a ficha não aparece no espaço. Sem o aviso, parece que o monstro não agiu.
+   if(c&&g.phase===1&&g.track.Perdição>antes)report(g,'foi para a ficha do cenário, que tem '+g.track.Perdição)
+   return
   }
   if(t.type==='order'){
    const left=t.ids.map(id=>all.find(x=>x.id===id)).filter(x=>x&&ready(x))
@@ -503,7 +506,8 @@ export function creatures(catalog,cards,doom,initial,kit){
     }
    }
    for(const x of all)if(x.exhausted&&x.net==null){setState(x);prepend({type:'engage',id:x.id})}
-   if(!g.monsterReport)report(g,'Ativação concluída sem ataques')
+   if(g.monsterReport)g.log.push({i:g.turn,text:g.monsterReport})
+   else report(g,'Ativação concluída sem ataques')
    return
   }
   if(!c)return
@@ -589,7 +593,7 @@ export function creatures(catalog,cards,doom,initial,kit){
      }
     }
    }
-   if(!m.elusive&&targets(g,c,c.spot).length){prepend({type:'engage',id:c.id});return}
+   if(!m.elusive&&!discretaBlocks(g,c)&&targets(g,c,c.spot).length){prepend({type:'engage',id:c.id});return}
    if(m.stalker||world.monstros[cards[c.key].tts]?.ativacao.tipo==='espreitador'||!m.speed)return stalk(g,c,choose,label,prepend)
    const options=t.forced!=null?[g.players[t.forced].spot]:m.patrol?m.patrolDestination==='maior_perdicao'?mostDoom(g):unstable(g):[...new Set(targets(g,c).map(x=>x.p.spot))]
    const madj=mctx.monsterAdjacent||mctx.adjacent

@@ -110,13 +110,16 @@ export function criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstro
 
  // ---------- o tabuleiro original ----------
  // Enquanto o efeito mostra a peça, a do tabuleiro espera. As que já pousaram não caem outra vez.
+ // O tabuleiro não torna a mostrar o que esta cena escondeu. Quem esconde devolve.
+ const escondidas=new Set()
  function arruma(mesa){
   const t=mov.tempo
   for(const o of mesa.children){
    if(!o.isGroup)continue
    if(t<calaAnel&&Math.abs(o.position.y-.5)<.001&&o.children[0]?.geometry?.type==='RingGeometry')o.visible=false
    for(const f of o.children){const id=f.userData.key;if(!id)continue
-    if(ausentes.has(id))f.visible=false
+    if(ausentes.has(id)){if(f.visible){f.visible=false;escondidas.add(f)}}
+    else if(escondidas.delete(f))f.visible=true
     if(chegadas.has(id)){if(t>chegadas.get(id))chegadas.delete(id);else{f.position.y=.21;f.rotation.y=(f.userData.angle||0)*Math.PI/180}}
    }
   }

@@ -508,7 +508,7 @@ export function criarPalcoDoJogo({api,raiz,C,M,carregaCarta}){
  const noMapa=criarMapaDoJogo({cartas,C,M,E,noPiso,doLugar,mov,pessoas,monstros,semPaineis,raiz,carregaCarta,gira,desfila,assenta,rota:(a,b,q)=>rota(a,b,q),lugarDe(q){const {p,luta}=posto(q);q.luta=luta;return p},recebe,
   peca:()=>peca,estado:()=>g,eu:()=>eu,ocupa:v=>ocupado=v,encerra(){document.body.classList.remove('cenaCheia');cheio=0;peca.fx.cine.k=0;vista.k=0;poeZero(V())}})
  const palco={mudo:false,noMapa,cartas,som,estado,viaja,chega,prepara,passo,desenha,
-  get pronto(){return !!peca},get completo(){return !!peca?.completa},get ocupado(){return !!ocupado},get andando(){return [...pessoas.values()].some(q=>q.andando)},pessoas,monstros,mov,get peca(){return peca},
+  get pronto(){return !!peca},get completo(){return !!peca?.completa},get ocupado(){return !!ocupado},get andando(){return [...pessoas.values()].some(q=>q.andando)},pessoas,monstros,mov,get peca(){return peca},naMesa:id=>{let v=null;mesa?.traverse(o=>{if(o.userData.key===id)v=o.visible});return v},
   fim(){vivo=false;for(const t of ['pointermove','pointerdown','wheel','keydown'])removeEventListener(t,mexe);alvoFoto?.dispose();noMapa.fim();cancelAnimationFrame(pedido);api.setRenderProbe(null)}}
  return palco
 }

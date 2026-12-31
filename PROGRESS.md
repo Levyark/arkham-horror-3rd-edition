@@ -6955,3 +6955,32 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** nenhum pendente desta correção.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · Sumo Sacerdote some depois do Manto Esfarrapado
+
+- **Estado:** concluído, em commit local sem push. A correção do sumiço vale ao recarregar a página. O aviso no histórico e a ativação com Discreta esperam o próximo reinício do servidor, que depende de autorização de Yuri.
+- **Sumiço:** só na tela. Durante a cena, [mapa-jogo.js](client/efeitos/jogo/mapa-jogo.js) escondia a carta do monstro sem corpo 3D e nunca voltava a mostrá-la. Existe desde `8bfbb53`. Vale para toda cena que esconde carta ou ficha. Pode ser a causa do relato anterior de carta de monstro que sumiu e voltou ao recarregar.
+- **Ativação:** o Manto impede engajar, e o monstro preparado ativa. O motor já fazia isso. No espaço havia anomalia, e a perdição foi para a ficha do cenário (2 para 3), sem aviso no histórico.
+
+### Escopo e alterações
+
+- [mapa-jogo.js](client/efeitos/jogo/mapa-jogo.js): devolve à mesa o que a cena escondeu.
+- [monsters.js](server/monsters.js): o histórico registra o que cada monstro fez e avisa quando a perdição vai para a ficha do cenário. Com Discreta, o espreitador preparado agora ativa; antes a ativação era pulada (falha já descrita neste arquivo).
+- [palco-jogo.js](client/efeitos/jogo/palco-jogo.js): `naMesa(id)`, só para os testes.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| [manto-cena.spec.js](tests/manto-cena.spec.js) | **1/1**; falha com o arquivo anterior |
+| [espreitador-ignora.test.js](tests/espreitador-ignora.test.js): Manto, Discreta, dois monstros, dois investigadores, exausto e anomalia | **6/6**; três falham com o servidor anterior |
+| Cópia temporária da sala, no Chrome | a carta continua na mesa e a ficha do cenário vai de 2 para 3 |
+| `npm.cmd test` | **429/429** |
+
+- **Não alterado:** a rota Lua e o cérebro (`orchestrator.js`) para Discreta seguem como descritos na auditoria.
+
+### Retomada
+
+- **Próximo passo:** reiniciar o servidor, se Yuri autorizar.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
