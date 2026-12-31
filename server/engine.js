@@ -94,7 +94,7 @@ export const CONTENT_VERSION=(()=>{
 // Bases que mudaram só o resultado de encontros, sem mudar cartas nem o formato da partida.
 // Partidas de uma abrem na outra. Qualquer outra diferença continua recusada.
 const SAME_SAVES=new Set(['ahb3-lib-d6ab747624fc','ahb3-lib-133160671785'])
-const opensHere=v=>v===CONTENT_VERSION||SAME_SAVES.has(v)&&SAME_SAVES.has(CONTENT_VERSION)
+export const opensHere=v=>v===CONTENT_VERSION||SAME_SAVES.has(v)&&SAME_SAVES.has(CONTENT_VERSION)
 export const isValidProfile=id=>id===OFFICIAL_PROFILE||(typeof id==='string'&&/^variant:[a-z0-9][a-z0-9._-]{0,48}$/i.test(id))
 export function defineVariantAsset(g,def){
  check(g?.profileId?.startsWith('variant:'),'Cartas variantes exigem uma partida com perfil variante.','profile_mismatch')

@@ -234,3 +234,11 @@ test('Partida salva antes da troca da base de 31/12/2026 abre e continua; versã
  assert.ok(mine(play(hits(go(old,'test'),2),'resolve'),'Leo de Luca'))
  assert.throws(()=>migrate({...structuredClone(g),contentVersion:'ahb3-lib-000000000000'}),e=>e.reasonCode==='content_version_mismatch')
 })
+test('Sessão guardada antes da troca da base ainda retoma a sala; versão desconhecida continua recusada',async()=>{
+ const {store}=await import('../server/store.js'),db=store(':memory:')
+ try{
+  const a=db.enter({a:'create',name:'Aurora'}),e={a:'resume',code:a.room.game.code,token:a.token}
+  assert.equal(db.enter({...e,contentVersion:'ahb3-lib-d6ab747624fc'}).seat,0)
+  assert.throws(()=>db.enter({...e,contentVersion:'ahb3-lib-000000000000'}),e=>e.reasonCode==='content_version_mismatch')
+ }finally{db.close()}
+})

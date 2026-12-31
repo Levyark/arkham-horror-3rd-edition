@@ -89,7 +89,9 @@ function send(a,data={}){if(!channel?.send({a,...data}))warn('Sem conexão com a
 function connect(data){
  channel?.close()
  clearTimeout(retry)
- channel=connectTable(data,m=>{
+ // Quem confere se a partida serve para a base atual é o servidor. A versão guardada aqui pode ser de antes de uma troca aceita.
+ const {contentVersion,contractVersion,...entry}=data
+ channel=connectTable(entry,m=>{
   if(m.receipt)return
   if(m.review){review={...m.review,command:m.command,preview:m.preview,from:[panel,arg]};open('review');return}
   if(m.plan){

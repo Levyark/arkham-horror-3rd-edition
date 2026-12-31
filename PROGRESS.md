@@ -6901,3 +6901,29 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Próximo passo:** quando a etapa das escolhas no mapa for commitada, incluir `map-choice.js`, os trechos de `board.js`, `app.js` e `styles.css` e `mapa-nitido.spec.js`.
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+## 2026-12-31 · "Versão de conteúdo incompatível" ao retomar a sala
+
+- **Estado:** concluído, em commit local sem push. A correção da página já está no ar; a do servidor entra no próximo reinício e não é necessária para o navegador.
+- **Causa:** a partida salva era aceita. O navegador guardava em `localStorage.rooms` a versão da base recebida ao entrar (`ahb3-lib-d6ab747624fc`) e a reenviava no `resume`. Em [store.js](server/store.js), essa versão era comparada só com a atual (`ahb3-lib-133160671785`). A etapa da troca da base corrigiu `migrate`, mas não essa segunda conferência, e o teste daquela etapa não usou uma sessão guardada.
+
+### Escopo e alterações
+
+- [app.js](client/app.js): a página não reenvia mais as versões guardadas; o servidor confere a partida.
+- [store.js](server/store.js) e [engine.js](server/engine.js): a retomada aceita as mesmas bases que `migrate` aceita. Versão desconhecida continua recusada.
+
+### Validação
+
+| Verificação | Resultado |
+| --- | --- |
+| [retomar-base-trocada.spec.js](tests/retomar-base-trocada.spec.js) | **2/2**; os dois falhavam antes |
+| As 10 salas, em cópia temporária: `migrate` e `view` | todas abrem |
+| `npm.cmd test` | 422 de 423; "Banimento" varia com o sorteio, como já registrado |
+| `experience` "Dois contextos" | **1/1** |
+
+### Retomada
+
+- **Servidor:** reiniciado às 01:51 de 31/12, com autorização. Cópia das partidas em `private/copia-partidas-2026-12-31-015121`.
+- **Próximo passo:** confirmar com os jogadores que a partida reabriu.
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

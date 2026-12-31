@@ -1,7 +1,7 @@
 import {tick} from './history.js'
 import {DatabaseSync} from 'node:sqlite'
 import {createHash,randomBytes} from 'node:crypto'
-import {join,lobby,check,migrate,CONTRACT_VERSION,CONTENT_VERSION,OFFICIAL_PROFILE} from './engine.js'
+import {join,lobby,check,migrate,CONTRACT_VERSION,CONTENT_VERSION,OFFICIAL_PROFILE,opensHere} from './engine.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
 export function store(path){
  const db=new DatabaseSync(path)
@@ -25,7 +25,7 @@ export function store(path){
   if(a!=='create'){
    if(profileId!=null)check(profileId===(room.game.profileId||OFFICIAL_PROFILE),'Perfil da partida divergente.','profile_mismatch')
    if(contractVersion!=null)check(contractVersion===(room.game.contractVersion||CONTRACT_VERSION),'Versão do contrato incompatível.','version_mismatch')
-   if(contentVersion!=null)check(contentVersion===(room.game.contentVersion||CONTENT_VERSION),'Versão de conteúdo incompatível.','content_version_mismatch')
+   if(contentVersion!=null)check(contentVersion===(room.game.contentVersion||CONTENT_VERSION)||opensHere(contentVersion),'Versão de conteúdo incompatível.','content_version_mismatch')
   }
   if(a==='resume'){
    check(typeof token==='string');seat=room.keys.indexOf(digest(token));check(seat!==-1,'Identificação local inválida')
