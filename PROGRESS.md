@@ -6548,3 +6548,63 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 - **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: médio para commit, alto para §419.2 (Atraso).
 
 > Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.
+
+
+## 30/12/2026 · Commit `6a94cd6` enviado + correção estrutural de Atraso (§419.2–§419.5), O Que Puder Ser Feito (`711300`) e Exército de Um Homem Só (`710500`)
+
+- **Estado:** concluída. Etapa 1 (commit e push dos 22 arquivos lógicos anteriores em `6a94cd6`) finalizada e enviada a `origin/estado-atual-2026-12-26`. Etapa 2 (pontos estruturais restantes dos lotes `39`, `57`, `58` e `59`) implementada no motor Web, na interface cliente e no cérebro compilado (JS e Lua), com regeneração determinística da base oficial e 100% de aprovação nas suítes unitárias, FAQ/64 lotes, contrato, paridade JS/Lua e Playwright E2E.
+
+### Escopo e alterações
+
+1. **Consolidação anterior (`6a94cd6`):**
+   - Enviados em commit limpo para `origin/estado-atual-2026-12-26` os 22 arquivos lógicos da rodada anterior (`#43`/`#42`, *Alma Hill* / `extraMyth`, `#32–#35`, `#110` e `103200` `Back`/`Face`), mantendo todos os arquivos paralelos de efeitos 3D/áudio fora do commit e preservados intactos no working tree.
+2. **Conferência de *Declan Pearce* (`950400`, Lote 39):**
+   - Confirmado que a correção oficial na base (`private/biblioteca/mundo.json`, `tools/monstros_spec.py`) e em [tests/reserva-sol/lote-05.test.js](tests/reserva-sol/lote-05.test.js) já estava vigente desde `12f29c6` (`palavras_chave: ["elusivo"]`, exaure ao evadir e desengaja preparado após ataque do investigador). Removida apenas a checagem morta `!has(c,'nao_exaure')` em [server/monsters.js](server/monsters.js).
+3. **Regra §419.2–§419.5 — Atraso (`Atraso`) no próprio turno, fora do turno, troca de rodada e ações extras (Lotes 57, 58, 59 e 60; decisão de Yuri de 29/12/2026):**
+   - Em [server/engine.js](server/engine.js): `advance()` deixou de zerar `p.stats.Atraso` e reduzir `p.limit` para `1` na virada de rodada (mantendo `p.limit = 2`, preservando `p.stats.Atraso` até uma ação ser realmente pulada e mantendo `p.wasDelayed` compatível com o histórico/FAQ); adicionado o comando `standUp` (`p.stats.Atraso = 0`, `p.wasDelayed = false`, consome 1 vaga via `p.limit--` sem poluir `p.used`, incrementa `p.skippedActions`, dispara `reengage` e integra com `Projeção Astral`).
+   - Em [server/actions.js](server/actions.js), [server/abilities.js](server/abilities.js) e [server/windows.js](server/windows.js): ações normais, ações de carta/feitiço (`when: action/attack/evade`, `flash`, `janela === 'acao'`, `991200`/`62306`) passaram a ser bloqueadas enquanto `p.stats.Atraso > 0` (exceto quando a própria ação extra foi paga com atraso, `allowDelayed: true`); ações de abertura (`opening` / `inicio_turno`) também respeitam `p.skippedActions`. Em [server/windows.js](server/windows.js), virar *Motivado* (`103200`) estando atrasado levanta o marcador e pula a ação extra.
+   - Em [server/effects.js](server/effects.js): *Obstinado* (Mark Harrigan) passou a verificar `p.stats.Atraso > 0` no início do turno (não disparando se já levantou no turno anterior e disparando corretamente se chegou atrasado ao início do turno), curando também `1` horror em *Retrato de Sophie* (`710600`) ao ser usado; *Método Científico* (`710100`) quando usado atrasado levanta o marcador e pula o `Analisar` extra.
+   - Em [server/partners.js](server/partners.js): simplificado *Veludo Esfumaçado* (`702100`) para levantar qualquer alvo com `q.stats.Atraso > 0`; *Como Desejar* (`705700`) quando pago por Carson atrasado levanta o marcador sem executar a ação copiada nem bloqueá-la no próprio turno; *O Que Puder Ser Feito* (`711300`) recusa novo custo de atraso quando já atrasado (§419.5), inclusive na troca de rodada; *O Relógio Vermelho* (`90900`) em [server/reactions.js](server/reactions.js) segue limpando `Atraso` e `wasDelayed` antes de precisar pular ação.
+   - Em [client/turn.js](client/turn.js): exibido o botão primário **Levantar (pular 1 ação)** no resumo do turno, na barra flutuante e no modal de ações quando atrasado com ações disponíveis, além do aviso de acervo fixo de *O Que Puder Ser Feito* no modal de ação extra.
+   - Em [server/abilities_engine.js](server/abilities_engine.js) e [tools/habilidades.lua](tools/habilidades.lua): bloqueada `janela === 'acao'` com motivo `investigador_atrasado` quando `estado.atrasado === true` (paridade JS ↔ Lua), regenerando a base oficial com `python tools/gerar_base.py --trocar` (`Duas gerações iguais, byte a byte.`, backup `private/base-anterior-2026-12-30-210048`; somente `private/biblioteca/tabletop.lua` `+5` e `private/biblioteca/manifesto.json` alterados).
+4. ***O Que Puder Ser Feito* (`711300`), *Como Desejar* (`705700`) e *Exército de Um Homem Só* (`710500`) (Lotes 58 e 59):**
+   - Em [server/abilities.js](server/abilities.js), [server/actions.js](server/actions.js), [server/partners.js](server/partners.js) e [server/engine.js](server/engine.js): gravado `g.roll.initialCount` ao rolar; passado o acervo inicial do outro investigador para `partner.offer` e `g.bonusAction.dicePool = pool + 1` (e `g.test.dicePool`, inclusive via `afterEngageAttack` e `preview()`), rolando exatamente `outro + 1` dados em vez do acervo normal de Winifred.
+   - Em [server/partners.js](server/partners.js), [server/actions.js](server/actions.js) e [server/engine.js](server/engine.js): liberado `Trocar` para *O Que Puder Ser Feito* e *Como Desejar*; liberadas ações extras/copiadas fora da Fase 0 (§401.3); distinguido `copied: true` em `g.bonusAction` para permitir copiar ações extras não copiadas (como *Método Científico* e *Caminhão de Entrega*) sem reabrir cópia em cadeia.
+   - Em [server/monsters.js](server/monsters.js) e [server/reactions.js](server/reactions.js): *Exército de Um Homem Só* (`710500`) passou a ser enfileirado imediatamente em `at(c, spot)` logo após o engajamento quando um monstro surge ou se move para o espaço de Mark na Fase 1 (antes da etapa `attacks`), usando `c.armyReacted` para evitar duplicação em `reactions.collect`.
+5. **Testes adicionados:**
+   - 5 novos testes abrangentes em [tests/correcoes-auditoria.test.js](tests/correcoes-auditoria.test.js) (cobrindo §419.2/§419.5 em todos os cenários, *Obstinado* + *Retrato de Sophie*, *O Relógio Vermelho*, *Motivado*, *Método Científico*, *Marie*, *Carson*, *O Que Puder Ser Feito* `outro + 1` / `preview` / `Trocar`, *Exército de Um Homem Só* antes do ataque na Fase 1 e bloqueio de `acao` no cérebro JS).
+   - 2 novos casos de paridade Lua ↔ JS (`hab_acao_atrasado` e `hab_acao_em_pe`) em [tools/test_cobertura_total.py](tools/test_cobertura_total.py).
+   - 2 novos testes E2E em Chrome real em [tests/contrato-faq-ui.spec.js](tests/contrato-faq-ui.spec.js) (botão **Levantar (pular 1 ação)** e cópia de **6 dados** em *O Que Puder Ser Feito*).
+- **Partes preservadas:** todos os arquivos paralelos de efeitos 3D/áudio (`client/efeitos/*`, `experimental/efeitos-tcg/*`, `tests/efeitos-gatilhos.test.js`) preservados intactos; `Nathaniel Cho` e `Bob Jenkins` fora de novos casos; nenhum commit/push realizado para esta Etapa 2 sem autorização explícita.
+
+### Evidências e validação
+
+Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headless.
+
+| Comando | Resultado |
+| --- | --- |
+| `git commit` (`6a94cd6`) + `git push origin estado-atual-2026-12-26` (Etapa 1) | 22 arquivos lógicos enviados (`7758b54..6a94cd6`), 0 arquivos de efeitos 3D incluídos, saída `0` |
+| `python tools/gerar_base.py --trocar` | Saída `0`; duas gerações idênticas byte a byte (`tabletop.lua` `+5`, demais arquivos iguais) |
+| `node --test tests/correcoes-auditoria.test.js` | **28/28**, saída `0` |
+| `node --test revisao/faq/validacao.mjs revisao/faq/comuns.mjs revisao/faq/lotes.mjs` | **159/159** (`0` falhas em 41 tópicos da FAQ e 64 lotes), saída `0` |
+| `npm.cmd test` (duas execuções consecutivas limpas) | **385/385** nas duas rodadas consecutivas, saída `0` |
+| `node --test tests/reserva-sol/*.test.js` | **235/235** (inclui Declan `lote-05.test.js` 19/19), saída `0` |
+| `node --test revisao/contrato/validar_manipulacao_isolada.mjs revisao/contrato/validar_acervo_isolado.mjs revisao/contrato/avaliar.test.mjs` | **21/21**, saída `0` |
+| `node revisao/faq/piloto.mjs` | **75/75** comparações, `0/0/0` divergências, saída `0` |
+| `node revisao/contrato/verificar.mjs` (2x determinístico) | **61/61** paridade JS/Lua, `0` divergências, saída idêntica (`SHA256: 16FD9F3020906A7BECCD293EF835AE547BFE18B1BC35107F0CC7DF99841B7723`), saída `2` esperada pelos `15` casos parciais sem estado |
+| `python -B revisao/contrato/test_geracao_acervo.py` e `python -B revisao/faq/test_indice.py` | **6/6** e **9/9**, saída `0` |
+| `python -B -m unittest discover -s tools -p "test_*.py"` | **43/43** (inclui paridade Lua↔JS `hab_acao_atrasado` e `hab_acao_em_pe`), saída `0` |
+| `lua tools/test_tabletop.lua` | OK, saída `0` |
+| `npx.cmd playwright test tests/contrato-faq-ui.spec.js` e `tests/operadores-e-paineis.spec.js` | **5/5** e **22/22** (**27/27** no Chrome real), saída `0` |
+| `git diff --check` nos arquivos lógicos alterados | Saída `0` |
+
+*Não testado nesta rodada:* Tabletop Simulator físico (`M02`).
+
+### Retomada
+
+- **Último passo concluído:** envio do commit `6a94cd6` e conclusão + validação integral (unitária, FAQ, contrato, paridade JS/Lua e Playwright E2E) das correções estruturais de Atraso (§419.2–§419.5), *O Que Puder Ser Feito* (`711300`), *Como Desejar* (`705700`), *Exército de Um Homem Só* (`710500`) e limpeza de `nao_exaure`.
+- **Pendências:** as alterações da Etapa 2 estão validadas no working tree local (17 arquivos lógicos, incluindo [PROGRESS.md](PROGRESS.md)), aguardando autorização explícita para commit/push no branch `estado-atual-2026-12-26` (sem incluir `client/efeitos/*`, `experimental/efeitos-tcg/*` e `tests/efeitos-gatilhos.test.js`).
+- **Próximo passo seguro recomendado:** (1) se autorizado, consolidar os 17 arquivos lógicos desta etapa em commit limpo e enviar para `origin/estado-atual-2026-12-26`; e (2) definir se deseja seguir com o último agrupamento lógico fino dos lotes `59–64` (ex.: `Canivete` em Enorme/desengajamento com movimento/Implacável, `analisar_pista` vs `alterar_pista` em `tools/operacoes_spec.py` no cérebro, ou ordem simultânea de reações de coleta/fim de turno) ou avançar para a próxima frente do projeto.
+- **Restrições e esforço:** manter `Nathaniel Cho` e `Bob Jenkins` fora de novos casos até autorização; preservar os arquivos paralelos de efeitos 3D no working tree; não executar `git commit`/`git push` sem autorização explícita. Esforço recomendado: médio para commit/push; alto se for endereçar reações simultâneas (§004).
+
+> Leia CONTINUIDADE.md e as últimas entradas relevantes de PROGRESS.md. Confira o estado local, execute apenas a tarefa solicitada, registre cada etapa e repasse estas instruções ao próximo agente.

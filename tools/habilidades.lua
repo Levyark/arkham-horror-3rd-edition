@@ -211,6 +211,11 @@ local function habAvaliar(h, carta_spec, estado_carta, ctx, mapa, rec, est, ev)
         return false, motivos, {}
     end
 
+    -- Guia §419.2: enquanto estiver atrasado, não pode realizar ações (pula a próxima ação para levantar)
+    if janela == "acao" and est.atrasado == true then
+        motivos[#motivos+1] = "investigador_atrasado"
+    end
+
     -- Restrição Mano a Mano (Nathaniel Cho 993000)
     if mapa[993000] and h.tts ~= 993200 then
         local eh_arma = habContem(carta_spec.atributos.tracos, "Arma")

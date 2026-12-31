@@ -7,7 +7,8 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
  function reasons(g,i,name,{allowEngaged=false,additional=false,repeat=false}={}){
   const p=g.players[i],granted=g.bonusAction?.seat===i&&g.bonusAction.name===name
   const bonus=additional||granted,issues=[]
-  if(g.phase!==0)issues.push('A fase atual não é a de ação.')
+  if(!bonus&&g.phase!==0)issues.push('A fase atual não é a de ação.')
+  if(p.stats.Atraso&&!additional&&!(granted&&g.bonusAction.allowDelayed))issues.push('Você está atrasado. Pule uma ação para levantar o marcador (§419.2).')
   if(!bonus&&g.turn!==i)issues.push('Vez de '+g.players[g.turn].name+'.')
   if(!bonus&&p.used.length>=kit.limit(g,i))issues.push('Você já usou todas as ações do turno.')
   const repeating=repeat||granted&&g.bonusAction.repeat
@@ -42,6 +43,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
   const {name}=m,p=g.players[i],h=people[p.hero]
   const chapterTests=['Carta 9','Carta 25','Carta 32','Carta 33','Carta 34','Carta 35','Carta 36','Carta 44','Carta 45','Carta 46','Carta 50','Carta 57','Carta 61','Carta 77','Carta 78','Carta 82','Carta 83','Carta 95','Carta 96','Carta 97','Carta 110','Carta 113','Carta 114','Carta 115','Carta 116','Carta 123','Carta 126','Carta 141','Carta 154']
   check(['Mover','Concentrar','Analisar','Defender','Atacar','Evadir',...chapterTests].includes(name))
+  const bonusPool=g.bonusAction?.seat===i&&g.bonusAction.name===name&&Number.isInteger(g.bonusAction.dicePool)?g.bonusAction.dicePool:null
   if(!m.noAction)spend(g,i,name)
   if(name==='Mover'){
    const move=creatures.journey(g,i,m.spot)
@@ -91,7 +93,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
      if(react)(g.steps??=[]).unshift(react)
      const entered=creatures.events.enter(g,i,c,true)
      if(entered||react){
-      creatures.queue(g,{type:'afterEngageAttack',i,id:c.id,skill,mod,options:{selected:m.selected,skip:m.skip,beforeFocus:m.beforeFocus,replaceSkill:m.replaceSkill,alice:m.alice},extra:{...(m.scenarioClues?{scenarioClues:m.scenarioClues}:{})}})
+      creatures.queue(g,{type:'afterEngageAttack',i,id:c.id,skill,mod,options:{selected:m.selected,skip:m.skip,beforeFocus:m.beforeFocus,replaceSkill:m.replaceSkill,alice:m.alice},extra:{...(m.scenarioClues?{scenarioClues:m.scenarioClues}:{}),...(bonusPool!=null?{dicePool:bonusPool}:{})}})
       return 'Engajamento antes do ataque'
      }
     }
@@ -125,7 +127,7 @@ export function actions({people,check,creatures,remove,kit,powers,cards,put,take
   if(['Carta 83','Carta 95','Carta 96','Carta 113'].includes(name)){skill='Conhecimento';mod=m.mod??0}
   if(['Carta 97','Carta 114','Carta 116'].includes(name)){skill='Determinação';mod=m.mod??0}
   if(name==='Carta 115'){skill='Força';mod=m.mod??0}
-  g.test={i,name,spot:p.spot,id,...(m.sealId?{sealId:m.sealId}:{}),...(m.scenarioClues?{scenarioClues:m.scenarioClues}:{}),...(m.gang?{gang:m.gang}:{}),...(m.rival?{rival:m.rival}:{})}
+  g.test={i,name,spot:p.spot,id,...(m.sealId?{sealId:m.sealId}:{}),...(m.scenarioClues?{scenarioClues:m.scenarioClues}:{}),...(m.gang?{gang:m.gang}:{}),...(m.rival?{rival:m.rival}:{}),...(bonusPool!=null?{dicePool:bonusPool}:{})}
   powers.roll(g,i,skill,mod,name,m)
   return name+' · '+skill+' · '+g.roll.dice.join(' ')+' · '+g.roll.hits+' sucesso(s)'
  }

@@ -114,7 +114,7 @@ export function emit(g,i,event,value=1,result=value){
  const p=g.players[i]
  const batch=responses.filter(e=>e.trigger===event&&(e.source===p.hero||p.assets.includes(e.source)&&p.gear?.[e.source]?.tradeLockedRound!==g.round)&&
    (e.frequency==='always'||ready(g,i,e.title,e.frequency))&&
-   (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.wasDelayed)&&
+   (e.condition!=='two'||value>=2)&&(e.condition!=='delayed'||p.stats.Atraso>0)&&
    (e.condition!=='curse'||p.condition==='Amaldiçoado'))
  if(batch.length)(g.steps??=[]).push({type:'effects',i,batch,value,...(result!==value?{hits:result}:{})})
 }
@@ -230,6 +230,10 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
      g.steps.unshift(...neighbors(g,i).map(j=>response(j,e.title,'focus',key)))
      return
     }
+    if(e.title==='Obstinado'){
+     const portrait=kit.list(g,i,false).find(r=>r.tts===710600&&r.horror>0)
+     if(portrait)kit.state(g,i,portrait).horror=Math.max(0,portrait.horror-1)
+    }
     if(key==='mind'||key==='life')restore(g,i,key==='mind'?'Sanidade':'Vida')
     else if(key==='spawnClue'){p.stats.Espólios--;event(g,'clue')}
     else if(key==='recover'){p.stats.Espólios--;restore(g,i,'Vida');restore(g,i,'Sanidade')}
@@ -237,7 +241,8 @@ export function eventQueue({event,doom,kit,people,creatures,remove,draw,received
     else if(key==='esoteric'){doom(g,p.spot);gainClue(g,i);p.assets[p.assets.indexOf('Princípio Esotérico')]='Método Científico'}
     else if(key==='scientific'){
      p.assets[p.assets.indexOf('Método Científico')]='Princípio Esotérico'
-     g.bonusAction={seat:i,name:'Analisar',source:e.title}
+     if(p.stats.Atraso){p.stats.Atraso=0;p.wasDelayed=false;g.log.push({i,text:e.title+' · levantou e pulou a ação extra'})}
+     else g.bonusAction={seat:i,name:'Analisar',source:e.title}
     }
     else if(key==='action')grant(g,i,e.source,'actions',1)
     else if(key==='remove')remove(g,g.tokens.find(t=>t.type==='Perdição'&&t.spot===p.spot))

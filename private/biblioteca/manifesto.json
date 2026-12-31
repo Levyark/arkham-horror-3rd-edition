@@ -11,7 +11,7 @@
   "private/biblioteca/biblioteca.json": "76e69bd04186a69ae211b7e8dc5a0a8f74b544fedaf5eeac67739294352a5bf5",
   "private/biblioteca/dados.js": "9b7c9808e2ce28906ccef1e6cebcb95870180e668c03431fe7d39e6949ad3524",
   "private/biblioteca/index.html": "6ca2a066983253fc5b2dcb729e27da0e405c713b43fe4dc1c6ff63b805f5d9b2",
-  "private/biblioteca/tabletop.lua": "80527177d64f129cb35fb18ddfb118c3267042c0874c7ea0376e19d78aefb59c",
+  "private/biblioteca/tabletop.lua": "f58c9c0b8dce049667e95d369633dd1c14820d9f0c8c5c455fe877309a3a3396",
   "private/biblioteca/arkham.sqlite": "ad79f97bb6c312d587ca80d912ecf779a9aad23105936e14c61461de9bafdf53",
   "private/manchetes.json": "6967dd6b4ea94a7e25fadcba15703860f48bf5af232f8aaed7ba4bf2f50c72ca"
  },
@@ -46,7 +46,7 @@
   "tools/exportar_regras.mjs": "5eade52511d63d86514665770c092f5787f922ac7fcd92d85678c679eb0516fe",
   "tools/fontes.py": "7edb07b66b7eee6b29247c87711870852b7d5258599461dd568b72630ee5a240",
   "tools/gerar_base.py": "db9db3a7f46c4fa1c864db9be342366d0647c3699f3154ddb350d84707bfe288",
-  "tools/habilidades.lua": "65883c33deec5ca8c4cce96917f94b2ed5a910493bcca7c30d28cc4371efa25d",
+  "tools/habilidades.lua": "70e07f64e12fa1afebe98fd6b91db03b3f0a6226d27ae66c5157d4ad1489ec3b",
   "tools/habilidades_bens.py": "e22e4b24278f5c34e34701d0b483563d2868d526f1e1d1030c6ff716763cba91",
   "tools/habilidades_especiais.py": "85d81a5003e80c1b7e777bc5bb10d27d2e1457d9d52b457df1df51e0d2b2b8df",
   "tools/habilidades_investigadores.py": "39e117ef69209b0dab5d96cc758fdf8b487a358a3f798a514b2e46dbc6313430",

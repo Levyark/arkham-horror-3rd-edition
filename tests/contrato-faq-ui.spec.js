@@ -149,4 +149,58 @@ test.describe('UI · F08 Anotações de Pesquisa, trade.starting e move.engaged'
     expect(saved(code).log.at(-1).text).toMatch(/Regra da mesa/)
     expectClean(errors)
   })
+
+  test('§419.2 UI · investigador atrasado exibe botão Levantar e pula 1 ação no mesmo turno', async ({page}) => {
+    const {code, entries} = seed(['kate-winthrop', 'michael-mcglen'], g => {
+      g.players[0].stats.Atraso = 1
+      return g
+    })
+    const cashBefore = saved(code).players[0].stats.Dinheiro
+
+    const errors = await openRoom(page, entries[0])
+    const standBtn = btn(page.locator('.game'), 'standUp').first()
+    await expect(standBtn).toBeVisible()
+    await standBtn.click()
+
+    await expect.poll(() => saved(code).players[0].stats.Atraso).toBe(0)
+    expect(saved(code).players[0].limit).toBe(1)
+    expect(saved(code).players[0].used).toEqual([])
+    // Após levantar, a 2ª ação (Coletar recursos) é liberada normalmente
+    await btn(page.locator('.game'), 'quickAction', 'Coletar recursos').click()
+    await expect.poll(() => saved(code).players[0].stats.Dinheiro).toBe(cashBefore + 1)
+    expectClean(errors)
+  })
+
+  test('O Que Puder Ser Feito UI · Winifred copia Analisar de Kate (5 dados) e rola 6 dados na prévia e no teste', async ({page}) => {
+    const {code, entries} = seed(['kate-winthrop', 'winifred-habbamock'], g => {
+      g.players[0].stats.Pistas = 1
+      g.players[0].focus = ['Observação']
+      g.players[1].assets = ['O Que Puder Ser Feito']
+      g.players[1].stats.Pistas = 1
+      g = apply(g, 0, {a: 'guided', name: 'Analisar'})
+      g = apply(g, 0, {a: 'resolve'})
+      while (g.question && g.question.seat === 0) {
+        g = apply(g, 0, {a: 'answer', nonce: g.question.nonce, value: ''})
+      }
+      return g
+    })
+
+    const errors = await openRoom(page, entries[1])
+    if (!(await modal(page).isVisible())) {
+      await btn(page.locator('.game'), 'open', 'decision').first().click()
+    }
+    await expect(modal(page)).toContainText(/O Que Puder Ser Feito/)
+    await btn(modal(page), 'pick', '0').click()
+    await expect.poll(() => saved(code).bonusAction?.dicePool).toBe(6)
+
+    // O modal "Ação extra · O Que Puder Ser Feito" abre automaticamente com o aviso de 6 dados
+    await expect(modal(page)).toContainText(/este teste rolará 6 dado\(s\)/)
+    await btn(modal(page), 'guided', 'Analisar').click()
+    await expect(modal(page)).toContainText(/O Que Puder Ser Feito · 6 dado\(s\)/)
+    await btn(modal(page), 'throw').click()
+
+    await expect.poll(() => saved(code).roll?.dice?.length).toBe(6)
+    expect(saved(code).players[1].stats.Atraso).toBe(1)
+    expectClean(errors)
+  })
 })

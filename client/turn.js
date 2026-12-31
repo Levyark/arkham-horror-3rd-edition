@@ -142,6 +142,7 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    return ['Encontro · '+esc(p.spot),g.blocked?'Engajado · sem encontro.':p.encounter?'Conclua o texto e devolva a carta.':p.spot==='O Futuro'?'Sofra dois horrores.':'Leia o trecho correspondente ao seu local.',done?btn('next','Encerrar turno'):btn('encounter','Resolver encontro','','primary')]
   }
   const limit=g.actionLimit
+  if(p.stats.Atraso&&p.used.length<limit)return ['Atrasado · '+p.used.length+'/'+limit,'Pule uma ação para levantar o marcador (§419.2).',btn('standUp','Levantar (pular 1 ação)','','primary')]
   return ['Ações · '+p.used.length+'/'+limit,g.blocked?(g.wardEngaged?'Engajado · pode também defender com Melodia.':'Engajado · ataque, evada ou concentre-se.'):objective(g),
    p.used.length>=limit?btn('next','Encerrar turno','','primary'):open('actions','Escolher ação')]
  }
@@ -205,8 +206,9 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    }
    return `<div class="actionChip ${blocked?'restricted':''} ${isOpen?'open':''}">${popover}<button class="chipMain" data-cmd="quickAction" data-v="${esc(name)}" title="${esc(blocked?reasons.join(' '):actionHelp[name](g))}">${esc(short)}</button><button class="chipInfo" data-cmd="expandAction" data-v="${esc(isOpen?'':name)}" aria-label="Explicar ${esc(name)}" title="Expandir e explicar ${esc(name)}">${isOpen?'▾':'?'}</button></div>`
   }).join('')
+  const standChip=!b&&g.turn===i&&p.stats.Atraso&&p.used.length<g.actionLimit?`<div class="actionChip">${btn('standUp','Levantar (pular 1 ação)','','primary')}</div>`:''
   const counter=b?`<div class="actionChip bonusTag"><span>✦ ${esc(b.source)}</span>${btn('passBonus','Passar')}</div>`:`<button class="actionCount" data-cmd="open" data-v="actions" title="Abrir menu completo de ações">Ações ${g.actionLimit>6?p.used.length+'/'+g.actionLimit:`<span class="pips" role="img" aria-label="${p.used.length} de ${g.actionLimit} usadas">${Array.from({length:g.actionLimit},(_,k)=>`<i class="${k<p.used.length?'':'free'}"></i>`).join('')}</span>`}</button>`
-  return `${counter}${items}`
+  return `${counter}${standChip}${items}`
  }
  function skillTray(g,i){
   const p=g.players[i],h=C.people[p.hero]
@@ -294,12 +296,14 @@ export function guide(C,{btn,esc,options,opts,img,cardButton,fx}){
    return ['Ação extra · '+esc(b.source),`
     <div class="actionInfo"><span>${esc(p.spot)}${skill?' · '+badge(skill)+skill+' '+g.skills[skill]:''}</span>${skill?modifier:''}</div>
     <p>Você pode ${esc(b.name.toLowerCase())} sem gastar uma das ações do seu turno.</p>
+    ${b.dicePool?`<p><b>${esc(b.source)}</b> · este teste rolará ${b.dicePool} dado(s) em vez do acervo normal.</p>`:''}
     ${melody?'<p class="rumor"><b>Melodia Cativante</b> permite defender em combate. Cada sucesso pode esgotar um monstro no seu espaço em vez de remover uma perdição.</p>':''}
     <div class="bonusChoice">${component?fx.entry(g,i,component):actions}${btn('passBonus','Passar')}</div>`]
   }
   return ['Ações · '+p.used.length+'/'+limit,`
    <div class="row skills">${skills.map(([k,label])=>'<span>'+badge(k)+label+'</span>').join('')}</div>
    <div class="actionInfo"><span>${esc(p.spot)} · ${esc(p.used.join(' · ')||'Nenhuma ação registrada')}</span>${modifier}</div>
+   ${p.stats.Atraso&&p.used.length<limit&&g.turn===i?`<p class="ruleHelp">Atrasado (§419.2) · pule uma ação para levantar o marcador. ${btn('standUp','Levantar (pular 1 ação)','','primary')}</p>`:''}
    ${g.blocked?'<p class="ruleHelp">Engajado · ações marcadas pedem confirmação.</p>':here.some(c=>c.engaged===i&&c.monster.observer)?'<p>Observador Sem Olhos · não restringe suas ações.</p>':''}
    ${here.some(c=>c.monster.elusive&&c.engaged==null&&!c.exhausted)?'<p>Elusivo · só se engaja quando você o ataca.</p>':''}
    ${actions}

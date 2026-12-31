@@ -373,9 +373,9 @@ function advance(g){
   g.round++
   for(const p of g.players){
    delete p.witchRepeat
-   p.distance=0;p.activeThisRound=false;p.wasDelayed=!!p.stats.Atraso;p.study=0;p.studyActive=0
+   p.distance=0;p.activeThisRound=false;p.wasDelayed=!!p.stats.Atraso;p.study=0;p.studyActive=0;p.skippedActions=0
    if(!p.started){emit(g,g.players.indexOf(p),'first');p.started=true}
-   p.used=[];p.limit=p.stats.Atraso?1:2;p.stats.Atraso=0;p.encounter=false;p.terrorDone=false
+   p.used=[];p.limit=2;p.encounter=false;p.terrorDone=false
   }
  }
  for(const p of g.players)p.myth=0
@@ -688,7 +688,7 @@ function act(g,i,m,opts={}){
  if(g.astral&&!g.test&&a!=='notes'){
   check(g.astral.i===i,'Aguarde a resolução da Projeção Astral.')
   if(a==='passAstral'){p.limit--;p.spot=g.astral.origin;g.astral=null;return 'Projeção Astral encerrada'}
-  check(['action','guided','activate','opportunity','trade'].includes(a)&&m.name!=='Mover','Projeção Astral não permite movimento. Escolha uma ação ou encerre a projeção.')
+  check(['action','guided','activate','opportunity','trade','standUp'].includes(a)&&m.name!=='Mover','Projeção Astral não permite movimento. Escolha uma ação ou encerre a projeção.')
   if(a==='activate'){
    const r=kit.list(g,i).find(x=>x.id===m.id)
    check(r&&['action','attack','evade'].includes(r.when)&&!['travel','portal','astral'].includes(r.op),'Escolha uma ação sem movimento.')
@@ -721,7 +721,7 @@ function act(g,i,m,opts={}){
  if(g.suspended)check(['resolve','reroll','activate','notes'].includes(a),'Finalize o teste do feitiço em andamento.')
  if(g.test&&a==='myth')check(false,'Conclua o teste antes de comprar uma ficha.')
  if(g.test&&a==='move'&&m.id==='player')check(false,'Conclua o teste antes de mover.')
- if(g.test&&['next','phase','turn','yieldTurn','requestTurn','answerTurnRequest','leader','roll','action','guided','clear','retrieve'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
+ if(g.test&&['next','phase','turn','yieldTurn','requestTurn','answerTurnRequest','leader','roll','action','guided','clear','retrieve','standUp'].includes(a))check(false,'Conclua o teste em Ações antes de continuar.')
  if(a==='next'||a==='turn'||a==='yieldTurn'){g.liveRoll=null;g.triggers={};g.turnRequest=null}
  switch(a){
  case 'opportunity':return opportunities.activate(g,i,m)
@@ -889,14 +889,27 @@ function act(g,i,m,opts={}){
    if(m.delta===1&&m.key==='Pistas')powers.clue(g,target)
    if(m.delta===-1&&m.key==='Espólios'&&vals.Espólios){powers.spendLoot(g,target,1);return 'Gastou um espólio'}
   }
-  vals[m.key]=adjust(vals[m.key],m.delta);return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
+  vals[m.key]=adjust(vals[m.key],m.delta)
+  if(!m.board&&m.key==='Atraso'&&!vals.Atraso)q.wasDelayed=false
+  return `${m.board?'Cenário':q.name} · ${m.key} ${vals[m.key]}`
+ }
+ case 'standUp':{
+  turn()
+  check(g.phase===0&&!p.defeated&&!g.test&&!g.question&&!g.story&&!g.bonusAction,'Não é possível levantar agora.')
+  check(p.stats.Atraso>0,'Você não está atrasado.')
+  check(p.used.length<kit.limit(g,i),'Você não tem ações restantes neste turno para pular.')
+  p.stats.Atraso=0;p.wasDelayed=false;p.limit=(p.limit??2)-1;p.skippedActions=(p.skippedActions||0)+1
+  if(g.triggers)delete g.triggers[i]
+  g.liveRoll=null
+  if(p.witchRepeat)delete p.witchRepeat
+  return 'Levantou o marcador (pulou uma ação · §419.2)'
  }
  case 'action':
   if(!g.bonusAction)turn();check(actionList.includes(m.name))
   if(g.auto){spend(g,i,m.name);if(m.name==='Coletar recursos'){p.stats.Dinheiro++;powers.trigger(g,i,'collect');if(p.counters?.Herança!=null)p.counters.Herança+=2;emit(g,i,'collect')}}
   else p.used=[...p.used,m.name].slice(-10)
   return m.name
- case 'clear':control();q.used=[];delete q.witchRepeat;return `Reiniciou ações de ${q.name}`
+ case 'clear':control();q.used=[];q.skippedActions=0;if((q.limit??2)<2)q.limit=2;delete q.witchRepeat;return `Reiniciou ações de ${q.name}`
  case 'focus':{
   control();check(Object.hasOwn(people[q.hero].skills,m.key))
   if(m.delta===1){
@@ -1064,7 +1077,7 @@ export function apply(g,i,m,opts={}){
  const next=structuredClone({...snapshot(g),chat:g.chat,elapsed:g.elapsed||0,commandReceipts:g.commandReceipts||[]})
  next.history=g.history||[]
  let text=act(next,i,m,opts)
- if(g.table&&next.table&&next.auto&&(g.turn!==next.turn||g.phase!==next.phase||next.players[i].used.length>g.players[i].used.length))creatures.reengage(next,g.turn)
+ if(g.table&&next.table&&next.auto&&(g.turn!==next.turn||g.phase!==next.phase||next.players[i].used.length>g.players[i].used.length||m.a==='standUp'))creatures.reengage(next,g.turn)
  if(g.bonusAction?.driveAfter&&!next.bonusAction){
   const seat=g.bonusAction.seat
   const spaces=creatures.moves(next,seat,2).map(m=>m.spot)
@@ -1076,7 +1089,7 @@ export function apply(g,i,m,opts={}){
   if(i===loan.to&&(m.a==='activate'&&m.id===id||m.a==='reroll'&&m.resource===id)||
    g.roll?.i===loan.to&&g.liveRoll?.selected.includes(id)&&next.liveRoll!==undefined&&(!next.liveRoll||next.roll?.i!==loan.to))loan.used=true
  }
- if(g.astral&&next.astral&&next.players[g.astral.i].used.length>g.players[g.astral.i].used.length)next.astral.acted=true
+ if(g.astral&&next.astral&&(next.players[g.astral.i].used.length>g.players[g.astral.i].used.length||m.a==='standUp'))next.astral.acted=true
  if(next._manualException){
   const ex=next._manualException;delete next._manualException
   next.manualExceptions=[...(next.manualExceptions||[]),{revision:next.revision+1,seat:i,actor:next.players[i].name,actorType:'human',command:ex.command,name:ex.name,issues:ex.issues,reason:ex.reason,reasonSource:ex.reasonSource,trainingExcluded:true}]
@@ -1086,17 +1099,20 @@ export function apply(g,i,m,opts={}){
    delete next.house
   }
  }else if(next.house){text='Regra da mesa · '+text+' · '+next.house;delete next.house}
- if(g.table&&next.auto&&!g.bonusAction){
+ if(g.table&&next.auto&&!g.bonusAction?.copied){
   const previous=g.players[i].witchRepeat
   const action=next.players[i].used.length>g.players[i].used.length?next.players[i].used.at(-1):null
   const repeated=!!previous&&previous===action
   if(repeated&&next.test)next.test.witchRepeat=action
   if(!next.test){
    if(repeated||['action','guided','trade'].includes(m.a)&&action)partner.offer(next,i,action,repeated)
-   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.bonus&&!g.test.favors)partner.offer(next,i,g.test.witchRepeat||g.test.name,!!g.test.witchRepeat)
+   if(m.a==='resolve'&&g.test&&!g.suspended&&!m.manual&&!g.test.copied&&!g.test.favors&&!g.test.story&&!g.test.rumor&&!g.test.library&&!g.test.monsterEvent&&!g.test.statusCard){
+    const pool=g.roll?.initialCount??g.roll?.dice?.length??null
+    partner.offer(next,i,g.test.witchRepeat||g.test.name,!!g.test.witchRepeat,pool)
+   }
   }
  }
- if(g.bonusAction&&next.test&&!g.test)next.test.bonus=true
+ if(g.bonusAction&&next.test&&!g.test){next.test.bonus=true;if(g.bonusAction.copied)next.test.copied=true}
  let notified=g.track?.Perdição
  function notifyDoom(){
   if(next.auto&&next.table&&scenarioId(next)==='silence_of_tsathoggua'&&findCodex(next,cards,58)?.side==='front'&&next.track?.Perdição>notified){

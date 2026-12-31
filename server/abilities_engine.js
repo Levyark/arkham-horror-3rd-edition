@@ -180,6 +180,11 @@ function avaliar(h, cartaSpec, estadoCarta, ctx, mapa, rec, est, ev) {
     return { ok: false, motivos: ['janela_incompativel'], custosAplicados: [] }
   }
 
+  // Guia §419.2: enquanto estiver atrasado, não pode realizar ações (pula a próxima ação para levantar)
+  if (ev.janela === 'acao' && est.atrasado === true) {
+    motivos.push('investigador_atrasado')
+  }
+
   // Restrição Mano a Mano (Nathaniel Cho 993000)
   if (mapa.has(993000) && h.tts !== 993200) {
     const ehArma = contem(cartaSpec.atributos.tracos, 'Arma')

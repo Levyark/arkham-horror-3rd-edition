@@ -120,7 +120,7 @@ export function creatures(catalog,cards,doom,initial,kit){
  const isHugeTts=tts=>[EPIC_TTS[19],EPIC_TTS[39],EPIC_TTS[40],EPIC_TTS[60],EPIC_TTS[74],EPIC_TTS[75],EPIC_TTS[89],EPIC_TTS[105],EPIC_TTS[145],EPIC_TTS[146]].includes(tts)
  const has=(c,key)=>c.publicConcealed?false:key==='enorme'?(isHugeTts(cards[c.key].tts)&&!(cards[c.key].tts===EPIC_TTS[89]&&c.blanked)||!!world.monstros[cards[c.key].tts]?.palavras_chave.includes('enorme')&&cards[c.key].tts!==EPIC_TTS[89]):!!world.monstros[cards[c.key].tts]?.palavras_chave.includes(key)
  const huge=c=>c.publicConcealed?false:cards[c.key].tts===EPIC_TTS[89]?!(c.blanked):has(c,'enorme')
- const canExhaust=c=>!huge(c)&&!has(c,'implacavel')&&!has(c,'nao_exaure')
+ const canExhaust=c=>!huge(c)&&!has(c,'implacavel')
  // Encoberto preparado também não pode ser exaurido (Segredos da Ordem, p. 6).
  const exhaustible=c=>!c.publicConcealed&&!c.exhausted&&canExhaust(c)&&!(cards[c.key].hidden&&ready(c))
  const engaged=(g,i)=>monsters(g).filter(c=>huge(c)?c.spot===g.players[i].spot&&!g.players[i].defeated&&!c.evaded?.includes(i):c.engaged===i)
@@ -450,7 +450,14 @@ export function creatures(catalog,cards,doom,initial,kit){
   const label=x=>cards[x.key].hidden&&ready(x)?cards[x.key].backName:x.name||cards[x.key].name.split(' - ')[0]
   const choose=(title,options)=>pick((c?label(c)+' · ':'')+title,options)
   const prepend=(...tasks)=>g.steps.unshift(...tasks)
-  const at=(c,spot)=>{c.spot=spot;if(t.exhausted)setState(c,null,true);else prepend({type:'engage',id:c.id,forced:t.forced})}
+  const at=(c,spot)=>{
+   const moved=c.spot!==spot
+   c.spot=spot
+   const army=moved&&g.auto&&!g.astral?g.players.flatMap((p,j)=>!p.defeated&&p.spot===spot&&!p.stats.Atraso&&kit.list(g,j,false).some(r=>r.tts===710500&&!r.tradeLocked)?[{type:'response',i:j,id:710500}]:[]):[]
+   if(army.length)c.armyReacted=true
+   if(t.exhausted){setState(c,null,true);if(army.length)prepend(...army)}
+   else prepend({type:'engage',id:c.id,forced:t.forced},...army)
+  }
   if(t.type==='doom'){
    const adj=streets.includes(t.spot)?mctx.adjacent[t.spot].filter(x=>!streets.includes(x)):[]
    const s=streets.includes(t.spot)?choose('Perdição adjacente',adj.length?adj:mctx.adjacent[t.spot]):t.spot

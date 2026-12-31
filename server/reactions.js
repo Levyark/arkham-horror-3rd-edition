@@ -103,7 +103,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
     if(c.engaged===i&&prior?.engaged!==i&&!reacted){c.engageReacted=i;add(708200,{monster:c.id})}
     if(prior?.engaged===i&&c.engaged!==i&&c.interceptedFrom!==i)add(709900,{monster:c.id})
    }
-   if(here.length&&!g.astral&&!before.astral&&(old.spot!==p.spot||here.some(c=>before.table.find(x=>x.id===c.id)?.spot!==p.spot)))add(710500)
+   if(here.length&&!g.astral&&!before.astral&&(old.spot!==p.spot||here.some(c=>!c.armyReacted&&before.table.find(x=>x.id===c.id)?.spot!==p.spot)))add(710500)
    if(p.stats.Espólios>old.stats.Espólios){add(62309);add(90500)}
    if(before.test?.i===i&&before.liveRoll?.context==='Feitiço'&&m.a==='resolve'&&!m.manual)add(90800)
    if(before.phase===1&&g.phase===2)add(44900)
@@ -120,7 +120,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
     tasks.push({type:'extraMyth',i},{type:'extraMyth',i})
    }
   }
-  for(const c of creatures.monsters(g))delete c.interceptedFrom
+  for(const c of creatures.monsters(g)){delete c.interceptedFrom;delete c.armyReacted}
   if(tasks.length)(g.afterEffects??=[]).push(tasks)
  }
  function run(g,t,ask){
@@ -303,7 +303,7 @@ export function reactions({kit,creatures,cards,people,spots,labels,remove,draw,p
   })
   if(id===90900&&s.Atraso)for(const spot of creatures.unstable(g).filter(x=>x!==creatures.closedSpot(g)))option(spot,'Remover atraso e ir para '+spot,()=>{
    for(const c of creatures.engaged(g,i))creatures.setState(c)
-   creatures.relocate(g,i,spot);condition(p,'Motivado');s.Atraso=0
+   creatures.relocate(g,i,spot);condition(p,'Motivado');s.Atraso=0;p.wasDelayed=false
   })
   // Passar no teste da Arma Enfeitiçada obriga a associar.
   const forced=id===708300

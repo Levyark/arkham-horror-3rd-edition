@@ -224,8 +224,8 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(!g.auto||g.status!=='game'||p.defeated||r.tradeLocked||r.spent&&r.op!=='repeat')return false
   if(r.when==='interrupt')return false
   if(r.op==='enchant'&&(p.gear?.[r.name]?.weapon&&g.players.some((q,j)=>list(g,j,false).some(w=>w.weapon&&w.id===p.gear[r.name].weapon&&(j===p.gear[r.name].seat||!w.id.startsWith('base:'))))||!weapons(g,i).length))return false
-  if(r.op==='flash')return !g.test&&!g.question&&!g.story&&!!combat(g,i).length
-  if(r.when==='opening')return !g.phase&&g.turn===i&&!p.used.length&&!g.question&&!g.test&&!g.story&&(r.op!=='hunt'||targets(g,i,r).length>0)
+  if(r.op==='flash')return !g.test&&!g.question&&!g.story&&!p.stats.Atraso&&!!combat(g,i).length
+  if(r.when==='opening')return !g.phase&&g.turn===i&&!p.used.length&&!p.skippedActions&&!g.question&&!g.test&&!g.story&&(r.op!=='hunt'||targets(g,i,r).length>0)
   if(g.question)return g.question.seat===i&&r.when==='harm'
   if(r.when==='assist')return !g.suspended&&!!g.liveRoll&&a.i!==i&&a.skill!=='Livre'
   if(r.op==='camera')return g.phase===3&&g.turn===i&&!g.test&&(p.myth||0)<2&&p.stats.Espólios>=2
@@ -266,7 +266,9 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(r.when==='attack'||r.when==='evade'||r.when==='action'){
    const action=actionName(r)
    const repeat=g.bonusAction?.repeat&&g.bonusAction.seat===i&&g.bonusAction.name===action
-   if(!g.house&&(g.phase!==0||!repeat&&(g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i))))return false
+   const allowDelayed=g.bonusAction?.seat===i&&g.bonusAction.name===action&&g.bonusAction.allowDelayed
+   if(!g.house&&p.stats.Atraso&&!allowDelayed)return false
+   if(!g.house&&(!repeat&&(g.phase!==0||g.turn!==i||p.used.includes(action)||p.used.length>=kit.limit(g,i))))return false
    if(!g.house&&creatures.blocks(g,i)&&!['Atacar','Evadir'].includes(action)&&!['wither','ruin'].includes(r.op))return false
    if(r.op==='ruin')return targets(g,i,r).length>0
    if(r.op==='fund')return p.stats.Dinheiro<3
@@ -384,7 +386,11 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   }
   if(g.table.some(c=>c.owner===i&&c.penalty===skill)){mod--;l.names.push('Assustado · −1 dado')}
   check(Number.isInteger(base)&&Number.isInteger(mod))
-  if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:Math.max(1,Math.min(60,base+mod+l.bonus))}}
+  const fixedPool=g.test?.i===i&&Number.isInteger(g.test.dicePool)?g.test.dicePool:null
+  const manualMod=Number.isInteger(m.mod)?m.mod:0
+  if(fixedPool!=null)l.names.push('O Que Puder Ser Feito · '+fixedPool+' dado(s)')
+  const totalCount=Math.max(1,Math.min(60,fixedPool!=null?fixedPool+manualMod:base+mod+l.bonus))
+  if(g.preview)throw {plan:{...l,replacements,focusSource,skill,mod:fixedPool!=null?manualMod:mod,base:people[g.players[i].hero].skills[skill],effective:base,spell:spell?.name,spellHands:spell?.hands||0,count:totalCount}}
   for(const id of l.selected)markUsed(g,i,get(g,i,id))
   if(l.names.includes('Mente Analítica'))markUsed(g,i,list(g,i,false).find(r=>r.name==='Mente Analítica'&&!r.tradeLocked))
   if(l.adjust)markUsed(g,i,list(g,i,false).find(r=>r.name==='Tudo Faz Sentido'&&!r.tradeLocked))
@@ -393,7 +399,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
   if(skill!=='Livre'&&g.auto&&(p.study||p.studyActive)){p.study=0;p.studyActive=0}
   delete l.options
   g.liveRoll=l
-  g.roll={i,skill,dice:dice(base+mod+l.bonus),mod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
+  g.roll={i,skill,dice:dice(totalCount),initialCount:totalCount,mod:fixedPool!=null?manualMod:mod+l.bonus,threshold:l.threshold,extra:0,adjust:l.adjust||0,sequence:g.revision+1}
   l.one=g.roll.dice.includes(1)
   if(l.faces)g.roll.faces=l.faces
   score(g)
@@ -623,7 +629,7 @@ export function abilities({event,doom,kit,cards,people,spots,adjacent,check,crea
    else{
     const threshold=g.players[i].condition==='Amaldiçoado'?6:g.players[i].condition==='Abençoado'?4:5
     g.liveRoll={context:'Atacar',threshold,used:[],selected:[],names:['A Fera Interior · cinco dados'],hands:0}
-    g.roll={i,skill:'Força',mod:0,extra:0,adjust:0,threshold,dice:dice(5),sequence:g.revision+1}
+    g.roll={i,skill:'Força',mod:0,extra:0,adjust:0,threshold,dice:dice(5),initialCount:5,sequence:g.revision+1}
     g.liveRoll.one=g.roll.dice.includes(1);score(g)
    }
   }else if(op==='boost'&&!cancel){

@@ -2,7 +2,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {apply,catalog,join,lobby,view} from '../server/engine.js'
+import {apply,catalog,join,lobby,preview,view} from '../server/engine.js'
 import {consultarCodice} from '../server/codex.js'
 import {installed} from '../server/library.js'
 import {brain} from '../server/brain-web.js'
@@ -416,4 +416,248 @@ test('Orquestrador · POOL_CONDICOES_TTS usa Face para Motivado e Back para Fati
  const orq=JSON.parse(readFileSync('private/biblioteca/orquestrador.json','utf8'))
  assert.equal(orq.pool_condicoes.Motivado.lado_inicial,'Face')
  assert.equal(orq.pool_condicoes.Fatigado.lado_inicial,'Back')
+})
+
+// Pontos estruturais dos lotes 57, 58 e 59 (§419.2 Atraso, O Que Puder Ser Feito, Exército de Um Homem Só)
+test('§419.2 Atraso · atraso na 1ª ação pula a 2ª no mesmo turno e não dispara Obstinado na rodada 2',skip,()=>{
+ let g=monster(mesa(['mark-harrigan','kate-winthrop'],{assets:[['Exército de Um Homem Só','Retrato de Sophie'],[]],spots:['Rua Arborizada 1',GAZ]}),COMUM,{engaged:null,spot:null})
+ const dest=view(g,0).moves[0].spot
+ at(g).spot=dest
+ g=play(g,'guided',{name:'Mover',spot:dest})
+ g=pick(g,/atacar/i)
+ g=resolve(g,1,{},0)
+ assert.equal(g.players[0].stats.Atraso,1)
+ assert.deepEqual(g.players[0].used,['Mover'])
+ assert.equal(view(g,0).actionLimit,2)
+ // Ações comuns são bloqueadas enquanto atrasado
+ assert.throws(()=>play(g,'guided',{name:'Concentrar',key:'Força'}),/atrasado/i)
+ assert.throws(()=>play(g,'action',{name:'Coletar recursos'}),/atrasado/i)
+ // Levantar consome a 2ª ação ainda no mesmo turno
+ g=play(g,'standUp')
+ assert.equal(g.players[0].stats.Atraso,0)
+ assert.equal(view(g,0).actionLimit,1)
+ assert.deepEqual(g.players[0].used,['Mover'])
+ assert.throws(()=>play(g,'standUp'),/não está atrasado/i)
+ // Avança até a rodada 2: Mark tem 2 ações cheias e Obstinado não dispara
+ g=play(play(play(play(g,'phase'),'phase'),'phase'),'phase')
+ assert.equal(g.round,2)
+ assert.equal(g.players[0].stats.Atraso,0)
+ assert.equal(view(g,0).actionLimit,2)
+ assert.equal(g.question,null)
+
+ // Contraste: atrasado na última ação mantém atraso até a rodada 2, dispara Obstinado (curando Retrato de Sophie) e pula a 1ª ação da rodada 2
+ let g2=mesa(['mark-harrigan','kate-winthrop'],{assets:[['Retrato de Sophie'],[]]})
+ g2.players[0].gear={'Retrato de Sophie':{horror:2}}
+ g2=play(g2,'action',{name:'Coletar recursos'})
+ g2=play(g2,'guided',{name:'Concentrar',key:'Força'})
+ g2.players[0].stats.Atraso=1
+ // Sem ações restantes neste turno, não pode levantar ainda
+ assert.throws(()=>play(g2,'standUp'),/ações restantes/i)
+ // Avança fases 1 → 2 → 3 → Rodada 2 (Fase 0): continua atrasado e Obstinado abre no começo do turno
+ g2=play(play(play(play(g2,'phase'),'phase'),'phase'),'phase')
+ assert.equal(g2.players[0].stats.Atraso,1)
+ assert.equal(view(g2,0).actionLimit,2)
+ assert.match(g2.question?.title||'',/Obstinado/)
+ g2=pick(g2,/sanidade|Concentrar/i)
+ assert.equal(g2.players[0].gear['Retrato de Sophie'].horror,1)
+ // Ainda atrasado: ação comum bloqueada até levantar
+ assert.throws(()=>play(g2,'action',{name:'Coletar recursos'}),/atrasado/i)
+ g2=play(g2,'standUp')
+ assert.equal(g2.players[0].stats.Atraso,0)
+ assert.equal(view(g2,0).actionLimit,1)
+ assert.deepEqual(g2.players[0].used,[])
+ // Consegue fazer 1 ação real e volta com 2 na rodada 3
+ g2=play(g2,'action',{name:'Coletar recursos'})
+ assert.equal(g2.players[0].used.length,1)
+ g2=play(play(play(play(g2,'phase'),'phase'),'phase'),'phase')
+ assert.equal(view(g2,0).actionLimit,2)
+ assert.equal(g2.players[0].stats.Atraso,0)
+})
+
+test('§419.2 e §419.5 · fora do turno, troca de rodada, Marie, Carson, Motivado, Método Científico e O Relógio Vermelho',skip,()=>{
+ // 1) Winifred copia Kate na rodada 1 → pula a 1ª ação no próprio turno ainda na rodada 1
+ let g=mesa(['kate-winthrop','winifred-habbamock'],{assets:[[],['O Que Puder Ser Feito']]})
+ g=play(g,'action',{name:'Coletar recursos'},0)
+ assert.match(g.question?.title||'',/O Que Puder Ser Feito/)
+ g=pick(g,/^delay/)
+ assert.equal(g.players[1].stats.Atraso,1)
+ g=play(g,'action',{name:'Coletar recursos'},1)
+ assert.equal(g.players[1].stats.Dinheiro,4)
+ assert.equal(g.players[1].stats.Atraso,1)
+ g=play(g,'next',{},0)
+ assert.equal(g.turn,1)
+ assert.throws(()=>play(g,'guided',{name:'Concentrar',key:'Força'},1),/atrasado/i)
+ g=play(g,'standUp',{},1)
+ assert.equal(g.players[1].stats.Atraso,0)
+ assert.equal(view(g,1).actionLimit,2) // +1 da ação copiada − 1 da ação pulada, com 1 ação já em used
+ assert.equal(view(g,1).actionLimit-g.players[1].used.length,1)
+ g=play(g,'guided',{name:'Concentrar',key:'Força'},1)
+ assert.equal(view(g,1).actionLimit-g.players[1].used.length,0)
+
+ // 2) §419.5 na troca de rodada: Winifred atrasada na rodada 1 não pode pagar atraso na rodada 2 antes de levantar
+ let g2=mesa(['kate-winthrop','winifred-habbamock'],{assets:[[],['O Que Puder Ser Feito']]})
+ g2.players[1].stats.Atraso=1
+ g2=play(play(play(play(g2,'phase'),'phase'),'phase'),'phase')
+ assert.equal(g2.players[1].stats.Atraso,1)
+ g2=play(g2,'action',{name:'Coletar recursos'},0)
+ assert.equal(g2.question,null,'Winifred já atrasada não pode pagar novo atraso (§419.5)')
+
+ // 3) Marie atrasada não age nem dispara Veludo Esfumaçado ao levantar
+ let gM=mesa(['marie-lambeau','kate-winthrop'])
+ gM.players[0].stats.Atraso=1
+ assert.throws(()=>play(gM,'action',{name:'Coletar recursos'},0),/atrasado/i)
+ gM=play(gM,'standUp',{},0)
+ assert.equal(gM.players[0].stats.Atraso,0)
+ assert.equal(gM.question,null)
+ gM=play(gM,'action',{name:'Coletar recursos'},0)
+ assert.match(gM.question?.title||'',/Veludo Esfumaçado/)
+
+ // 4) Carson atrasado pagando Como Desejar levanta sem coletar $1 e preserva Coletar para o próprio turno
+ let gC=mesa(['kate-winthrop','carson-sinclair'],{assets:[[],['Como Desejar']]})
+ gC.players[1].stats.Atraso=1
+ gC.players[1].focus=['Influência']
+ gC=play(gC,'action',{name:'Coletar recursos'},0)
+ assert.match(gC.question?.title||'',/Como Desejar/)
+ gC=pick(gC,/Influência/)
+ assert.ok(!gC.bonusAction)
+ assert.equal(gC.players[1].stats.Atraso,0)
+ assert.equal(gC.players[1].stats.Dinheiro,3)
+ assert.deepEqual(gC.players[1].used,[])
+ gC=play(gC,'next',{},0)
+ gC=play(gC,'action',{name:'Coletar recursos'},1)
+ assert.equal(gC.players[1].stats.Dinheiro,4)
+
+ // 5) Motivado e atrasado no fim do turno: virar Motivado levanta o marcador e pula a ação extra
+ let gMot=mesa(['kate-winthrop','michael-mcglen'])
+ gMot.players[0].mood='Motivado'
+ gMot=play(gMot,'action',{name:'Coletar recursos'},0)
+ gMot=play(gMot,'guided',{name:'Concentrar',key:'Observação'},0)
+ gMot.players[0].stats.Atraso=1
+ const moodOpp=view(gMot,0).opportunities.find(o=>o.key==='mood')
+ assert.ok(moodOpp)
+ gMot=play(gMot,'opportunity',{key:'mood',value:'yes',expected:gMot.revision},0)
+ assert.equal(gMot.players[0].mood,'Fatigado')
+ assert.equal(gMot.players[0].stats.Atraso,0)
+ assert.equal(view(gMot,0).actionLimit-gMot.players[0].used.length,0)
+ gMot=play(play(play(play(gMot,'phase'),'phase'),'phase'),'phase')
+ assert.equal(view(gMot,0).actionLimit,2)
+
+ // 6) Método Científico atrasado: virar levanta o marcador em vez de abrir Analisar extra
+ let gSci=doom(mesa(['agatha-crane','michael-mcglen'],{assets:[['Método Científico','Determinação Imprudente'],[]]}),EST,2)
+ gSci.players[0].stats.Pistas=1
+ gSci=play(gSci,'guided',{name:'Defender'},0)
+ gSci=dice(gSci,2,6,6)
+ gSci=play(gSci,'activate',{id:'base:Determinação Imprudente'},0)
+ assert.equal(gSci.players[0].stats.Atraso,1)
+ gSci=resolve(gSci,2,{count:2},0)
+ assert.match(gSci.question?.title||'',/Método Científico/)
+ gSci=pick(gSci,/scientific/)
+ assert.equal(gSci.players[0].stats.Atraso,0)
+ assert.ok(!gSci.bonusAction)
+ assert.ok(gSci.players[0].assets.includes('Princípio Esotérico'))
+
+ // 7) O Relógio Vermelho remove o atraso antes de precisar pular a 2ª ação
+ let gClk=hand(mesa(['kate-winthrop','michael-mcglen'],{assets:[['Determinação Imprudente'],[]]}),90900,0)
+ gClk.players[0].stats.Pistas=1
+ gClk.players[0].spot=GAZ
+ gClk=play(gClk,'guided',{name:'Analisar'},0)
+ gClk=dice(gClk,2,2,2,2)
+ gClk=play(gClk,'activate',{id:'base:Determinação Imprudente'},0)
+ gClk=resolve(gClk,0,{},0)
+ assert.match(gClk.question?.title||'',/Relógio Vermelho/)
+ gClk=pick(gClk,/Remover atraso/)
+ assert.equal(gClk.players[0].stats.Atraso,0)
+ assert.equal(gClk.players[0].mood,'Motivado')
+ assert.equal(view(gClk,0).actionLimit-gClk.players[0].used.length,1)
+ gClk=play(gClk,'action',{name:'Coletar recursos'},0)
+ assert.equal(gClk.players[0].stats.Dinheiro,4)
+})
+
+test('O Que Puder Ser Feito (711300) · rola acervo do outro + 1, prévia, Trocar e Método Científico',skip,()=>{
+ // Kate com 5 dados (Obs 4 + foco) → Winifred (Obs 3) rola 6 dados na prévia e na rolagem real
+ const runAnalyse=(withFocus)=>{
+  let g=mesa(['kate-winthrop','winifred-habbamock'],{assets:[[],['O Que Puder Ser Feito']]})
+  g.players[0].stats.Pistas=1
+  g.players[1].stats.Pistas=1
+  if(withFocus)g.players[0].focus=['Observação']
+  g=play(g,'guided',{name:'Analisar'},0)
+  const kateDice=g.roll.dice.length
+  g=resolve(g,1,{},0)
+  while(g.question&&/Veja o Panorama/.test(g.question.title))g=pick(g,/Passar/)
+  assert.match(g.question?.title||'',/O Que Puder Ser Feito/)
+  g=pick(g,/^delay/)
+  assert.equal(g.bonusAction?.dicePool,kateDice+1)
+  const plan=preview(g,1,{a:'guided',name:'Analisar'})
+  assert.equal(plan.count,kateDice+1)
+  g=play(g,'guided',{name:'Analisar'},1)
+  return {kateDice,winiDice:g.roll.dice.length}
+ }
+ const r5=runAnalyse(true)
+ assert.deepEqual([r5.kateDice,r5.winiDice],[5,6])
+ const r4=runAnalyse(false)
+ assert.deepEqual([r4.kateDice,r4.winiDice],[4,5])
+
+ // Trocar é oferecido tanto a O Que Puder Ser Feito quanto a Como Desejar
+ let gTr=mesa(['kate-winthrop','winifred-habbamock','carson-sinclair'],{assets:[[],['O Que Puder Ser Feito'],['Como Desejar']],spots:[EST,EST,EST]})
+ gTr.players[2].focus=['Influência']
+ gTr=play(gTr,'trade',{player:1,key:'Dinheiro',amount:1},0)
+ assert.match(gTr.question?.title||'',/O Que Puder Ser Feito · Trocar/)
+ gTr=pick(gTr,/^delay/)
+ gTr=play(gTr,'trade',{player:2,key:'Dinheiro',amount:1},1)
+ assert.match(gTr.question?.title||'',/Como Desejar · Trocar/)
+ gTr=pick(gTr,/Influência/)
+ gTr=play(gTr,'trade',{player:0,key:'Dinheiro',amount:1},2)
+ assert.equal(gTr.bonusAction,null)
+
+ // Método Científico (ação extra não copiada) oferece cópia a Como Desejar
+ let gMc=doom(mesa(['agatha-crane','carson-sinclair'],{assets:[['Método Científico'],['Como Desejar']]}),EST,2)
+ gMc.players[0].stats.Pistas=1
+ gMc.players[1].stats.Pistas=1
+ gMc.players[1].focus=['Observação']
+ gMc=play(gMc,'guided',{name:'Defender'},0)
+ gMc=resolve(gMc,2,{count:2},0)
+ gMc=pick(gMc,/scientific/)
+ // Carson pode ter recebido oferta de Defender antes ou depois; pula se houver
+ while(gMc.question&&/Como Desejar · Defender/.test(gMc.question.title))gMc=pick(gMc,/Passar/)
+ assert.equal(gMc.bonusAction?.name,'Analisar')
+ gMc=play(gMc,'guided',{name:'Analisar'},0)
+ gMc=resolve(gMc,1,{},0)
+ assert.match(gMc.question?.title||'',/Como Desejar · Analisar/)
+})
+
+test('Exército de Um Homem Só (710500) · reage antes do ataque na Fase 1 e libera cópia na Fase 1 (§401.3)',skip,()=>{
+ let g=mesa(['mark-harrigan','winifred-habbamock'],{assets:[['Exército de Um Homem Só'],['O Que Puder Ser Feito']],spots:[EST,GAZ]})
+ monster(g,952400,{id:'byak',spot:'Rua Arborizada 1',engaged:null})
+ monster(g,COMUM,{id:'mWini',spot:GAZ,engaged:null})
+ g.phase=1;g.monsterRound=0
+ const markVida=g.players[0].stats.Vida,markSan=g.players[0].stats.Sanidade
+ g=play(g,'monsters')
+ // Se houver empate de ativação entre monstros, escolhe o Byakhee que vai até Mark
+ while(g.question&&/Qual monstro ativar/.test(g.question.title))g=pick(g,/byak|Byakhee/)
+ // Exército de Um Homem Só deve abrir ANTES de o Byakhee atacar Mark!
+ assert.match(g.question?.title||'',/Exército de Um Homem Só/)
+ assert.equal(g.players[0].stats.Vida,markVida)
+ assert.equal(g.players[0].stats.Sanidade,markSan)
+ g=pick(g,/atacar/i)
+ assert.equal(g.test?.name,'Atacar')
+ const markPool=g.roll.dice.length
+ // Mark derrota o Byakhee antes da etapa de ataques → sofre 0 dano e 0 horror!
+ g=resolve(g,5,{},0)
+ while(g.question&&/Byakhee/.test(g.question.title))g=pick(g,/Passar/)
+ assert.equal(at(g,'byak'),undefined)
+ assert.equal(g.players[0].stats.Vida,markVida)
+ assert.equal(g.players[0].stats.Sanidade,markSan)
+ // Winifred recebe oferta de O Que Puder Ser Feito na Fase 1 (§401.3) com acervo markPool + 1
+ assert.match(g.question?.title||'',/O Que Puder Ser Feito · Atacar/)
+ g=pick(g,/^delay/)
+ g=play(g,'guided',{name:'Atacar',id:'mWini'},1)
+ assert.equal(g.roll.dice.length,markPool+1)
+})
+
+test('Cérebro JS · janela acao é bloqueada quando estado.atrasado é verdadeiro (§419.2)',skip,()=>{
+ const blocked=brain.compilarHabilidade('702300:repetir_acao_bruxa',{cartas:[702300],recursos:{acoes_restantes:2,acoes_realizadas:1},estado:{atrasado:true},evento:{janela:'acao',ator:'proprio'}})[0]
+ assert.equal(blocked.ok,false)
+ assert.ok(blocked.motivos.includes('investigador_atrasado'))
+ const ok=brain.compilarHabilidade('702300:repetir_acao_bruxa',{cartas:[702300],recursos:{acoes_restantes:2,acoes_realizadas:1},estado:{atrasado:false},evento:{janela:'acao',ator:'proprio'}})[0]
+ assert.equal(ok.ok,true)
 })

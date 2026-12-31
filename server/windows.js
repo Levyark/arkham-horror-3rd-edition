@@ -74,7 +74,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     if(encounter&&(g.phase!==2||g.turn!==i||p.encounter||creatures.blocks(g,i)))return
     if(!trigger&&!rolling&&!turn&&!encounter||rolling&&!['apos_rolar_dados','apos_rerrolar_dado'].includes(janela))return
     if(!rolling&&['apos_rolar_dados','apos_rerrolar_dado'].includes(janela))return
-    if(janela==='inicio_turno'&&p.used.length||action&&p.used.includes(info.nome_habilidade))return
+    if(janela==='inicio_turno'&&(p.used.length||p.skippedActions)||action&&(p.used.includes(info.nome_habilidade)||s.Atraso))return
     const [plan]=compile(key,{...ctx,evento:{janela,ator:'proprio',dados_rolados:dice.length,dado_menor_que_6:dice.some(x=>x<6),sucessos:g.roll?.hits,monstro_epico:false,tipo_acao:attack?'atacar':undefined}})
     if(!plan?.ok)return
     all.push({key:key+'@'+r.id,name:plan.nome_habilidade||info.nome_habilidade,hint:plan.aviso||info.aviso,options:options.map(([value,text])=>[String(value),text]),run(value,m){
@@ -149,7 +149,7 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
    }
    if(id===992800)targets(humans,c=>{pay(p,1);creatures.setState(c);c.bribed=g.round})
    if(id===991200||id===62306){
-    if(p.used.length<kit.limit(g,i)&&!p.used.includes('Atacar')&&p.hero!=='nathaniel-cho')
+    if(p.used.length<kit.limit(g,i)&&!p.used.includes('Atacar')&&!s.Atraso&&p.hero!=='nathaniel-cho')
      targets(near,c=>{c.spot=p.spot;begin(g,i,{name:'Atacar',id:c.id,selected:[r.id]})},{index:1})
    }
    if(id===44100)targets(here,c=>{pay(p,1);powers.damageMonster(g,i,c,1)})
@@ -221,8 +221,10 @@ export function windows({catalog,cards,kit,creatures,powers,spend,check,draw,put
     })
    }
   }
-  if(turn&&p.mood==='Motivado'&&p.used.length>=kit.limit(g,i))all.push({key:'mood',name:'Motivado',hint:'Vire para Fatigado e realize uma ação extra.',options:[['yes','Virar e agir']],run(k){
-   check(k==='yes');condition(p,'Fatigado');grant(g,i,'Motivado','actions',1);return 'Motivado · ação extra'
+  if(turn&&p.mood==='Motivado'&&p.used.length>=kit.limit(g,i))all.push({key:'mood',name:'Motivado',hint:s.Atraso?'Vire para Fatigado, levante o marcador e pule a ação extra (§419.2).':'Vire para Fatigado e realize uma ação extra.',options:[['yes',s.Atraso?'Virar e levantar':'Virar e agir']],run(k){
+   check(k==='yes');condition(p,'Fatigado')
+   if(s.Atraso){s.Atraso=0;p.wasDelayed=false;return 'Motivado · levantou e pulou a ação extra'}
+   grant(g,i,'Motivado','actions',1);return 'Motivado · ação extra'
   }})
   return all
  }

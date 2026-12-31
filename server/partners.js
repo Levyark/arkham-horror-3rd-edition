@@ -31,15 +31,18 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
   if(r&&(r.hp&&state.damage>=r.hp||r.san&&state.horror>=r.san))kit.discard(g,t.target,r)
  }
  const basic=['Mover','Concentrar','Coletar recursos','Analisar','Defender','Atacar','Evadir','Trocar']
- function offer(g,i,action,repeat=false){
-  if(!g.auto||g.phase!==0||!repeat&&!basic.includes(action))return
+ function offer(g,i,action,repeat=false,pool=null){
+  if(!g.auto||!repeat&&!basic.includes(action))return
   const p=g.players[i]
   if(p.hero==='marie-lambeau'&&ready(g,i,'Veludo Esfumaçado'))creatures.queue(g,{type:'copy',i,action,repeat})
-  if(!basic.includes(action)||action==='Trocar')return
+  if(!basic.includes(action))return
   g.players.forEach((q,j)=>{
-   if(!q.defeated&&j!==i&&canCopy(g,j,action)&&
-    (q.assets.includes('Como Desejar')&&q.focus.length&&ready(g,j,'Como Desejar')||q.assets.includes('O Que Puder Ser Feito')&&!q.stats.Atraso))
-    creatures.queue(g,{type:'follow',i:j,action})
+   if(!q.defeated&&j!==i&&canCopy(g,j,action)){
+    if(q.assets.includes('Como Desejar')&&q.focus.length&&ready(g,j,'Como Desejar'))
+     creatures.queue(g,{type:'follow',i:j,action,source:'Como Desejar'})
+    if(q.assets.includes('O Que Puder Ser Feito')&&!q.stats.Atraso)
+     creatures.queue(g,{type:'follow',i:j,action,source:'O Que Puder Ser Feito',...(Number.isInteger(pool)&&pool>0?{pool}:{})})
+   }
   })
  }
  function canCopy(g,i,name,repeat=false){
@@ -76,7 +79,7 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
     const names=repeats(g,t.recipient)
     if(answer===undefined)return prompt(t.recipient,'Sangue de Bruxa · repetir uma ação',names.map(n=>[n,n]))
     check(names.includes(answer),'Escolha uma ação sua desta rodada.')
-    g.bonusAction={seat:t.recipient,name:answer,source,repeat:true}
+    g.bonusAction={seat:t.recipient,name:answer,source,repeat:true,copied:true}
     return
    }
    const eligible=j=>j!==i&&(t.repeat?repeats(g,j).length>0:canCopy(g,j,action))
@@ -84,26 +87,36 @@ export function partners({kit,people,creatures,check,spend,restrictions,powers})
    const seat=Number(answer),q=g.players[seat]
    check(q&&eligible(seat),'Destinatário indisponível.')
    mark(g,i,source)
-   // A preparação já descontou do limite o atraso trazido da rodada anterior.
-   const reserved=q.wasDelayed&&!q.activeThisRound
-   if(reserved||q.stats.Atraso){
-    if(reserved){q.limit++;q.wasDelayed=false}
-    q.stats.Atraso=0
+   if(q.stats.Atraso){
+    q.stats.Atraso=0;q.wasDelayed=false
     g.log.push({i:seat,text:source+' · levantou e pulou a ação adicional'})
     return
    }
    const names=t.repeat?repeats(g,seat):[action]
    if(names.length>1)return step(g,{type:'copy',i,recipient:seat},ask)
-   g.bonusAction={seat,name:names[0],source,repeat:!!t.repeat}
+   g.bonusAction={seat,name:names[0],source,repeat:!!t.repeat,copied:true}
    return
   }
   if(t.type==='follow'){
+   const source=t.source||(p.assets.includes('Como Desejar')?'Como Desejar':'O Que Puder Ser Feito')
+   const carson=source==='Como Desejar'
    if(!canCopy(g,i,action))return
-   const carson=p.assets.includes('Como Desejar'),source=carson?'Como Desejar':'O Que Puder Ser Feito'
+   if(carson&&(!p.focus.length||!ready(g,i,source)))return
+   if(!carson&&p.stats.Atraso)return
    if(answer===undefined)return prompt(i,source+' · '+action,carson?p.focus.map(k=>[k,'Gastar '+k]):[['delay','Ficar atrasada']])
-   if(carson){p.focus.splice(p.focus.indexOf(answer),1);mark(g,i,source)}
-   else p.stats.Atraso=1
-   g.bonusAction={seat:i,name:action,source};return
+   if(carson){
+    check(p.focus.includes(answer),'Escolha uma concentração.')
+    p.focus.splice(p.focus.indexOf(answer),1);mark(g,i,source)
+    if(p.stats.Atraso){
+     p.stats.Atraso=0;p.wasDelayed=false
+     g.log.push({i,text:source+' · levantou e pulou a ação adicional'})
+     return
+    }
+    g.bonusAction={seat:i,name:action,source,copied:true};return
+   }
+   p.stats.Atraso=1
+   g.bonusAction={seat:i,name:action,source,copied:true,allowDelayed:true,...(Number.isInteger(t.pool)&&t.pool>0?{dicePool:t.pool+1}:{})}
+   return
   }
   const c=creatures.monsters(g).find(c=>c.id===t.id)
   if(!c)return

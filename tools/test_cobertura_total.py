@@ -254,6 +254,8 @@ class TestCoberturaTotal(unittest.TestCase):
             {"id": "norm_azathoth", "fn": "normalizar_reacao_codice", "a": "approach_of_azathoth", "b": {"codice": [3], "pistas": 3, "perdicao": 3}},
             {"id": "hab_ace_spades", "fn": "compilar_habilidade", "a": "701100:sanidade_por_concentracao", "b": {"cartas": [701100], "evento": {"janela": "ao_gastar_concentracao"}}},
             {"id": "hab_pe_coelho", "fn": "compilar_habilidade", "a": "565006:rerrolar_um_dado", "b": {"cartas": [565006], "evento": {"janela": "ao_falhar_teste", "dados_rolados": 5, "sucessos": 0, "falhou": True}}},
+            {"id": "hab_acao_atrasado", "fn": "compilar_habilidade", "a": "702300:repetir_acao_bruxa", "b": {"cartas": [702300], "recursos": {"acoes_restantes": 2, "acoes_realizadas": 1}, "estado": {"atrasado": True}, "evento": {"janela": "acao", "ator": "proprio"}}},
+            {"id": "hab_acao_em_pe", "fn": "compilar_habilidade", "a": "702300:repetir_acao_bruxa", "b": {"cartas": [702300], "recursos": {"acoes_restantes": 2, "acoes_realizadas": 1}, "estado": {"atrasado": False}, "evento": {"janela": "acao", "ator": "proprio"}}},
             {"id": "spawn_sumo", "fn": "planejar_spawn_monstro", "a": 952900, "b": {"cenario": "feast_for_umordhoth", "iniciais": 3, "espaco_maior_perdicao": "Cemitério"}},
             {"id": "ev_mon_byak", "fn": "resolver_evento_monstro", "a": 952400, "b": "apos_derrotar", "c": {}},
             {"id": "ev_mon_sumo", "fn": "resolver_evento_monstro", "a": 952900, "b": "apos_derrotar", "c": {}},
@@ -311,6 +313,11 @@ class TestCoberturaTotal(unittest.TestCase):
         self.assertTrue(any(o["tipo"] == "pista" for o in pt["opcoes_rerrolagem"]))
         pt_mot = js_out["pos_teste_motivado"]["res"]
         self.assertTrue(any(o["tipo"] == "foco" and o["custo_extra_fatigado"] is False for o in pt_mot["opcoes_rerrolagem"]))
+
+        # §419.2: ação bloqueada quando atrasado=True e liberada quando atrasado=False (paridade Lua↔JS)
+        self.assertFalse(js_out["hab_acao_atrasado"]["res"]["ok"])
+        self.assertIn("investigador_atrasado", js_out["hab_acao_atrasado"]["res"]["motivos"])
+        self.assertTrue(js_out["hab_acao_em_pe"]["res"]["ok"])
 
     def test_04_todos_92_monstros_spawn_e_eventos(self):
         cases = []
