@@ -6749,9 +6749,9 @@ Ambiente: Windows, Node v26.15.1, Python 3, Lua local, Playwright Chrome headles
 | [janela-encontro.spec.js](tests/janela-encontro.spec.js) em 360×780, 412×915 e 1440×900 | **12/12** |
 | [toque-mapa.spec.js](tests/toque-mapa.spec.js), toque emulado em 360×780 e 412×915 | **18/18** |
 | Cliente novo com servidor antigo, caminho guiado do encontro | passou |
-| Demais specs no Chrome | 11 falhas, listadas abaixo |
+| Demais specs no Chrome | 14 falhas, listadas abaixo |
 
-- **Falham também no código anterior (9):** `fluxos-criticos` #88, limite de cinco assentos, Recife e encontro extra da Casa Alta; `experience` Fissura Temporal, Ruas (intermitente) e Aliança; `operadores` travelMove; `noites` Carta 46. Quase todos procuram na janela uma escolha que passou para o mapa.
+- **Falham também no código anterior (12):** `fluxos-criticos` #88, limite de cinco assentos, Recife e encontro extra da Casa Alta; `experience` Fissura Temporal, Ruas (intermitente) e Aliança; `operadores` travelMove; `noites` Carta 46; `biblioteca`; `cenarios-ondas` Tiranos da Ruína; `cenarios-segredos` A Chave e o Portal. Vários procuram na janela uma escolha que passou para o mapa ou um botão que passou para a gaveta Ferramentas.
 - **Mesma causa, sem reprodução no anterior (2):** `noites` shots46Pacify, que depende dos dados, e `ux-melhorias`, com o mesmo seletor `#connect button` do limite de cinco assentos.
 - **Não concluídos:** `miniaturas-e-variantes-lote4` (não terminou no tempo; no código anterior também não passou) e `miniatures-performance` (não executado).
 - **Não testado:** aparelho real e Firefox para Android.
