@@ -364,7 +364,7 @@ test('Ecos das Profundezas (#32) · janela somente após encontro na vizinhança
  g.phase=2;g.done=[];g.turn=0
  const encKey=g.piles.ribeira[0]
  g.table.push({id:'enc-rib',key:encKey,owner:0,zone:'Mão',side:'front',encounter:'Armazém'})
- g=play(g,'card',{id:'enc-rib',op:'discard'})
+ g=play(g,'card',{id:'enc-rib',op:'discard',abandon:true})
  assert.equal(view(g,0).scenarioState.echoesLink,32)
  g.players[0].stats.Espólios=1
  g=play(g,'chapter',{step:'echoesLinkTest',number:32,loot:1})

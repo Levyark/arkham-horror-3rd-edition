@@ -223,7 +223,7 @@ test('Ecos das Profundezas · #29→#31→#32–#35→#36 e #30→#39→#37→#4
   assert.throws(() => apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum }), /encontro/)
   g.phase = 2
   g.table.push({ id: 'enc-ec1', key: g.piles[nbMap[linkNum]][0], owner: 0, zone: 'Mão', side: 'front', encounter: g.players[0].spot })
-  g = apply(g, 0, { a: 'card', id: 'enc-ec1', op: 'discard' })
+  g = apply(g, 0, { a: 'card', id: 'enc-ec1', op: 'discard', abandon: true })
   assert.equal(view(g, 0).scenarioState.echoesLink, linkNum)
   g = apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum })
   g.roll.dice = [6]; g.roll.hits = 1
@@ -363,7 +363,7 @@ test('Ecos #36 · vitória nas Docas do Rio com gasto de espólios extras', () =
   const nbOfLink = { 32: 'ribeira', 33: 'centro', 34: 'zona_norte', 35: 'universidade_do_miskatonic' }[linkNum]
   g.phase = 2
   g.table.push({ id: 'enc-ec2', key: g.piles[nbOfLink][0], owner: 0, zone: 'Mão', side: 'front', encounter: g.players[0].spot })
-  g = apply(g, 0, { a: 'card', id: 'enc-ec2', op: 'discard' })
+  g = apply(g, 0, { a: 'card', id: 'enc-ec2', op: 'discard', abandon: true })
   g = apply(g, 0, { a: 'chapter', step: 'echoesLinkTest', number: linkNum })
   g.roll.dice = [6]; g.roll.hits = 1
   g = apply(g, 0, { a: 'resolve' })

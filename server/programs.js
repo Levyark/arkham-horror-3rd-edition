@@ -127,6 +127,7 @@ function convert(x,secText='',tts=0){
   if(x.destino==='espaco_instavel')return news('disengage')
   if(x.destino==='qualquer_espaco')return op('moveAny')
   if(x.alvo==='qualquer_investigador')return op('moveAnyPlayer')
+  if(x.alvo==='outro_investigador')return op('moveAnyPlayer',{other:true})
   if(x.destino==='espaco_ou_mesmo_tipo'||x.destino==='espaco_ou_rota')return op('travelMove',{title:'Mover 1 espaço ou para outra rota do mesmo tipo'})
   return ride(n,{...(x.desengajar?{disengage:true}:{}),...(x.ignorar_monstros?{ignoreMonsters:true}:{})})
  case 'desengajar_todos':return [] // Incluído no movimento para o espaço instável.
@@ -310,7 +311,8 @@ export function compileSection(tts,s,allSections=[]){
  if(first?.acao==='comprar'){
   const conv=convert(first,secText,tts)
   const itemStep=Array.isArray(conv)?conv[0]:conv
-  return [...list,{...itemStep,afterPurchase:steps(rest,secText,tts)},...after]
+  // “Se não comprar nada…” vale quando a compra termina sem nenhum item.
+  return [...list,{...itemStep,afterPurchase:steps(rest,secText,tts),...(fail.length?{noPurchase:fail}:{})},...after]
  }
  if(!first)return [...list,...fail,...after]
  const hasRealCost=isCostStep(first)
@@ -331,23 +333,26 @@ export function compileSection(tts,s,allSections=[]){
  }),...after]
 }
 
-export function expansionSection(tts,spot,amount){
- const c=scripts[tts]
- if(!c)return
- if(c.modo==='espaço'){
-  const s=c.secoes.find(z=>z.rotulo===spot)
-  if(s)return compileSection(tts,s,c.secoes)
- }else if(c.modo==='escolha'){
+function findSection(c,tts,spot,amount){
+ if(c.modo==='espaço')return c.secoes.find(z=>z.rotulo===spot)
+ if(c.modo==='escolha'){
   const s=c.secoes[0]
-  if(s&&(!spot||s.rotulo===spot))return compileSection(tts,s,c.secoes)
- }else if(c.modo==='perdição no espaço'){
-  const label=bandFor(tts,amount)
-  const s=(label&&c.secoes.find(z=>z.rotulo===label))||c.secoes.find(z=>matchBandLabel(z.rotulo,amount))
-  if(s)return compileSection(tts,s,c.secoes)
- }else if(c.modo==='terror na vizinhança'){
-  const s=c.secoes.find(z=>matchBandLabel(z.rotulo,amount))
-  if(s)return compileSection(tts,s,c.secoes)
+  return s&&(!spot||s.rotulo===spot)?s:undefined
  }
+ if(c.modo==='perdição no espaço'){
+  const label=bandFor(tts,amount)
+  return (label&&c.secoes.find(z=>z.rotulo===label))||c.secoes.find(z=>matchBandLabel(z.rotulo,amount))
+ }
+ if(c.modo==='terror na vizinhança')return c.secoes.find(z=>matchBandLabel(z.rotulo,amount))
+}
+export function expansionSection(tts,spot,amount){
+ const c=scripts[tts],s=c&&findSection(c,tts,spot,amount)
+ if(s)return compileSection(tts,s,c.secoes)
+}
+// Texto impresso do trecho que vale agora. `index` lê a opção escolhida em cartas de escolha.
+export function sectionText(tts,spot,amount,index){
+ const c=scripts[tts],s=c&&(index?c.secoes.find(z=>z.indice===index):findSection(c,tts,spot,amount))
+ return s?{title:s.rotulo,text:s.texto_integral}:undefined
 }
 
 export function expansionNews(tts){

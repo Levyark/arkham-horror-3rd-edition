@@ -165,7 +165,7 @@ test('Encontro privado, reinserção do evento e recebimento da pista',()=>{
  const id=g.table.at(-1).id
  assert.ok(!view(g,1).table.some(c=>c.id===id))
  assert.throws(()=>play(g,'encounter',{hand:true}))
- g=play(g,'card',{op:'discard',id})
+ g=play(g,'card',{op:'discard',id,abandon:true})
  assert.ok(g.piles[nb].slice(0,3).includes(k))
  top();g.players[0].encounter=false
  g=play(g,'encounter',{hand:true})

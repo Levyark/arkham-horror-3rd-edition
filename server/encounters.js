@@ -4,7 +4,8 @@ import {focusChoices,condition,ready,mark,emit} from './effects.js'
 import {headlineResult,appliesAfterDefeat} from './headlines.js'
 import {randomInt} from './random.js'
 import {section,clue,bandFor} from './sections.js'
-import {expansionSection} from './programs.js'
+import {expansionSection,sectionText} from './programs.js'
+import {encounterActions,portrait,outcome} from './encounter-actions.js'
 import {scenarioSpec,districtOf,onBanquetAdoradorCard,isSanfordEncounter,triggerSanford,silenceDeviceAfterEncounter,onDeadPhylacteryCard,onKeyElderCard,onIthaqua94AfterEncounter,onPale87AfterEncounter,onEchoesAfterEncounter} from './scenario.js'
 export {section}
 const traits={common:'Comum',curiosity:'Curiosidade',tome:'Tomo'}
@@ -50,7 +51,7 @@ function describe(e){
  case 'spellOffer':return 'Revelar '+(e.count==='hits'?'feitiços por sucesso':e.count+' feitiço(s)')
  case 'spellTop':return 'Colocar 1 feitiço restante no topo do baralho'
  case 'moveAny':return 'Mover-se para qualquer espaço'+(e.cleanseAfter?' e remover 1 perdição':'')
- case 'moveAnyPlayer':return 'Qualquer investigador pode mover 1 espaço'
+ case 'moveAnyPlayer':return e.other?'Outro investigador pode mover 1 espaço':'Qualquer investigador pode mover 1 espaço'
  case 'exhaustAny':return 'Exaurir um monstro no mapa'
  case 'loot':return '1 espólio'
  case 'spendLoot':return 'Descartar 1 espólio'
@@ -65,6 +66,9 @@ function describe(e){
  }
 }
 const benefit=steps=>steps.map(describe).join(' + ')
+const actions=encounterActions({describe})
+// Quem comprou o encontro o resolve, mesmo que outra pessoa segure a carta para ler.
+export const resolver=c=>c.encounterSeat??c.owner
 export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCard,gain,creatures,people,event,doom,remove,spots,retire}){
  const card=g=>g.table.find(c=>c.id===g.story.id)
  function amount(g,c){
@@ -73,25 +77,64 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   if(deck!=='anomalias')return
   return c.encounterDoom??g.tokens.filter(t=>t.type==='Perdição'&&t.spot===c.encounter).length
  }
- const program=(g,c)=>{
+ const heading=(g,c)=>{
   const meta=creatures.map(g).travelMeta?.[c.encounter]
-  const label=meta?meta.title:c.encounter.replace(/^Rua (?:com )?(.+) \d+$/,'$1')
-  return section(cards[c.key].tts,c.encounter,amount(g,c))??expansionSection(cards[c.key].tts,label,amount(g,c))
+  return meta?meta.title:c.encounter.replace(/^Rua (?:com )?(.+) \d+$/,'$1')
  }
+ const program=(g,c)=>section(cards[c.key].tts,c.encounter,amount(g,c))??expansionSection(cards[c.key].tts,heading(g,c),amount(g,c))
+ const text=(g,c)=>sectionText(cards[c.key].tts,heading(g,c),amount(g,c))
+ const inPlace=(g,i,c)=>c.walkFrom?g.phase===2&&g.turn===i&&c.walkTurn===g.turnId&&c.walkFrom===g.players[i].spot:c.encounter===g.players[i].spot
+ // Dados que o teste terá agora, já com ficha, condições e bens automáticos.
+ function pool(g,i,skill,mod){
+  try{powers.roll({...g,preview:true,test:null},i,skill,mod,'Encontro',{})}catch(e){if(e.plan)return e.plan.count}
+ }
+ const context=(g,i,rolled)=>{
+  const p=g.players[i]
+  return {rolled,pool:(skill,mod)=>pool(g,i,skill,mod),have:{money:funds(p),loot:p.stats.Espólios,focus:p.focus.length,late:!!p.stats.Atraso}}
+ }
+ // Um teste avulso feito com a carta aberta conta como o teste do encontro quando é o mesmo teste.
+ function manualResult(g,i,c){
+  const r=c.manualRoll
+  return r&&g.roll?.i===i&&g.roll.sequence>=r.sequence?{skill:r.skill,mod:r.mod,hits:g.roll.hits}:null
+ }
+ const sameTest=(rolled,e)=>!!rolled&&!e.reputation&&!e.tiers&&!e.avoid&&rolled.skill===(e.skill||e.alternative)&&(rolled.mod||0)===(e.mod||0)
+ // Encontro que este assento ainda precisa resolver, esteja a carta com quem estiver.
+ function pending(g,i){
+  if(!g.auto||g.phase!==2||g.turn!==i||g.players[i].defeated)return
+  return g.table.find(c=>c.encounter&&resolver(c)===i&&inPlace(g,i,c)&&program(g,c))
+ }
+ function summary(g,i){
+  const c=pending(g,i)
+  if(!c)return null
+  const base={id:c.id,spot:c.encounter,holder:c.owner,name:cards[c.key].name,event:cards[c.key].deck==='eventos'}
+  if(isSanfordEncounter(g,c,c.encounter,cards))return {...base,title:c.encounter,text:text(g,c)?.text||'',notes:[],actions:[{label:'Resolver o encontro em '+c.encounter,main:true}]}
+  const steps=structuredClone(c.resume?.steps||program(g,c)),rolled=c.resume?.rolled||manualResult(g,i,c)
+  const story={i,id:c.id,spot:c.encounter,steps,notes:[],rolled}
+  const options=steps.length?prompt({...g,story},true).options:[]
+  const printed=text(g,c)
+  const {success:gain,failure:loss}=trial(steps[0])
+  return {...base,title:printed?.title||c.encounter,text:c.resume?.text||printed?.text||'',notes:c.resume?.notes||[],resumed:!!c.resume,
+   first:steps[0]?.op||null,actions:actions.opening(steps,options,context(g,i,rolled)),...(gain?{gain,loss}:{})}
+ }
+ // O que o teste vale, para mostrar ao lado dos dados.
+ const trial=e=>!e||e.op!=='test'&&!e.alternative||e.tiers||e.avoid?{}:{success:actions.sentence(e.pass||e.then||[])||'Nada acontece',failure:actions.sentence(e.fail||[])||'Nada acontece'}
  function start(g,i,id){
-  const c=g.table.find(c=>c.id===id&&c.owner===i&&c.encounter)
+  const c=g.table.find(c=>c.id===id&&resolver(c)===i&&c.encounter)
   if(c&&isSanfordEncounter(g,c,c.encounter,cards)){
    return triggerSanford(g,i,c,{cards,creatures,useCard})
   }
   const steps=c&&program(g,c)
-  check(g.auto&&!g.story&&!g.test&&(g.phase===2||c?.extraEncounter)&&g.turn===i&&steps&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot),'Encontro indisponível neste local.')
-  check(!c.manualTest,'Um teste manual já foi iniciado nesta carta.')
+  check(g.auto&&!g.story&&!g.test&&(g.phase===2||c?.extraEncounter)&&g.turn===i&&steps&&inPlace(g,i,c),'Encontro indisponível neste local.')
+  if(c.owner!==i){c.owner=i;c.zone='Mão'}
+  if(c.manualRoll&&g.liveRoll&&g.roll?.i===i)powers.finishRoll(g,i)
+  const rolled=manualResult(g,i,c),resume=c.resume
+  delete c.manualRoll;delete c.manualTest;delete c.resume
   g.liveRoll=null
   const n=amount(g,c)
   const isTerror=cards[c.key].deck==='terrores'
   const deckName=isTerror?(scenarioSpec(g).terrorDeck||'Terror'):(scenarioSpec(g).anomalyDeck||'Anomalia')
   const notes=n==null?[]:[deckName+' · '+n+(isTerror?(n===1?' terror':' terrores')+' na vizinhança':(n===1?' perdição':' perdições')+' no espaço')]
-  g.story={i,id,common:cards[c.key].deck!=='eventos',terror:isTerror,terrorNb:c.terrorNb||null,spot:c.encounter,steps:structuredClone(steps),notes,got:false,passedTest:false}
+  g.story={i,id,common:cards[c.key].deck!=='eventos',terror:isTerror,terrorNb:c.terrorNb||null,spot:c.encounter,steps:structuredClone(steps),notes,got:false,passedTest:false,text:text(g,c)?.text||'',before:portrait(g,i,cards,kit,c.id),...(rolled?{rolled}:{}),...(resume||{})}
   return (isTerror?'Terror · ':'Encontro · ')+c.encounter
  }
  function eligible(k,e){
@@ -125,12 +168,15 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
  function releaseSpells(g,s){
   for(const st of s?.steps||[]){
    if(['spellOffer','spellTop'].includes(st.op)&&st.keys?.length){
-    g.piles.feiticos.push(...st.keys);st.keys=[]
+    g.piles.feiticos.push(...st.keys)
+    delete st.keys
    }
   }
  }
- function prompt(g){
-  const {i,steps,spot,notes}=g.story,e=steps[0],p=g.players[i]
+ function prompt(g,bare=false){
+  const {i,steps,spot,notes,rolled}=g.story,e=steps[0],p=g.players[i]
+  const same=['test','pay'].includes(e.op)&&sameTest(rolled,e)
+  const testing=()=>same?rolled.asked?[['passed','Passei'],['failed','Falhei']]:[['rolled','Usar o resultado']]:null
   const view={i,spot,notes,op:e.op,id:g.story.id,options:[]}
   if(g.story.headline)view.headline=g.story.headline
   if(e.op==='read'){
@@ -145,7 +191,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    view.title=benefit(e.then)||(e.fail?.length?'Evitar: '+benefit(e.fail):'Pagar a conta ou passar no teste')
    view.failure=benefit(e.fail||[])
    for(const cost of payOptions(e))if(canPay(g,i,cost,amountDue(e,cost)))view.options.push([Array.isArray(e.cost)?cost:'pay',label(cost,amountDue(e,cost))])
-   view.options.push(e.alternative?['test','Testar '+e.alternative]:['skip','Recusar'])
+   view.options.push(...(e.alternative?testing()||[['test','Testar '+e.alternative]]:[['skip','Recusar']]))
   }
   if(e.op==='focus'){
    view.title=e.over?'Concentrar mesmo acima do limite':'Concentrar uma proficiência'
@@ -178,7 +224,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   if(e.op==='moveAnyPlayer'){
    view.title=describe(e)
-   view.options=g.players.flatMap((q,j)=>!q.defeated?[[String(j),q.name+' · '+q.spot]]:[])
+   view.options=g.players.flatMap((q,j)=>!q.defeated&&!(e.other&&j===i)?[[String(j),q.name+' · '+q.spot]]:[])
    view.options.push(['skip','Ninguém se move'])
   }
   if(e.op==='exhaustAny'){
@@ -263,7 +309,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    view.failure=benefit(e.fail)
    if(e.tiers)view.outcomes=e.tiers.map(benefit)
    if(e.avoid)view.explanation='Sofra '+(e.avoid==='damage'?'3 danos':'3 horrores')+'. Evite 1 por sucesso.'
-   view.options.push(['test','Preparar teste'])
+   view.options.push(...(testing()||[['test','Preparar teste']]))
   }
   if(e.op==='heal'){
    view.title='Recuperar '+describe(e)
@@ -287,6 +333,11 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
     return {id:c.id,name:cards[c.key].name,price:e.half==='floor'?Math.floor(price/2):e.half?Math.ceil(price/2):price}
    })
   }
+  if(bare)return view
+  if(g.story.text)view.text=g.story.text
+  view.actions=actions.buttons(e,view.options,context(g,i,rolled))
+  if(!g.story.headline)Object.assign(view,trial(e).success?{gain:trial(e).success,loss:trial(e).failure}:{})
+  if(rolled&&!same&&['test','pay'].includes(e.op)&&(e.skill||e.alternative))view.warning='O teste avulso de '+rolled.skill+(rolled.mod?' com modificador '+rolled.mod:'')+' não é o que este encontro pede.'
   return view
  }
  function finish(g,manual=false){
@@ -294,7 +345,11 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   releaseSpells(g,s)
   let banquetNote=null
   if(c){
-   if(manual&&!s.got)c.manualTest=true
+   if(manual&&!s.got){
+    c.manualTest=true
+    // Guarda o ponto exato: o encontro pode ser retomado sem repetir custo ou ganho.
+    if(!s.headline)c.resume={steps:s.steps,notes:s.notes,passedTest:s.passedTest,before:s.before,text:s.text,...(s.hits!=null?{hits:s.hits}:{}),...(s.rolled?{rolled:s.rolled}:{})}
+   }
    else if(s.terror){
     g.table.splice(g.table.indexOf(c),1)
     g.piles.terrores.push(c.key)
@@ -313,7 +368,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   // O histórico público nunca revela a recompensa de uma mão privada.
   g.receipts??={}
-  g.receipts[s.i]={id:s.id,headline:s.headline,spot:s.spot,round:g.round,notes:banquetNote?[...s.notes,banquetNote]:s.notes,manual}
+  g.receipts[s.i]={id:s.id,headline:s.headline,spot:s.spot,round:g.round,notes:banquetNote?[...s.notes,banquetNote]:s.notes,manual,...(s.before?{changes:outcome(s.before,portrait(g,s.i,cards,kit,s.id))}:{})}
   g.story=null
   if(!s.headline&&!manual&&!s.terror){
    silenceDeviceAfterEncounter(g,s.i,s.spot,cards,creatures)
@@ -589,8 +644,9 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    case 'horror':creatures.queue(g,{type:'harm',i:s.i,source:'Encontro · '+s.spot,damage:0,horror:1});break
    case 'clue':
     if(!g.tokens.some(t=>t.type==='Pista'&&t.spot===cards[card(g).key].nb)){
-     s.notes.push('Sem pista disponível na vizinhança · confira a mesa')
-     s.steps=[];finish(g,true);return
+     s.notes.push('Sem pista disponível na vizinhança')
+     // Sem pista, os demais efeitos impressos continuam valendo.
+     s.steps.shift();continue
     }
     gain(g,s.i,card(g));s.got=true;break
    default:return
@@ -626,6 +682,7 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   }
   refill(g)
   if(e.onBuy&&chosen.length)g.story.steps.unshift(clue)
+  if(e.noPurchase&&!chosen.length)g.story.steps.unshift(...structuredClone(e.noPurchase))
   if(e.afterPurchase&&chosen.length)g.story.steps.unshift(...e.afterPurchase)
  }
  function choose(g,i,m){
@@ -669,6 +726,10 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    return 'Encontro · feitiços resolvidos'
   }
   check(prompt(g).options.some(([k])=>k===key),'Escolha indisponível.')
+  if(['rolled','passed','failed'].includes(key)){
+   const {skill,hits}=s.rolled
+   return applyHits(g,key==='failed'?0:key==='passed'?Math.max(1,hits):hits,skill)
+  }
   if(key==='test'){
    const skill=e.skill||e.alternative
    if(e.reputation)mark(g,i,'reputation')
@@ -730,7 +791,11 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
    if(key==='pay'){spendCash(p,1);s.notes.push('−$1')}
    else s.steps.unshift({op:'condition',name:'Amaldiçoado'})
   }
-  if(e.op==='newsPick')s.steps.unshift(...e.routes.find(([id])=>id===key)[2])
+  if(e.op==='newsPick'){
+   s.steps.unshift(...e.routes.find(([id])=>id===key)[2])
+   const c=!s.headline&&card(g),read=c&&/^opt\d+$/.test(key)&&sectionText(cards[c.key].tts,heading(g,c),amount(g,c),Number(key.slice(3)))
+   if(read)s.text=read.text
+  }
   if(e.op==='either')s.steps.unshift(...e[key])
   if(e.op==='focus'&&key!=='skip'){
    const [skill,drop]=key.split('|')
@@ -852,19 +917,30 @@ export function encounters({cards,kit,powers,paper,check,draw,shuffle,put,useCar
   check(s?.i===i&&g.test?.story&&g.roll?.i===i)
   if(!m.manual)powers.finishRoll(g,i)
   g.test=null;g.liveRoll=null
-  if(m.manual){finish(g,true);return 'Teste assumido pela mesa'}
-  const e=s.steps.shift()
+  if(m.manual){
+   const e=s.steps[0]
+   if(!s.headline&&!e.reputation)s.rolled={skill:e.skill||e.alternative,mod:e.mod||0,hits:g.roll.hits,asked:true}
+   finish(g,true);return 'Teste assumido pela mesa'
+  }
+  const e=s.steps[0]
   if(e.reputation){
+   s.steps.shift()
    s.steps[0].reputation=g.roll.hits
    s.notes.push('Bem Conceituado · '+g.roll.hits+' sucesso(s)')
    return s.notes.at(-1)
   }
-  s.hits=g.roll.hits
+  return applyHits(g,g.roll.hits,g.roll.skill)
+ }
+ function applyHits(g,hits,skill){
+  const s=g.story,e=s.steps.shift()
+  delete s.rolled
+  s.hits=hits
   if(s.hits>0)s.passedTest=true
   const effects=e.tiers||e.avoid?headlineResult(e,s.hits):s.hits?e.pass||e.then:e.fail||[]
   s.steps.unshift(...effects)
-  s.notes.push(g.roll.skill+' · '+s.hits+' sucesso(s)')
+  s.notes.push(skill+' · '+s.hits+' sucesso(s)')
   return (s.headline?'Manchete':'Encontro')+' · '+s.notes.at(-1)
  }
- return {start,advance,choose,resolve,prompt,program}
+ const stakes=g=>{const t=trial(g.story.steps[0]);return {id:g.story.id,spot:g.story.spot,text:g.story.text||'',...(t.success?{gain:t.success,loss:t.failure}:{})}}
+ return {start,advance,choose,resolve,prompt,program,pending,summary,stakes}
 }

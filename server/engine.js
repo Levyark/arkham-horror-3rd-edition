@@ -779,7 +779,11 @@ function act(g,i,m,opts={}){
  case 'guided':
   check(g.auto&&m.name!=='Carta 9')
   return begin(g,i,m)
- case 'story':return story.start(g,i,m.id)
+ case 'story':{
+  const text=story.start(g,i,m.id)
+  // A janela já mostra a primeira decisão. O botão começa o encontro e decide num toque só.
+  return m.value==null?text:story.choose(g,i,{...m,a:'storyChoice',expected:g.revision})
+ }
  case 'storyChoice':case 'storyManual':return story.choose(g,i,m)
  case 'strike':
   if(g.story){
@@ -939,8 +943,9 @@ function act(g,i,m,opts={}){
  case 'roll':case 'reroll':{
   if(a==='roll'){
    check(Number.isInteger(m.mod)&&Math.abs(m.mod)<=30&&(m.skill==='Livre'||Object.hasOwn(h.skills,m.skill)))
-   if(g.phase===2)for(const c of g.table)if(c.encounter&&c.owner===i)c.manualTest=true
    powers.roll(g,i,m.skill,m.mod,'Teste',m)
+   const card=story.pending(g,i)
+   if(card&&m.skill!=='Livre')card.manualRoll={skill:m.skill,mod:m.mod,sequence:g.roll.sequence}
   }else powers.reroll(g,i,m)
   return `${g.roll.skill} · ${g.roll.dice.join(' ')} · ${g.roll.hits} sucesso(s)`
  }
@@ -1014,7 +1019,7 @@ function act(g,i,m,opts={}){
   }
   const d=rawNb==='rotas_viagem'?'rotas_viagem':anomaly(g,nb)?'anomalias':rawNb
   const result=draw(g,d,i,m.hand?'Mão':'Mesa')
-  const c=g.table.at(-1);c.encounter=spot
+  const c=g.table.at(-1);c.encounter=spot;c.encounterSeat=i
   if(d==='anomalias')c.encounterDoom=count(g,nb,spot)
   if(spot!==p.spot){c.walkFrom=p.spot;c.walkTurn=g.turnId}
   return result
@@ -1022,7 +1027,11 @@ function act(g,i,m,opts={}){
  case 'fetch':{turn();const d=m.deck;check(['arquivo','especiais'].includes(d));const key=take(g,d,c=>c.name===m.name);put(g,key,d==='arquivo'?'Códice':'Mesa');return `${labels[d]} · ${m.name}`}
  case 'shuffle':{turn();check(Object.hasOwn(g.piles,m.deck));shuffle(g.piles[m.deck]);return `Embaralhou ${labels[m.deck]}`}
  case 'recover':{turn();check(Object.hasOwn(g.piles,m.deck));const k=g.discards[m.deck].pop();check(k);put(g,k);return `Recuperou ${cards[k].name}`}
- case 'card':return useCard(g,i,m)
+ case 'card':{
+  const c=['discard','top','bottom','retry'].includes(m.op)&&g.table.find(c=>c.id===m.id)
+  if(c&&!m.abandon&&!c.manualTest&&story.pending(g,i)===c)check(false,'Este encontro ainda não foi resolvido. Resolva-o, ou confirme que quer devolver a carta sem aplicar o resultado.','unresolved_encounter')
+  return useCard(g,i,m)
+ }
  case 'myth':turn();check(!g.auto||g.turn===i,'Aguarde seu turno do Mito.');return mythos(g,i)
  case 'event':turn();check(['clue','burst','doom'].includes(m.kind));return event(g,m.kind)
  case 'notes':check(typeof m.text==='string');g.notes=m.text.slice(0,3000);return 'Atualizou o diário'
@@ -1053,7 +1062,8 @@ function defeat(g,i,retired=false,devoured=false){
 }
 // Prévia privada, sem sorteio, custo ou mutação da sala.
 export function preview(g,i,command){
- check(['guided','roll','activate','chapter','strike','storyChoice'].includes(command?.a))
+ check(['guided','roll','activate','chapter','strike','story','storyChoice'].includes(command?.a))
+ if(command.a==='story')check(command.value==='test')
  if(command.a==='storyChoice')check(command.value==='test'&&['pay','test'].includes(g.story?.steps[0]?.op))
  if(command.a==='chapter')check(['transfer','veilProbe','echoesLinkTest','echoes36Close','shots44Action','shots45DoubleCross','shots46Pacify','shots50Break','silence57Test','terrorResist','pale77Action','pale78Action','pale82Steal','pale83Purify','ithaqua95Place','ithaquaFlipMarker','rlyeh110Call','rlyeh113To116Hold','bound123Seal','bound126Bind','dead141Free','key154Lock'].includes(command.step))
  if(command.a==='activate')check(kit.list(g,i).some(r=>r.id===command.id&&(r.cost||['job','bag'].includes(r.op))))
@@ -1239,7 +1249,10 @@ export function view(g,i,opts={}){
  visible.receipt=receipts?.[i]??null
  visible.story=encounter?(encounter.i===i&&!g.test&&!g.question?story.prompt(g):encounter.headline?{i:encounter.i,headline:encounter.headline}:{i:encounter.i}):null
  visible.walk=walk(g,i)
- visible.guidedEvent=g.auto&&g.phase===2&&g.turn===i&&!encounter&&!g.test?table.find(c=>c.owner===i&&(c.walkFrom?kit.walking(g,i)===c:c.encounter===g.players[i].spot)&&!c.manualTest&&story.program(g,c))?.id??null:null
+ // Durante o teste, o que ele vale continua à vista de quem o faz.
+ if(encounter?.i===i&&!encounter.headline&&g.test?.story)visible.story={i,...story.stakes(g)}
+ visible.guided=!encounter&&!g.test&&!g.question?story.summary(g,i):null
+ visible.guidedEvent=!encounter&&!g.test?story.pending(g,i)?.id??null:null
  visible.bonusAction=g.bonusAction||null
  visible.undo=historyView(g,i,opts?.isHost??(i===0));visible.pending=steps?.length||0
  visible.players=g.players.map(({gear,usage,...p},j)=>({...p,actionLimit:kit.limit(g,j)}))
